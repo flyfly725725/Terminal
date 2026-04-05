@@ -279,11 +279,11 @@
 
             <!-- 正文 -->
             <div :class="{ dark: isDark }">
-              <!-- <div
+              <div
                 class="article-content"
                 v-viewer
                 v-html="article.content"
-              ></div> -->
+              ></div>
 
               <!-- 上下篇 -->
               <nav class="flex flex-row mt-7" v-if="preNext">
