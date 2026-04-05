@@ -1,0 +1,73 @@
+package com.terminal.common.domain.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.terminal.common.domain.entity.ArticleCategoryRelDO;
+
+import java.util.List;
+
+/**
+ * ClassName: ArticleCategoryRelMapper
+ * Package: com.terminal.weblog.common.domain.mapper
+ * Description:
+ *
+ * @Author: Smile
+ * @Create: 25-8-13 21:13
+ * @Version 1.0
+ */
+public interface ArticleCategoryRelMapper extends BaseMapper<ArticleCategoryRelDO> {
+
+    /**
+     * 根据文章id删除分类关系
+     *
+     * @param id
+     * @return
+     */
+    default int deleteByArticleId(Long id) {
+        return delete((Wrappers.<ArticleCategoryRelDO>lambdaQuery())
+                .eq(ArticleCategoryRelDO::getArticleId, id));
+    }
+
+    /**
+     * 根据文章id查询分类关系
+     *
+     * @param id
+     * @return
+     */
+    default ArticleCategoryRelDO selectByArticleId(Long id) {
+        return selectOne((Wrappers.<ArticleCategoryRelDO>lambdaQuery()
+                .eq(ArticleCategoryRelDO::getArticleId, id)));
+    }
+
+    /**
+     * 根据分类 ID 查询
+     * @param categoryId
+     * @return
+     */
+    //这里使用limit1，属于SQL性能优化。查到一条数据则证明有关联关系，则不允许删除分类。若不加的话SQL会继续执行，将所有记录查出来
+    default ArticleCategoryRelDO selectOneByCategoryId(Long categoryId) {
+        return selectOne(Wrappers.<ArticleCategoryRelDO>lambdaQuery()
+                .eq(ArticleCategoryRelDO::getCategoryId, categoryId)
+                .last("LIMIT 1"));
+    }
+
+    /**
+     * 根据文章 ID 批量查询
+     * @param articleIds
+     * @return
+     */
+    default List<ArticleCategoryRelDO> selectByArticleIds(List<Long> articleIds){
+        return selectList(Wrappers.<ArticleCategoryRelDO>lambdaQuery()
+                .in(ArticleCategoryRelDO::getArticleId, articleIds));
+    };
+
+    /**
+     * 根据分类 ID 批量查询
+     * @param categoryId 分类 ID
+     * @return R
+     */
+    default List<ArticleCategoryRelDO> selectListByCategoryId(Long categoryId){
+        return selectList(Wrappers.<ArticleCategoryRelDO>lambdaQuery()
+                .eq(ArticleCategoryRelDO::getCategoryId,categoryId));
+    }
+}

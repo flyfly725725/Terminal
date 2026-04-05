@@ -1,0 +1,70 @@
+package com.terminal.web.controller;
+
+import com.terminal.common.aspect.ApiOperationLog;
+import com.terminal.common.utils.Result;
+import com.terminal.web.model.vo.wiki.FindWikiArticlePreNextReqVO;
+import com.terminal.web.model.vo.wiki.FindWikiArticlePreNextRspVO;
+import com.terminal.web.model.vo.wiki.FindWikiCatalogListReqVO;
+import com.terminal.web.service.WikiService;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * ClassName: WikiController
+ * Package: com.terminal.web.controller
+ * Description:
+ *
+ * @Author: Smile
+ * @Create: 26-1-20 10:19
+ * @Version 1.0
+ */
+@RestController
+@RequestMapping("/wiki")
+@Api(tags = "知识库")
+public class WikiController {
+
+    @Autowired
+    private WikiService wikiService;
+
+    /**
+     * 获取知识库列�?
+     * @return R
+     */
+    @PostMapping("/list")
+    @ApiOperation("获取知识库列表")
+    @ApiOperationLog(description = "获取知识库列表")
+    public Result findWikiList(){
+        return wikiService.findWikiList();
+    }
+
+    /**
+     * 获取知识库目录列�?
+     * @param findWikiCatalogListReqVO
+     * @return R
+     */
+    @PostMapping("/catalog/list")
+    @ApiOperation("获取知识库目录列表")
+    @ApiOperationLog(description = "获取知识库目录列表")
+    public Result findWikiCatalogList(@RequestBody @Validated FindWikiCatalogListReqVO findWikiCatalogListReqVO){
+        return wikiService.findWikiCatalogList(findWikiCatalogListReqVO);
+    }
+
+    /**
+     * 获取知识库文章上下篇
+     * @param findWikiArticlePreNextReqVO
+     * @return R
+     */
+    @PostMapping("/article/preNext")
+    @ApiOperation("获取知识库文章上下篇")
+    @ApiOperationLog(description = "获取知识库文章上下篇")
+    public Result findArticlePreNext(@RequestBody @Validated FindWikiArticlePreNextReqVO findWikiArticlePreNextReqVO){
+        return wikiService.findWikiArticlePreNext(findWikiArticlePreNextReqVO);
+    }
+
+}

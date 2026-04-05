@@ -1,0 +1,34 @@
+package com.terminal.admin.service;
+
+import com.terminal.common.utils.Result;
+
+/**
+ * ClassName: AdminDashboardService
+ * Package: com.terminal.weblog.admin.service
+ * Description:
+ *
+ * @Author: Smile
+ * @Create: 25-8-26 22:42
+ * @Version 1.0
+ */
+public interface AdminDashboardService {
+
+    /**
+     * 获取仪表盘基础统计信息
+     * @return
+     */
+    Result findDashboardStatistics();
+
+
+    /**
+     * 获取仪表盘文章发布热点统计信�?
+     * @return R
+     */
+    Result findDashboardPublishArticleStatistics();
+
+    /**
+     * 获取文章最近一�?PV 访问量统计信�?
+     * @return
+     */
+    Result findDashboardPVStatistics();
+}

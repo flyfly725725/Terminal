@@ -1,0 +1,39 @@
+package com.terminal.web.controller;
+
+import com.terminal.common.aspect.ApiOperationLog;
+import com.terminal.common.utils.Result;
+import com.terminal.web.model.vo.search.SearchArticlePageListReqVO;
+import com.terminal.web.service.SearchService;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * ClassName: SearchController
+ * Package: com.terminal.web.controller
+ * Description:
+ *
+ * @Author: Smile
+ * @Create: 25-9-15 21:59
+ * @Version 1.0
+ */
+
+
+@RestController
+@Api(tags = "搜索")
+public class SearchController {
+
+    @Autowired
+    private SearchService searchService;
+
+    @PostMapping("/article/search")
+    @ApiOperation(value = "文章搜索")
+    @ApiOperationLog(description = "文章搜索")
+    public Result searchArticlePageList(@RequestBody @Validated SearchArticlePageListReqVO searchArticlePageListReqVO) {
+        return searchService.searchArticlePageList(searchArticlePageListReqVO);
+    }
+}

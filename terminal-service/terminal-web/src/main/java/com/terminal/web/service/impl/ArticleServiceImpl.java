@@ -1,0 +1,235 @@
+package com.terminal.web.service.impl;
+
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.terminal.admin.event.ReadArticleEvent;
+import com.terminal.common.domain.entity.*;
+import com.terminal.common.domain.mapper.*;
+import com.terminal.common.enums.ResultCodeEnum;
+import com.terminal.common.exception.BizException;
+import com.terminal.common.utils.PageResult;
+import com.terminal.common.utils.Result;
+import com.terminal.web.markdown.MarkdownHelper;
+import com.terminal.web.model.vo.article.*;
+import com.terminal.web.model.vo.category.FindCategoryListRspVO;
+import com.terminal.web.model.vo.tag.FindTagListRspVO;
+import com.terminal.web.service.ArticleService;
+import com.terminal.web.utils.MarkdownStatsUtil;
+import com.google.common.collect.Lists;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * ClassName: ArticleServiceImpl
+ * Package: com.terminal.weblog.web.service.impl
+ * Description:
+ *
+ * @Author: Smile
+ * @Create: 25-8-17 20:27
+ * @Version 1.0
+ */
+
+@Service
+@Slf4j
+public class ArticleServiceImpl implements ArticleService {
+
+    @Autowired
+    private ArticleMapper articleMapper;
+
+    @Autowired
+    private ArticleContentMapper articleContentMapper;
+
+    @Autowired
+    private CategoryMapper categoryMapper;
+
+    @Autowired
+    private ArticleCategoryRelMapper articleCategoryRelMapper;
+
+    @Autowired
+    private TagMapper tagMapper;
+
+    @Autowired
+    private ArticleTagRelMapper articleTagRelMapper;
+
+    @Autowired
+    private ApplicationEventPublisher eventPublisher;
+
+    /**
+     * 查询文章分页列表
+     *
+     * @param findIndexArticlePageListReqVO
+     * @return R
+     */
+    @Override
+    public Result findArticlePageList(FindIndexArticlePageListReqVO findIndexArticlePageListReqVO) {
+        //1.查询文章
+        Long current = findIndexArticlePageListReqVO.getCurrent();
+        Long size = findIndexArticlePageListReqVO.getSize();
+        Page<ArticleDO> articleDoPage = articleMapper.selectPageList(current, size, null, null, null, null);
+
+        //分页数据
+        List<ArticleDO> records = articleDoPage.getRecords();
+
+        //封装文章数据
+        List<FindIndexArticlePageListRspVO> vos = new ArrayList<>();
+        if (!CollectionUtils.isEmpty(records)) {
+            //将实体转为VO
+            records.forEach(item -> {
+                FindIndexArticlePageListRspVO articleVO = FindIndexArticlePageListRspVO.builder()
+                        .id(item.getId())
+                        .title(item.getTitle())
+                        .summary(item.getSummary())
+                        .cover(item.getCover())
+                        .isTop(item.getWeight() > 0)//判断是否置顶
+                        .createTime(item.getCreateTime())
+                        .build();
+                vos.add(articleVO);
+            });
+
+            //获取所有id的集�?
+            List<Long> articleIds = records.stream().map(ArticleDO::getId).collect(Collectors.toList());
+
+            //2.设置对应分类
+            //查询所有的分类,并转换为map，方便后续获取分类名
+            List<CategoryDO> categoryDOS = categoryMapper.selectList(Wrappers.<CategoryDO>lambdaQuery().eq(CategoryDO::getIsDeleted, false));
+            Map<Long, String> categoryIdNameMap = categoryDOS.stream().collect(Collectors.toMap(CategoryDO::getId, CategoryDO::getName));
+            //根据文章id批量查询所关联的分�?
+            List<ArticleCategoryRelDO> articleCategoryRelDOList = articleCategoryRelMapper.selectByArticleIds(articleIds);
+
+            vos.forEach(item -> {
+                //获取文章id
+                Long id = item.getId();
+
+                //过滤出文章分类的关联数据，文章只能有一个分类使�?findAny()遍历到元素即返回，无需遍历所有元�?
+                Optional<ArticleCategoryRelDO> optional = articleCategoryRelDOList.stream().filter(categoryRel -> Objects.equals(categoryRel.getArticleId(), id)).findAny();
+                //判断是否存在
+                if (optional.isPresent()) {
+                    ArticleCategoryRelDO categoryRelDO = optional.get();
+                    Long categoryId = categoryRelDO.getCategoryId();
+                    String categoryName = categoryIdNameMap.get(categoryId);
+
+                    FindCategoryListRspVO categoryListRspVO = FindCategoryListRspVO.builder()
+                            .id(categoryId)
+                            .name(categoryName)
+                            .build();
+                    //封装分类到文章VO�?
+                    item.setCategory(categoryListRspVO);
+                }
+
+            });
+
+            //3.设置对应标签
+            //查询所有标签，转为map
+            List<TagDO> tagDOList = tagMapper.selectList(Wrappers.<TagDO>lambdaQuery().eq(TagDO::getIsDeleted, false));
+            Map<Long, String> tagIdNameMap = tagDOList.stream().collect(Collectors.toMap(TagDO::getId, TagDO::getName));
+            //根据文章id批量查询所关联的标�?
+            List<ArticleTagRelDO> articleTagRelDOList = articleTagRelMapper.selectByArticleIds(articleIds);
+
+            vos.forEach(item -> {
+                Long id = item.getId();
+                //过滤出文章标签关联数�?
+                List<ArticleTagRelDO> articleTagList = articleTagRelDOList.stream().filter(tagRel -> Objects.equals(tagRel.getArticleId(), id)).collect(Collectors.toList());
+
+                //封装标签数据
+                ArrayList<FindTagListRspVO> findTagListRspList = Lists.newArrayList();
+
+                articleTagList.forEach(tagRel -> {
+                    FindTagListRspVO tagListRspVO = FindTagListRspVO.builder()
+                            .id(tagRel.getTagId())
+                            .name(tagIdNameMap.get(tagRel.getTagId()))
+                            .build();
+
+                    findTagListRspList.add(tagListRspVO);
+                });
+                item.setTags(findTagListRspList);
+            });
+        }
+
+        //返回数据
+
+        return PageResult.success(articleDoPage, vos);
+    }
+
+    /**
+     * 获取文章详情
+     *
+     * @param findArticleDetailReqVO
+     * @return
+     */
+    @Override
+    public Result findArticleDetail(FindArticleDetailReqVO findArticleDetailReqVO) {
+        Long articleId = findArticleDetailReqVO.getArticleId();
+
+        ArticleDO articleDO = articleMapper.selectById(articleId);
+
+        // 判断文章是否存在
+        if (Objects.isNull(articleDO)) {
+            log.warn("==> 该文章不存在, articleId: {}", articleId);
+            throw new BizException(ResultCodeEnum.ARTICLE_NOT_EXIST);
+        }
+
+        // 查询正文
+        ArticleContentDO articleContentDO = articleContentMapper.selectByArticleId(articleId);
+        String content = articleContentDO.getContent();
+
+        // 计算 md 正文字数
+        Integer totalWords = MarkdownStatsUtil.calculateWordCount(content);
+        // DO �?VO
+        FindArticleDetailRspVO vo = FindArticleDetailRspVO.builder()
+                .title(articleDO.getTitle())
+                .summary(articleDO.getSummary())
+                .createTime(articleDO.getCreateTime())
+                .content(MarkdownHelper.convertMarkdown2Html(articleContentDO.getContent()))
+                .readNum(articleDO.getReadNum())
+                .totalWords(totalWords)
+                .readTime(MarkdownStatsUtil.calculateReadingTime(totalWords))
+                .build();
+
+        // 查询所属分�?
+        ArticleCategoryRelDO articleCategoryRelDO = articleCategoryRelMapper.selectByArticleId(articleId);
+        CategoryDO categoryDO = categoryMapper.selectById(articleCategoryRelDO.getCategoryId());
+        vo.setCategoryId(categoryDO.getId());
+        vo.setCategoryName(categoryDO.getName());
+
+        // 查询标签
+        List<ArticleTagRelDO> articleTagRelDOS = articleTagRelMapper.selectByArticleId(articleId);
+        List<Long> tagIds = articleTagRelDOS.stream().map(ArticleTagRelDO::getTagId).collect(Collectors.toList());
+        List<TagDO> tagDOS = tagMapper.selectByIds(tagIds);
+
+        // 标签 DO �?VO
+        List<FindTagListRspVO> tagVOS = tagDOS.stream()
+                .map(tagDO -> FindTagListRspVO.builder().id(tagDO.getId()).name(tagDO.getName()).build())
+                .collect(Collectors.toList());
+        vo.setTags(tagVOS);
+
+        // 上一�?
+        ArticleDO preArticleDO = articleMapper.selectPreArticle(articleId);
+        if (Objects.nonNull(preArticleDO)) {
+            FindPreNextArticleRspVO preArticleVO = FindPreNextArticleRspVO.builder()
+                    .articleId(preArticleDO.getId())
+                    .articleTitle(preArticleDO.getTitle())
+                    .build();
+            vo.setPreArticle(preArticleVO);
+        }
+
+        // 下一�?
+        ArticleDO nextArticleDO = articleMapper.selectNextArticle(articleId);
+        if (Objects.nonNull(nextArticleDO)) {
+            FindPreNextArticleRspVO nextArticleVO = FindPreNextArticleRspVO.builder()
+                    .articleId(nextArticleDO.getId())
+                    .articleTitle(nextArticleDO.getTitle())
+                    .build();
+            vo.setNextArticle(nextArticleVO);
+        }
+
+        eventPublisher.publishEvent(new ReadArticleEvent(this, articleId));
+
+        return Result.success(vo);
+    }
+}

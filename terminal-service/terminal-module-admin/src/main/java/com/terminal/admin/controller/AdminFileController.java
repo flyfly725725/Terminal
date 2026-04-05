@@ -1,0 +1,38 @@
+package com.terminal.admin.controller;
+
+import com.terminal.admin.service.AdminFileService;
+import com.terminal.common.aspect.ApiOperationLog;
+import com.terminal.common.utils.Result;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+/**
+ * 文件上传模块
+ */
+
+@RestController
+@RequestMapping("/admin")
+@Api(tags = "Admin 文件模块")
+public class AdminFileController {
+
+    @Autowired
+    private AdminFileService adminFileService;
+
+    /**
+     * 文件上传
+     * @param file
+     * @return R
+     */
+    @PostMapping("/file/upload")
+    @ApiOperation(value = "上传文件")
+    @ApiOperationLog(description = "上传文件")
+    public Result uploadFile(@RequestParam MultipartFile file) {
+        return adminFileService.uploadFile(file);
+    }
+}

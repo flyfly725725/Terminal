@@ -1,0 +1,95 @@
+package com.terminal.common.domain.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.terminal.common.domain.entity.WikiCatalogDO;
+import com.terminal.common.enums.WikiCatalogLevelEnum;
+
+import java.util.List;
+
+/**
+ * ClassName: WikiCatalogMapper
+ * Package: com.terminal.common.domain.mapper
+ * Description:
+ *
+ * @Author: Smile
+ * @Create: 25-12-16 10:51
+ * @Version 1.0
+ */
+public interface WikiCatalogMapper extends BaseMapper<WikiCatalogDO> {
+
+    /**
+     * 查询指定知识库吓得所有目�?
+     *
+     * @param wikiId
+     * @return
+     */
+    default List<WikiCatalogDO> selectByWikiId(Long wikiId) {
+        return selectList(Wrappers.<WikiCatalogDO>lambdaQuery().eq(WikiCatalogDO::getWikiId, wikiId));
+    }
+
+    /**
+     * 删除指定知识库的所有目�?
+     *
+     * @param wikiId
+     * @return
+     */
+    default int deleteByWikiId(Long wikiId) {
+        return delete(Wrappers.<WikiCatalogDO>lambdaQuery().eq(WikiCatalogDO::getWikiId, wikiId));
+    }
+
+    /**
+     * 查询指定知识库目录的第一篇文�?
+     *
+     * @param wikiId 知识库id
+     * @return
+     */
+    default WikiCatalogDO selectFirstArticleId(Long wikiId) {
+        return selectOne(Wrappers.<WikiCatalogDO>lambdaQuery()
+                .eq(WikiCatalogDO::getWikiId, wikiId)
+                .eq(WikiCatalogDO::getLevel, WikiCatalogLevelEnum.TWO.getValue())
+                .isNotNull(WikiCatalogDO::getArticleId)
+                .orderByAsc(WikiCatalogDO::getId)
+                .last("LIMIT 1"));
+    }
+
+    /**
+     * 根据知识�?ID 和文�?ID 查询对应的目�?
+     *
+     * @param wikiId
+     * @param articleId
+     * @return
+     */
+    default WikiCatalogDO selectByWikiIdAndArticleId(Long wikiId, Long articleId) {
+        return selectOne(Wrappers.<WikiCatalogDO>lambdaQuery()
+                .eq(WikiCatalogDO::getWikiId, wikiId)
+                .eq(WikiCatalogDO::getArticleId, articleId));
+    }
+
+    /**
+     * 查询上一篇文�?
+     *
+     * @param wikiId
+     * @param catalogId
+     * @return
+     */
+    default WikiCatalogDO selectPreArticle(Long wikiId, Long catalogId) {
+        return selectOne(Wrappers.<WikiCatalogDO>lambdaQuery()
+                .eq(WikiCatalogDO::getWikiId, wikiId)
+                .isNotNull(WikiCatalogDO::getArticleId) // // article_id 字段不能为空
+                .orderByDesc(WikiCatalogDO::getId) // 按文�?ID 倒序排列
+                .lt(WikiCatalogDO::getId, catalogId) // 查询比当前文�?ID 小的
+                .last("limit 1") // 第一条记录即为上一篇文�?
+        );
+    }
+
+    default WikiCatalogDO selectNextArticle(Long wikiId, Long id) {
+        return selectOne(Wrappers.<WikiCatalogDO>lambdaQuery()
+                .eq(WikiCatalogDO::getWikiId, wikiId)
+                .isNotNull(WikiCatalogDO::getArticleId) // // article_id 字段不能为空
+                .orderByAsc(WikiCatalogDO::getId) // 按文�?ID 升序排列
+                .gt(WikiCatalogDO::getId, id) // 获取比当前文�?ID 大的
+                .last("limit 1") // 第一条记录即为下一篇文�?
+        );
+    }
+}
