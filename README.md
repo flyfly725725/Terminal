@@ -1,39 +1,146 @@
-# MyBlog
+# Terminal 博客系统
 
-#### 介绍
-{**以下是 Gitee 平台说明，您可以替换此简介**
-Gitee 是 OSCHINA 推出的基于 Git 的代码托管平台（同时支持 SVN）。专为开发者提供稳定、高效、安全的云端软件开发协作平台
-无论是个人、团队、或是企业，都能够用 Gitee 实现代码托管、项目管理、协作开发。企业项目请看 [https://gitee.com/enterprises](https://gitee.com/enterprises)}
+[Chinese](./README.md) | [English](./README_EN.md)
 
-#### 软件架构
-软件架构说明
+## 项目简介
+
+Terminal 是一款基于 Spring Boot + Vue 3 构建的现代化前后端分离博客系统，支持文章管理、分类标签、知识库、文件上传等功能。
+
+## 项目结构
+
+```
+terminal/
+├── terminal-service/          # 后端服务 (Spring Boot)
+│   ├── terminal-module-admin/     # 管理后台模块
+│   ├── terminal-module-common/    # 通用模块
+│   ├── terminal-module-jwt/       # JWT 认证模块
+│   ├── terminal-module-search/    # 搜索模块
+│   └── terminal-web/              # 前端 API 模块
+└── terminal-web/              # 前端应用 (Vue 3)
+```
+
+## 技术栈
+
+### 后端技术
+- Spring Boot 2.7
+- MyBatis Plus
+- MySQL 8.0
+- Spring Security
+- JWT
+- Lucene 8.11.1 (全文检索)
+- MinIO (对象存储)
+- Knife4j (API 文档)
+
+### 前端技术
+- Vue 3.2 + Composition API
+- Vite 4.3
+- Element Plus
+- Tailwind CSS
+- Pinia (状态管理)
+- Vue Router
+
+## 主要功能
+
+### 后台管理
+- 文章管理（支持 Markdown 编辑）
+- 分类管理
+- 标签管理
+- 知识库管理
+- 文件上传管理
+- 博客设置
+- 数据统计仪表盘
+
+### 前端展示
+- 文章列表与详情
+- 分类/标签筛选
+- 文章归档
+- 全文搜索
+- 知识库
+- 响应式设计
+
+## 环境要求
+
+- JDK 17+
+- MySQL 8.0+
+- Maven 3.6+
+- Node.js 16+
+- MinIO (可选，用于文件存储)
+
+## 快速开始
+
+### 前端启动
+
+```bash
+cd terminal-web
+
+# 安装依赖
+npm install
+
+# 启动开发服务器
+npm run dev
+```
+
+### 访问地址
+
+- 前台首页：http://localhost:5173
+- 管理后台：http://localhost:5173/admin
+- API 文档：http://localhost:8881/terminal/doc.html
+
+## 配置说明
+
+后端配置文件位于 `terminal-service/terminal-web/src/main/resources/`：
+- `application.yml` - 默认配置
+- `application-dev.yml` - 开发环境
+- `application-prod.yml` - 生产环境
+
+需要配置的主要项：
+- 数据库连接信息
+- JWT 密钥
+- MinIO 对象存储
+- DeepSeek API（可选，用于 AI 摘要）
+
+## API 文档
+
+项目集成了 Knife4j，启动后端后可访问：
+- 管理后台 API：http://localhost:8881/terminal/doc.html
+- 前端 API：http://localhost:8881/terminal/web/doc.html
+
+## 部署
+
+### 生产环境部署
+
+```bash
+# 后端打包
+cd terminal-service
+mvn clean package -DskipTests
+
+# 前端打包
+cd terminal-web
+npm run build
+```
 
 
-#### 安装教程
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+## 开发指南
 
-#### 使用说明
+### 分支管理
+- `master` - 主分支，用于发布
+- `develop` - 开发分支
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+### 提交规范
+- `feat` - 新功能
+- `fix` - 修复 bug
+- `docs` - 文档更新
+- `refactor` - 代码重构
+- `test` - 测试
+- `chore` - 构建/依赖
 
-#### 参与贡献
+## 相关项目
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+- [terminal-service](terminal-service/README.md) - 后端服务详细文档
+- [terminal-web](terminal-web/README.md) - 前端项目详细文档
 
+## 联系方式
 
-#### 特技
-
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+- **作者**：By-Fly
+- **邮箱**：flyfly725725@gmail.com、2323426000@qq.com
