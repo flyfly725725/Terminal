@@ -1,0 +1,85 @@
+server:
+  port: 8881
+  servlet:
+    context-path: /terminal
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB # 限制单个上传文件的最大大小为 10MB。如果上传的文件大小超过这个值，将会被拒绝上传。
+      max-request-size: 10MB # 限制整个上传请求的最大大小为 10MB。这 包括所有上传文件的大小之和。如果请求总大小超过这个值，将会被拒绝。
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/Template_data?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=UTC
+    username: root
+    password: 123
+    hikari:
+      minimum-idle: 5 # 连接池最小连接数
+      maximum-pool-size: 20 # 连接池最大连接数
+      auto-commit: true # 自动提交
+      idle-timeout: 30000 # 连接池中连接最大空闲时间
+      pool-name: blog-pool # 连接池名
+      max-lifetime: 60000 # 连接池中连接最大存活时间
+      connection-timeout: 20000 # 连接超时时间
+      connection-test-query: SELECT 1 # 测试连接池
+
+logging:
+  config: classpath:logback-terminal.xml
+
+mybatis-plus: # mybatis-plus配置
+  configuration: # 全局配置
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # 打印sql
+  global-config:
+    db-config:
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+jwt:
+  # 签发人
+  issuer: terminal
+  # 秘钥
+  secret: xFuJ83HdXz5T6SmQVGRIC1FZW2rUvjHGGD7peQHFa47FKrUqmaPEtlZYNLGjAIbsheTc2WcuWMwRngoFbbszKA==
+  # token 过期时间（单位：分钟） 24*60
+  tokenExpireTime: 1440
+  # token 请求头中的 key 值
+  tokenHeaderKey: Authorization
+  # token 请求头中的 value 值前缀
+  tokenPrefix: Bearer
+
+  security:
+    user:
+      name: admin
+      password: 123456
+#spring:
+#  jackson:
+#    # 序列化时只输出不为空的字段
+#    default-property-inclusion: non_null
+#    # 时间格式化
+#    date-format: yyyy-MM-dd HH:mm:ss
+
+#=================================================================
+# minio
+#=================================================================
+minio:
+  # minio 访问地址
+  endpoint: https://localhost:9000
+  # minio 用户名
+  accessKey: admin
+  # minio 密码
+  secretKey: admin
+  # minio 存储桶名称
+  bucketName: blog
+
+#=================================================================
+# Lucene 全文检索
+#=================================================================
+lucene:
+  indexDir: D:\\java_workspace\\lucene-index # lucene 索引存放的位置
+
+#=================================================================
+# DeepSeek
+#=================================================================
+ai:
+  url: https://api.deepseek.com/v1/chat/completions
+  # 从 DeepSeek 获取的 API Key
+  apiKey: xxxxxxxxxxxxx
