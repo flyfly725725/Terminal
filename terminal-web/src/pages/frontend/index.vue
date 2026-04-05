@@ -64,7 +64,7 @@
           <div class="w-8 h-8 border-4 border-gray-300 border-t-blue-600 rounded-full animate-spin"></div>
         </div>
         <div v-if="finished" class="flex justify-center items-center py-8 text-gray-500">
-          没有更多文章了
+          已经到底了，Baby，别再拉了~(～￣▽￣)～
         </div>
       </div>
 
