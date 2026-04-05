@@ -1,29 +1,31 @@
 <template>
-  <Header></Header>
+  <div class="flex flex-col min-h-screen">
+    <Header></Header>
 
-  <!-- 主内容区域 -->
-  <main class="container max-w-screen-xl mx-auto p-4 px-6">
-    <!-- grid 表格布局，分为 4 列 -->
-    <div class="grid grid-cols-4 gap-7">
-      <!-- 左边栏，占用 3 列 -->
-      <div class="col-span-4 md:col-span-3 mb-3">
-        <!-- 分类列表 -->
-        <CategoryListCard></CategoryListCard>
+    <!-- 主内容区域 -->
+    <main class="container max-w-screen-xl mx-auto p-4 px-6 flex-grow">
+      <!-- grid 表格布局，分为 4 列 -->
+      <div class="grid grid-cols-4 gap-7">
+        <!-- 左边栏，占用 3 列 -->
+        <div class="col-span-4 md:col-span-3 mb-3">
+          <!-- 分类列表 -->
+          <CategoryListCard></CategoryListCard>
+        </div>
+
+        <!-- 右边侧边栏，占用一列 -->
+        <aside class="col-span-4 md:col-span-1">
+          <!-- 博主信息 -->
+          <UserInfoCard></UserInfoCard>
+
+          <!-- 标签 -->
+          <TagListCard></TagListCard>
+        </aside>
       </div>
 
-      <!-- 右边侧边栏，占用一列 -->
-      <aside class="col-span-4 md:col-span-1">
-        <!-- 博主信息 -->
-        <UserInfoCard></UserInfoCard>
+    </main>
 
-        <!-- 标签 -->
-        <TagListCard></TagListCard>
-      </aside>
-    </div>
-
-  </main>
-
-  <Footer></Footer>
+    <Footer></Footer>
+  </div>
 </template>
 
 <script setup>
