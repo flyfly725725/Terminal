@@ -1,146 +1,44 @@
-# Terminal 博客系统
+## Terminal 博客系统
+一款现代化的前后端分离博客系统，基于 Spring Boot + Vue 3 构建，提供完整的博客管理功能和优雅的用户体验。
 
-[Chinese](./README.md) | [English](./README_EN.md)
+### 🚀 主要特性
+- 前后端分离架构 ：Spring Boot 后端 + Vue 3 前端，开发效率高
+- 完整的管理后台 ：文章、分类、标签、知识库等全功能管理
+- Markdown 支持 ：内置 Markdown 编辑器，支持丰富的文本格式化
+- 全文检索 ：基于 Lucene 实现的高效文章搜索
+- 文件管理 ：集成 MinIO 对象存储，支持文件上传和管理
+- AI 集成 ：集成 DeepSeek API 提供智能摘要生成
+- 响应式设计 ：适配各种设备尺寸，移动端友好
+- JWT 认证 ：安全的用户认证和授权机制
+- 数据统计 ：文章访问量统计和可视化仪表盘
+### 🛠 技术栈
+后端 ：Spring Boot 2.7, MyBatis Plus, MySQL 8.0, Spring Security, JWT, Lucene, MinIO
+前端 ：Vue 3.2, Vite 4.3, Element Plus, Tailwind CSS, Pinia, Vue Router
 
-## 项目简介
-
-Terminal 是一款基于 Spring Boot + Vue 3 构建的现代化前后端分离博客系统，支持文章管理、分类标签、知识库、文件上传等功能。
-
-## 项目结构
-
+### 📦 快速开始
 ```
-terminal/
-├── terminal-service/          # 后端服务 (Spring Boot)
-│   ├── terminal-module-admin/     # 管理后台模块
-│   ├── terminal-module-common/    # 通用模块
-│   ├── terminal-module-jwt/       # JWT 认证模块
-│   ├── terminal-module-search/    # 搜索模块
-│   └── terminal-web/              # 前端 API 模块
-└── terminal-web/              # 前端应用 (Vue 3)
+# 前端启动
+cd terminal-web
+npm install
+npm run dev
+
+# 后端启动
+cd terminal-service
+mvn clean install
+cd terminal-web
+mvn spring-boot:run
 ```
+访问地址：
 
-## 技术栈
+- 前台首页： http://localhost:5173
+- 管理后台： http://localhost:5173/admin
+- API 文档： http://localhost:8881/terminal/doc.html
+### 🔧 核心功能
+后台管理 ：文章发布编辑、分类标签管理、知识库维护、文件上传、系统设置、数据统计
+前端展示 ：文章列表与详情、分类标签筛选、文章归档、全文搜索、知识库浏览
 
-### 后端技术
-- Spring Boot 2.7
-- MyBatis Plus
-- MySQL 8.0
-- Spring Security
-- JWT
-- Lucene 8.11.1 (全文检索)
-- MinIO (对象存储)
-- Knife4j (API 文档)
+### 🎯 项目目标
+提供一个功能完整、易于部署和定制的博客系统，帮助开发者快速搭建个人或企业博客平台。系统设计注重性能、安全性和用户体验，同时保持代码的可维护性和扩展性。
 
-### 前端技术
-- Vue 3.2 + Composition API
-- Vite 4.3
-- Element Plus
-- Tailwind CSS
-- Pinia (状态管理)
-- Vue Router
-
-## 主要功能
-
-### 后台管理
-- 文章管理（支持 Markdown 编辑）
-- 分类管理
-- 标签管理
-- 知识库管理
-- 文件上传管理
-- 博客设置
-- 数据统计仪表盘
-
-### 前端展示
-- 文章列表与详情
-- 分类/标签筛选
-- 文章归档
-- 全文搜索
-- 知识库
-- 响应式设计
-
-## 环境要求
-
-- JDK 17+
-- MySQL 8.0+
-- Maven 3.6+
-- Node.js 16+
-- MinIO (可选，用于文件存储)
-
-## 快速开始
-
-### 前端启动
-
-```bash
-cd terminal-web
-
-# 安装依赖
-npm install
-
-# 启动开发服务器
-npm run dev
-```
-
-### 访问地址
-
-- 前台首页：http://localhost:5173
-- 管理后台：http://localhost:5173/admin
-- API 文档：http://localhost:8881/terminal/doc.html
-
-## 配置说明
-
-后端配置文件位于 `terminal-service/terminal-web/src/main/resources/`：
-- `application.yml` - 默认配置
-- `application-dev.yml` - 开发环境
-- `application-prod.yml` - 生产环境
-
-需要配置的主要项：
-- 数据库连接信息
-- JWT 密钥
-- MinIO 对象存储
-- DeepSeek API（可选，用于 AI 摘要）
-
-## API 文档
-
-项目集成了 Knife4j，启动后端后可访问：
-- 管理后台 API：http://localhost:8881/terminal/doc.html
-- 前端 API：http://localhost:8881/terminal/web/doc.html
-
-## 部署
-
-### 生产环境部署
-
-```bash
-# 后端打包
-cd terminal-service
-mvn clean package -DskipTests
-
-# 前端打包
-cd terminal-web
-npm run build
-```
-
-
-
-## 开发指南
-
-### 分支管理
-- `master` - 主分支，用于发布
-- `develop` - 开发分支
-
-### 提交规范
-- `feat` - 新功能
-- `fix` - 修复 bug
-- `docs` - 文档更新
-- `refactor` - 代码重构
-- `test` - 测试
-- `chore` - 构建/依赖
-
-## 相关项目
-
-- [terminal-service](terminal-service/README.md) - 后端服务详细文档
-- [terminal-web](terminal-web/README.md) - 前端项目详细文档
-
-## 联系方式
-
-- **作者**：By-Fly
-- **邮箱**：flyfly725725@gmail.com、2323426000@qq.com
+### 🤝 贡献
+欢迎提交 Issue 和 Pull Request，一起完善这个项目！
