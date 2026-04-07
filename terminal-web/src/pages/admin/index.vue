@@ -199,7 +199,7 @@
             </svg>
             近一周 PV 访问量
           </h2>
-          <ArticlePVLineChat></ArticlePVLineChat>
+          <ArticlePVLineChat :value="articlePVInfo"></ArticlePVLineChat>
         </div>
       </div>
 

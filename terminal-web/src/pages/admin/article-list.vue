@@ -221,7 +221,8 @@
 
 <script setup>
 import {Check, Close, Delete, Edit, EditPen, Plus, Promotion, RefreshRight, Search} from '@element-plus/icons-vue'
-import {MdEditor} from 'md-editor-v3'
+import { defineAsyncComponent } from 'vue'
+const MdEditor = defineAsyncComponent(() => import('md-editor-v3'))
 import 'md-editor-v3/lib/style.css'
 import {reactive, ref} from 'vue'
 import moment from 'moment'
