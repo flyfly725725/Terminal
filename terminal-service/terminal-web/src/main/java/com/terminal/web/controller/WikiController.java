@@ -33,7 +33,7 @@ public class WikiController {
     private WikiService wikiService;
 
     /**
-     * 获取知识库列�?
+     * 获取知识库列表
      * @return R
      */
     @PostMapping("/list")
@@ -44,7 +44,7 @@ public class WikiController {
     }
 
     /**
-     * 获取知识库目录列�?
+     * 获取知识库目录列表
      * @param findWikiCatalogListReqVO
      * @return R
      */
