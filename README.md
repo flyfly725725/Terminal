@@ -19,22 +19,48 @@
 
 ```
 terminal/
-├── terminal-service/              # 后端服务
-│   └── terminal-module-admin/     # 管理后台模块
-│       └── src/main/java/com/terminal/admin/
-│           ├── model/             # 数据模型
-│           │   └── vo/            # 视图对象
-│           │       ├── article/   # 文章相关VO
-│           │       ├── blogsetting/  # 博客设置VO
-│           │       ├── category/  # 分类相关VO
-│           │       ├── dashboard/ # 仪表盘VO
-│           │       ├── file/      # 文件相关VO
-│           │       ├── tag/       # 标签相关VO
-│           │       ├── user/      # 用户相关VO
-        ├── router/                # 路由配置
-        ├── store/                 # 状态管理
-        ├── api/                   # API接口
-        └── utils/                 # 工具函数
+├── terminal-service/           # 后端服务根目录
+│   ├── pom.xml                # 后端父 POM
+│   ├── terminal-module-common/    # 公共模块
+│   │   └── src/main/java/com/terminal/common/
+│   │       ├── aspect/             # AOP切面
+│   │       ├── config/             # 配置类
+│   │       ├── constant/           # 常量
+│   │       ├── domain/              # 领域模型
+│   │       ├── enums/               # 枚举
+│   │       ├── exception/          # 异常处理
+│   │       ├── model/               # 模型
+│   │       └── utils/               # 工具类
+│   ├── terminal-module-jwt/        # JWT认证模块
+│   ├── terminal-module-search/      # 搜索模块
+│   ├── terminal-module-admin/       # 管理后台模块
+│   │   └── src/main/java/com/terminal/admin/
+│   │       ├── config/              # 配置类
+│   │       ├── controller/         # 控制器
+│   │       ├── event/               # 事件处理
+│   │       │   └── subscriber/     # 事件订阅者
+│   │       ├── model/               # 数据模型
+│   │       ├── schedule/            # 定时任务
+│   │       ├── service/            # 服务层
+│   │       │   └── impl/           # 服务实现
+│   │       └── utils/              # 工具类
+│   └── terminal-web/               # 后端启动模块
+└── terminal-web/                   # 前端项目
+    └── src/
+        ├── api/                    # API 接口
+        │   ├── admin/              # 管理后台 API
+        │   └── frontend/           # 前端展示 API
+        ├── assets/                 # 静态资源
+        ├── components/             # 公共组件
+        ├── composables/            # 组合式函数
+        ├── layouts/                # 布局组件
+        │   ├── admin/              # 后台布局
+        │   └── frontend/           # 前端布局
+        ├── pages/                  # 页面视图
+        │   ├── admin/              # 后台页面
+        │   └── frontend/           # 前端页面
+        ├── router/                 # 路由配置
+        └── stores/                 # 状态管理
 ```
 
 ### 📦 快速开始
