@@ -41,7 +41,7 @@ public class AdminDashboardController {
     }
 
     /**
-     * 获取后台仪表盘文章发布热点统计信�?
+     * 获取后台仪表盘文章发布热点统计信息
      *
      * @return R
      */

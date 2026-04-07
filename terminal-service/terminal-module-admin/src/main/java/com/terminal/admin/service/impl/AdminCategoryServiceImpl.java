@@ -77,7 +77,7 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
         Long current = findCategoryPageListReqVO.getCurrent();
         Long size = findCategoryPageListReqVO.getSize();
 
-        // 分页对象(查询第几页、每页多少数�?
+        // 分页对象(查询第几页、每页多少数据
         Page<CategoryDO> page = new Page<>(current, size);
 
         // 构建查询条件
@@ -99,7 +99,7 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
 
         List<CategoryDO> categoryDOS = categoryDOPage.getRecords();
 
-        // DO �?VO
+        // DO 转 VO
         List<FindCategoryPageListRspVO> vos = null;
         if (!CollectionUtils.isEmpty(categoryDOS)) {
             vos = categoryDOS.stream()
@@ -118,7 +118,7 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
     public Result deleteCategory(DeleteCategoryReqVO deleteCategoryReqVO) {
         Long id = deleteCategoryReqVO.getId();
 
-        //采用逻辑假删�?
+        //采用逻辑假删除
         CategoryDO categoryDO = categoryMapper.selectById(id);
 
         if (Objects.isNull(categoryDO)) {
@@ -145,7 +145,7 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
         LambdaQueryWrapper<CategoryDO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(CategoryDO::getIsDeleted, false);
         List<CategoryDO> categoryDOS = categoryMapper.selectList(wrapper);
-        // DO �?VO
+        // DO 转 VO
         List<SelectRspVO> selectRspVOS = null;
 
         if (!CollectionUtils.isEmpty(categoryDOS)) {

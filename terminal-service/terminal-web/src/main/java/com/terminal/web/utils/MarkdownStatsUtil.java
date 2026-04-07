@@ -26,9 +26,9 @@ public class MarkdownStatsUtil {
      * @return
      */
     public static int calculateWordCount(String markdown) {
-        // �?markdown 中连续的空白字符（包括空格、制表符、换行符等）替换成一个空�?
+        // 将 markdown 中连续的空白字符（包括空格、制表符、换行符等）替换成一个空格
         String cleanText = markdown.replaceAll("\\s+", " ");
-        // 使用正则表达式匹配中�?
+        // 使用正则表达式匹配中文
         Pattern chinesePattern = Pattern.compile("[\\u4e00-\\u9fa5]");
         Matcher chineseMatcher = chinesePattern.matcher(cleanText);
 
@@ -43,7 +43,7 @@ public class MarkdownStatsUtil {
 
         if (StringUtils.isBlank(textWithoutChinese)) return chineseCount;
 
-        // 使用空格分割文本为单�?
+        // 使用空格分割文本为单词
         String[] words = textWithoutChinese.trim().split("\\s+");
         return chineseCount + words.length;
     }
@@ -57,9 +57,9 @@ public class MarkdownStatsUtil {
     public static String calculateReadingTime(int wordCount) {
         // 判断总字数是否大于一分钟阅读字数
         if (wordCount >= WORDS_READ_PRE_MINUTE) {
-            // 计算花费分钟�?
+            // 计算花费分钟数
             int minutes = wordCount / WORDS_READ_PRE_MINUTE;
-            return "�?" + minutes + " 分钟";
+            return "约" + minutes + " 分钟";
         }
 
         // 若总字数小于一分钟阅读字数，则按秒来计算

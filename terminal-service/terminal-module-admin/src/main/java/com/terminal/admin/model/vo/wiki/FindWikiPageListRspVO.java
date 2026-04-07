@@ -26,17 +26,17 @@ import java.time.LocalDateTime;
 public class FindWikiPageListRspVO {
 
     /**
-     * 知识�?ID
+     * 知识库ID
      */
     private Long id;
 
     /**
-     * 知识库标�?
+     * 知识库标题
      */
     private String title;
 
     /**
-     * 知识库封�?
+     * 知识库封面
      */
     private String cover;
 

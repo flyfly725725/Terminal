@@ -76,12 +76,10 @@ mvn clean install
 cd terminal-web
 mvn spring-boot:run
 ```
-访问地址：
-
-访问地址：[https://byfly.top](https://byfly.top)
-
-
-- API 文档： http://localhost:8881/terminal/doc.html
+### 🔗 访问地址  
+- 访问地址：[https://byfly.top](https://byfly.top)
+- API文档： http://localhost:8881/terminal/doc.html
+- 
 ### 🔧 核心功能
 后台管理 ：文章发布编辑、分类标签管理、知识库维护、文件上传、系统设置、数据统计
 前端展示 ：文章列表与详情、分类标签筛选、文章归档、全文搜索、知识库浏览

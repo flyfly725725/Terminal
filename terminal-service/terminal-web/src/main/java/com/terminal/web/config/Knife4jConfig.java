@@ -25,7 +25,7 @@ import springfox.documentation.swagger2.annotations.EnableSwagger2WebMvc;
 
 @Configuration
 @EnableSwagger2WebMvc
-@Profile("dev") // 只在 dev 环境中开�?
+@Profile("dev") // 只在 dev 环境中开启
 public class Knife4jConfig {
 
     @Bean("webApi")
@@ -35,7 +35,7 @@ public class Knife4jConfig {
                 // 分组名称
                 .groupName("Web 前台接口")
                 .select()
-                // 这里指定 Controller 扫描包路�?
+                // 这里指定 Controller 扫描包路径
                 .apis(RequestHandlerSelectors.basePackage("com.terminal.web.controller")
                         .or(RequestHandlerSelectors.basePackage("com.terminal.admin.controller")))
                 .paths(PathSelectors.any())
@@ -49,8 +49,8 @@ public class Knife4jConfig {
      */
     private ApiInfo buildApiInfo() {
         return new ApiInfoBuilder()
-                .title("blog 前台接口文档") // 标题
-                .description("blog 是一款由 Spring Boot + Vue 3.2 + Vite 4.3 开发的前后端分离博客系统") // 描述
+                .title("Terminal 前台接口文档") // 标题
+                .description("Terminal 是一款由 Spring Boot + Vue 3.2 + Vite 4.3 开发的前后端分离博客系统") // 描述
                 .termsOfServiceUrl("https://www.terminal.com/") // API 服务条款
                 .contact(new Contact("By-Fly", "https://www.terminal.com", "2323426000@qq.com")) // 联系方式
                 .version("1.0") // 版本号

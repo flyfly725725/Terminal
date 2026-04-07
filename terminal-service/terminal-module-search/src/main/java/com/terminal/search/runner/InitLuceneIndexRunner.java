@@ -49,7 +49,7 @@ public class InitLuceneIndexRunner implements CommandLineRunner {
     public void run(String... args) throws Exception {
         log.info("====> 开始初始化 Lucene 索引...<====");
 
-        // 查询所有文�?
+        // 查询所有文章
         List<ArticleDO> articleDOS = articleMapper.selectList(Wrappers.lambdaQuery(ArticleDO.class)
                 .eq(ArticleDO::getIsDeleted, false));
 
@@ -61,11 +61,11 @@ public class InitLuceneIndexRunner implements CommandLineRunner {
 
         // 若配置文件中未配置索引存放目录，日志提示错误信息
         if (StringUtils.isBlank(luceneProperties.getIndexDir())) {
-            log.error("==> 未指�?Lucene 索引存放位置，需�?application.yml 文件中添加路径配�?..");
+            log.error("==> 未指定 Lucene 索引存放位置，需要在 application.yml 文件中添加路径配置..");
             return;
         }
 
-        // 文章索引存放目录�?�?/app/weblog/lucene-index/article
+        // 文章索引存放目录为 /app/weblog/lucene-index/article
         String articleIndexDir = luceneProperties.getIndexDir() + File.separator + ArticleIndex.NAME;
 
         List<Document> documents = Lists.newArrayList();

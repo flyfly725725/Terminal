@@ -39,9 +39,9 @@ public class AdminWikiController {
     private AdminWikiService adminWikiService;
 
     /**
-     * 新增知识�?
+     * 新增知识库
      *
-     * @param addWikiReqVO 知识�?
+     * @param addWikiReqVO 知识库
      * @return R
      */
     @PostMapping("/add")
@@ -53,7 +53,7 @@ public class AdminWikiController {
     }
 
     /**
-     * 删除知识�?
+     * 删除知识库
      *
      * @param deleteWikiReqVO
      * @return R
@@ -66,7 +66,7 @@ public class AdminWikiController {
     }
 
     /**
-     * 查询知识库列�?
+     * 查询知识库列表
      *
      * @param findWikiPageListReqVO
      * @return R
@@ -79,7 +79,7 @@ public class AdminWikiController {
     }
 
     /**
-     * 更新知识库置顶状�?
+     * 更新知识库置顶状态
      * @param updateWikiIsTopReqVO
      * @return R
      */
@@ -91,7 +91,7 @@ public class AdminWikiController {
     }
 
     /**
-     * 更新知识库发布状�?
+     * 更新知识库发布状态
      * @param updateWikiIsPublishReqVO
      * @return R
      */
@@ -103,7 +103,7 @@ public class AdminWikiController {
     }
 
     /**
-     *  更新知识�?
+     *  更新知识库
      * @param updateWikiReqVO
      * @return
      */
@@ -115,7 +115,7 @@ public class AdminWikiController {
     }
 
     /**
-     * 查询知识库目录列�?
+     * 查询知识库目录列表
      * @param findWikiCatalogListReqVO
      * @return R
      */
@@ -127,7 +127,7 @@ public class AdminWikiController {
     }
 
     /**
-     * 更新知识库目�?
+     * 更新知识库目录
      * @param updateWikiCatalogReqVO
      * @return
      */

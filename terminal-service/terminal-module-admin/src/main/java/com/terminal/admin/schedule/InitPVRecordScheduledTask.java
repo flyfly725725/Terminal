@@ -27,7 +27,7 @@ public class InitPVRecordScheduledTask {
     @Autowired
     private StatisticsArticlePVMapper articlePVMapper;
 
-    @Scheduled(cron = "0 0 23 * * ?") // 每天晚间 23 点执�?
+    @Scheduled(cron = "0 0 23 * * ?") // 每天晚间 23 点执行
     public void execute() {
         // 定时任务执行的业务逻辑
         log.info("==> 开始执行初始化明日 PV 访问量记录定时任务");
@@ -38,9 +38,9 @@ public class InitPVRecordScheduledTask {
         // 明日
         LocalDate tomorrowDate = currDate.plusDays(1);
 
-        // 组装插入的记�?
+        // 组装插入的记录
         StatisticsArticlePVDO articlePVDO = StatisticsArticlePVDO.builder()
-                .pvDate(tomorrowDate) // 明日的文�?pv 访问�?
+                .pvDate(tomorrowDate) // 明日的文章 pv 访问量
                 .pvCount(0L) // 默认阅读量为 0
                 .createTime(LocalDateTime.now())
                 .updateTime(LocalDateTime.now())
