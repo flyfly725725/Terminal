@@ -16,38 +16,26 @@
 前端 ：Vue 3.2, Vite 4.3, Element Plus, Tailwind CSS, Pinia, Vue Router
 
 ### 📁 项目结构
+
+```
 terminal/
 ├── terminal-service/              # 后端服务
 │   └── terminal-module-admin/     # 管理后台模块
 │       └── src/main/java/com/terminal/admin/
-│           ├── config/            # 配置类
-│           ├── controller/        # 控制器
-│           ├── event/             # 事件处理
-│           │   └── subscriber/    # 事件订阅者
 │           ├── model/             # 数据模型
 │           │   └── vo/            # 视图对象
 │           │       ├── article/   # 文章相关VO
 │           │       ├── blogsetting/  # 博客设置VO
-│           │       ├── category/ # 分类相关VO
+│           │       ├── category/  # 分类相关VO
 │           │       ├── dashboard/ # 仪表盘VO
 │           │       ├── file/      # 文件相关VO
 │           │       ├── tag/       # 标签相关VO
 │           │       ├── user/      # 用户相关VO
-│           │       └── wiki/      # 知识库相关VO
-│           ├── schedule/          # 定时任务
-│           ├── service/           # 服务层
-│           │   └── impl/          # 服务实现
-│           └── utils/             # 工具类
-└── terminal-web/                   # 前端项目
-    └── src/
-        ├── assets/                # 静态资源
-        ├── components/            # 组件
-        ├── views/                 # 页面视图
         ├── router/                # 路由配置
         ├── store/                 # 状态管理
         ├── api/                   # API接口
         └── utils/                 # 工具函数
-
+```
 
 ### 📦 快速开始
 ```
