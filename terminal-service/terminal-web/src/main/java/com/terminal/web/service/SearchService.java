@@ -16,9 +16,9 @@ public interface SearchService {
 
 
     /**
-     * 关键词分页搜�?
-     * @param searchArticlePageListReqVO
-     * @return
+     * 关键词分页搜索文章
+     * @param searchArticlePageListReqVO 搜索文章分页请求参数
+     * @return R
      */
     Result searchArticlePageList(SearchArticlePageListReqVO searchArticlePageListReqVO);
 

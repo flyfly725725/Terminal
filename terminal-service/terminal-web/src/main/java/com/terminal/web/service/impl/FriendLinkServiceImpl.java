@@ -39,7 +39,7 @@ public class FriendLinkServiceImpl implements FriendLinkService {
         wrapper.eq(FriendLinkDO::getStatus, LinkStatusEnum.AUDIT_PASS.getStatus())
                 .eq(FriendLinkDO::getIsDeleted, false)
                 .notIn(FriendLinkDO::getId, 1L)
-                .orderByDesc(FriendLinkDO::getCreateTime);
+                .orderByAsc(FriendLinkDO::getCreateTime);
         List<FriendLinkDO> friendLinkDOList = friendLinkMapper.selectList(wrapper);
 
         //查询自己的友链

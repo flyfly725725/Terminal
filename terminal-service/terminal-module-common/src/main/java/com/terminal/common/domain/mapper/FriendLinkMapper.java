@@ -1,19 +1,30 @@
 package com.terminal.common.domain.mapper;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
+import com.baomidou.mybatisplus.core.toolkit.StringUtils;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.terminal.common.domain.entity.FriendLinkDO;
 
 /**
- * ClassName: FriendLinkMapper
- * Package: com.terminal.common.domain.mapper
- * Description:
- *
  * @Author: Smile
  * @Create: 26-4-8 15:42
- * @Version 1.0
  */
 public interface FriendLinkMapper extends BaseMapper<FriendLinkDO> {
 
 
+    default Page<FriendLinkDO> selectPageList(Long size, Long current, String name, String url, int status) {
+
+        Page<FriendLinkDO> page = new Page<>(current, size);
+
+        LambdaQueryWrapper<FriendLinkDO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.like(StringUtils.isNotBlank(name), FriendLinkDO::getName, name)
+                .like(StringUtils.isNotBlank(url), FriendLinkDO::getUrl, url)
+                .eq(ObjectUtils.isNotNull(status), FriendLinkDO::getStatus, status)
+                .orderByDesc(FriendLinkDO::getCreateTime);
+
+        return selectPage(page, wrapper);
+    }
 
 }

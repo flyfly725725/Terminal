@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
  * ClassName: ArticleDO
  * Package: com.terminal.weblog.common.domain.entity
  * Description:
- * 文章�?
+ * 文章实体类
  * @Author: Smile
  * @Create: 25-8-13 21:10
  * @Version 1.0
