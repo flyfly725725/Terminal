@@ -35,7 +35,7 @@ public class FindArticleDetailRspVO {
      */
     private String summary;
     /**
-     * 文章正文（HTML�?
+     * 文章正文（HTML)
      */
     private String content;
     /**
@@ -51,7 +51,7 @@ public class FindArticleDetailRspVO {
      */
     private String categoryName;
     /**
-     * 阅读�?
+     * 阅读量
      */
     private Long readNum;
     /**
@@ -59,16 +59,16 @@ public class FindArticleDetailRspVO {
      */
     private List<FindTagListRspVO> tags;
     /**
-     * 上一篇文�?
+     * 上一篇文章
      */
     private FindPreNextArticleRspVO preArticle;
     /**
-     * 下一篇文�?
+     * 下一篇文章
      */
     private FindPreNextArticleRspVO nextArticle;
 
     /**
-     * 总字�?
+     * 总字数
      */
     private Integer totalWords;
 
