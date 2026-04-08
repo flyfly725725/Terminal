@@ -52,6 +52,13 @@ const routes = [
         }
     },
     {
+        path: '/friend/list', // 友链页
+        component: () => import('@/pages/frontend/friend-list.vue'),
+        meta: { // meta 信息
+            title: '友链'
+        }
+    },
+    {
         path: '/article/:articleId', // 文章详情页
         component: () => import('@/pages/frontend/article-detail.vue'),
         meta: { // meta 信息
