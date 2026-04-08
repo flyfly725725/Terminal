@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 /**
- * 标签�?
+ * 标签实体类
  */
 @Data
 @AllArgsConstructor

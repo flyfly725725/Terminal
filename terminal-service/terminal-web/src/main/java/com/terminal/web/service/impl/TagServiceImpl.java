@@ -86,7 +86,7 @@ public class TagServiceImpl implements TagService {
         // 标签 ID
         Long tagId = findTagArticlePageListReqVO.getId();
 
-        // 判断该标签是否存�?
+        // 判断该标签是否存在
         TagDO tagDO = tagMapper.selectById(tagId);
         if (Objects.isNull(tagDO)) {
             log.warn("==> 该标签不存在, tagId: {}", tagId);
@@ -102,14 +102,14 @@ public class TagServiceImpl implements TagService {
             return PageResult.success(null, null);
         }
 
-        // 提取所有文�?ID
+        // 提取所有文章 ID
         List<Long> articleIds = articleTagRelDOS.stream().map(ArticleTagRelDO::getArticleId).collect(Collectors.toList());
 
         // 根据文章 ID 集合查询文章分页数据
         Page<ArticleDO> page = articleMapper.selectPageListByArticleIds(current, size, articleIds);
         List<ArticleDO> articleDOS = page.getRecords();
 
-        // DO �?VO
+        // DO -> VO
         List<FindTagArticlePageListRspVO> vos = null;
         if (!CollectionUtils.isEmpty(articleDOS)) {
             vos = articleDOS.stream()

@@ -37,9 +37,9 @@ public class WikiServiceImpl implements WikiService {
     private WikiCatalogMapper wikiCatalogMapper;
 
     /**
-     * 获取知识库列�?
+     * 获取知识库列表
      *
-     * @return
+     * @return R
      */
     @Override
     public Result findWikiList() {
@@ -58,7 +58,7 @@ public class WikiServiceImpl implements WikiService {
                             .build())
                     .collect(Collectors.toList());
 
-            //设置每个知识库的第一篇文�?
+            //设置每个知识库的第一篇文章ID
             vos.forEach(vo -> {
                 Long wikiId = vo.getId();
                 WikiCatalogDO wikiCatalogDO = wikiCatalogMapper.selectFirstArticleId(wikiId);
@@ -74,7 +74,7 @@ public class WikiServiceImpl implements WikiService {
         //获取知识库id
         Long wikiId = findWikiCatalogListReqVO.getId();
 
-        //获取当前知识库所有目�?
+        //获取当前知识库所有目录
         List<WikiCatalogDO> catalogDOS = wikiCatalogMapper.selectByWikiId(wikiId);
 
         // 封装数据
@@ -83,12 +83,12 @@ public class WikiServiceImpl implements WikiService {
             vos = Lists.newArrayList();
 
             List<WikiCatalogDO> leve1Catalogs = catalogDOS.stream()
-                    // 过滤出一级目�?
+                    // 过滤出一级目录
                     .filter(catalogDO -> Objects.equals(catalogDO.getLevel(), WikiCatalogLevelEnum.ONE.getValue()))
                     .sorted(Comparator.comparing(WikiCatalogDO::getSort))
                     .collect(Collectors.toList());
 
-            //分装一级目�?
+            //分装一级目录
             for (WikiCatalogDO leve1Catalog : leve1Catalogs) {
                 vos.add(FindWikiCatalogListRspVO.builder()
                         .id(leve1Catalog.getId())
@@ -98,7 +98,7 @@ public class WikiServiceImpl implements WikiService {
                         .build());
             }
 
-            //构造二级目�?
+            //构造二级目录
             vos.forEach(leve1Catalog -> {
                 //一级目录id
                 Long parentId = leve1Catalog.getId();
@@ -109,7 +109,7 @@ public class WikiServiceImpl implements WikiService {
                         .sorted(Comparator.comparing(WikiCatalogDO::getSort))
                         .collect(Collectors.toList());
 
-                //封装子目�?
+                //封装子目录
                 if (!CollectionUtils.isEmpty(level2CatalogDOS)) {
                     List<FindWikiCatalogListRspVO> level2Catalogs = level2CatalogDOS.stream()
                             .map(catalogDO -> FindWikiCatalogListRspVO.builder()
@@ -141,7 +141,7 @@ public class WikiServiceImpl implements WikiService {
             return Result.success(vo);
         }
 
-        // 查询上一篇文�?
+        // 查询上一篇文章
         WikiCatalogDO preArticleDO = wikiCatalogMapper.selectPreArticle(wikiId, wikiCatalogDO.getId());
         //封装VO
         if (Objects.nonNull(preArticleDO)) {
@@ -152,7 +152,7 @@ public class WikiServiceImpl implements WikiService {
             vo.setPreArticle(preArticleVO);
         }
 
-        // 查询下一篇文�?
+        // 查询下一篇文章
         WikiCatalogDO nextArticleDO = wikiCatalogMapper.selectNextArticle(wikiId, wikiCatalogDO.getId());
         if (Objects.nonNull(nextArticleDO)) {
             FindPreNextArticleRspVO nextArticleVO = FindPreNextArticleRspVO.builder()

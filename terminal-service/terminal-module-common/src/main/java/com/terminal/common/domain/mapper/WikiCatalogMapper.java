@@ -19,7 +19,7 @@ import java.util.List;
 public interface WikiCatalogMapper extends BaseMapper<WikiCatalogDO> {
 
     /**
-     * 查询指定知识库吓得所有目�?
+     * 查询指定知识库的所有目录
      *
      * @param wikiId
      * @return
@@ -29,7 +29,7 @@ public interface WikiCatalogMapper extends BaseMapper<WikiCatalogDO> {
     }
 
     /**
-     * 删除指定知识库的所有目�?
+     * 删除指定知识库的所有目录
      *
      * @param wikiId
      * @return
@@ -39,7 +39,7 @@ public interface WikiCatalogMapper extends BaseMapper<WikiCatalogDO> {
     }
 
     /**
-     * 查询指定知识库目录的第一篇文�?
+     * 查询指定知识库目录的第一篇文章
      *
      * @param wikiId 知识库id
      * @return
@@ -54,7 +54,7 @@ public interface WikiCatalogMapper extends BaseMapper<WikiCatalogDO> {
     }
 
     /**
-     * 根据知识�?ID 和文�?ID 查询对应的目�?
+     * 根据知识库ID 和文章ID 查询对应的目录
      *
      * @param wikiId
      * @param articleId
@@ -67,7 +67,7 @@ public interface WikiCatalogMapper extends BaseMapper<WikiCatalogDO> {
     }
 
     /**
-     * 查询上一篇文�?
+     * 查询上一篇文章
      *
      * @param wikiId
      * @param catalogId
@@ -77,9 +77,9 @@ public interface WikiCatalogMapper extends BaseMapper<WikiCatalogDO> {
         return selectOne(Wrappers.<WikiCatalogDO>lambdaQuery()
                 .eq(WikiCatalogDO::getWikiId, wikiId)
                 .isNotNull(WikiCatalogDO::getArticleId) // // article_id 字段不能为空
-                .orderByDesc(WikiCatalogDO::getId) // 按文�?ID 倒序排列
-                .lt(WikiCatalogDO::getId, catalogId) // 查询比当前文�?ID 小的
-                .last("limit 1") // 第一条记录即为上一篇文�?
+                .orderByDesc(WikiCatalogDO::getId) // 按文�?ID 倒序排列
+                .lt(WikiCatalogDO::getId, catalogId) // 查询比当前目录ID 小的
+                .last("limit 1") // 第一条记录即为上一篇文章
         );
     }
 
@@ -87,9 +87,9 @@ public interface WikiCatalogMapper extends BaseMapper<WikiCatalogDO> {
         return selectOne(Wrappers.<WikiCatalogDO>lambdaQuery()
                 .eq(WikiCatalogDO::getWikiId, wikiId)
                 .isNotNull(WikiCatalogDO::getArticleId) // // article_id 字段不能为空
-                .orderByAsc(WikiCatalogDO::getId) // 按文�?ID 升序排列
-                .gt(WikiCatalogDO::getId, id) // 获取比当前文�?ID 大的
-                .last("limit 1") // 第一条记录即为下一篇文�?
+                .orderByAsc(WikiCatalogDO::getId) // 按目录ID 升序排列
+                .gt(WikiCatalogDO::getId, id) // 获取比当前目录ID 大的
+                .last("limit 1") // 第一条记录即为下一篇文章
         );
     }
 }

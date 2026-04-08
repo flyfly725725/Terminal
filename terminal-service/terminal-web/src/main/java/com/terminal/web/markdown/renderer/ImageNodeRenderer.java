@@ -27,11 +27,11 @@ public class ImageNodeRenderer implements NodeRenderer {
     private final HtmlWriter html;
 
     /**
-     * 图片�?
+     * 图片宽度
      */
     private final static String KEY_WIDTH = "width";
     /**
-     * 图片�?
+     * 图片高度
      */
     private final static String KEY_HEIGHT = "height";
 
@@ -61,7 +61,7 @@ public class ImageNodeRenderer implements NodeRenderer {
         sb.append(imgUrl);
         sb.append("\"");
 
-        // 添加 title="图片标题" alt="图片标题" 属�?
+        // 添加 title="图片标题" alt="图片标题" 属性
         if (StringUtils.isNotBlank(imgTitle)) {
             sb.append(String.format(" title=\"%s\" alt=\"%s\"", imgTitle, imgTitle));
         }

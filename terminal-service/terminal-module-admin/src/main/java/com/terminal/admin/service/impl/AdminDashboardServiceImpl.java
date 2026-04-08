@@ -68,11 +68,11 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
         Long pvTotalCount = 0L;
 
         if (!CollectionUtils.isEmpty(articleDOS)) {
-            // 所�?read_num 相加
+            // 所有文章的 readNum 相加
             pvTotalCount = articleDOS.stream().mapToLong(ArticleDO::getReadNum).sum();
         }
 
-        // 组装 VO �?
+        // 组装 VO
         FindDashboardStatisticsInfoRspVO vo = FindDashboardStatisticsInfoRspVO.builder()
                 .articleTotalCount(articleTotalCount)
                 .categoryTotalCount(categoryTotalCount)
@@ -94,7 +94,7 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
         //获取当前日期
         LocalDate now = LocalDate.now();
 
-        //获取当前日期前一�?
+        //获取当前日期前一年
         LocalDate startDate = now.minusYears(1);
 
         // 查找这一年内，每日发布的文章数量
@@ -103,17 +103,17 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
         Map<LocalDate, Long> map = null;
 
         if (!CollectionUtils.isEmpty(articlePublishCountDOS)) {
-            // DO �?Map
+            // DO 转换为 Map
             Map<LocalDate, Long> dateArticleCountMap = articlePublishCountDOS.stream()
                     .collect(Collectors.toMap(ArticlePublishCountDO::getDate, ArticlePublishCountDO::getCount));
 
             // 有序 Map, 返回的日期文章数需要以升序排列
             map = Maps.newLinkedHashMap();
-            // 从上一年的今天循环到今�?
+            // 从上一年的今天循环到今天
             for (; startDate.isBefore(now) || startDate.isEqual(now); startDate = startDate.plusDays(1)) {
-                // 以日期作�?key �?dateArticleCountMap 中取文章发布总量
+                // 以日期作为 key 取文章发布总量
                 Long count = dateArticleCountMap.get(startDate);
-                // 设置到返�?Map
+                // 设置到返回 Map
                 map.put(startDate, Objects.isNull(count) ? 0 : count);
             }
         }
@@ -121,18 +121,18 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
     }
 
     /**
-     * 获取文章最近一�?PV 访问量统计信�?
+     * 获取文章最近一周 PV 访问量统计信息
      *
      * @return
      */
     @Override
     public Result findDashboardPVStatistics() {
-        // 查询最近一周的 PV 访问量记�?
+        // 查询最近一周的 PV 访问量记录
         List<StatisticsArticlePVDO> articlePVDOS = articlePVMapper.selectLatestWeekRecords();
 
         Map<LocalDate, Long> pvDateCountMap = Maps.newHashMap();
         if (!CollectionUtils.isEmpty(articlePVDOS)) {
-            // �?Map, 方便后续通过日期获取 PV 访问�?
+            // DO 转换为 Map 访问量
             pvDateCountMap = articlePVDOS.stream()
                     .collect(Collectors.toMap(StatisticsArticlePVDO::getPvDate, StatisticsArticlePVDO::getPvCount));
         }
@@ -148,9 +148,9 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
         LocalDate currDate = LocalDate.now();
         // 一周前
         LocalDate tmpDate = currDate.minusWeeks(1);
-        // 从一周前开始循�?
+        // 从一周前开始循环到当前日期
         for (; tmpDate.isBefore(currDate) || tmpDate.isEqual(currDate); tmpDate = tmpDate.plusDays(1)) {
-            // 设置对应日期�?PV 访问�?
+            // 设置对应日期的 PV 访问量
             pvDates.add(tmpDate.format(Constants.MONTH_DAY_FORMATTER));
             Long pvCount = pvDateCountMap.get(tmpDate);
             pvCounts.add(Objects.isNull(pvCount) ? 0 : pvCount);

@@ -32,7 +32,7 @@ public interface  UserMapper extends BaseMapper<UserDO> {
         wrapper.set(UserDO::getPassword, password);
         wrapper.set(UserDO::getUpdateTime, LocalDateTime.now());
 
-        //更新的条件设�?
+        //更新的条件设置
         wrapper.eq(UserDO::getUsername, username);
 
         return update(null, wrapper);

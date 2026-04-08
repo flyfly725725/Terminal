@@ -33,7 +33,7 @@ public interface WikiMapper extends BaseMapper<WikiDO> {
      * @return
      */
     default Page<WikiDO> selectPageList(Long current, Long size, String title, LocalDate startDate, LocalDate endDate, Boolean isPublish) {
-        // 分页对象(查询第几页、每页多少数�?
+        // 分页对象(查询第几页、每页多少条)
         Page<WikiDO> page = new Page<>(current, size);
 
         // 构建查询条件
@@ -41,7 +41,7 @@ public interface WikiMapper extends BaseMapper<WikiDO> {
                 .like(StringUtils.isNotBlank(title), WikiDO::getTitle, title) // like 模块查询
                 .ge(Objects.nonNull(startDate), WikiDO::getCreateTime, startDate) // 大于等于 startDate
                 .le(Objects.nonNull(endDate), WikiDO::getCreateTime, endDate)  // 小于等于 endDate
-                .eq(Objects.nonNull(isPublish), WikiDO::getIsPublish, isPublish) // 发布状�?
+                .eq(Objects.nonNull(isPublish), WikiDO::getIsPublish, isPublish) // 发布状态
                 .eq(WikiDO::getIsDeleted, false)
                 .orderByDesc(WikiDO::getWeight) // 按权重倒序
                 .orderByDesc(WikiDO::getCreateTime); // 按创建时间倒叙
@@ -50,7 +50,7 @@ public interface WikiMapper extends BaseMapper<WikiDO> {
     }
 
     /**
-     * 查询最大权�?
+     * 查询最大权重
      *
      * @return
      */
@@ -61,7 +61,7 @@ public interface WikiMapper extends BaseMapper<WikiDO> {
     }
 
     /**
-     * 查询已发布的知识�?
+     * 查询已发布的知识
      * @return
      */
     default List<WikiDO> selectPublished(){

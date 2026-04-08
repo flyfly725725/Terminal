@@ -27,22 +27,22 @@ import java.util.List;
 public class MarkdownHelper {
 
     /**
-     * Markdown 解析�?
+     * Markdown 解析器
      */
     private final static Parser PARSER;
     /**
-     * HTML 渲染�?
+     * HTML 渲染器
      */
     private final static HtmlRenderer HTML_RENDERER;
     /**
-     * 初始�?
+     * 初始化
      */
     static {
         // Markdown 拓展
         List<Extension> extensions = Arrays.asList(
                 // 表格拓展
                 TablesExtension.create(),
-                // 标题锚定�?
+                // 标题锚定
                 HeadingAnchorExtension.create(),
                 // 图片宽高
                 ImageAttributesExtension.create(),
@@ -61,9 +61,9 @@ public class MarkdownHelper {
 
 
     /**
-     * �?Markdown 转换�?HTML
-     * @param markdown
-     * @return
+     * Markdown 转换为 HTML
+     * @param markdown Markdown 字符串
+     * @return HTML 字符串
      */
     public static String convertMarkdown2Html(String markdown) {
         Node document = PARSER.parse(markdown);

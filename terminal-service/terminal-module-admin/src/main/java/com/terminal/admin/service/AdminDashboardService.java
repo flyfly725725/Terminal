@@ -21,14 +21,14 @@ public interface AdminDashboardService {
 
 
     /**
-     * 获取仪表盘文章发布热点统计信�?
+     * 获取仪表盘文章发布热点统计信息
      * @return R
      */
     Result findDashboardPublishArticleStatistics();
 
     /**
-     * 获取文章最近一�?PV 访问量统计信�?
-     * @return
+     * 获取文章最近一周 PV 访问量统计信息
+     * @return R
      */
     Result findDashboardPVStatistics();
 }

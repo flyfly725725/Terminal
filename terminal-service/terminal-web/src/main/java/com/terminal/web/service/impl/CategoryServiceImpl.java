@@ -108,7 +108,7 @@ public class CategoryServiceImpl implements CategoryService {
         List<ArticleDO> articleDOS = page.getRecords();
 
         //封装数据
-        // DO �?VO
+        // DO -> VO
         List<FindCategoryArticlePageListRspVO> vos = null;
         if (!CollectionUtils.isEmpty(articleDOS)) {
             vos = articleDOS.stream()

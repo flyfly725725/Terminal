@@ -16,7 +16,7 @@ import lombok.Setter;
 @Setter
 public class BizException extends RuntimeException{
 
-    // 异常�?
+    // 异常码
     private String errorCode;
     // 错误信息
     private String errorMessage;

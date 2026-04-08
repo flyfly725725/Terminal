@@ -18,7 +18,7 @@ import java.util.Map;
 public class NofollowLinkAttributeProvider implements AttributeProvider {
 
     /**
-     * 网站域名（上线后需要改成自己的域名�?
+     * 网站域名（上线后需要改成自己的域名）
      */
     private final static String DOMAIN = "www.terminal.com";
 
@@ -28,7 +28,7 @@ public class NofollowLinkAttributeProvider implements AttributeProvider {
             Link linkNode = (Link) node;
             // 获取链接地址
             String href = linkNode.getDestination();
-            // 如果链接不是自己域名，则添加 rel="nofollow" 属�?
+            // 如果链接不是自己域名，则添加 rel="nofollow" 属性
             if (!href.contains(DOMAIN)) {
                 attributes.put("rel", "nofollow");
             }

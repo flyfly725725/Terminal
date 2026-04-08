@@ -52,7 +52,7 @@ public class AdminWikiServiceImpl implements AdminWikiService {
     private ArticleMapper articleMapper;
 
     /**
-     * 新增知识�?
+     * 新增知识库
      *
      * @param addWikiReqVO
      * @return R
@@ -72,7 +72,7 @@ public class AdminWikiServiceImpl implements AdminWikiService {
         wikiMapper.insert(wiki);
         Long id = wiki.getId();
 
-        //初始化默认目�?
+        //初始化默认目录
         wikiCatalogMapper.insert(WikiCatalogDO.builder().wikiId(id).title("概述").sort(1).build());
         wikiCatalogMapper.insert(WikiCatalogDO.builder().wikiId(id).title("基础").sort(2).build());
 
@@ -80,7 +80,7 @@ public class AdminWikiServiceImpl implements AdminWikiService {
     }
 
     /**
-     * 删除知识�?
+     * 删除知识库
      *
      * @param deleteWikiReqVO
      * @return R
@@ -90,7 +90,7 @@ public class AdminWikiServiceImpl implements AdminWikiService {
     public Result deleteWiki(DeleteWikiReqVO deleteWikiReqVO) {
         Long id = deleteWikiReqVO.getId();
 
-        //删除知识�?
+        //删除知识库
         int count = wikiMapper.updateById(WikiDO.builder().id(id).isDeleted(true).build());
 
         //知识库不存在
@@ -103,25 +103,25 @@ public class AdminWikiServiceImpl implements AdminWikiService {
         List<WikiCatalogDO> wikiCatalogDOS = wikiCatalogMapper.selectByWikiId(id);
         //过滤出所有文章id
         List<Long> articleIds = wikiCatalogDOS.stream()
-                //过滤文章ID不为空且�?�?目录
+                //过滤文章ID不为空且为二级目录
                 .filter(wikiCatalogDO -> Objects.nonNull(wikiCatalogDO.getArticleId())
                         && Objects.equals(wikiCatalogDO.getLevel(), WikiCatalogLevelEnum.TWO))
                 //提取id
                 .map(WikiCatalogDO::getArticleId)
                 .collect(Collectors.toList());
 
-        //更新文章类型为普�?
+        //更新文章类型为普通文章
         if (!CollectionUtils.isEmpty(articleIds)) {
             articleMapper.updateByIds(ArticleDO.builder().type(ArticleTypeEnum.NORMAL.getValue()).build(), articleIds);
         }
 
-        //删除知识库目�?
+        //删除知识库目录
         wikiCatalogMapper.deleteByWikiId(id);
         return Result.success();
     }
 
     /**
-     * 知识库分页查�?
+     * 知识库分页查询
      *
      * @param findWikiPageListReqVO
      * @return R
@@ -161,7 +161,7 @@ public class AdminWikiServiceImpl implements AdminWikiService {
     }
 
     /**
-     * 更新知识库置�?
+     * 更新知识库置顶
      *
      * @param updateWikiIsTopReqVO
      * @return R
@@ -173,7 +173,7 @@ public class AdminWikiServiceImpl implements AdminWikiService {
 
         Integer weight = 0;
         if (isTop) {
-            //查询最大权�?
+            //查询最大权重
             WikiDO wikiDO = wikiMapper.selectMaxWeight();
             weight = wikiDO.getWeight() + 1;
         }
@@ -183,23 +183,23 @@ public class AdminWikiServiceImpl implements AdminWikiService {
     }
 
     /**
-     * 更新知识库发布状�?
+     * 更新知识库发布状态
      *
      * @param updateWikiIsPublishReqVO
-     * @return
+     * @return R
      */
     @Override
     public Result updateIsPublish(UpdateWikiIsPublishReqVO updateWikiIsPublishReqVO) {
         Long id = updateWikiIsPublishReqVO.getId();
         Boolean isPublish = updateWikiIsPublishReqVO.getIsPublish();
 
-        //更新状�?
+        //更新发布状态
         wikiMapper.updateById(WikiDO.builder().id(id).isPublish(isPublish).build());
         return Result.success();
     }
 
     /**
-     * 更新知识�?
+     * 更新知识库
      *
      * @param updateWikiReqVO
      * @return R
@@ -218,7 +218,7 @@ public class AdminWikiServiceImpl implements AdminWikiService {
     }
 
     /**
-     * 查询知识库目�?
+     * 查询知识库目�?
      *
      * @param findWikiCatalogListReqVO
      * @return R
@@ -227,14 +227,14 @@ public class AdminWikiServiceImpl implements AdminWikiService {
     public Result findWikiCatalogList(FindWikiCatalogListReqVO findWikiCatalogListReqVO) {
         Long wikiId = findWikiCatalogListReqVO.getId();
 
-        //根据知识库查询目�?
+        //根据知识库查询目录
         List<WikiCatalogDO> wikiCatalogDOS = wikiCatalogMapper.selectByWikiId(wikiId);
 
         List<FindWikiCatalogListRspVO> vos = null;
         if (!CollectionUtils.isEmpty(wikiCatalogDOS)) {
             vos = Lists.newArrayList();
 
-            //提取一级标�?
+            //提取一级标�?
             List<WikiCatalogDO> level1Catalogs = wikiCatalogDOS.stream()
                     .filter(wikiCatalogDO -> Objects.equals(wikiCatalogDO.getLevel(), WikiCatalogLevelEnum.ONE.getValue()))
                     .sorted(Comparator.comparing(WikiCatalogDO::getSort))
@@ -282,7 +282,7 @@ public class AdminWikiServiceImpl implements AdminWikiService {
     }
 
     /**
-     * 更新知识库目�?
+     * 更新知识库目�?
      *
      * @param updateWikiCatalogReqVO
      * @return R
@@ -290,31 +290,32 @@ public class AdminWikiServiceImpl implements AdminWikiService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Result updateWikiCatalogs(UpdateWikiCatalogReqVO updateWikiCatalogReqVO) {
-        // 知识�?ID
+        // 知识�?ID
         Long wikiId = updateWikiCatalogReqVO.getId();
         // 目录
         List<UpdateWikiCatalogItemReqVO> catalogs = updateWikiCatalogReqVO.getCatalogs();
 
-        // 1. 先将此知识库中的所有文章类型更新为普�?
-        // 查出�?wiki 下所有的文章 ID
+        // 1. 先将此知识库中的所有文章类型更新为普通文章类型
+        // 查出�?wiki 下所有的文章 ID
         List<WikiCatalogDO> wikiCatalogDOS = wikiCatalogMapper.selectByWikiId(wikiId);
         List<Long> articleIds = wikiCatalogDOS.stream()
                 .filter(wikiCatalogDO -> Objects.nonNull(wikiCatalogDO.getArticleId()))
                 .map(WikiCatalogDO::getArticleId).collect(Collectors.toList());
 
-        // 更新为普通文章类�?
+        // 更新为普通文章类型
         if (!CollectionUtils.isEmpty(articleIds)) {
             articleMapper.updateByIds(ArticleDO.builder()
                     .type(ArticleTypeEnum.NORMAL.getValue()).build(), articleIds);
         }
 
-        // 2. 先删除所有此知识库下所有目�?
+        // 2. 先删除所有此知识库下所有目�?
         wikiCatalogMapper.deleteByWikiId(wikiId);
 
-        // 3. 再重新插入新的目录数�?
-        // 若入参传入的目录不为�?
+        // 3. 再重新插入新的目录数
+        // 若入参传入的目录不为空
         if (!CollectionUtils.isEmpty(catalogs)) {
-            // 重新设置 sort 排序字段的�?
+            // 重新设置 sort 排序字段的值
+            // 一级目录
             for (int i = 0; i < catalogs.size(); i++) {
                 UpdateWikiCatalogItemReqVO vo = catalogs.get(i);
                 List<UpdateWikiCatalogItemReqVO> children = vo.getChildren();
@@ -326,28 +327,28 @@ public class AdminWikiServiceImpl implements AdminWikiService {
                 }
             }
 
-            // VO �?DO
+            // VO --> WikiCatalogDO
             catalogs.forEach(catalog -> {
-                // 一级目�?
+                // 一级目录
                 WikiCatalogDO wikiCatalogDO = WikiCatalogDO.builder()
                         .wikiId(wikiId)
                         .title(catalog.getTitle())
                         .level(WikiCatalogLevelEnum.ONE.getValue())
                         .sort(catalog.getSort())
                         .build();
-                // 添加一级目�?
+                // 添加一级目录
                 wikiCatalogMapper.insert(wikiCatalogDO);
 
-                // 一级目�?ID
+                // 一级目录ID
                 Long catalogId = wikiCatalogDO.getId();
 
-                // 获取下面的二级目�?
+                // 获取下面的二级目录
                 List<UpdateWikiCatalogItemReqVO> children = catalog.getChildren();
-                // 需要被更新 type 字段的所有文�?ID
+                // 需要被更新 type 字段的所有文�?ID
                 List<Long> updateArticleIds = Lists.newArrayList();
                 if (!CollectionUtils.isEmpty(children)) {
                     List<WikiCatalogDO> level2Catalogs = Lists.newArrayList();
-                    // VO �?DO
+                    // VO --> WikiCatalogDO
                     children.forEach(child -> {
                         level2Catalogs.add(WikiCatalogDO.builder()
                                 .wikiId(wikiId)
@@ -369,7 +370,7 @@ public class AdminWikiServiceImpl implements AdminWikiService {
                         wikiCatalogMapper.insert(level2Catalog);
                     }
 
-                    // 更新相关文章�?type 字段，知识库类型
+                    // 更新相关文章类型 字段，知识库类型
                     articleMapper.updateByIds(ArticleDO.builder()
                             .type(ArticleTypeEnum.WIKI.getValue()).build(), updateArticleIds);
                 }

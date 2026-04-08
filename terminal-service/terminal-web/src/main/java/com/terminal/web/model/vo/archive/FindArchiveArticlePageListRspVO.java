@@ -25,7 +25,7 @@ import java.util.List;
 public class FindArchiveArticlePageListRspVO {
 
     /**
-     * 归档的月�?
+     * 归档的月份
      */
     private YearMonth month;
 

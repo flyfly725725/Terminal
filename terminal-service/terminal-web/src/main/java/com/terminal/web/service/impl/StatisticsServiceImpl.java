@@ -62,11 +62,11 @@ public class StatisticsServiceImpl implements StatisticsService {
         Long pvTotalCount = 0L;
 
         if (!CollectionUtils.isEmpty(articleDOS)) {
-            // 所�?read_num 相加
+            // 所有文章的 read_num 相加
             pvTotalCount = articleDOS.stream().mapToLong(ArticleDO::getReadNum).sum();
         }
 
-        // 组装 VO �?
+        // 组装 VO
         FindStatisticsInfoRspVO vo = FindStatisticsInfoRspVO.builder()
                 .articleTotalCount(articleTotalCount)
                 .categoryTotalCount(categoryTotalCount)

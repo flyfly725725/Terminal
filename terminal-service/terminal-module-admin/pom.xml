@@ -30,11 +30,6 @@
 			<artifactId>terminal-module-search</artifactId>
 		</dependency>
 
-		<dependency>
-			<groupId>com.terminal</groupId>
-			<artifactId>terminal-module-common</artifactId>
-		</dependency>
-
 		<!-- 免写冗余的 Java 样板式代码 -->
 		<dependency>
 			<groupId>org.projectlombok</groupId>

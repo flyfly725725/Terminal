@@ -61,7 +61,7 @@ public class AdminUserServiceImpl implements AdminUserService {
     @Override
     public Result findUserInfo() {
 
-        // 获取存储�?ThreadLocal 中的用户信息
+        // 获取存储在 ThreadLocal 中的用户信息
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         String name = authentication.getName();

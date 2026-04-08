@@ -19,7 +19,7 @@ import java.util.List;
 public interface StatisticsArticlePVMapper extends BaseMapper<StatisticsArticlePVDO> {
 
     /**
-     * 对指定日期的文章 PV 访问量进�?+1
+     * 对指定日期的文章 PV 访问量进行 +1
      *
      * @param date
      * @return
@@ -31,7 +31,7 @@ public interface StatisticsArticlePVMapper extends BaseMapper<StatisticsArticleP
     }
 
     /**
-     * 查询最近一周的文章 PV 访问量记�?
+     * 查询最近一周的文章 PV 访问量记录
      *
      * @return
      */
@@ -40,7 +40,7 @@ public interface StatisticsArticlePVMapper extends BaseMapper<StatisticsArticleP
                 // 小于明天
                 .le(StatisticsArticlePVDO::getPvDate, LocalDate.now().plusDays(1))
                 .orderByDesc(StatisticsArticlePVDO::getPvDate)
-                // 仅查询七�?
+                // 仅查询一周记录
                 .last("limit 7"));
     }
 }

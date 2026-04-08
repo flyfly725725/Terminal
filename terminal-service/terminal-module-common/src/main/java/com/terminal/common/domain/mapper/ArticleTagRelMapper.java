@@ -54,7 +54,7 @@ public interface ArticleTagRelMapper extends InsertBatchMapper<ArticleTagRelDO> 
     }
 
     /**
-     * 查询该标�?ID 下所有关联记�?
+     * 查询该标签 ID 下所有关联记录
      * @param tagId
      * @return
      */

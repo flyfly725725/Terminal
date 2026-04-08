@@ -39,21 +39,21 @@ public class MinioUtil {
     public String uploadFile(MultipartFile file) throws Exception {
 
         if (file == null || file.getSize() == 0) {
-            log.error("==> 文件上传异常：文件大小为�?.....");
+            log.error("==> 文件上传异常：文件大小不能为空");
             throw new RuntimeException("文件大小不能为空");
         }
 
-        //文件原始�?
+        //文件原始名称
         String oldFileName = file.getOriginalFilename();
         //文件的ContentType
         String contentType = file.getContentType();
 
-        //生成随机文件名，将UUID�?替换成空
+        //生成随机文件名，将UUID中的-替换成空
         String replace = UUID.randomUUID().toString().replace("-", "");
 
         //文件后缀
         String suffix = oldFileName.substring(oldFileName.lastIndexOf("."));
-        //拼接文件�?
+        //拼接文件�?
         String objectName = String.format("%s%s", replace, suffix);
 
         log.info("==> 开始上传文件至minio,ObjectName:{}", objectName);

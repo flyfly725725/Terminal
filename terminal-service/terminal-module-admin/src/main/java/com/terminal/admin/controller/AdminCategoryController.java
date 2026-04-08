@@ -75,7 +75,7 @@ public class AdminCategoryController {
     }
 
     /**
-     * 获取所有分�?
+     * 获取所有分类
      *
      * @return
      */

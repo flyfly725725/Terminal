@@ -14,12 +14,12 @@ import java.time.format.DateTimeFormatter;
 public interface Constants {
 
     /**
-     * �?�?格式
+     * 月份-日期格式
      */
     DateTimeFormatter MONTH_DAY_FORMATTER = DateTimeFormatter.ofPattern("MM-dd");
 
     /**
-     * �?�?�?小时-分钟-�?
+     * 月份-日期-时间格式
      */
     DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 

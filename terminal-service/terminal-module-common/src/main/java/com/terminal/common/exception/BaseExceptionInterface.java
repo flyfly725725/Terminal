@@ -11,7 +11,7 @@ package com.terminal.common.exception;
  */
 public interface BaseExceptionInterface {
 
-    //获取异常�?
+    //获取异常码
     String getErrorCode();
 
     //获取异常信息

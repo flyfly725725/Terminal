@@ -22,11 +22,11 @@ import java.util.Optional;
  * @Version 1.0
  */
 @Slf4j
-@ControllerAdvice // 声明为全局异常处理�?
+@ControllerAdvice // 声明为全局异常处理类
 public class GlobalExceptionHandler {
 
     /**
-     * 捕获自定义业务异�?
+     * 捕获自定义业务异常
      * @return
      */
     @ExceptionHandler({ BizException.class })
@@ -43,7 +43,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({ MethodArgumentNotValidException.class })
     @ResponseBody
     public Result<Object> handleMethodArgumentNotValidException(HttpServletRequest request, MethodArgumentNotValidException e) {
-        // 参数错误异常�?
+        // 参数错误异常码
         String errorCode = ResultCodeEnum.PARAM_NOT_VALID.getErrorCode();
 
         // 获取 BindingResult
@@ -51,13 +51,13 @@ public class GlobalExceptionHandler {
 
         StringBuilder sb = new StringBuilder();
 
-        // 获取校验不通过的字段，并组合错误信息，格式为： email 邮箱格式不正�? 当前�? '123124qq.com';
+        // 获取校验不通过的字段，并组合错误信息，格式为： email 邮箱格式错误 当前值 '123124qq.com';
         Optional.ofNullable(bindingResult.getFieldErrors()).ifPresent(errors -> {
             errors.forEach(error ->
                     sb.append(error.getField())
                             .append(" ")
                             .append(error.getDefaultMessage())
-                            .append(", 当前�? '")
+                            .append(", 当前值 '")
                             .append(error.getRejectedValue())
                             .append("'; ")
 

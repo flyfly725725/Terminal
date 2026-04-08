@@ -55,10 +55,10 @@ public class SearchServiceImpl implements SearchService {
 
         // 文章索引存放目录
         String articleIndexDir = luceneProperties.getIndexDir() + File.separator + ArticleIndex.NAME;
-        // 查询关键�?
+        // 查询关键词
         String word = searchArticlePageListReqVO.getWord();
 
-        // 想要搜索的文档字段（这里指定对文章标题、摘要进行检索，任何一个字段包含该关键词，都会被搜索到�?
+        // 想要搜索的文档字段（这里指定对文章标题、摘要进行检索，任何一个字段包含该关键词，都会被搜索到）
         String[] columns = {ArticleIndex.COLUMN_TITLE, ArticleIndex.COLUMN_SUMMARY};
         // 查询总记录数
         long total = luceneHelper.searchTotal(ArticleIndex.NAME, word, columns);
@@ -72,17 +72,17 @@ public class SearchServiceImpl implements SearchService {
         }
 
         // ======================== 开始关键词高亮处理 ========================
-        // 中文分析�?
+        // 中文分析器
         Analyzer analyzer = new SmartChineseAnalyzer();
         QueryParser parser = new QueryParser(ArticleIndex.COLUMN_TITLE, analyzer);
         Query query = null;
         try {
             query = parser.parse(word);
         } catch (ParseException e) {
-            log.error("解析关键词错�?", e);
+            log.error("解析关键词错误: {}", e);
         }
 
-        // 创建高亮�?
+        // 创建高亮器
         SimpleHTMLFormatter formatter = new SimpleHTMLFormatter("<span style=\"color: #f73131\">", "</span>");
         Highlighter highlighter = new Highlighter(formatter, new QueryScorer(query));
 
@@ -94,7 +94,7 @@ public class SearchServiceImpl implements SearchService {
                 // 文章标题
                 String title = document.get(ArticleIndex.COLUMN_TITLE);
 
-                // 获取高亮的片�?
+                // 获取高亮的片段
                 TokenStream tokenStream = analyzer.tokenStream(ArticleIndex.COLUMN_TITLE, new StringReader(title));
                 String titleFragment = highlighter.getBestFragment(tokenStream, title);
 
