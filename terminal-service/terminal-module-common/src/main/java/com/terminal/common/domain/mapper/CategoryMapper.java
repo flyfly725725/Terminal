@@ -16,7 +16,7 @@ import com.terminal.common.domain.entity.CategoryDO;
 public interface CategoryMapper extends BaseMapper<CategoryDO> {
 
     /**
-     * 根据用户名查�?
+     * 根据用户名查询分类
      * @param categoryName
      * @return
      */

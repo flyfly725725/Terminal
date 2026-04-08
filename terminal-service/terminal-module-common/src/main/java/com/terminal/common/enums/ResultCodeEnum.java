@@ -43,6 +43,7 @@ public enum ResultCodeEnum implements BaseExceptionInterface {
     TAG_NOT_DELETE("200011","此标签下存在文章，禁止删除！请先删除关联文章"),
     WIKI_NOT_FOUND("20013", "该知识库不存在"),
     LINK_IS_EXIST("20020", "此友链已存在或正在审核中。"),
+    LINK_NOT_FOUND("20021", "此友链不存在"),
 
 
     // ----------- 文件相关状态码 -----------

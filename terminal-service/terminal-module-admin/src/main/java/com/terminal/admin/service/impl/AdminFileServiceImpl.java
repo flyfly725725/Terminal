@@ -44,7 +44,7 @@ public class AdminFileServiceImpl implements AdminFileService {
             return Result.success(UploadFileRspVO.builder().url(url).build());
         } catch (Exception e) {
             log.error(" ==> 上传文件至minio出错：{}", e);
-            //抛异�?
+            //抛异常
             throw new BizException(ResultCodeEnum.UPLOAD_FILE_ERROR);
         }
     }

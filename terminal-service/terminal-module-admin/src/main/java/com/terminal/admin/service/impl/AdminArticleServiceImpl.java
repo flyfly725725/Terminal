@@ -70,7 +70,7 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
     private DeepSeekUtil deepSeekUtil;
 
     @Override
-    @Transactional(rollbackFor = Exception.class) //开启事�?
+    @Transactional(rollbackFor = Exception.class) //开启事�?
     public Result publishArticle(PublishArticleReqVO publishArticleReqVO) {
 
         //生成摘要
@@ -91,7 +91,7 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
         this.save(article);
 
         Long id = article.getId();
-        //存储文章内容�?
+        //存储文章内容
         ArticleContentDO articleContent = ArticleContentDO.builder()
                 .articleId(id)
                 .content(publishArticleReqVO.getContent())
@@ -111,56 +111,56 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
                 .build();
         articleCategoryRelMapper.insert(articleCategoryRel);
 
-        //处理文章标签关系�?
+        //处理文章标签关系�?
         List<String> tags = publishArticleReqVO.getTags();
         insertTags(id, tags);
 
-        // 发送文章发布事�?
+        // 发送文章发布事�?
         eventPublisher.publishEvent(new PublishArticleEvent(this, id));
 
         return Result.success();
     }
 
     public void insertTags(Long articleId, List<String> tags) {
-        //1. 先筛选出存在和不存在的标�?
+        //1. 先筛选出存在和不存在的标�?
         // 筛选提交的标签（表中不存在的标签）
         List<String> notExistTags = null;
         // 筛选提交的标签（表中已存在的标签）
         List<String> existedTags = null;
 
-        //查询所有标�?
+        //查询所有标�?
         List<TagDO> tagDOS = tagMapper.selectList(null);
 
-        //表里没有数据�?
+        //表里没有数据�?
         if (CollectionUtils.isEmpty(tagDOS)) {
             notExistTags = tags;
         } else {
             //取出所有的标签id
             List<String> tagIds = tagDOS.stream().map(tag -> String.valueOf(tag.getId())).collect(Collectors.toList());
 
-            //通过标签id筛选出存在的数�?
+            //通过标签id筛选出存在的数�?
             existedTags = tags.stream().filter(tag -> tagIds.contains(tag)).collect(Collectors.toList());
             //通过标签id筛选出不存在的数据
             notExistTags = tags.stream().filter(tag -> !tagIds.contains(tag)).collect(Collectors.toList());
 
-            // 补充逻辑�?
-            // 还有一种可能：按字符串名称提交上来的标签，也有可能是表中已存在的，比如表中已经有了 Java 标签，用户提交了�?java 小写的标签，需要内部装换为 Java 标签
+            // 补充逻辑�?
+            // 还有一种可能：按字符串名称提交上来的标签，也有可能是表中已存在的，比如表中已经有了 Java 标签，用户提交了�?java 小写的标签，需要内部装换为 Java 标签
             Map<String, Long> tagNameMap = tagDOS.stream().collect(Collectors.toMap(tagDO -> tagDO.getName().toLowerCase(), TagDO::getId));
 
-            //使用迭代器进行删除操�?
+            //使用迭代器进行删除操�?
             Iterator<String> iterator = notExistTags.iterator();
             while (iterator.hasNext()) {
                 String tagName = iterator.next();
-                //将名称转换为小写，判断是否存在，若存在则将其从不存在的列表删�?
+                //将名称转换为小写，判断是否存在，若存在则将其从不存在的列表删�?
                 if (tagNameMap.containsKey(tagName.toLowerCase())) {
                     iterator.remove();
-                    //并将其添加到已存在的列表�?
+                    //并将其添加到已存在的列表�?
                     existedTags.add(String.valueOf(tagNameMap.get(tagName.toLowerCase())));
                 }
             }
         }
 
-        //已存在于表中的标签，文章-标签关联关系存入数据�?
+        //已存在于表中的标签，文章-标签关联关系存入数据�?
         if (!CollectionUtils.isEmpty(existedTags)) {
             List<ArticleTagRelDO> articleTagRelDOS = Lists.newArrayList();
             //建立标签文章关联关系
@@ -171,16 +171,16 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
                         .build();
                 articleTagRelDOS.add(articleTagRelDO);
             });
-            //批量存入标签�?
+            //批量存入标签�?
             articleTagRelMapper.insertBatchSomeColumn(articleTagRelDOS);
         }
 
         //不存在的标签，需要先存入标签表，再存入关系表
         if (!CollectionUtils.isEmpty(notExistTags)) {
-            // 先将标签入库，拿到对应标�?ID 后，再把文章-标签关联关系入库
+            // 先将标签入库，拿到对应标�?ID 后，再把文章-标签关联关系入库
             List<ArticleTagRelDO> articleTagRelDOS = Lists.newArrayList();
             notExistTags.forEach(tag -> {
-                //将新增的标签存入标签�?
+                //将新增的标签存入标签�?
                 TagDO tagDO = TagDO.builder()
                         .name(tag)
                         .createTime(LocalDateTime.now())
@@ -196,7 +196,7 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
                         .build();
                 articleTagRelDOS.add(articleTagRelDO);
             });
-            //存入关系�?
+            //存入关系�?
             articleTagRelMapper.insertBatchSomeColumn(articleTagRelDOS);
         }
     }
@@ -216,9 +216,9 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
         articleMapper.deleteById(id);
         //删除文章内容
         articleContentMapper.deleteByArticleId(id);
-        //删除文章标签关系�?
+        //删除文章标签关系�?
         articleTagRelMapper.deleteByArticleId(id);
-        //删除文章分类关系�?
+        //删除文章分类关系�?
         articleCategoryRelMapper.deleteByArticleId(id);
 
         // 发布文章删除事件
@@ -272,13 +272,13 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
      */
     @Override
     public Result findArticleDetail(FindArticleDetailReqVO findArticleDetailReqVO) {
-        //先查询文�?
+        //先查询文�?
         Long id = findArticleDetailReqVO.getId();
 
         ArticleDO articleDO = articleMapper.selectById(id);
 
         if (Objects.isNull(articleDO)) {
-            log.warn("===> 查询文章不存�?articleId:{}", id);
+            log.warn("===> 查询文章不存�?articleId:{}", id);
             throw new BizException(ResultCodeEnum.ARTICLE_NOT_EXIST);
         }
 
@@ -336,7 +336,7 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
         int update = articleMapper.updateById(articleDO);
 
         if (update == 0) {
-            log.warn("===> 更新文章失败,文章不存�?articleId:{}", id);
+            log.warn("===> 更新文章失败,文章不存�?articleId:{}", id);
             throw new BizException(ResultCodeEnum.ARTICLE_NOT_EXIST);
         }
 
@@ -380,7 +380,7 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
 
         //判断文章是否置顶
         if (isTop) {
-            //查询文章最大的置顶�?
+            //查询文章最大的置顶�?
             ArticleDO articleDO = articleMapper.selectMaxWeight();
             Integer maxWeight = articleDO.getWeight();
             weight = maxWeight + 1;

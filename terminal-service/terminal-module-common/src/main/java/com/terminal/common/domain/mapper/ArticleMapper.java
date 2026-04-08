@@ -31,12 +31,12 @@ public interface ArticleMapper extends BaseMapper<ArticleDO> {
      * @param size      分页大小
      * @param current   当前页数
      * @param title     标题
-     * @param startDate 开始时�?
+     * @param startDate 开始时�?
      * @param endDate   结束时间
      * @return
      */
     default Page<ArticleDO> selectPageList(Long current, Long size, String title, LocalDate startDate, LocalDate endDate, Integer type) {
-        // 分页对象(查询第几页、每页多少数�?
+        // 分页对象(查询第几页、每页多少数)
         Page<ArticleDO> page = new Page<>(current, size);
 
         // 构建查询条件
@@ -51,7 +51,7 @@ public interface ArticleMapper extends BaseMapper<ArticleDO> {
     }
 
     /**
-     * 查询所有文章列�?
+     * 查询所有文章列表
      * @return R
      */
     default List<ArticleDO> selectAllArticleList(){
@@ -75,33 +75,33 @@ public interface ArticleMapper extends BaseMapper<ArticleDO> {
     }
 
     /**
-     * 查询上一篇文�?
+     * 查询上一篇文�?
      *
      * @param articleId
      * @return
      */
     default ArticleDO selectPreArticle(Long articleId) {
         return selectOne(Wrappers.<ArticleDO>lambdaQuery()
-                .orderByAsc(ArticleDO::getId) // 按文�?ID 升序排列
-                .gt(ArticleDO::getId, articleId) // 查询比当前文�?ID 大的
-                .last("limit 1")); // 第一条记录即为上一篇文�?
+                .orderByAsc(ArticleDO::getId) // 按文�?ID 升序排列
+                .gt(ArticleDO::getId, articleId) // 查询比当前文�?ID 大的
+                .last("limit 1")); // 第一条记录即为上一篇文�?
     }
 
     /**
-     * 查询下一篇文�?
+     * 查询下一篇文�?
      *
      * @param articleId 文章ID
      * @return
      */
     default ArticleDO selectNextArticle(Long articleId) {
         return selectOne(Wrappers.<ArticleDO>lambdaQuery()
-                .orderByDesc(ArticleDO::getId) // 按文�?ID 倒序排列
-                .lt(ArticleDO::getId, articleId) // 查询比当前文�?ID 小的
-                .last("limit 1")); // 第一条记录即为下一篇文�?
+                .orderByDesc(ArticleDO::getId) // 按文�?ID 倒序排列
+                .lt(ArticleDO::getId, articleId) // 查询比当前文�?ID 小的
+                .last("limit 1")); // 第一条记录即为下一篇文�?
     }
 
     /**
-     * 阅读�?1
+     * 阅读�?1
      *
      * @param articleId
      * @return
@@ -114,18 +114,18 @@ public interface ArticleMapper extends BaseMapper<ArticleDO> {
     }
 
     /**
-     * 查询所有记录的阅读�?
+     * 查询所有记录的阅读�?
      *
      * @return
      */
     default List<ArticleDO> selectAllReadNum() {
-        // 设置仅查�?read_num 字段
+        // 设置仅查�?read_num 字段
         return selectList(Wrappers.<ArticleDO>lambdaQuery()
                 .select(ArticleDO::getReadNum));
     }
 
     /**
-     * 按日分组，并统计每日发布的文章数�?
+     * 按日分组，并统计每日发布的文章数�?
      *
      * @param startDate
      * @param endDate
