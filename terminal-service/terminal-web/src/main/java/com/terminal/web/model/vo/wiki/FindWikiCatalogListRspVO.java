@@ -24,7 +24,7 @@ import java.util.List;
 public class FindWikiCatalogListRspVO {
 
     /**
-     * 知识�?ID
+     * 知识库目录ID
      */
     private Long id;
 

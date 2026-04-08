@@ -47,7 +47,7 @@ public class ApiOperationLogAspect {
     @Around("apiOperationLog()")
     public Object doAround(ProceedingJoinPoint joinPoint) throws Throwable {
         try {
-            // 请求开始时�?
+            // 请求开始时间
             long startTime = System.currentTimeMillis();
 
             // MDC
@@ -59,14 +59,14 @@ public class ApiOperationLogAspect {
 
             // 请求入参
             Object[] args = joinPoint.getArgs();
-            // 入参�?JSON 字符�?
+            // 入参转JSON 字符串
             String argsJsonStr = Arrays.stream(args).map(toJsonStr()).collect(Collectors.joining(", "));
 
             // 功能描述信息
             String description = getApiOperationLogDescription(joinPoint);
 
             // 打印请求相关参数
-            log.info("====== 请求开�? [{}], 入参: {}, 请求�? {}, 请求方法: {} =================================== ",
+            log.info("====== 请求开始 [{}], 入参: {}, 请求类 {}, 请求方法: {} =================================== ",
                     description, argsJsonStr, className, methodName);
 
             // 执行切点方法
@@ -75,7 +75,7 @@ public class ApiOperationLogAspect {
             // 执行耗时
             long executionTime = System.currentTimeMillis() - startTime;
 
-            // 打印出参等相关信�?
+            // 打印出参等相关信息
             log.info("====== 请求结束: [{}], 耗时: {}ms, 出参: {} =================================== ",
                     description, executionTime, JsonUtil.toJsonString(result));
 
@@ -86,27 +86,27 @@ public class ApiOperationLogAspect {
     }
 
     /**
-     * 获取注解的描述信�?
+     * 获取注解的描述信息
      *
      * @param joinPoint
      * @return
      */
     private String getApiOperationLogDescription(ProceedingJoinPoint joinPoint) {
-        // 1. �?ProceedingJoinPoint 获取 MethodSignature
+        // 1. 从 ProceedingJoinPoint 获取 MethodSignature
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();
 
         // 2. 使用 MethodSignature 获取当前被注解的 Method
         Method method = signature.getMethod();
 
-        // 3. �?Method 中提�?LogExecution 注解
+        // 3. 从 Method 中提取 LogExecution 注解
         ApiOperationLog apiOperationLog = method.getAnnotation(ApiOperationLog.class);
 
-        // 4. �?LogExecution 注解中获�?description 属�?
+        // 4. 从 LogExecution 注解中获取 description 属性
         return apiOperationLog.description();
     }
 
     /**
-     * �?JSON 字符�?
+     * 转 JSON 字符串
      *
      * @return
      */

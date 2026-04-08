@@ -14,12 +14,12 @@ import lombok.NoArgsConstructor;
 @Builder
 public class SelectRspVO {
     /**
-     * Select 下拉列表的展示文�?
+     * Select 下拉列表的展示文本
      */
     private String label;
 
     /**
-     * Select 下拉列表�?value 值，�?ID �?
+     * Select 下拉列表的值
      */
     private Object value;
 }

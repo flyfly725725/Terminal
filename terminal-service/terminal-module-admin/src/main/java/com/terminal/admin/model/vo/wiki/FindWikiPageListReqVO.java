@@ -27,17 +27,17 @@ import java.time.LocalDate;
 public class FindWikiPageListReqVO extends BasePageQuery {
 
     /**
-     * 知识库标�?
+     * 知识库标题
      */
     private String title;
 
     /**
-     * 发布的起始日�?
+     * 发布的起始日期
      */
     private LocalDate startDate;
 
     /**
-     * 发布的结束日�?
+     * 发布的结束日期
      */
     private LocalDate endDate;
 

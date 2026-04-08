@@ -21,7 +21,7 @@ public class UserDetailServiceImpl implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        // 从数据库中查�?
+        // 从数据库中查询用户
         UserDO userDO = userMapper.findByUsername(username);
 
         // 判断用户是否存在
@@ -29,7 +29,7 @@ public class UserDetailServiceImpl implements UserDetailsService {
             throw new UsernameNotFoundException("该用户不存在");
         }
 
-        // authorities 用于指定角色，这里写死为 ADMIN 管理�?
+        // authorities 用于指定死为 ADMIN �死为 ADMIN 管理员
         return User.withUsername(userDO.getUsername())
                 .password(userDO.getPassword())
                 .authorities("ADMIN")

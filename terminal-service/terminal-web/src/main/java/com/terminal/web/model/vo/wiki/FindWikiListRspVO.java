@@ -31,7 +31,7 @@ public class FindWikiListRspVO {
     private Boolean isTop;
 
     /**
-     * 第一篇文�?ID
+     * 第一篇文章 ID
      */
     private Long firstArticleId;
 }

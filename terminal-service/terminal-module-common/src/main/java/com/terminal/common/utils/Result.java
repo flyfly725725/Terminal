@@ -10,7 +10,7 @@ import java.io.Serializable;
  * ClassName: Result
  * Package: com.terminal.weblog.common.utils
  * Description:
- * 响应参数工具�?
+ * 响应参数工具类
  * @Author: Smile
  * @Create: 25-4-17 21:37
  * @Version 1.0
@@ -23,7 +23,7 @@ public class Result<T> implements Serializable {
     private boolean success = true;
     // 响应消息
     private String message;
-    // 异常�?
+    // 异常码
     private String errorCode;
     // 响应数据
     private T data;

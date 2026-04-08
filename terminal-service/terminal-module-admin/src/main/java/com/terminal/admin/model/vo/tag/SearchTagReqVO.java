@@ -24,7 +24,7 @@ import lombok.NoArgsConstructor;
 public class SearchTagReqVO {
 
     /**
-     * 标签�?
+     * 标签名称
      */
     private String name;
 

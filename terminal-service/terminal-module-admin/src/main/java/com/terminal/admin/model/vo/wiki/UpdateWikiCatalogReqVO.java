@@ -25,7 +25,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@ApiModel(value = "更新知识库目录数据入�?VO")
+@ApiModel(value = "更新知识库目录数据请求VO")
 public class UpdateWikiCatalogReqVO {
 
     /**

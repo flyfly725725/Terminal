@@ -45,13 +45,13 @@ public class ReadArticleSubscriber implements ApplicationListener<ReadArticleEve
 
         //articleMapper.increaseReadNum(articleId);
 
-        // 执行文章阅读�?+1
+        // 执行文章阅读次数+1
         articleMapper.increaseReadNum(articleId);
-        log.info("==> 文章阅读�?+1 操作成功，articleId: {}", articleId);
+        log.info("==> 文章阅读次数+1 操作成功，articleId: {}", articleId);
 
-        // 当日文章 PV 访问�?+1
+        // 当日文章 PV 访问次数+1
         LocalDate currDate = LocalDate.now();
         articlePVMapper.increasePVCount(currDate);
-        log.info("==> 当日文章 PV 访问�?+1 操作成功，date: {}", currDate);
+        log.info("==> 当日文章 PV 访问次数+1 操作成功，date: {}", currDate);
     }
 }

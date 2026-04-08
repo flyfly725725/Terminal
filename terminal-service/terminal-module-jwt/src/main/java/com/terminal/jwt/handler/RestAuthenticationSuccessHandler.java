@@ -34,10 +34,10 @@ public class RestAuthenticationSuccessHandler implements AuthenticationSuccessHa
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
-        // �?authentication 对象中获取用户的 UserDetails 实例，这里是获取用户的用户名
+        // �?authentication 对象中获取用户的 UserDetails 实例，这里是获取用户的用户名
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
 
-        // 通过用户名生�?Token
+        // 通过用户名生成 Token
         String username = userDetails.getUsername();
         String token = jwtTokenHelper.generateToken(username);
 

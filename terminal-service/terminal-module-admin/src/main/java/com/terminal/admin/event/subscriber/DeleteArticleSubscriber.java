@@ -38,7 +38,7 @@ public class DeleteArticleSubscriber implements ApplicationListener<DeleteArticl
         log.info("==> threadName: {}", threadName);
         log.info("==> 文章删除事件消费成功，articleId: {}", articleId);
 
-        // 删除条件，根据文�?id 来删�?
+        // 删除条件，根据文章 ID 来删除
         Term condition = new Term(ArticleIndex.COLUMN_ID, String.valueOf(articleId));
 
         long count = luceneHelper.deleteDocument(ArticleIndex.NAME, condition);

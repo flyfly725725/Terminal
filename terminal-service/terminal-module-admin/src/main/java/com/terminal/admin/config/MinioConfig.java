@@ -23,7 +23,7 @@ public class MinioConfig {
 
     @Bean
     public MinioClient minioClient(){
-        //构建minio客户�?
+        //构建minio客户端
         return MinioClient.builder()
                 .endpoint(minioProperties.getEndpoint())
                 .credentials(minioProperties.getAccessKey(), minioProperties.getSecretKey())

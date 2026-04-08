@@ -22,7 +22,7 @@ public class ThreadPoolConfig {
     @Bean
     public ThreadPoolTaskExecutor threadPoolTaskExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        // 核心线程�?
+        // 核心线程数
         executor.setCorePoolSize(10);
         // 最大线程数
         executor.setMaxPoolSize(20);

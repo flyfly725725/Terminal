@@ -65,7 +65,7 @@ public class LuceneHelper {
             // 读取索引目录
             Directory directory = FSDirectory.open(Paths.get(indexDir));
 
-            // 中文分析�?
+            // 中文分析器
             Analyzer analyzer = new SmartChineseAnalyzer();
             IndexWriterConfig config = new IndexWriterConfig(analyzer);
             // 创建索引
@@ -89,10 +89,10 @@ public class LuceneHelper {
     }
 
     /**
-     * 关键词搜�? 查询总数据量
+     * 关键词搜索查询数据量
      *
      * @param index   索引名称
-     * @param word    查询关键�?
+     * @param word    查询关键词
      * @param columns 需要搜索的字段
      * @return
      */
@@ -105,16 +105,16 @@ public class LuceneHelper {
             IndexReader reader = DirectoryReader.open(directory);
             IndexSearcher searcher = new IndexSearcher(reader);
 
-            // 中文分析�?
+            // 中文分析器
             Analyzer analyzer = new SmartChineseAnalyzer();
-            // 查询解析�?
+            // 查询解析器
             QueryParser parser = new MultiFieldQueryParser(columns, analyzer);
-            // 解析查询关键�?
+            // 解析查询关键词
             Query query = parser.parse(word);
 
             // 搜索文档
             TopDocs totalDocs = searcher.search(query, Integer.MAX_VALUE);
-            // 返回文档�?
+            // 返回文档总数
             return totalDocs.totalHits.value;
         } catch (Exception e) {
             log.error("查询 Lucene 错误: ", e);
@@ -123,13 +123,13 @@ public class LuceneHelper {
     }
 
     /**
-     * 关键词搜�?
+     * 关键词搜索查询文档
      *
      * @param index   索引名称
-     * @param word    查询关键�?
+     * @param word    查询关键词
      * @param columns 被搜索的字段
-     * @param current 当前�?
-     * @param size    每页数据�?
+     * @param current 当前页码
+     * @param size    每页数据量
      * @return
      */
     public List<Document> search(String index, String word, String[] columns, int current, int size) {
@@ -140,24 +140,24 @@ public class LuceneHelper {
             Directory directory = FSDirectory.open(Paths.get(indexDir));
             IndexReader reader = DirectoryReader.open(directory);
             IndexSearcher searcher = new IndexSearcher(reader);
-            // 中文分析�?
+            // 中文分析�?
             Analyzer analyzer = new SmartChineseAnalyzer();
-            // 查询解析�?
+            // 查询解析器
             QueryParser parser = new MultiFieldQueryParser(columns, analyzer);
-            // 解析查询关键�?
+            // 解析查询关键词
             Query query = parser.parse(word);
 
-            // 执行搜索，获取匹配查询的�?limit 条结果�?
+            // 执行搜索，获取匹配查询的�?limit 条结果�?
             int limit = current * size;
-            TopDocs topDocs = searcher.search(query, limit); // 搜索�?limit 条结�?
+            TopDocs topDocs = searcher.search(query, limit); // 搜索�?limit 条结�?
 
-            // 匹配的文档数�?
+            // 匹配的文档数�?
             ScoreDoc[] scoreDocs = topDocs.scoreDocs;
-            // 计算分页的起�?- 结束位置
+            // 计算分页的起�?- 结束位置
             int start = (current - 1) * size;
             int end = Math.min(start + size, scoreDocs.length);
 
-            // 返回指定页码的文�?
+            // 返回指定页码的文�?
             List<Document> documents = Lists.newArrayList();
             for (int i = start; i < end; i++) {
                 Document doc = searcher.doc(scoreDocs[i].doc);

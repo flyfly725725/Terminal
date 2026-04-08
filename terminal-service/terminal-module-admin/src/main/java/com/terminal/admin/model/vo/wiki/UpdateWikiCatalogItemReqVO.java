@@ -42,7 +42,7 @@ public class UpdateWikiCatalogItemReqVO {
     private Integer level;
 
     /**
-     * 子目�?
+     * 子目录
      */
     @Valid
     private List<UpdateWikiCatalogItemReqVO> children;

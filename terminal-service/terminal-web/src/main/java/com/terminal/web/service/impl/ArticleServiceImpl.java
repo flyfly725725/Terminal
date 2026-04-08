@@ -92,14 +92,14 @@ public class ArticleServiceImpl implements ArticleService {
                 vos.add(articleVO);
             });
 
-            //获取所有id的集�?
+            //获取所有id的集合
             List<Long> articleIds = records.stream().map(ArticleDO::getId).collect(Collectors.toList());
 
             //2.设置对应分类
             //查询所有的分类,并转换为map，方便后续获取分类名
             List<CategoryDO> categoryDOS = categoryMapper.selectList(Wrappers.<CategoryDO>lambdaQuery().eq(CategoryDO::getIsDeleted, false));
             Map<Long, String> categoryIdNameMap = categoryDOS.stream().collect(Collectors.toMap(CategoryDO::getId, CategoryDO::getName));
-            //根据文章id批量查询所关联的分�?
+            //根据文章id批量查询所关联的分类
             List<ArticleCategoryRelDO> articleCategoryRelDOList = articleCategoryRelMapper.selectByArticleIds(articleIds);
 
             vos.forEach(item -> {
@@ -133,7 +133,7 @@ public class ArticleServiceImpl implements ArticleService {
 
             vos.forEach(item -> {
                 Long id = item.getId();
-                //过滤出文章标签关联数�?
+                //过滤出文章标签关联数据
                 List<ArticleTagRelDO> articleTagList = articleTagRelDOList.stream().filter(tagRel -> Objects.equals(tagRel.getArticleId(), id)).collect(Collectors.toList());
 
                 //封装标签数据
@@ -180,7 +180,7 @@ public class ArticleServiceImpl implements ArticleService {
 
         // 计算 md 正文字数
         Integer totalWords = MarkdownStatsUtil.calculateWordCount(content);
-        // DO �?VO
+        // DO 转 VO
         FindArticleDetailRspVO vo = FindArticleDetailRspVO.builder()
                 .title(articleDO.getTitle())
                 .summary(articleDO.getSummary())
@@ -191,7 +191,7 @@ public class ArticleServiceImpl implements ArticleService {
                 .readTime(MarkdownStatsUtil.calculateReadingTime(totalWords))
                 .build();
 
-        // 查询所属分�?
+        // 查询所属分类
         ArticleCategoryRelDO articleCategoryRelDO = articleCategoryRelMapper.selectByArticleId(articleId);
         CategoryDO categoryDO = categoryMapper.selectById(articleCategoryRelDO.getCategoryId());
         vo.setCategoryId(categoryDO.getId());
@@ -202,13 +202,13 @@ public class ArticleServiceImpl implements ArticleService {
         List<Long> tagIds = articleTagRelDOS.stream().map(ArticleTagRelDO::getTagId).collect(Collectors.toList());
         List<TagDO> tagDOS = tagMapper.selectByIds(tagIds);
 
-        // 标签 DO �?VO
+        // 标签 DO 转 VO
         List<FindTagListRspVO> tagVOS = tagDOS.stream()
                 .map(tagDO -> FindTagListRspVO.builder().id(tagDO.getId()).name(tagDO.getName()).build())
                 .collect(Collectors.toList());
         vo.setTags(tagVOS);
 
-        // 上一�?
+        // 上一篇
         ArticleDO preArticleDO = articleMapper.selectPreArticle(articleId);
         if (Objects.nonNull(preArticleDO)) {
             FindPreNextArticleRspVO preArticleVO = FindPreNextArticleRspVO.builder()
@@ -218,7 +218,7 @@ public class ArticleServiceImpl implements ArticleService {
             vo.setPreArticle(preArticleVO);
         }
 
-        // 下一�?
+        // 下一篇
         ArticleDO nextArticleDO = articleMapper.selectNextArticle(articleId);
         if (Objects.nonNull(nextArticleDO)) {
             FindPreNextArticleRspVO nextArticleVO = FindPreNextArticleRspVO.builder()

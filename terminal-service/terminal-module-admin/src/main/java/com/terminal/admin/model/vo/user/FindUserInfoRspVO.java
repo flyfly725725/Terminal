@@ -22,7 +22,7 @@ import lombok.NoArgsConstructor;
 public class FindUserInfoRspVO {
 
     /**
-     * 用户�?
+     * 用户名
      */
     private String username;
 }

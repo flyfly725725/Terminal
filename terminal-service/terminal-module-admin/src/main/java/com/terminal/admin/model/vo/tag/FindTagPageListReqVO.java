@@ -31,12 +31,12 @@ public class FindTagPageListReqVO extends BasePageQuery {
     private String name;
 
     /**
-     * 创建的起始日�?
+     * 创建的起始日期
      */
     private LocalDate startDate;
 
     /**
-     * 创建的结束日�?
+     * 创建的结束日期
      */
     private LocalDate endDate;
 

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * 分页查询响应�?
+ * 分页查询响应参数工具类
  * @param <T>
  */
 @Data
@@ -19,7 +19,7 @@ public class PageResult<T> extends Result<List<T>> {
     private long total = 0L;
 
     /**
-     * 每页显示的记录数，默认每页显�?10 �?
+     * 每页显示的记录数，默认每页显示10条
      */
     private long size = 10L;
 
@@ -29,13 +29,13 @@ public class PageResult<T> extends Result<List<T>> {
     private long current;
 
     /**
-     * 总页�?
+     * 总页数
      */
     private long pages;
 
     /**
      * 成功响应
-     * @param page Mybatis Plus 提供的分页接�?
+     * @param page Mybatis Plus 提供的分页接口
      * @param data
      * @return
      * @param <T>
@@ -57,7 +57,7 @@ public class PageResult<T> extends Result<List<T>> {
         response.setSuccess(true);
         response.setCurrent(current);
         response.setSize(size);
-        // 计算总页�?
+        // 计算总页�?
         int pages = (int) Math.ceil((double) total / size);
         response.setPages(pages);
         response.setTotal(total);

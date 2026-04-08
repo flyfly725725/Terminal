@@ -8,15 +8,15 @@ import com.baomidou.mybatisplus.extension.injector.methods.InsertBatchSomeColumn
 import java.util.List;
 
 /**
- * sql注入�?
+ * sql注入器
  */
 public class InsertBatchSqlInjector extends DefaultSqlInjector {
 
     @Override
     public List<AbstractMethod> getMethodList(Class<?> mapperClass, TableInfo tableInfo) {
-        // super.getMethodList() 保留 Mybatis Plus 自带的方�?
+        // super.getMethodList() 保留 Mybatis Plus 自带的方�?
         List<AbstractMethod> methodList = super.getMethodList(mapperClass, tableInfo);
-        // 添加自定义方法：批量插入，方法名�?insertBatchSomeColumn
+        // 添加自定义方法：批量插入，方法名：insertBatchSomeColumn
         methodList.add(new InsertBatchSomeColumn());
         return methodList;
     }

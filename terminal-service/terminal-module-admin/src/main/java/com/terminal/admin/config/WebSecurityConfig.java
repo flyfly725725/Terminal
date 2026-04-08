@@ -35,7 +35,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
                 .apply(jwtAuthenticationSecurityConfig)
                 .and()
                 .authorizeHttpRequests()
-                // 认证所有以 /admin 为前缀�?URL 资源
+                // 认证所有以 /admin 为前缀的资源
                 .mvcMatchers("/admin/**").authenticated()
                 // 其他都需要放行，无需认证
                 .anyRequest().permitAll()
@@ -43,12 +43,12 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
                 // 前后端分离，无需创建会话
                 .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and()
-                .addFilterBefore(tokenAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class) // �?Token 校验过滤器添加到用户认证过滤器之�?
+                .addFilterBefore(tokenAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class) // 将 Token 校验过滤器添加到用户认证过滤器之前
         ;;
     }
 
     /**
-     * Token 校验过滤�?
+     * Token 校验过滤器
      * @return
      */
     @Bean

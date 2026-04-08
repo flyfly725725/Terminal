@@ -23,12 +23,12 @@ import lombok.NoArgsConstructor;
 public class FindWikiArticlePreNextRspVO {
 
     /**
-     * 上一篇文�?
+     * 上一篇文章
      */
     private FindPreNextArticleRspVO preArticle;
 
     /**
-     * 下一篇文�?
+     * 下一篇文章
      */
     private FindPreNextArticleRspVO nextArticle;
 }

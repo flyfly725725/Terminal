@@ -11,7 +11,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  * @Author: Smile
  * @Create: 25-4-16 21:42
  * @Version 1.0
- * @description: JSON 工具�?
+ * @description: JSON 工具类
  */
 public class JsonUtil {
 

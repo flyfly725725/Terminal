@@ -58,7 +58,7 @@ public class ResultUtil {
     /**
      * 失败响参
      * @param response
-     * @param status 可指定响应码，如 401 �?
+     * @param status 可指定响应码，如 401 表示未授权
      * @param result
      * @throws IOException
      */

@@ -21,7 +21,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@ApiModel(value = "查询仪表盘文�?PV 访问量信息入�?VO")
+@ApiModel(value = "查询仪表盘文章量信息响应VO")
 public class FindDashboardPVStatisticsInfoRspVO {
 
     /**
@@ -30,7 +30,7 @@ public class FindDashboardPVStatisticsInfoRspVO {
     private List<String> pvDates;
 
     /**
-     * PV 浏览量集�?
+     * PV 浏览量集合
      */
     private List<Long> pvCounts;
 }

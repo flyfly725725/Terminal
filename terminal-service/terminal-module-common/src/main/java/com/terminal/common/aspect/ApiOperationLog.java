@@ -13,7 +13,7 @@ import java.lang.annotation.*;
  */
 @Retention(RetentionPolicy.RUNTIME) //注解在运行时可用
 @Target({ElementType.METHOD}) //注解使用在方法上
-@Documented //文档生成时，保留该注�?
+@Documented //文档生成时，保留该注解
 public @interface ApiOperationLog {
 
     /**

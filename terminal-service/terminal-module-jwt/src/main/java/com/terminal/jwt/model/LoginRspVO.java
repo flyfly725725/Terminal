@@ -22,7 +22,7 @@ import lombok.NoArgsConstructor;
 public class LoginRspVO {
 
     /**
-     * Token å€?
+     * Token
      */
     private String token;
 

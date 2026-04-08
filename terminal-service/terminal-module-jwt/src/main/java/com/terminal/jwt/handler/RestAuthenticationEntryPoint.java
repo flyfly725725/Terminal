@@ -18,7 +18,7 @@ import java.io.IOException;
 /**
  * @author: Lf
  * @date: 2023-08-27 17:27
- * @description: 用户未登录访问受保护的资�?
+ * @description: 用户未登录访问受保护的资源
  **/
 @Slf4j
 @Component
@@ -26,7 +26,7 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException) throws IOException, ServletException {
-        log.warn("用户未登录访问受保护的资�? ", authException);
+        log.warn("用户未登录访问受保护的资源: ", authException);
         if (authException instanceof InsufficientAuthenticationException) {
             ResultUtil.fail(response, HttpStatus.UNAUTHORIZED.value(), Result.error(ResultCodeEnum.UNAUTHORIZED.getErrorMessage()));
         }
