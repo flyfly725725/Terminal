@@ -1,0 +1,40 @@
+package com.terminal.admin.model.vo.FriendLink;/**
+ * @author: Smile
+ * @create: 26-4-8 21:07
+ */
+
+import com.terminal.common.model.BasePageQuery;
+import io.swagger.annotations.ApiModel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+/**
+ * @author: Smile
+ * @create: 26-4-8 21:07
+ */
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+@ApiModel(value = "查询友链分页数据入参 VO")
+public class FindFriendLinkPageListReqVO extends BasePageQuery {
+
+    /**
+     * 友链名称
+     */
+    private String name;
+
+    /**
+     * 友链地址
+     */
+    private String url;
+
+    /**
+     * 友链状态
+     */
+    private int status;
+
+}
