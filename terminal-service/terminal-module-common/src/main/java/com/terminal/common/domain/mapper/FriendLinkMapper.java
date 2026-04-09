@@ -23,7 +23,7 @@ public interface FriendLinkMapper extends BaseMapper<FriendLinkDO> {
                 .like(StringUtils.isNotBlank(url), FriendLinkDO::getUrl, url)
                 .eq(ObjectUtils.isNotNull(status), FriendLinkDO::getStatus, status)
                 .eq(FriendLinkDO::getIsDeleted, false)
-                .orderByAsc(FriendLinkDO::getId)
+                .orderByAsc(FriendLinkDO::getStatus,FriendLinkDO::getId)
                 .orderByDesc(FriendLinkDO::getCreateTime);
 
         return selectPage(page, wrapper);

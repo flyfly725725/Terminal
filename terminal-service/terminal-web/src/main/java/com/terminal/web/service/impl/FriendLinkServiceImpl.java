@@ -5,6 +5,7 @@ import com.terminal.common.domain.entity.FriendLinkDO;
 import com.terminal.common.domain.mapper.FriendLinkMapper;
 import com.terminal.common.enums.LinkStatusEnum;
 import com.terminal.common.enums.ResultCodeEnum;
+import com.terminal.common.utils.MailUtil;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.FriendLink.AddFriendLinkReqVO;
 import com.terminal.web.model.vo.FriendLink.FindFriendLinkListRspVO;
@@ -30,6 +31,9 @@ public class FriendLinkServiceImpl implements FriendLinkService {
 
     @Autowired
     private FriendLinkMapper friendLinkMapper;
+
+    @Autowired
+    private MailUtil mailUtil;
 
     @Override
     public Result findFriendLinkList() {
@@ -93,6 +97,7 @@ public class FriendLinkServiceImpl implements FriendLinkService {
                 .build();
 
         friendLinkMapper.insert(friendLinkDO);
+        mailUtil.sendHtml("flyfly725725@gmail.com","你有一条友链申请待处理","<p>有新的友链申请待处理，请登录后台处理</p>");
         return Result.success();
     }
 }

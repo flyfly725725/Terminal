@@ -6,19 +6,13 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.constraints.Max;
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Size;
 
 /**
- * ClassName: AddFriendLinkReqVO
- * Package: com.terminal.web.model.vo.FriendLink
- * Description:
- *
- * @Author: Smile
- * @Create: 26-4-8 17:09
- * @Version 1.0
+ * @author: Smile
+ * @create: 26-4-8 17:09
  */
-
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -35,7 +29,7 @@ public class AddFriendLinkReqVO {
     @NotBlank(message = "站点logo不能为空")
     private String logo;
 
-    @Max(value = 200, message = "站点描述不能超过200字")
+    @Size(max = 200, message = "站点描述不能超过200字")
     private String description;
 
     private String email;

@@ -8,6 +8,7 @@ import com.terminal.common.domain.entity.FriendLinkDO;
 import com.terminal.common.domain.mapper.FriendLinkMapper;
 import com.terminal.common.enums.LinkStatusEnum;
 import com.terminal.common.enums.ResultCodeEnum;
+import com.terminal.common.utils.MailUtil;
 import com.terminal.common.utils.Result;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -33,6 +34,9 @@ public class AdminFriendLinkImpl implements AdminFriendLinkService {
 
     @Autowired
     private FriendLinkMapper friendLinkMapper;
+
+    @Autowired
+    private MailUtil mailUtil;
 
     @Override
     public Result list(FindFriendLinkPageListReqVO friendLinkPageListReqVO) {
@@ -97,6 +101,8 @@ public class AdminFriendLinkImpl implements AdminFriendLinkService {
             return Result.error(ResultCodeEnum.LINK_NOT_FOUND);
         }
 
+        String title = "终端旁的碎语——友链申请通知";
+        String content = "";
         if (Objects.equals(auditFriendLinkReqVO.getStatus(), LinkStatusEnum.AUDIT_REJECT.getStatus())) {
             if (!StringUtils.hasText(auditFriendLinkReqVO.getReason())) {
                 return Result.error(ResultCodeEnum.REASON_NOT_EXIST);
@@ -105,10 +111,17 @@ public class AdminFriendLinkImpl implements AdminFriendLinkService {
             friendLinkDO.setStatus(LinkStatusEnum.AUDIT_REJECT.getStatus());
             friendLinkDO.setUpdateTime(LocalDateTime.now());
             friendLinkMapper.updateById(friendLinkDO);
+
+            // 发送邮件
+            content = "<p>你有一条友链申请被拒绝，拒绝理由为：<b style='color: red;'>" + auditFriendLinkReqVO.getReason() + "</b></p>";
+            mailUtil.sendHtml(friendLinkDO.getEmail(), title, content);
         } else {
             friendLinkDO.setStatus(LinkStatusEnum.AUDIT_PASS.getStatus());
             friendLinkDO.setUpdateTime(LocalDateTime.now());
             friendLinkMapper.updateById(friendLinkDO);
+
+            content = "<p style='color: red;'>您的友链申请已通过！</p>";
+            mailUtil.sendHtml(friendLinkDO.getEmail(), title, content);
         }
         return Result.success();
     }
