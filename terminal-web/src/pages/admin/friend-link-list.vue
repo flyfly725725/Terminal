@@ -46,7 +46,7 @@
         </el-table-column>
         <el-table-column prop="logo" label="Logo" min-width="100">
           <template #default="scope">
-            <el-image v-if="scope.row.logo" style="width: 40px; height: 40px;" :src="scope.row.logo" fit="cover" :preview-src-list="[scope.row.logo]" :initial-index="0"/>
+            <el-image v-if="scope.row.logo" style="width: 60px; height: 60px;" :src="scope.row.logo" fit="cover" :preview-src-list="[scope.row.logo]" :initial-index="0"/>
           </template>
         </el-table-column>
         <el-table-column prop="description" label="描述" min-width="150"/>
@@ -59,8 +59,8 @@
           </template>
         </el-table-column>
         <el-table-column prop="reason" label="拒绝理由" min-width="120"/>
-        <el-table-column prop="createTime" label="创建时间" min-width="170"/>
-        <el-table-column label="操作" min-width="200">
+        <el-table-column prop="createTime" label="创建时间" min-width="150"/>
+        <el-table-column label="操作" min-width="220">
           <template #default="scope">
             <el-button size="small" @click="showUpdateDialog(scope.row)">
               <el-icon class="mr-1">

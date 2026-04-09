@@ -83,12 +83,12 @@ const menuStore = useMenuStore()
 
 /* 离开进行中 */
 .fade-leave-active {
-    transition: all 0.3s;
+    transition: all 0.1s;
 }
 
 /* 进入进行中 */
 .fade-enter-active {
-    transition: all 0.3s;
-    transition-delay: 0.3s;
+    transition: all 0.1s;
+    transition-delay: 0.1s;
 }
 </style>
