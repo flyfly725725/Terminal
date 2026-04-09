@@ -134,8 +134,15 @@ const routes = [
                     title: '知识库管理'
                 }
             },
+            {
+                path: "/admin/friend-link/list",
+                component: () => import('@/pages/admin/friend-link-list.vue'),
+                meta: {
+                    title: '友链管理'
+                }
+            },
         ]
-        
+
     }
 ]
 

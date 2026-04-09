@@ -35,6 +35,6 @@ public class FindFriendLinkPageListReqVO extends BasePageQuery {
     /**
      * 友链状态
      */
-    private int status;
+    private Integer status;
 
 }

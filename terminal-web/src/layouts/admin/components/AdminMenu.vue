@@ -63,10 +63,14 @@ const menus = [
         'path': '/admin/tag/list',
     },
     {
-      'name': '知识库管理',
-      'icon': 'Collection',
-      'path': '/admin/wiki/list',
-
+        'name': '知识库管理',
+        'icon': 'Collection',
+        'path': '/admin/wiki/list',
+    },
+    {
+        'name': '友链管理',
+        'icon': 'Link',
+        'path': '/admin/friend-link/list',
     },
     {
         'name': '博客设置',

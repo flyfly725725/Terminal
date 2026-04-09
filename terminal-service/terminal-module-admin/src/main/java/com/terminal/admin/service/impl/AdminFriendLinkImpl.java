@@ -38,7 +38,7 @@ public class AdminFriendLinkImpl implements AdminFriendLinkService {
     public Result list(FindFriendLinkPageListReqVO friendLinkPageListReqVO) {
         String name = friendLinkPageListReqVO.getName();
         String url = friendLinkPageListReqVO.getUrl();
-        int status = friendLinkPageListReqVO.getStatus();
+        Integer status = friendLinkPageListReqVO.getStatus();
         Long size = friendLinkPageListReqVO.getSize();
         Long current = friendLinkPageListReqVO.getCurrent();
 

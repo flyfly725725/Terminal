@@ -14,7 +14,7 @@ import com.terminal.common.domain.entity.FriendLinkDO;
 public interface FriendLinkMapper extends BaseMapper<FriendLinkDO> {
 
 
-    default Page<FriendLinkDO> selectPageList(Long size, Long current, String name, String url, int status) {
+    default Page<FriendLinkDO> selectPageList(Long size, Long current, String name, String url, Integer status) {
 
         Page<FriendLinkDO> page = new Page<>(current, size);
 
@@ -22,6 +22,8 @@ public interface FriendLinkMapper extends BaseMapper<FriendLinkDO> {
         wrapper.like(StringUtils.isNotBlank(name), FriendLinkDO::getName, name)
                 .like(StringUtils.isNotBlank(url), FriendLinkDO::getUrl, url)
                 .eq(ObjectUtils.isNotNull(status), FriendLinkDO::getStatus, status)
+                .eq(FriendLinkDO::getIsDeleted, false)
+                .orderByAsc(FriendLinkDO::getId)
                 .orderByDesc(FriendLinkDO::getCreateTime);
 
         return selectPage(page, wrapper);
