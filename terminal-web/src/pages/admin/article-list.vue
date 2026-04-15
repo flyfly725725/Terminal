@@ -117,7 +117,7 @@
         </el-form-item>
         <el-form-item label="内容" prop="content">
           <!-- Markdown 编辑器 -->
-          <MdEditor v-model="form.content" @onUploadImg="onUploadImg" editorId="publishArticleEditor"/>
+          <MdEditor v-if="isArticlePublishEditorShow" v-model="form.content" @onUploadImg="onUploadImg" editorId="publishArticleEditor" style="height: 500px;"/>
         </el-form-item>
         <el-form-item label="封面" prop="cover">
           <el-upload class="avatar-uploader" action="#" :on-change="handleCoverChange" :auto-upload="false"
@@ -183,8 +183,8 @@
         </el-form-item>
         <el-form-item label="内容" prop="content">
           <!-- Markdown 编辑器 -->
-          <MdEditor v-model="updateArticleForm.content" @onUploadImg="onUploadImg"
-                    editorId="updateArticleEditor"/>
+          <MdEditor v-if="isArticleUpdateEditorShow" v-model="updateArticleForm.content" @onUploadImg="onUploadImg"
+                    editorId="updateArticleEditor" style="height: 500px;"/>
         </el-form-item>
         <el-form-item label="封面" prop="cover">
           <el-upload class="avatar-uploader" action="#" :on-change="handleUpdateCoverChange" :auto-upload="false"
@@ -222,7 +222,7 @@
 <script setup>
 import {Check, Close, Delete, Edit, EditPen, Plus, Promotion, RefreshRight, Search} from '@element-plus/icons-vue'
 import { defineAsyncComponent } from 'vue'
-const MdEditor = defineAsyncComponent(() => import('md-editor-v3'))
+const MdEditor = defineAsyncComponent(() => import('md-editor-v3').then((module) => module.MdEditor))
 import 'md-editor-v3/lib/style.css'
 import {reactive, ref} from 'vue'
 import moment from 'moment'
@@ -634,6 +634,15 @@ const handleIsTopChange = (row) => {
 <style>
 .md-editor-footer {
   height: 40px;
+}
+
+/* 确保 MdEditor 在 el-dialog 中正确显示 */
+.el-dialog__body .md-editor {
+  height: 500px !important;
+}
+
+:deep(.el-form-item__content) {
+  line-height: normal;
 }
 </style>
 

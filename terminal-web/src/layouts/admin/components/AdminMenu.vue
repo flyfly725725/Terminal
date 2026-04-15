@@ -7,9 +7,9 @@
         </div>
 
         <!-- 下方菜单 -->
-        <el-menu :default-active="defaultActive" @select="handleSelect" :collapse="isCollapse" :collapse-transition="false">
+        <el-menu :default-active="activeMenu" @select="handleSelect" :collapse="isCollapse" :collapse-transition="false">
             <template v-for="(item, index) in menus" :key="index">
-                <el-menu-item :index="item.path">
+                <el-menu-item :index="item.path" @mouseenter="preloadRoute(item.path)">
                     <el-icon>
                         <!-- 动态图标 -->
                         <component :is="item.icon"></component>
@@ -21,7 +21,7 @@
 </div></template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useMenuStore } from '@/stores/menu'
 
@@ -33,12 +33,39 @@ const router = useRouter()
 // 是否折叠
 const isCollapse = computed(() =>  !(menuStore.menuWidth == '250px'))
 
-// 根据路由地址判断哪个菜单被选中
-const defaultActive = ref(route.path)
+// 当前被选中的菜单项
+const activeMenu = ref(route.path)
+
+watch(
+    () => route.path,
+    (path) => {
+        activeMenu.value = path
+    }
+)
+
+const preloadMap = {
+    '/admin/index': () => import('@/pages/admin/index.vue'),
+    '/admin/article/list': () => import('@/pages/admin/article-list.vue'),
+    '/admin/category/list': () => import('@/pages/admin/category-list.vue'),
+    '/admin/tag/list': () => import('@/pages/admin/tag-list.vue'),
+    '/admin/wiki/list': () => import('@/pages/admin/wiki-list.vue'),
+    '/admin/friend-link/list': () => import('@/pages/admin/friend-link-list.vue'),
+    '/admin/blog/setting': () => import('@/pages/admin/blog-setting.vue'),
+}
+
+const preloadRoute = (path) => {
+    const loader = preloadMap[path]
+    if (loader) {
+        loader()
+    }
+}
 
 // 菜单选择事件
 const handleSelect = (path) => {
-    router.push(path)
+    if (route.path !== path) {
+        activeMenu.value = path
+        router.push(path)
+    }
 }
 
 const menus = [
