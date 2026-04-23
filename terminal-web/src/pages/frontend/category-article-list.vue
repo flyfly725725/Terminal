@@ -22,7 +22,7 @@
             <li v-for="(article, index) in articles" :key="index">
               <a @click="goArticleDetailPage(article.id)" class="items-center block p-3 sm:flex hover:bg-gray-100 dark:hover:bg-gray-700">
                 <img class="w-24 h-12 mb-3 mr-3 rounded-lg sm:mb-0"
-                     :src="article.cover"/>
+                     :src="article.cover || defaultImage "/>
                 <div class="text-gray-600 dark:text-gray-400">
                   <h2 class="text-base font-normal text-gray-900">
                     {{ article.title }}
@@ -281,6 +281,8 @@ import {getCategoryArticlePageList} from '@/api/frontend/category'
 import {ref, watch} from 'vue'
 import {useRoute} from 'vue-router'
 import router from "@/router";
+
+import defaultImage from '@/assets/no-image.png';
 
 const route = useRoute()
 
