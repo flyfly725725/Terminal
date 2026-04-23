@@ -13,6 +13,7 @@ import com.terminal.web.service.FriendLinkService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -97,7 +98,20 @@ public class FriendLinkServiceImpl implements FriendLinkService {
                 .build();
 
         friendLinkMapper.insert(friendLinkDO);
-        mailUtil.sendHtml("flyfly725725@gmail.com","你有一条友链申请待处理","<p>有新的友链申请待处理，请登录后台处理</p>");
+        sendMail();
         return Result.success();
+    }
+
+    /**
+     * 异步发送邮件
+     */
+    @Async("asyncServiceExecutor")
+    public void sendMail() {
+        try {
+            mailUtil.sendHtml("flyfly725725@gmail.com", "你有一条友链申请待处理", "<p>有新的友链申请待处理，请登录后台处理</p>");
+            log.info("友链申请通知邮件发送成功");
+        } catch (Exception e) {
+            log.error("友链申请通知邮件发送失败", e);
+        }
     }
 }

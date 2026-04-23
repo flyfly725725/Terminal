@@ -13,6 +13,7 @@ import com.terminal.common.utils.Result;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -114,15 +115,25 @@ public class AdminFriendLinkImpl implements AdminFriendLinkService {
 
             // 发送邮件
             content = "<p>你有一条友链申请被拒绝，拒绝理由为：<b style='color: red;'>" + auditFriendLinkReqVO.getReason() + "</b></p>";
-            mailUtil.sendHtml(friendLinkDO.getEmail(), title, content);
+            sendMail(friendLinkDO.getEmail(), title, content);
         } else {
             friendLinkDO.setStatus(LinkStatusEnum.AUDIT_PASS.getStatus());
             friendLinkDO.setUpdateTime(LocalDateTime.now());
             friendLinkMapper.updateById(friendLinkDO);
 
             content = "<p style='color: red;'>您的友链申请已通过！</p>";
-            mailUtil.sendHtml(friendLinkDO.getEmail(), title, content);
+            sendMail(friendLinkDO.getEmail(), title, content);
         }
         return Result.success();
+    }
+
+    @Async("asyncExecutor")
+    public void sendMail(String to, String title, String content) {
+        try {
+            mailUtil.sendHtml(to, title, content);
+            log.info("==> 邮件发送成功");
+        }catch (Exception e){
+            log.error("==> 邮件发送异常", e);
+        }
     }
 }

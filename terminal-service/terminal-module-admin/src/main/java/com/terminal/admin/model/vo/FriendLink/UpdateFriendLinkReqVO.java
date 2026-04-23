@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 
 /**
@@ -26,7 +27,7 @@ import javax.validation.constraints.Size;
 @ApiModel(value = "更新友链入参VO")
 public class UpdateFriendLinkReqVO {
 
-    @NotBlank(message = "友链id不能为空")
+    @NotNull(message = "友链id不能为空")
     private Long id;
 
     @NotBlank(message = "站点名称不能为空")
