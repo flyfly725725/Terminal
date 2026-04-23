@@ -94,10 +94,11 @@
       <div class="max-w-3xl mx-auto bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-6 mt-6">
         <div class="flex items-start mb-4">
           <span class="text-green-500 mr-2 font-bold">✓</span>
-          <span class="font-semibold text-gray-800 dark:text-gray-100">本站友链信息：</span>
+          <span class="font-semibold text-gray-800 dark:text-gray-100Email">本站友链信息：</span>
         </div>
         <div class="grid grid-cols-1 gap-2 ml-6 text-gray-600 dark:text-gray-300">
           <p><span class="font-medium">站点名称：</span>终端旁的碎语</p>
+          <p><span class="font-medium">Email：</span>flyfly725725@gmail.com</p>
           <p><span class="font-medium">站点链接：</span><a href="https://byfly.top" target="_blank" class="text-blue-500 hover:underline">https://byfly.top</a></p>
           <p><span class="font-medium">站点Logo：</span><a href="https://minio.byfly.top/blog/avatar.jpg" target="_blank" class="text-blue-500 hover:underline">https://minio.byfly.top/blog/avatar.jpg</a></p>
           <p><span class="font-medium">描述：</span>终端敲出逻辑，碎语写下心得。这里是技术人的自留地。</p>
