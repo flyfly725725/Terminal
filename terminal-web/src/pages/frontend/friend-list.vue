@@ -97,11 +97,11 @@
           <span class="font-semibold text-gray-800 dark:text-gray-100Email">本站友链信息：</span>
         </div>
         <div class="grid grid-cols-1 gap-2 ml-6 text-gray-600 dark:text-gray-300">
-          <p><span class="font-medium">站点名称：</span>终端旁的碎语</p>
-          <p><span class="font-medium">Email：</span>flyfly725725@gmail.com</p>
-          <p><span class="font-medium">站点链接：</span><a href="https://byfly.top" target="_blank" class="text-blue-500 hover:underline">https://byfly.top</a></p>
-          <p><span class="font-medium">站点Logo：</span><a href="https://minio.byfly.top/blog/avatar.jpg" target="_blank" class="text-blue-500 hover:underline">https://minio.byfly.top/blog/avatar.jpg</a></p>
-          <p><span class="font-medium">描述：</span>终端敲出逻辑，碎语写下心得。这里是技术人的自留地。</p>
+          <p><span class="font-medium">站点名称：</span>{{ownerInfo.name}}</p>
+          <p><span class="font-medium">Email：</span>{{ownerInfo.email}}</p>
+          <p><span class="font-medium">站点链接：</span>{{ownerInfo.url}}</p>
+          <p><span class="font-medium">站点Logo：</span>{{ownerInfo.logo}}</p>
+          <p><span class="font-medium">描述：</span>{{ownerInfo.description}}</p>
         </div>
       </div>
     </main>
