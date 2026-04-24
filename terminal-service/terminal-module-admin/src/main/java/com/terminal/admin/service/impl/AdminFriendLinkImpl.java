@@ -61,7 +61,16 @@ public class AdminFriendLinkImpl implements AdminFriendLinkService {
             return Result.error(ResultCodeEnum.LINK_IS_EXIST);
         }
 
-        FriendLinkDO linkDO = FriendLinkDO.builder().name(addFriendLinkReqVO.getName()).url(addFriendLinkReqVO.getUrl()).logo(addFriendLinkReqVO.getLogo()).description(addFriendLinkReqVO.getDescription()).email(addFriendLinkReqVO.getEmail()).status(LinkStatusEnum.AUDIT_PASS.getStatus()).reason("").isDeleted(false).build();
+        FriendLinkDO linkDO = FriendLinkDO.builder()
+                .name(addFriendLinkReqVO.getName())
+                .url(addFriendLinkReqVO.getUrl())
+                .logo(addFriendLinkReqVO.getLogo())
+                .description(addFriendLinkReqVO.getDescription())
+                .email(addFriendLinkReqVO.getEmail())
+                .status(LinkStatusEnum.AUDIT_PASS.getStatus())
+                .isDeleted(false)
+                .createTime(LocalDateTime.now())
+                .build();
 
         friendLinkMapper.insert(linkDO);
         return Result.success();
@@ -132,7 +141,7 @@ public class AdminFriendLinkImpl implements AdminFriendLinkService {
         try {
             mailUtil.sendHtml(to, title, content);
             log.info("==> 邮件发送成功");
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error("==> 邮件发送异常", e);
         }
     }

@@ -60,7 +60,7 @@
                 <span class="el-dropdown-link flex items-center justify-center text-gray-700 text-xs">
                     <!-- 头像 Avatar -->
                     <el-avatar class="mr-2" :size="25"
-                               src="http://117.72.172.146:9000/blog/f96ef69a0b6e4580b648108979164233.jpg"/>
+                               src="https://minio.byfly.top/blog/avatar.jpg"/>
                       <span class="dark:text-white">
                         {{ userStore.userInfo.username }}
                       </span>
