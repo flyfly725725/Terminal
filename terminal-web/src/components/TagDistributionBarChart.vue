@@ -32,7 +32,11 @@ function initBarChart() {
     },
     xAxis: {
       type: 'category',
-      data: names
+      data: names,
+      axisLabel: {
+        rotate: 45,
+        fontSize: 10
+      }
     },
     yAxis: {
       type: 'value'
