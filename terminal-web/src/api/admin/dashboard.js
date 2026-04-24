@@ -14,3 +14,13 @@ export function getPublishArticleStatisticsInfo() {
 export function getArticlePVStatisticsInfo() {
     return axios.post("/admin/dashboard/pv/statistics")
 }
+
+// 获取仪表盘分类分布信息
+export function getCategoryDistributionInfo() {
+    return axios.post("/admin/dashboard/category")
+}
+
+// 获取仪表盘标签分布信息
+export function getTagDistributionInfo() {
+    return axios.post("/admin/dashboard/tag")
+}

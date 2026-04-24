@@ -29,7 +29,7 @@ public class UserDetailServiceImpl implements UserDetailsService {
             throw new UsernameNotFoundException("该用户不存在");
         }
 
-        // authorities 用于指定死为 ADMIN �死为 ADMIN 管理员
+        // authorities 用于指定死为 ADMIN 写死为 ADMIN 管理员
         return User.withUsername(userDO.getUsername())
                 .password(userDO.getPassword())
                 .authorities("ADMIN")

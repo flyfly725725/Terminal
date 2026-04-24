@@ -203,6 +203,47 @@
         </div>
       </div>
 
+      <!-- 分类分布饼图 -->
+      <div class="col-span-4 md:col-span-2">
+        <!-- 卡片 -->
+        <div
+            class="w-full h-full px-5 py-7 mb-3 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
+          <h2 class="flex items-center mb-2 font-bold text-gray-600 uppercase dark:text-white">
+            <!-- 饼图图标 -->
+            <svg t="1699872800000" class="icon w-5 h-5 mr-2" viewBox="0 0 1024 1024" version="1.1"
+                 xmlns="http://www.w3.org/2000/svg" p-id="64834" width="200" height="200">
+              <path d="M512 512m-443.733333 0a443.733333 443.733333 0 1 0 887.466666 0 443.733333 443.733333 0 1 0-887.466666 0Z" fill="#FCC625" p-id="64835"></path>
+              <path d="M512 68.266667C268.8 68.266667 68.266667 268.8 68.266667 512S268.8 955.733333 512 955.733333 955.733333 755.2 955.733333 512 755.2 68.266667 512 68.266667z" fill="#FFFFFF" p-id="64836"></path>
+              <path d="M512 187.733333c-179.2 0-324.266667 145.066667-324.266667 324.266667S332.8 836.266667 512 836.266667 836.266667 691.2 836.266667 512 691.2 187.733333 512 187.733333z" fill="#FCC625" p-id="64837"></path>
+              <path d="M375.466667 512c0-75.407407 61.259259-136.533333 136.533333-136.533333V375.466667C417.792593 375.466667 375.466667 417.792593 375.466667 512z" fill="#FF7744" p-id="64838"></path>
+            </svg>
+            分类统计图
+          </h2>
+          <CategoryDistributionPieChart :value="categoryDistributionInfo"></CategoryDistributionPieChart>
+        </div>
+      </div>
+
+      <!-- 标签分布柱状图 -->
+      <div class="col-span-4 md:col-span-2">
+        <!-- 卡片 -->
+        <div
+            class="w-full h-full px-5 py-7 mb-3 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
+          <h2 class="flex items-center mb-2 font-bold text-gray-600 uppercase dark:text-white">
+            <!-- 柱状图图标 -->
+            <svg t="1699872900000" class="icon w-5 h-5 mr-2" viewBox="0 0 1024 1024" version="1.1"
+                 xmlns="http://www.w3.org/2000/svg" p-id="74256" width="200" height="200">
+              <path d="M128 896h128V512H128v384z" fill="#767BFA" p-id="74257"></path>
+              <path d="M320 896h128V256H320v640z" fill="#FF7744" p-id="74258"></path>
+              <path d="M512 896h128V128H512v768z" fill="#40c463" p-id="74259"></path>
+              <path d="M704 896h128V320H704v576z" fill="#FCC625" p-id="74260"></path>
+              <path d="M896 896h128V448H896v448z" fill="#FF5FB7" p-id="74261"></path>
+            </svg>
+            标签统计图
+          </h2>
+          <TagDistributionBarChart :value="tagDistributionInfo"></TagDistributionBarChart>
+        </div>
+      </div>
+
 
     </div>
 
@@ -213,10 +254,12 @@
 <script setup>
 
 import {ref} from 'vue'
-import {getArticlePVStatisticsInfo, getBaseStatisticsInfo, getPublishArticleStatisticsInfo} from '@/api/admin/dashboard'
+import {getArticlePVStatisticsInfo, getBaseStatisticsInfo, getPublishArticleStatisticsInfo, getCategoryDistributionInfo, getTagDistributionInfo} from '@/api/admin/dashboard'
 import CountTo from '@/components/CountTo.vue'
 import ArticlePublishCalendar from '@/components/ArticlePublishCalendar.vue'
 import ArticlePVLineChat from "@/components/ArticlePVLineChat.vue";
+import CategoryDistributionPieChart from "@/components/CategoryDistributionPieChart.vue";
+import TagDistributionBarChart from "@/components/TagDistributionBarChart.vue";
 
 
 // 文章总数，默认值为 0
@@ -250,6 +293,22 @@ const articlePVInfo = ref({})
 getArticlePVStatisticsInfo().then((res) => {
   if (res.success) {
     articlePVInfo.value = res.data
+  }
+})
+
+// 分类分布数据
+const categoryDistributionInfo = ref([])
+getCategoryDistributionInfo().then((res) => {
+  if (res.success) {
+    categoryDistributionInfo.value = res.data
+  }
+})
+
+// 标签分布数据
+const tagDistributionInfo = ref({})
+getTagDistributionInfo().then((res) => {
+  if (res.success) {
+    tagDistributionInfo.value = res.data
   }
 })
 </script>
