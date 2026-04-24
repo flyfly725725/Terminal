@@ -31,4 +31,16 @@ public interface AdminDashboardService {
      * @return R
      */
     Result findDashboardPVStatistics();
+
+    /**
+     * 获取文章分类统计信息
+     * @return
+     */
+    Result findDashboardCategory();
+
+    /**
+     * 获取文章标签统计信息
+     * @return R
+     */
+    Result findDashboardTag();
 }

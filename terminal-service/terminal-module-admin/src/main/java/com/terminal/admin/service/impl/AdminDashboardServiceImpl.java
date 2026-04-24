@@ -1,17 +1,17 @@
 package com.terminal.admin.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.terminal.admin.service.AdminDashboardService;
-import com.terminal.common.domain.entity.*;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.terminal.admin.model.vo.dashboard.FindDashboardCategoryInfoRspVO;
 import com.terminal.admin.model.vo.dashboard.FindDashboardPVStatisticsInfoRspVO;
 import com.terminal.admin.model.vo.dashboard.FindDashboardStatisticsInfoRspVO;
+import com.terminal.admin.model.vo.dashboard.FindDashboardTagInfoRspVO;
+import com.terminal.admin.service.AdminDashboardService;
 import com.terminal.common.constant.Constants;
-import com.terminal.common.domain.mapper.ArticleMapper;
-import com.terminal.common.domain.mapper.CategoryMapper;
-import com.terminal.common.domain.mapper.StatisticsArticlePVMapper;
-import com.terminal.common.domain.mapper.TagMapper;
+import com.terminal.common.domain.entity.*;
+import com.terminal.common.domain.mapper.*;
 import com.terminal.common.utils.Result;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,9 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -46,6 +44,10 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
     private TagMapper tagMapper;
     @Autowired
     private StatisticsArticlePVMapper articlePVMapper;
+    @Autowired
+    private ArticleCategoryRelMapper articleCategoryRelMapper;
+    @Autowired
+    private ArticleTagRelMapper articleTagRelMapper;
 
     /**
      * 获取仪表盘基础统计信息
@@ -159,6 +161,61 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
         vo = FindDashboardPVStatisticsInfoRspVO.builder()
                 .pvDates(pvDates)
                 .pvCounts(pvCounts)
+                .build();
+
+        return Result.success(vo);
+    }
+
+    @Override
+    public Result findDashboardCategory() {
+        //查询所有分类
+        List<CategoryDO> categoryDOS = categoryMapper.selectAll();
+        //查询分类文章关联表数据
+        List<ArticleCategoryRelDO> articleCategoryRelDOS = articleCategoryRelMapper.selectList(null);
+
+        List<FindDashboardCategoryInfoRspVO> vos = new ArrayList<>();
+
+        categoryDOS.forEach(category -> {
+            long count = articleCategoryRelDOS.stream().filter(relDO -> relDO.getCategoryId().equals(category.getId())).count();
+
+            vos.add(FindDashboardCategoryInfoRspVO.builder()
+                    .name(category.getName())
+                    .value(count).build());
+
+        });
+
+        return Result.success(vos);
+    }
+
+    @Override
+    public Result findDashboardTag() {
+        //获取标签数据
+        List<TagDO> tagList = tagMapper.selectList(new LambdaQueryWrapper<TagDO>().eq(TagDO::getIsDeleted, false));
+
+        //查询标签文章关联表数据
+        List<ArticleTagRelDO> tagRelList = articleTagRelMapper.selectList(null);
+
+        HashMap<String, Long> map = new HashMap<>();
+        tagList.forEach(tag -> {
+            long count = tagRelList.stream().filter(relDO -> relDO.getTagId().equals(tag.getId())).count();
+            map.put(tag.getName(), count);
+        });
+
+        List<Map.Entry<String, Long>> collect = map.entrySet().stream()
+                .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
+                .toList();
+
+        List<String> names = collect.stream()
+                .map(Map.Entry::getKey)
+                .toList();
+
+        List<Long> counts = collect.stream()
+                .map(Map.Entry::getValue)
+                .toList();
+
+        FindDashboardTagInfoRspVO vo = FindDashboardTagInfoRspVO.builder()
+                .name(names)
+                .count(counts)
                 .build();
 
         return Result.success(vo);

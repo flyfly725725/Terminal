@@ -64,4 +64,25 @@ public class AdminDashboardController {
         return dashboardService.findDashboardPVStatistics();
     }
 
+    /**
+     * 获取后台文章分类及数量
+     * @return R
+     */
+    @PostMapping("/category")
+    @ApiOperation(value = "获取后台文章分类及数量")
+    @ApiOperationLog(description = "获取后台文章分类及数量")
+    public Result findDashboardCategory() {
+        return dashboardService.findDashboardCategory();
+    }
+
+    /**
+     * 获取后台文章标签及数量
+     * @return
+     */
+    @PostMapping("/tag")
+    @ApiOperation(value = "获取后台文章标签及数量")
+    @ApiOperationLog(description = "获取后台文章标签及数量")
+    public Result findDashboardTag() {
+        return dashboardService.findDashboardTag();
+    }
 }
