@@ -17,7 +17,7 @@
           <ol v-if="articles && articles.length > 0" class="mt-3 divide-y divider-gray-200 dark:divide-gray-700">
             <li v-for="(article, index) in articles" :key="index">
               <a @click="goArticleDetailPage(article.id)" class="items-center block p-3 sm:flex hover:bg-gray-100 dark:hover:bg-gray-700">
-                <img class="w-24 h-12 mb-3 mr-3 rounded-lg sm:mb-0" :src="article.cover" />
+                <img class="w-24 h-12 mb-3 mr-3 rounded-lg sm:mb-0" :src="article.cover || defaultImage" />
                 <div class="text-gray-600 dark:text-gray-400">
                   <h2 class="text-base font-normal text-gray-900">
                     {{ article.title }}
@@ -283,6 +283,7 @@ import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { getTagArticlePageList } from '@/api/frontend/tag'
 import router from "@/router";
+import defaultImage from "@/assets/no-image.png";
 
 const route = useRoute()
 
