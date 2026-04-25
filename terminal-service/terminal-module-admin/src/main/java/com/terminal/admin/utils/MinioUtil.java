@@ -53,7 +53,7 @@ public class MinioUtil {
 
         //文件后缀
         String suffix = oldFileName.substring(oldFileName.lastIndexOf("."));
-        //拼接文件�?
+        //拼接文件名
         String objectName = String.format("%s%s", replace, suffix);
 
         log.info("==> 开始上传文件至minio,ObjectName:{}", objectName);
