@@ -1,21 +1,56 @@
-## Terminal 博客系统
+
+
+# Terminal 博客系统
+
+[English](./README_EN.md)
+
 一款现代化的前后端分离博客系统，基于 Spring Boot + Vue 3 构建，提供完整的博客管理功能和优雅的用户体验。
 
-### 🚀 主要特性
-- 前后端分离架构 ：Spring Boot 后端 + Vue 3 前端，开发效率高
-- 完整的管理后台 ：文章、分类、标签、知识库等全功能管理
-- Markdown 支持 ：内置 Markdown 编辑器，支持丰富的文本格式化
-- 全文检索 ：基于 Lucene 实现的高效文章搜索
-- 文件管理 ：集成 MinIO 对象存储，支持文件上传和管理
-- AI 集成 ：集成 DeepSeek API 提供智能摘要生成
-- 响应式设计 ：适配各种设备尺寸，移动端友好
-- JWT 认证 ：安全的用户认证和授权机制
-- 数据统计 ：文章访问量统计和可视化仪表盘
-### 🛠 技术栈
-后端 ：Spring Boot 2.7, MyBatis Plus, MySQL 8.0, Spring Security, JWT, Lucene, MinIO
-前端 ：Vue 3.2, Vite 4.3, Element Plus, Tailwind CSS, Pinia, Vue Router
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-2.7-brightgreen)
+![Vue](https://img.shields.io/badge/Vue-3.2-brightgreen)
+![MySQL](https://img.shields.io/badge/MySQL-8.0-blue)
+![License](https://img.shields.io/badge/License-MIT-yellow)
 
-### 📁 项目结构
+## 🚀 主要特性
+
+- **前后端分离架构**：Spring Boot 后端 + Vue 3 前端，开发效率高，维护成本低
+- **完整的管理后台**：文章、分类、标签、知识库、友链等全功能管理
+- **Markdown 支持**：内置 Markdown 编辑器，支持丰富的文本格式化
+- **全文检索**：基于 Lucene 实现的高效文章搜索
+- **文件管理**：集成 MinIO 对象存储，支持文件上传和管理
+- **AI 智能集成**：集成 DeepSeek API 提供智能摘要生成
+- **响应式设计**：适配各种设备尺寸，移动端友好
+- **JWT 认证**：安全的用户认证和授权机制
+- **数据统计**：文章访问量统计和可视化仪表盘
+
+## 🛠 技术栈
+
+### 后端技术
+
+| 技术 | 说明 |
+|------|------|
+| Spring Boot 2.7 | 后端框架 |
+| MyBatis Plus | ORM 持久层框架 |
+| MySQL 8.0 | 数据库 |
+| Spring Security | 安全框架 |
+| JWT |  token 认证 |
+| Lucene | 全文搜索引擎 |
+| MinIO | 对象存储服务 |
+| DeepSeek API | AI 智能服务 |
+
+### 前端技术
+
+| 技术 | 说明 |
+|------|------|
+| Vue 3.2 | 前端框架 |
+| Vite 4.3 | 构建工具 |
+| Element Plus | UI 组件库 |
+| Tailwind CSS | CSS 框架 |
+| Pinia | 状态管理 |
+| Vue Router | 路由管理 |
+| Axios | HTTP 客户端 |
+
+## 📁 项目结构
 
 ```
 terminal/
@@ -23,7 +58,7 @@ terminal/
 │   ├── pom.xml                # 后端父 POM
 │   ├── terminal-module-common/    # 公共模块
 │   │   └── src/main/java/com/terminal/common/
-│   │       ├── aspect/             # AOP切面
+│   │       ├── aspect/             # AOP 切面
 │   │       ├── config/             # 配置类
 │   │       ├── constant/           # 常量
 │   │       ├── domain/              # 领域模型
@@ -31,7 +66,7 @@ terminal/
 │   │       ├── exception/          # 异常处理
 │   │       ├── model/               # 模型
 │   │       └── utils/               # 工具类
-│   ├── terminal-module-jwt/        # JWT认证模块
+│   ├── terminal-module-jwt/        # JWT 认证模块
 │   ├── terminal-module-search/      # 搜索模块
 │   ├── terminal-module-admin/       # 管理后台模块
 │   │   └── src/main/java/com/terminal/admin/
@@ -45,6 +80,12 @@ terminal/
 │   │       │   └── impl/           # 服务实现
 │   │       └── utils/              # 工具类
 │   └── terminal-web/               # 后端启动模块
+│       └── src/main/java/com/terminal/web/
+│           ├── controller/         # 前端控制器
+│           ├── service/            # 服务层
+│           │   └── impl/           # 服务实现
+│           ├── model/              # 数据模型
+│           └── markdown/            # Markdown 处理
 └── terminal-web/                   # 前端项目
     └── src/
         ├── api/                    # API 接口
@@ -63,29 +104,166 @@ terminal/
         └── stores/                 # 状态管理
 ```
 
-### 📦 快速开始
+## 📦 快速开始
+
+### 环境要求
+
+- **后端**：JDK 1.8+, Maven 3.6+, MySQL 8.0+
+- **前端**：Node.js 16+, npm 8+
+
+### 后端启动
+
+```bash
+# 进入后端目录
+cd terminal-service
+
+# 编译项目
+mvn clean install
+
+# 运行项目
+cd terminal-web
+mvn spring-boot:run
 ```
-# 前端启动
-cd terminal-web
-npm install
-npm run dev
 
-# 后端启动
-cd terminal-service
-mvn clean install
-cd terminal-web
-mvn spring-boot:run
+后端默认端口：`8881`
+
+### 前端启动
+
+```bash
+# 进入前端目录
+cd terminal-web
+
+# 安装依赖
+npm install
+
+# 运行开发服务器
+npm run dev
 ```
-### 🔗 访问地址  
-- 访问地址：[https://byfly.top](https://byfly.top)
-- API文档： http://localhost:8881/terminal/doc.html
-- 
-### 🔧 核心功能
-后台管理 ：文章发布编辑、分类标签管理、知识库维护、文件上传、系统设置、数据统计
-前端展示 ：文章列表与详情、分类标签筛选、文章归档、全文搜索、知识库浏览
 
-### 🎯 项目目标
-提供一个功能完整、易于部署和定制的博客系统，帮助开发者快速搭建个人或企业博客平台。系统设计注重性能、安全性和用户体验，同时保持代码的可维护性和扩展性。
+前端默认端口：`5173`
 
-### 🤝 贡献
-欢迎提交 Issue 和 Pull Request，一起完善这个项目！
+### 访问地址
+
+| 服务 | 地址 |
+|------|------|
+| 前台首页 | http://localhost:5173 |
+| 管理后台 | http://localhost:5173/admin |
+| API 文档 | http://localhost:8881/doc.html |
+
+## 🔧 核心功能
+
+### 前台展示
+
+- **文章模块**：文章列表、详情阅读、分类筛选、标签筛选
+- **知识库模块**：知识库浏览、目录导航、上下篇切换
+- **搜索模块**： Lucene 全文搜索
+- **归档模块**：文章按月份归档
+- **友链模块**：友链展示与申请
+- **统计模块**：文章/分类/标签/PV 统计
+
+### 后台管理
+
+- **仪表盘**：数据统计、可视化图表
+- **文章管理**：文章发布、编辑、删除、置顶
+- **知识库管理**：知识库维护、目录编辑、发布管理
+- **分类管理**：分类 CRUD
+- **标签管理**：标签 CRUD
+- **友链管理**：友链审核、编辑
+- **文件管理**： MinIO 文件上传
+- **博客设置**：基本信息配置
+- **用户管理**：密码修改
+
+## ⚙️ 配置说明
+
+### 核心配置文件
+
+后端配置文件位于 `terminal-service/terminal-web/src/main/resources/application.yml`
+
+主要配置项：
+
+```yaml
+# 数据库配置
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/terminal
+    username: root
+    password: your_password
+
+# MinIO 配置
+minio:
+  endpoint: http://localhost:9000
+  accessKey: minioadmin
+  secretKey: minioadmin
+  bucketName: terminal
+
+# JWT 配置
+jwt:
+  secret: your_jwt_secret
+  issuer: terminal
+  tokenExpireTime: 86400
+
+# Lucene 配置
+lucene:
+  indexDir: /data/lucene/index
+
+# DeepSeek AI 配置
+ai:
+  url: https://api.deepseek.com/v1/chat/completions
+  apiKey: your_api_key
+```
+
+## 🐳 部署说明
+
+### Docker 部署（推荐）
+
+```bash
+# 1. 构建前端
+cd terminal-web
+npm run build
+
+# 2. 打包后端
+cd ../terminal-service
+mvn clean package -DskipTests
+
+# 3. 使用 Docker Compose 启动
+docker-compose up -d
+```
+
+### 生产环境注意事项
+
+1. 修改 `application-prod.yml` 中的数据库连接信息
+2. 配置正确的 MinIO 对象存储服务地址
+3. 设置安全的 JWT 密钥
+4. 配置反向代理（Nginx）处理静态资源
+5. 启用 HTTPS 安全连接
+
+## 📈 技术亮点
+
+1. **事件驱动**：使用 Spring Event 实现文章发布、删除等操作的异步处理
+2. **定时任务**：自动记录每日 PV 统计数据
+3. **搜索引擎**：启动时自动初始化 Lucene 索引
+4. **Markdown 渲染**：支持自定义链接属性和图片处理
+5. **邮件通知**：友链审核结果自动发送邮件通知
+
+## 🤝 贡献
+
+欢迎提交 Issue 和 Pull Request！
+
+1. Fork 本项目
+2. 创建特性分支 (`git checkout -b feature/xxx`)
+3. 提交更改 (`git commit -m 'Add xxx'`)
+4. 推送分支 (`git push origin feature/xxx`)
+5. 创建 Pull Request
+
+## 📄 许可证
+
+本项目基于 MIT 许可证开源，详情请参阅 [LICENSE](./LICENSE) 文件。
+
+## 📧 联系方式
+
+- 项目主页：https://byfly.top
+- 问题反馈：https://gitee.com/achen-gg/terminal/issues
+
+---
+
+如果你喜欢这个项目，欢迎 star 🌟 支持！
