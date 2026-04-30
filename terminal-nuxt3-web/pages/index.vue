@@ -11,7 +11,11 @@
               <div v-if="article.isTop" class="absolute top-0 left-0 w-0 h-0 border-r-[20px] border-t-[20px] border-r-transparent border-t-red-500"></div>
 
               <div class="flex-1 min-w-0">
-                <div class="flex items-center gap-2 text-xs text-gray-400 mb-1">
+                <h3 class="text-base font-medium text-gray-900 dark:text-white group-hover:text-blue-600 line-clamp-1">
+                  {{ article.title }}
+                </h3>
+                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400 line-clamp-1">{{ article.summary }}</p>
+                <div class="flex items-center gap-3 text-xs text-gray-400 mt-2">
                   <span class="flex items-center gap-1">
                     <el-icon><Folder /></el-icon>
                     {{ article.category?.name || '未分类' }}
@@ -26,10 +30,6 @@
                     {{ article.createTime }}
                   </span>
                 </div>
-                <h3 class="text-base font-medium text-gray-900 dark:text-white group-hover:text-blue-600 line-clamp-1">
-                  {{ article.title }}
-                </h3>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400 line-clamp-1">{{ article.summary }}</p>
               </div>
 
               <img v-if="article.cover" :src="article.cover" class="w-24 h-20 rounded object-cover shrink-0" />
