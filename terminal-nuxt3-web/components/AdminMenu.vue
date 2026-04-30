@@ -19,6 +19,8 @@
       :default-active="activeMenu"
       :collapse="isCollapse"
       :collapse-transition="false"
+      :text-color="'#fff'"
+      :active-text-color="'#409eff'"
       class="admin-menu border-r-0"
       @select="handleSelect"
     >

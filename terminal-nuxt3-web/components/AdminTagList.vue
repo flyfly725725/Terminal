@@ -10,7 +10,7 @@
           :key="item.path"
           :label="item.title"
           :name="item.path"
-          :closable="item.path !== '/admin/index'"
+          :closable="item.path !== '/admin'"
         />
       </el-tabs>
 
