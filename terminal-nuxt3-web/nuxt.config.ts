@@ -11,7 +11,21 @@ export default defineNuxtConfig({
 
   elementPlus: {
     icon: 'ElIcon',
-    importStyle: 'css'
+    importStyle: 'css',
+    locales: {
+      zhCn: {
+        el: {
+          pagination: {
+            total: '共 {total} 条',
+            pagesize: '条/页',
+            prev: '上一页',
+            next: '下一页',
+            pager: '{pager}',
+            jumper: '跳至'
+          }
+        }
+      }
+    }
   },
 
   app: {

@@ -1,7 +1,7 @@
 <template>
   <div class="h-full flex flex-col bg-white dark:bg-gray-800">
-    <div class="h-14 flex items-center justify-center border-b border-gray-200 dark:border-gray-700">
-      <img src="~/assets/weblog-logo.png" alt="Terminal" class="h-10" v-if="!isCollapse">
+    <div class="h-14 flex items-center justify-center border-b border-gray-200 dark:border-gray-700 overflow-hidden">
+      <span v-if="!isCollapse" class="text-2xl font-bold italic text-gray-700 dark:text-white truncate px-2">Terminal</span>
       <span v-else class="text-lg font-bold text-gray-700 dark:text-white">T</span>
     </div>
 
@@ -54,9 +54,13 @@ const handleSelect = (path: string) => {
 <style scoped>
 :deep(.el-menu) {
   background-color: transparent;
+  contain: layout style;
 }
 :deep(.el-menu-item) {
   color: #666;
+  padding-left: 20px !important;
+  padding-right: 20px !important;
+  will-change: transform;
 }
 :deep(.el-menu-item:hover) {
   background-color: #f5f7fa;
@@ -65,6 +69,23 @@ const handleSelect = (path: string) => {
 :deep(.el-menu-item.is-active) {
   background-color: #ecf5ff;
   color: #409eff;
+}
+:deep(.el-menu--collapse .el-menu-item) {
+  padding-left: 20px !important;
+  padding-right: 20px !important;
+  justify-content: center;
+}
+:deep(.el-menu--collapse .el-menu-item .el-icon) {
+  margin: 0;
+}
+:deep(.el-menu-item__title) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  will-change: opacity;
+}
+:deep(.el-menu--collapse .el-menu-item__title) {
+  display: none;
 }
 :deep(.dark .el-menu-item) {
   color: #999;

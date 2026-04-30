@@ -143,6 +143,7 @@
 <script setup lang="ts">
 import { Check, Close, Collection, Delete, Edit, Plus, RefreshRight, Search, View } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
+import WikiCatalogEditDialog from '~/components/WikiCatalogEditDialog.vue'
 import { uploadFile } from '~/composables/useBlogSettings'
 import {
   addWiki,
