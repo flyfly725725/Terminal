@@ -1,24 +1,20 @@
 <template>
-  <el-container class="h-screen bg-gray-100 dark:bg-gray-900">
-    <el-aside :width="menuStore.menuWidth" class="transition-all duration-300 overflow-hidden border-r border-slate-200 dark:border-gray-700">
+  <el-container class="h-screen bg-gray-50 dark:bg-gray-900">
+    <el-aside :width="menuStore.menuWidth" class="transition-all duration-300 overflow-hidden bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700">
       <AdminMenu />
     </el-aside>
 
     <el-container>
-      <el-header class="!p-0 h-auto">
+      <el-header class="!px-4 !py-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         <AdminHeader />
       </el-header>
 
-      <el-main class="!p-0 overflow-auto bg-gray-100 dark:bg-gray-900">
+      <el-main class="!p-4 bg-gray-50 dark:bg-gray-900">
         <AdminTagList />
-        <div class="bg-gray-100 dark:bg-gray-900">
+        <div class="mt-4">
           <slot />
         </div>
       </el-main>
-
-      <el-footer class="!p-0 h-auto">
-        <AdminFooter />
-      </el-footer>
     </el-container>
   </el-container>
 </template>

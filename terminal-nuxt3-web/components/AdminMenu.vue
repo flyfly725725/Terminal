@@ -1,55 +1,27 @@
 <template>
-  <div class="fixed h-screen overflow-y-auto bg-slate-800 text-white transition-all duration-300" :style="{ width: menuStore.menuWidth }">
-    <div class="flex h-16 items-center justify-center overflow-hidden border-b border-slate-700">
-      <img
-        v-if="menuStore.menuWidth === '250px'"
-        src="~/assets/weblog-logo.png"
-        alt="Terminal Blog"
-        class="h-full w-full object-cover"
-      >
-      <img
-        v-else
-        src="~/assets/weblog-logo-mini.png"
-        alt="Terminal Blog"
-        class="h-full w-full object-cover"
-      >
+  <div class="h-full flex flex-col bg-white dark:bg-gray-800">
+    <div class="h-14 flex items-center justify-center border-b border-gray-200 dark:border-gray-700">
+      <img src="~/assets/weblog-logo.png" alt="Terminal" class="h-10" v-if="!isCollapse">
+      <span v-else class="text-lg font-bold text-gray-700 dark:text-white">T</span>
     </div>
 
     <el-menu
       :default-active="activeMenu"
       :collapse="isCollapse"
       :collapse-transition="false"
-      :text-color="'#fff'"
-      :active-text-color="'#409eff'"
-      class="admin-menu border-r-0"
+      class="flex-1 border-r-0"
       @select="handleSelect"
     >
-      <el-menu-item
-        v-for="item in menus"
-        :key="item.path"
-        :index="item.path"
-      >
-        <el-icon>
-          <component :is="item.icon" />
-        </el-icon>
-        <template #title>
-          <span>{{ item.name }}</span>
-        </template>
+      <el-menu-item v-for="item in menus" :key="item.path" :index="item.path">
+        <el-icon><component :is="item.icon" /></el-icon>
+        <template #title>{{ item.name }}</template>
       </el-menu-item>
     </el-menu>
   </div>
 </template>
 
 <script setup lang="ts">
-import {
-  Collection,
-  Document,
-  FolderOpened,
-  Link,
-  Monitor,
-  PriceTag,
-  Setting
-} from '@element-plus/icons-vue'
+import { Collection, Document, FolderOpened, Link, Monitor, PriceTag, Setting } from '@element-plus/icons-vue'
 import { useMenuStore } from '~/stores/menu'
 
 const route = useRoute()
@@ -59,21 +31,16 @@ const menuStore = useMenuStore()
 const isCollapse = computed(() => menuStore.menuWidth !== '250px')
 const activeMenu = ref(route.path)
 
-watch(
-  () => route.path,
-  (path) => {
-    activeMenu.value = path
-  }
-)
+watch(() => route.path, (path) => { activeMenu.value = path })
 
 const menus = [
   { name: '仪表盘', icon: Monitor, path: '/admin' },
-  { name: '文章管理', icon: Document, path: '/admin/article/list' },
-  { name: '分类管理', icon: FolderOpened, path: '/admin/category/list' },
-  { name: '标签管理', icon: PriceTag, path: '/admin/tag/list' },
-  { name: '知识库管理', icon: Collection, path: '/admin/wiki/list' },
-  { name: '友链管理', icon: Link, path: '/admin/friend-link/list' },
-  { name: '博客设置', icon: Setting, path: '/admin/blog-setting' }
+  { name: '文章', icon: Document, path: '/admin/article/list' },
+  { name: '分类', icon: FolderOpened, path: '/admin/category/list' },
+  { name: '标签', icon: PriceTag, path: '/admin/tag/list' },
+  { name: '知识库', icon: Collection, path: '/admin/wiki/list' },
+  { name: '友链', icon: Link, path: '/admin/friend-link/list' },
+  { name: '设置', icon: Setting, path: '/admin/blog-setting' }
 ]
 
 const handleSelect = (path: string) => {
@@ -85,34 +52,27 @@ const handleSelect = (path: string) => {
 </script>
 
 <style scoped>
-:deep(.admin-menu) {
-  background-color: rgb(30 41 59 / 1);
-  border-right: 0;
+:deep(.el-menu) {
+  background-color: transparent;
 }
-
-:deep(.admin-menu .el-menu-item),
-:deep(.admin-menu .el-sub-menu__title) {
-  color: #fff;
+:deep(.el-menu-item) {
+  color: #666;
 }
-
-:deep(.admin-menu .el-menu-item:hover),
-:deep(.admin-menu .el-sub-menu__title:hover) {
-  background-color: rgb(255 255 255 / 0.06);
+:deep(.el-menu-item:hover) {
+  background-color: #f5f7fa;
+  color: #409eff;
 }
-
-:deep(.admin-menu .el-menu-item.is-active) {
-  position: relative;
-  background-color: rgb(64 158 255 / 0.08);
-  color: #fff;
+:deep(.el-menu-item.is-active) {
+  background-color: #ecf5ff;
+  color: #409eff;
 }
-
-:deep(.admin-menu .el-menu-item.is-active::before) {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 2px;
-  height: 100%;
-  background-color: var(--el-color-primary);
+:deep(.dark .el-menu-item) {
+  color: #999;
+}
+:deep(.dark .el-menu-item:hover) {
+  background-color: #2d3748;
+}
+:deep(.dark .el-menu-item.is-active) {
+  background-color: #1e3a5f;
 }
 </style>
