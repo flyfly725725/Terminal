@@ -9,18 +9,36 @@ spring:
     #  指定数据库驱动类
     driver-class-name: com.mysql.cj.jdbc.Driver
     # 数据库连接信息
-    url: jdbc:mysql://127.0.0.1:3306/blog?useUnicode=true&characterEncoding=UTF-8&autoReconnect=true&useSSL=false&zeroDateTimeBehavior=convertToNull
-    username:
-    password:
+    url: ${config.mysql.url}
+    username: ${config.mysql.username}
+    password: ${config.mysql.password}
     hikari: # 数据库连接池使用 Hikari 
       minimum-idle: 5 # 连接池中最小空闲连接数
       maximum-pool-size: 20 # 连接池中允许的最大连接数
       auto-commit: true # 是否自动提交事务
       idle-timeout: 30000 # 连接在连接池中闲置的最长时间，超过这个时间会被释放。
-      pool-name: Weblog-HikariCP # 自定义连接池的名字
+      pool-name: terminal-HikariCP # 自定义连接池的名字
       max-lifetime: 1800000 # 连接在连接池中的最大存活时间，超过这个时间会被强制关闭。
       connection-timeout: 30000 # 连接的超时时间
       connection-test-query: SELECT 1 # 用于测试连接是否可用的SQL查询
+  #=================================================================
+  # email
+  #=================================================================
+  mail:
+    host: ${config.email.host} # 邮件服务器的地址
+    username: ${config.email.username} # 发送邮件的邮箱账号
+    password: ${config.email.password} # 授权码，或发送邮件的邮箱账号的密码
+    default-encoding: utf-8 # 邮件内容的字符编码
+    protocol: smtps # 邮件传输协议：smtps 表示SMTP over SSL，是一种加密的SMTP连接方式，用于确保邮件传输的安全性。
+    port: 465 # 邮件服务器的端口号：465 是 SMTPS（SMTP over SSL）的常用端口号，用于加密的邮件传输。
+
+
+#  jackson:
+#    # 序列化时只输出不为空的字段
+#    default-property-inclusion: non_null
+#    # 时间格式化
+#    date-format: yyyy-MM-dd HH:mm:ss
+
 
 mybatis-plus: # mybatis-plus配置
   configuration: # 全局配置
@@ -30,53 +48,28 @@ mybatis-plus: # mybatis-plus配置
       logic-delete-value: 1
       logic-not-delete-value: 0
 
-
-jwt:
-  # 签发人
-  issuer: terminal
-  # 秘钥
-  secret: xFuJ83HdXz5T6SmQVGRIC1FZW2rUvjHGGD7peQHFa47FKrUqmaPEtlZYNLGjAIbsheTc2WcuWMwRngoFbbszKA==
-  # token 过期时间（单位：分钟） 24*60
-  tokenExpireTime: 1440
-  # token 请求头中的 key 值
-  tokenHeaderKey: Authorization
-  # token 请求头中的 value 值前缀
-  tokenPrefix: Bearer
-
-  security:
-    user:
-      name: admin
-      password: 123456
-#spring:
-#  jackson:
-#    # 序列化时只输出不为空的字段
-#    default-property-inclusion: non_null
-#    # 时间格式化
-#    date-format: yyyy-MM-dd HH:mm:ss
-
 #=================================================================
 # minio
 #=================================================================
 minio:
   # minio 访问地址
-  endpoint: https://localhost:9000
+  endpoint: ${config.minio.endpoint}
   # minio 用户名
-  accessKey: admin
+  accessKey: ${config.minio.accessKey}
   # minio 密码
-  secretKey: admin
+  secretKey: ${config.minio.secretKey}
   # minio 存储桶名称
-  bucketName: blog
+  bucketName: ${config.minio.bucketName}
 
 #=================================================================
 # Lucene 全文检索
 #=================================================================
 lucene:
-  indexDir: D:\\java_workspace\\lucene-index # lucene 索引存放的位置
+  indexDir: /home/app/blog/lucene-index # lucene 索引存放的位置
 
 #=================================================================
 # DeepSeek
 #=================================================================
 ai:
-  url: https://api.deepseek.com/v1/chat/completions
-  # 从 DeepSeek 获取的 API Key
-  apiKey: xxxxxxxxxxxxx
+  url: ${config.deepseek.url}
+  apiKey: ${config.deepseek.apiKey}
