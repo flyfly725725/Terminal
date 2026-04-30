@@ -207,7 +207,7 @@ const goTagArticleListPage = (id: number, name: string) => {
   router.push({ path: '/tag/article/list', query: { id: String(id), name } })
 }
 
-watch(() => route.params.articleId, (newId) => {
+watch(() => route.params.id, (newId) => {
   if (newId) {
     refreshArticleDetail(Number(newId))
   }

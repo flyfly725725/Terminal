@@ -7,6 +7,7 @@
           <div class="space-y-4">
             <div v-for="(article, index) in articles" :key="index">
               <div class="relative flex bg-white hover:shadow-lg border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700 overflow-hidden h-32">
+                <div v-if="article.isTop" class="absolute top-0 left-0 w-0 h-0 border-r-[20px] border-t-[20px] border-r-transparent border-t-red-500"></div>
                 <div class="flex-1 p-4 flex flex-col justify-between">
                   <div>
                     <a @click="goArticleDetailPage(article.id)" class="cursor-pointer">
@@ -17,7 +18,6 @@
                     <p v-if="article.summary" class="mt-1 text-sm text-gray-500 dark:text-gray-400 line-clamp-2">{{ article.summary }}</p>
                   </div>
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span v-if="article.isTop" class="inline-flex items-center px-2 py-0.5 text-xs font-bold text-white bg-red-500 rounded">置顶</span>
                     <span class="text-xs text-gray-400">{{ article.createTime }}</span>
                     <span class="text-gray-300">|</span>
                     <span class="text-xs text-gray-400 hover:underline cursor-pointer">{{ article.category?.name || '未分类' }}</span>
