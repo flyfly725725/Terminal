@@ -5,7 +5,6 @@ spring:
     #读取相关环境配置
     import: classpath:config/${spring.profiles.active}/config.properties
 
-
 jwt:
   # 签发人
   issuer: terminal
