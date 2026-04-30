@@ -9,9 +9,9 @@
         <AdminHeader />
       </el-header>
 
-      <el-main class="!p-0 overflow-hidden bg-gray-100 dark:bg-gray-900">
+      <el-main class="!p-0 overflow-auto bg-gray-100 dark:bg-gray-900">
         <AdminTagList />
-        <div class="h-[calc(100vh-114px)] overflow-x-hidden overflow-y-auto bg-gray-100 dark:bg-gray-900">
+        <div class="bg-gray-100 dark:bg-gray-900">
           <slot />
         </div>
       </el-main>

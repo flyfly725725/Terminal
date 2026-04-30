@@ -1,5 +1,5 @@
 <template>
-  <div ref="chartRef" class="chart-container" :style="{ width: width || '100%', height: height || '300px' }"></div>
+  <div ref="chartRef" class="chart-container" :style="{ width: width || '100%', height: height || '220px' }"></div>
 </template>
 
 <script setup lang="ts">
@@ -80,6 +80,6 @@ onUnmounted(() => {
 
 <style scoped>
 .chart-container {
-  min-height: 300px;
+  min-height: 220px;
 }
 </style>

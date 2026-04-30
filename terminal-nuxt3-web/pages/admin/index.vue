@@ -1,6 +1,5 @@
 <template>
   <div class="p-4">
-    <h1 class="text-2xl font-bold mb-4 text-gray-900 dark:text-white">仪表盘</h1>
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
       <div class="bg-white p-6 rounded-lg dark:bg-gray-800">
         <h3 class="text-gray-500 text-sm">文章总数</h3>
