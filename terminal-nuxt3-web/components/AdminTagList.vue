@@ -49,7 +49,7 @@ const router = useRouter()
 const storageKey = 'admin-tab-list'
 
 const pageTitleMap: Record<string, string> = {
-  '/admin/index': '仪表盘',
+  '/admin': '仪表盘',
   '/admin/article/list': '文章管理',
   '/admin/category/list': '分类管理',
   '/admin/tag/list': '标签管理',
@@ -59,7 +59,7 @@ const pageTitleMap: Record<string, string> = {
 }
 
 const defaultTab: AdminTabItem = {
-  path: '/admin/index',
+  path: '/admin',
   title: '仪表盘'
 }
 

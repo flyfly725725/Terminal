@@ -80,7 +80,8 @@ import { showMessage, showModel } from '~/composables/useUtil'
 
 definePageMeta({
   layout: 'admin',
-  middleware: 'auth'
+  middleware: 'auth',
+  pageTransition: false
 })
 
 useSeoMeta({ title: '标签管理' })

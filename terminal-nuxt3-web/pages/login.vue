@@ -90,7 +90,7 @@ const onSubmit = () => {
         setToken(token)
         await new Promise(resolve => setTimeout(resolve, 100))
         await userStore.setUserInfo()
-        await navigateTo('/admin/index')
+        await navigateTo('/admin')
       } else {
         showMessage(res.message, 'error')
       }

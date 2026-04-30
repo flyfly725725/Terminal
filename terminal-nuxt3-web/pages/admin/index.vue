@@ -53,7 +53,8 @@ import { getBaseStatisticsInfo } from '~/composables/useAdminDashboard'
 
 definePageMeta({
   layout: 'admin',
-  middleware: 'auth'
+  middleware: 'auth',
+  pageTransition: false
 })
 
 useSeoMeta({ title: '仪表盘' })

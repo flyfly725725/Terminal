@@ -68,7 +68,8 @@ import { useBlogSettingsStore } from '~/stores/blogsettings'
 
 definePageMeta({
   layout: 'admin',
-  middleware: 'auth'
+  middleware: 'auth',
+  pageTransition: false
 })
 
 useSeoMeta({ title: '博客设置' })

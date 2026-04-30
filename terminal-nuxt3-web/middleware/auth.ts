@@ -13,6 +13,6 @@ export default defineNuxtRouteMiddleware((to) => {
 
   if (token && to.path === '/login') {
     showMessage('请勿重复登录', 'warning')
-    return navigateTo('/admin/index')
+    return navigateTo('/admin')
   }
 })

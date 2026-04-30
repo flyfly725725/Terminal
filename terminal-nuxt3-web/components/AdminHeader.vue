@@ -132,7 +132,7 @@ const { isFullscreen, toggle } = useFullscreen()
 
 const pageTitle = computed(() => {
   const titles: Record<string, string> = {
-    '/admin/index': '仪表盘',
+    '/admin': '仪表盘',
     '/admin/article/list': '文章管理',
     '/admin/category/list': '分类管理',
     '/admin/tag/list': '标签管理',

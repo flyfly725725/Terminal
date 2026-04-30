@@ -1,9 +1,10 @@
 <template>
-  <div :width="width" :height="height" ref="chartRef"></div>
+  <div ref="chartRef" class="chart-container" :style="{ width: width || '100%', height: height || '300px' }"></div>
 </template>
 
 <script setup lang="ts">
 import * as echarts from 'echarts'
+import { getCategoryDistributionInfo } from '~/composables/useAdminDashboard'
 
 const props = defineProps<{
   width?: string
@@ -11,24 +12,58 @@ const props = defineProps<{
 }>()
 
 const chartRef = ref<HTMLElement | null>(null)
+const chart = ref<echarts.ECharts | null>(null)
 
-onMounted(() => {
+const initChart = () => {
   if (chartRef.value) {
-    const chart = echarts.init(chartRef.value)
+    chart.value = echarts.init(chartRef.value)
     const option = {
-      title: { text: '分类分布', left: 'center' },
-      tooltip: { trigger: 'item' },
+      tooltip: {
+        trigger: 'item'
+      },
+      legend: {
+        orient: 'vertical',
+        left: 'left'
+      },
       series: [{
         type: 'pie',
-        radius: '50%',
-        data: [
-          { value: 1048, name: '技术' },
-          { value: 735, name: '生活' },
-          { value: 580, name: '其他' }
-        ]
+        radius: '60%',
+        data: []
       }]
     }
-    chart.setOption(option)
+    chart.value.setOption(option)
+  }
+}
+
+const loadData = () => {
+  getCategoryDistributionInfo().then((res: any) => {
+    if (res.success && chart.value && res.data) {
+      const data = Array.isArray(res.data) ? res.data : []
+      chart.value.setOption({
+        series: [{
+          data: data
+        }]
+      })
+    }
+  }).catch((err) => {
+    console.error('分类分布统计数据加载失败:', err)
+  })
+}
+
+onMounted(() => {
+  initChart()
+  loadData()
+})
+
+onUnmounted(() => {
+  if (chart.value) {
+    chart.value.dispose()
   }
 })
 </script>
+
+<style scoped>
+.chart-container {
+  min-height: 300px;
+}
+</style>
