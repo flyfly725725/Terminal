@@ -76,12 +76,10 @@
         </div>
 
         <aside class="col-span-4 md:col-span-1">
-          <div>
-            <UserInfoCard></UserInfoCard>
-            <CategoryListCard></CategoryListCard>
-            <TagListCard></TagListCard>
+          <div class="sticky top-4">
+            <UserInfoCard v-if="showUserInfo" class="mb-4"></UserInfoCard>
+            <Toc></Toc>
           </div>
-          <Toc></Toc>
         </aside>
       </div>
     </main>
@@ -95,8 +93,6 @@
 import Header from '~/components/Header.vue'
 import Footer from '~/components/Footer.vue'
 import UserInfoCard from '~/components/UserInfoCard.vue'
-import TagListCard from '~/components/TagListCard.vue'
-import CategoryListCard from '~/components/CategoryListCard.vue'
 import ScrollToTopButton from '~/components/ScrollToTopButton.vue'
 import Toc from '~/components/Toc.vue'
 import { Document, Timer, Calendar, View } from '@element-plus/icons-vue'
@@ -109,6 +105,28 @@ const router = useRouter()
 
 const article = ref<any>({})
 const articleContentRef = ref<HTMLElement | null>(null)
+const showUserInfo = ref(true)
+const showToc = ref(false)
+
+const handleScroll = () => {
+  if (!articleContentRef.value) return
+  const rect = articleContentRef.value.getBoundingClientRect()
+  if (rect.top < 100) {
+    showUserInfo.value = false
+    showToc.value = true
+  } else {
+    showUserInfo.value = true
+    showToc.value = false
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('scroll', handleScroll)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
+})
 
 const refreshArticleDetail = (articleId: number) => {
   getArticleDetail(articleId).then((res: any) => {
