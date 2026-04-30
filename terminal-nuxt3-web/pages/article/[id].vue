@@ -1,5 +1,6 @@
 <template>
   <div>
+    <Header></Header>
     <div class="bg-white dark:bg-gray-900">
       <div class="max-w-screen-xl flex flex-col flex-wrap mx-auto px-4 md:px-4 pb-4 pt-2">
         <div v-if="article.tags && article.tags.length > 0" class="mb-2">
@@ -15,30 +16,22 @@
 
         <div class="flex gap-3 md:gap-6 text-gray-400 items-center text-sm">
           <div class="flex items-center">
-            <svg class="w-4 h-4 mr-1 icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg">
-              <path d="M682.666667 85.333333l213.333333 213.333334v597.674666a42.368 42.368 0 0 1-42.368 42.325334H170.368A42.666667 42.666667 0 0 1 128 896.341333V127.658667C128 104.277333 146.986667 85.333333 170.368 85.333333H682.666667z" fill="#8a8a8a"></path>
-            </svg>
+            <el-icon class="mr-1"><Document /></el-icon>
             {{ article.totalWords }}
           </div>
 
           <div class="hidden md:flex items-center">
-            <svg class="w-4 h-4 mr-1.5 icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg">
-              <path d="M513 33.22c-265.1 0-480 214.9-480 480s214.9 480 480 480 480-214.9 480-480-214.9-480-480-480z" fill="#8a8a8a"></path>
-            </svg>
+            <el-icon class="mr-1"><Timer /></el-icon>
             {{ article.readTime }}
           </div>
 
           <div class="flex items-center">
-            <svg class="w-[18px] h-[18px] mr-1 icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg">
-              <path d="M725.333333 170.666667h74.709334C864.853333 170.666667 917.333333 223.189333 917.333333 288.096V799.893333C917.333333 864.757333 864.832 917.333333 800.042667 917.333333H223.957333C159.146667 917.333333 106.666667 864.810667 106.666667 799.904V288.106667C106.666667 223.242667 159.168 170.666667 223.957333 170.666667H298.666667v-32a32 32 0 0 1 64 0v32h298.666666v-32a32 32 0 0 1 64 0v32z" fill="#8a8a8a"></path>
-            </svg>
+            <el-icon class="mr-1"><Calendar /></el-icon>
             {{ article.createTime }}
           </div>
 
           <div class="flex items-center">
-            <svg class="w-4 h-4 mr-1.5 icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg">
-              <path d="M512 87.806c-234.721 0-424.194 189.474-424.194 424.194s189.474 424.194 424.194 424.194 424.194-189.474 424.194-424.194-189.474-424.194-424.194-424.194z" fill="#8a8a8a"></path>
-            </svg>
+            <el-icon class="mr-1"><View /></el-icon>
             {{ article.readNum }}
           </div>
         </div>
@@ -113,15 +106,19 @@
     </main>
 
     <ScrollToTopButton></ScrollToTopButton>
+    <Footer></Footer>
   </div>
 </template>
 
 <script setup lang="ts">
+import Header from '~/components/Header.vue'
+import Footer from '~/components/Footer.vue'
 import UserInfoCard from '~/components/UserInfoCard.vue'
 import TagListCard from '~/components/TagListCard.vue'
 import CategoryListCard from '~/components/CategoryListCard.vue'
 import ScrollToTopButton from '~/components/ScrollToTopButton.vue'
 import Toc from '~/components/Toc.vue'
+import { Document, Timer, Calendar, View } from '@element-plus/icons-vue'
 import { getArticleDetail } from '~/composables/useArticle'
 import hljs from 'highlight.js'
 import 'highlight.js/styles/tokyo-night-dark.css'
