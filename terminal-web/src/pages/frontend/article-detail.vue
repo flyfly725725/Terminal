@@ -192,6 +192,9 @@
           <!-- 博主信息 -->
           <UserInfoCard></UserInfoCard>
 
+          <!-- 文章目录 -->
+          <Toc></Toc>
+          
           <!-- 分类 -->
           <CategoryListCard></CategoryListCard>
 
@@ -199,8 +202,6 @@
           <TagListCard></TagListCard>
         </div>
 
-        <!-- 文章目录 -->
-        <Toc></Toc>
       </aside>
     </div>
 
