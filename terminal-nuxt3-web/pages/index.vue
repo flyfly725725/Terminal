@@ -7,7 +7,7 @@
           <div class="space-y-4">
             <div v-for="(article, index) in articles" :key="index"
                  @click="goArticleDetailPage(article.id)"
-                 class="group flex gap-4 p-4 bg-white dark:bg-gray-800 rounded-lg cursor-pointer hover:shadow-md transition-shadow">
+                 class="relative group flex gap-4 p-4 bg-white dark:bg-gray-800 rounded-lg cursor-pointer hover:shadow-md transition-shadow">
               <div v-if="article.isTop" class="absolute top-0 left-0 w-0 h-0 border-r-[20px] border-t-[20px] border-r-transparent border-t-red-500"></div>
 
               <div class="flex-1 min-w-0">
@@ -15,7 +15,7 @@
                   {{ article.title }}
                 </h3>
                 <p class="mt-1 text-sm text-gray-500 dark:text-gray-400 line-clamp-1">{{ article.summary }}</p>
-                <div class="flex items-center gap-3 text-xs text-gray-400 mt-2">
+                <div class="flex items-center gap-3 text-xs text-gray-400 mt-4">
                   <span class="flex items-center gap-1">
                     <el-icon><Folder /></el-icon>
                     {{ article.category?.name || '未分类' }}

@@ -1,31 +1,31 @@
 <template>
   <div>
     <Header></Header>
-    <main class="container max-w-screen-xl mx-auto p-4">
-      <div class="grid grid-cols-4 gap-7">
-        <div class="col-span-4 md:col-span-3 mb-3">
-          <div v-for="category in categoryList" :key="category.id"
-               class="mb-4 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700 p-5">
-            <div class="flex justify-between items-center mb-4">
-              <h3 class="text-xl font-bold text-gray-900 dark:text-white">{{ category.name }}</h3>
-              <span class="text-sm text-gray-500 dark:text-gray-400">共 {{ category.articleCount }} 篇文章</span>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div v-for="article in category.articleDTOList" :key="article.id"
-                   @click="goArticleDetail(article.id)"
-                   class="cursor-pointer p-3 border border-gray-200 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 dark:border-gray-700">
-                <h4 class="text-lg font-medium text-gray-900 dark:text-white mb-2 hover:text-blue-600 dark:hover:text-blue-400">
-                  {{ article.title }}
-                </h4>
-                <p class="text-sm text-gray-500 dark:text-gray-400 line-clamp-2">{{ article.summary }}</p>
+    <main class="max-w-screen-xl mx-auto px-4 py-6">
+      <div class="flex flex-col lg:flex-row gap-6">
+        <div class="flex-1 min-w-0">
+          <div class="space-y-6">
+            <div v-for="category in categoryList" :key="category.id"
+                 class="bg-white dark:bg-gray-800 rounded-lg p-5">
+              <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-medium text-gray-900 dark:text-white">{{ category.name }}</h3>
+                <span class="text-xs text-gray-400">{{ category.articleCount }} 篇</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div v-for="article in category.articleDTOList" :key="article.id"
+                     @click="goArticleDetail(article.id)"
+                     class="p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer">
+                  <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-1 line-clamp-1">{{ article.title }}</h4>
+                  <p class="text-xs text-gray-400 line-clamp-1">{{ article.summary }}</p>
+                </div>
               </div>
             </div>
           </div>
-          <div v-if="loading" class="flex justify-center items-center py-8">
-            <div class="w-8 h-8 border-4 border-gray-300 border-t-blue-600 rounded-full animate-spin"></div>
+          <div v-if="loading" class="flex justify-center py-8">
+            <div class="w-6 h-6 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin"></div>
           </div>
         </div>
-        <aside class="col-span-4 md:col-span-1">
+        <aside class="w-full lg:w-64 shrink-0 space-y-4">
           <UserInfoCard></UserInfoCard>
           <TagListCard></TagListCard>
         </aside>
@@ -43,8 +43,7 @@ import TagListCard from '~/components/TagListCard.vue'
 import { getCategoryList } from '~/composables/useCategory'
 
 useSeoMeta({
-  title: '分类列表 - Terminal 博客',
-  description: '博客分类列表'
+  title: '分类列表 - Terminal 博客'
 })
 
 const router = useRouter()

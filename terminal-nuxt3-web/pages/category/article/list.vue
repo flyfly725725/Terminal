@@ -1,33 +1,40 @@
 <template>
   <div>
     <Header></Header>
-    <main class="container max-w-screen-xl mx-auto p-4">
-      <div class="mb-4">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">分类：{{ route.query.name }}</h1>
+    <main class="max-w-screen-xl mx-auto px-4 py-6">
+      <div class="mb-6">
+        <h1 class="text-xl font-medium text-gray-900 dark:text-white">分类：{{ route.query.name }}</h1>
       </div>
-      <div class="grid grid-cols-4 gap-7">
-        <div class="col-span-4 md:col-span-3 mb-3">
-          <div v-for="(article, index) in articles" :key="index"
-               class="mb-4 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700 p-5">
-            <div class="flex gap-4">
-              <img v-if="article.cover" :src="article.cover" class="w-32 h-24 object-cover rounded-lg">
-              <div class="flex-1">
-                <h3 @click="goArticleDetail(article.id)" class="text-xl font-bold text-gray-900 dark:text-white cursor-pointer hover:text-blue-600 mb-2">
+      <div class="flex flex-col lg:flex-row gap-6">
+        <div class="flex-1 min-w-0">
+          <div class="space-y-4">
+            <div v-for="(article, index) in articles" :key="index"
+                 @click="goArticleDetail(article.id)"
+                 class="group flex gap-4 p-4 bg-white dark:bg-gray-800 rounded-lg cursor-pointer hover:shadow-md transition-shadow">
+              <div class="flex-1 min-w-0">
+                <h3 class="text-base font-medium text-gray-900 dark:text-white group-hover:text-blue-600 line-clamp-1">
                   {{ article.title }}
                 </h3>
-                <p class="text-gray-500 dark:text-gray-400 text-sm line-clamp-2">{{ article.summary }}</p>
-                <div class="flex items-center gap-4 mt-2 text-sm text-gray-400">
-                  <span>{{ article.createTime }}</span>
-                  <span v-if="article.categoryName">分类：{{ article.categoryName }}</span>
+                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400 line-clamp-1">{{ article.summary }}</p>
+                <div class="flex items-center gap-3 text-xs text-gray-400 mt-2">
+                  <span class="flex items-center gap-1">
+                    <el-icon><Folder /></el-icon>
+                    {{ article.categoryName || '未分类' }}
+                  </span>
+                  <span class="flex items-center gap-1">
+                    <el-icon><Clock /></el-icon>
+                    {{ article.createTime }}
+                  </span>
                 </div>
               </div>
+              <img v-if="article.cover" :src="article.cover" class="w-24 h-20 rounded object-cover shrink-0" />
             </div>
           </div>
-          <div v-if="loading" class="flex justify-center items-center py-8">
-            <div class="w-8 h-8 border-4 border-gray-300 border-t-blue-600 rounded-full animate-spin"></div>
+          <div v-if="loading" class="flex justify-center py-8">
+            <div class="w-6 h-6 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin"></div>
           </div>
         </div>
-        <aside class="col-span-4 md:col-span-1">
+        <aside class="w-full lg:w-64 shrink-0 space-y-4">
           <UserInfoCard></UserInfoCard>
           <TagListCard></TagListCard>
         </aside>
@@ -42,11 +49,11 @@ import Header from '~/components/Header.vue'
 import Footer from '~/components/Footer.vue'
 import UserInfoCard from '~/components/UserInfoCard.vue'
 import TagListCard from '~/components/TagListCard.vue'
+import { Folder, Clock } from '@element-plus/icons-vue'
 import { getCategoryArticlePageList } from '~/composables/useCategory'
 
 useSeoMeta({
-  title: '分类文章列表 - Terminal 博客',
-  description: '分类下的文章列表'
+  title: '分类文章列表 - Terminal 博客'
 })
 
 const route = useRoute()

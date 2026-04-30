@@ -1,20 +1,22 @@
 <template>
   <div>
     <Header></Header>
-    <main class="container max-w-screen-xl mx-auto p-4">
-      <div class="grid grid-cols-4 gap-7">
-        <div class="col-span-4 md:col-span-3 mb-3">
-          <div v-for="tag in tagList" :key="tag.id"
-               class="inline-block mr-3 mb-3 px-4 py-2 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700 hover:border-blue-500 cursor-pointer"
-               @click="goTagArticleList(tag.id, tag.name)">
-            <span class="text-lg font-medium text-gray-900 dark:text-white">{{ tag.name }}</span>
-            <span class="ml-2 text-sm text-gray-500 dark:text-gray-400">({{ tag.articleCount }})</span>
+    <main class="max-w-screen-xl mx-auto px-4 py-6">
+      <div class="flex flex-col lg:flex-row gap-6">
+        <div class="flex-1 min-w-0">
+          <div class="flex flex-wrap gap-3">
+            <div v-for="tag in tagList" :key="tag.id"
+                 @click="goTagArticleList(tag.id, tag.name)"
+                 class="px-4 py-2 bg-white dark:bg-gray-800 rounded-lg cursor-pointer hover:shadow-md transition-shadow">
+              <span class="text-sm font-medium text-gray-700 dark:text-gray-200">{{ tag.name }}</span>
+              <span class="ml-2 text-xs text-gray-400">({{ tag.articleCount }})</span>
+            </div>
           </div>
-          <div v-if="loading" class="flex justify-center items-center py-8">
-            <div class="w-8 h-8 border-4 border-gray-300 border-t-blue-600 rounded-full animate-spin"></div>
+          <div v-if="loading" class="flex justify-center py-8">
+            <div class="w-6 h-6 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin"></div>
           </div>
         </div>
-        <aside class="col-span-4 md:col-span-1">
+        <aside class="w-full lg:w-64 shrink-0 space-y-4">
           <UserInfoCard></UserInfoCard>
           <CategoryListCard></CategoryListCard>
         </aside>
@@ -32,8 +34,7 @@ import CategoryListCard from '~/components/CategoryListCard.vue'
 import { getTagList } from '~/composables/useTag'
 
 useSeoMeta({
-  title: '标签列表 - Terminal 博客',
-  description: '博客标签列表'
+  title: '标签列表 - Terminal 博客'
 })
 
 const router = useRouter()
