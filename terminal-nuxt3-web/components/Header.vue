@@ -8,7 +8,7 @@
             {{ blogSettingsStore.blogSettings.name || 'Terminal' }}
           </span>
         </a>
-        <div class="flex items-center md:order-2">
+        <div class="flex items-center md:order-2 gap-2">
           <div class="mr-2 hidden md:block">
             <button type="button" @click="clickSearchBtn"
                     class="flex items-center text-sm leading-6 text-slate-400 rounded-md ring-1 ring-slate-900/10 shadow-sm py-1.5 pl-2 pr-3 hover:ring-slate-300 dark:bg-slate-800 dark:highlight-white/5 dark:hover:bg-slate-700">
@@ -20,30 +20,26 @@
             </button>
           </div>
 
+          <el-icon class="cursor-pointer text-xl text-gray-600 dark:text-gray-300" @click="toggleDark">
+            <Moon v-if="!isDark" />
+            <Sunny v-else />
+          </el-icon>
+
           <div v-if="!isLogined" class="text-gray-900 ml-1 mr-1 hover:text-blue-700 dark:text-white cursor-pointer" @click="router.push('/login')">
             登录
           </div>
-          <button v-else id="dropdownDefaultButton" data-dropdown-toggle="dropdown"
-                  class="text-white ml-2 focus:ring-4 focus:ring-blue-300 font-medium rounded-full text-sm text-center inline-flex items-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
-                  type="button">
-            <img class="w-8 h-8 rounded-full" :src="blogSettingsStore.blogSettings.avatar || '/avatar.png'" alt="user photo">
-          </button>
 
-          <div id="dropdown" class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow dark:bg-gray-700">
-            <ul class="py-2 text-sm text-gray-700 dark:text-gray-200" aria-labelledby="dropdownDefaultButton">
-              <li>
-                <a @click="router.push('/admin')" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white cursor-pointer">
-                  进入后台
-                </a>
-              </li>
-              <li>
-                <a data-modal-target="popup-modal" data-modal-toggle="popup-modal"
-                   class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white cursor-pointer">
-                  退出登录
-                </a>
-              </li>
-            </ul>
-          </div>
+          <el-dropdown v-else @command="handleCommand">
+            <div class="cursor-pointer">
+              <img class="w-8 h-8 rounded-full" :src="blogSettingsStore.blogSettings.avatar || '/avatar.png'" alt="user photo">
+            </div>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="admin">进入后台</el-dropdown-item>
+                <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
 
           <button data-collapse-toggle="navbar-search" type="button"
                   class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 rounded-lg md:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 dark:focus:ring-gray-600"
@@ -195,10 +191,12 @@
 </template>
 
 <script setup lang="ts">
+import { Moon, Sunny } from '@element-plus/icons-vue'
 import { useBlogSettingsStore } from '~/stores/blogsettings'
 import { useUserStore } from '~/stores/user'
 import { getArticleSearchPageList } from '~/composables/useSearch'
 import { showMessage } from '~/composables/useUtil'
+import { useDarkMode } from '~/composables/useDarkMode'
 
 const router = useRouter()
 const route = useRoute()
@@ -206,6 +204,8 @@ const currPath = ref(route.path)
 
 const blogSettingsStore = useBlogSettingsStore()
 const userStore = useUserStore()
+
+const { isDark, toggle: toggleDark } = useDarkMode()
 
 const isLogined = computed(() => {
   return Object.keys(userStore.userInfo).length > 0
@@ -254,6 +254,14 @@ const handleKeyDown = (event: KeyboardEvent) => {
   }
 }
 
+const handleCommand = (command: string) => {
+  if (command === 'admin') {
+    router.push('/admin')
+  } else if (command === 'logout') {
+    logout()
+  }
+}
+
 const showSearchModal = () => {
   if (searchModal.value) {
     searchModal.value.classList.remove('hidden')
@@ -280,7 +288,6 @@ const clickSearchBtn = () => {
 const logout = () => {
   userStore.logout()
   showMessage('退出登录成功')
-  closeSearchModal()
 }
 
 const renderSearchArticles = (data: any) => {

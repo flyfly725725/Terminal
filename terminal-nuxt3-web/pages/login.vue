@@ -7,13 +7,12 @@
         <img src="~/assets/developer.png" class="w-1/2">
       </div>
     </div>
-    <div class="col-span-2 order-1 md:col-span-1 md:order-2 bg-white">
-      <div class="flex flex-col col-span-2 order-1 md:col-span-1 md:order-2 bg-white dark:bg-gray-800">
-        <button type="button" class="switch ml-auto mt-4 mr-4" @click="toggleDark">
-          <input id="switch" type="checkbox" v-model="isDark" />
-          <span class="slider"></span>
-          <span class="decoration"></span>
-        </button>
+    <div class="col-span-2 order-1 md:col-span-1 md:order-2 bg-white dark:bg-gray-800">
+      <div class="flex justify-end p-4">
+        <el-icon class="cursor-pointer" style="font-size: 20px; color: #374151;" @click="toggleDark">
+          <Moon v-if="!isDark" />
+          <Sunny v-else />
+        </el-icon>
       </div>
       <div class="flex justify-center items-center h-full flex-col animate__animated animate__bounceInRight animate__fast dark:bg-gray-800">
         <h1 class="font-bold text-4xl mb-5 dark:text-white">欢迎回来</h1>
@@ -40,14 +39,14 @@
 </template>
 
 <script setup lang="ts">
-import { User, Lock } from '@element-plus/icons-vue'
+import { Lock, Moon, Sunny, User } from '@element-plus/icons-vue'
 import { login } from '~/composables/useArticle'
 import { ref, reactive, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { showMessage } from '~/composables/useUtil'
 import { setToken } from '~/composables/useCookie'
 import { useUserStore } from '~/stores/user'
-import { useDark, useToggle } from '@vueuse/core'
+import { useDarkMode } from '~/composables/useDarkMode'
 
 definePageMeta({
   layout: false,
@@ -57,8 +56,7 @@ definePageMeta({
 useSeoMeta({ title: '登录' })
 
 const userStore = useUserStore()
-const isDark = useDark()
-const toggleDark = useToggle(isDark)
+const { isDark, toggle: toggleDark } = useDarkMode()
 
 const form = reactive({
   username: '',
