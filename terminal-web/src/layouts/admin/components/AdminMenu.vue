@@ -1,24 +1,27 @@
 <template>
-    <div class="fixed overflow-y-auto bg-slate-800 h-screen text-white menu-container transition-all duration-300" :style="{ width: menuStore.menuWidth }">
-
-        <div class="flex items-center justify-center h-[64px]">
-            <img v-if="menuStore.menuWidth == '250px'" src="@/assets/weblog-logo.png" class="w-full h-full object-cover">
-            <img v-else src="@/assets/weblog-logo-mini.png" class="w-full h-full object-cover">
+    <div class="flex flex-col h-full dark:bg-gray-800">
+        <div class="h-[60px] flex items-center justify-center border-b border-gray-100 dark:border-gray-700">
+            <span class="text-3xl font-bold text-blue-600 italic dark:text-blue-400">Terminal</span>
         </div>
 
-        <!-- 下方菜单 -->
-        <el-menu :default-active="activeMenu" @select="handleSelect" :collapse="isCollapse" :collapse-transition="false">
-            <template v-for="(item, index) in menus" :key="index">
-                <el-menu-item :index="item.path" @mouseenter="preloadRoute(item.path)">
-                    <el-icon>
-                        <!-- 动态图标 -->
-                        <component :is="item.icon"></component>
-                    </el-icon>
-                    <span>{{ item.name }}</span>
-                </el-menu-item>
-            </template>
+        <el-menu
+            :default-active="activeMenu"
+            :collapse="isCollapse"
+            :collapse-transition="false"
+            class="flex-1 !border-0 dark:bg-gray-800"
+            @select="handleSelect"
+        >
+            <el-menu-item v-for="item in menus" :key="item.path" :index="item.path">
+                <el-icon>
+                    <component :is="item.icon"></component>
+                </el-icon>
+                <template #title>
+                    <span class="dark:text-gray-200">{{ item.name }}</span>
+                </template>
+            </el-menu-item>
         </el-menu>
-</div></template>
+    </div>
+</template>
 
 <script setup>
 import { ref, computed, watch } from 'vue'
@@ -26,123 +29,47 @@ import { useRouter, useRoute } from 'vue-router'
 import { useMenuStore } from '@/stores/menu'
 
 const menuStore = useMenuStore()
-
 const route = useRoute()
 const router = useRouter()
 
-// 是否折叠
-const isCollapse = computed(() =>  !(menuStore.menuWidth == '250px'))
-
-// 当前被选中的菜单项
+const isCollapse = computed(() => menuStore.menuWidth === '64px')
 const activeMenu = ref(route.path)
 
-watch(
-    () => route.path,
-    (path) => {
-        activeMenu.value = path
-    }
-)
+watch(() => route.path, (path) => {
+    activeMenu.value = path
+})
 
-const preloadMap = {
-    '/admin/index': () => import('@/pages/admin/index.vue'),
-    '/admin/article/list': () => import('@/pages/admin/article-list.vue'),
-    '/admin/category/list': () => import('@/pages/admin/category-list.vue'),
-    '/admin/tag/list': () => import('@/pages/admin/tag-list.vue'),
-    '/admin/wiki/list': () => import('@/pages/admin/wiki-list.vue'),
-    '/admin/friend-link/list': () => import('@/pages/admin/friend-link-list.vue'),
-    '/admin/blog/setting': () => import('@/pages/admin/blog-setting.vue'),
-}
+const menus = [
+    { name: '仪表盘', icon: 'Monitor', path: '/admin/index' },
+    { name: '文章管理', icon: 'Document', path: '/admin/article/list' },
+    { name: '分类管理', icon: 'FolderOpened', path: '/admin/category/list' },
+    { name: '标签管理', icon: 'PriceTag', path: '/admin/tag/list' },
+    { name: '知识库', icon: 'Collection', path: '/admin/wiki/list' },
+    { name: '友链管理', icon: 'Link', path: '/admin/friend-link/list' },
+    { name: '博客设置', icon: 'Setting', path: '/admin/blog/setting' },
+]
 
-const preloadRoute = (path) => {
-    const loader = preloadMap[path]
-    if (loader) {
-        loader()
-    }
-}
-
-// 菜单选择事件
 const handleSelect = (path) => {
     if (route.path !== path) {
-        activeMenu.value = path
         router.push(path)
     }
 }
-
-const menus = [
-    {
-        'name': '仪表盘',
-        'icon': 'Monitor',
-        'path': '/admin/index'
-    },
-    {
-        'name': '文章管理',
-        'icon': 'Document',
-        'path': '/admin/article/list',
-    },
-    {
-        'name': '分类管理',
-        'icon': 'FolderOpened',
-        'path': '/admin/category/list',
-    },
-    {
-        'name': '标签管理',
-        'icon': 'PriceTag',
-        'path': '/admin/tag/list',
-    },
-    {
-        'name': '知识库管理',
-        'icon': 'Collection',
-        'path': '/admin/wiki/list',
-    },
-    {
-        'name': '友链管理',
-        'icon': 'Link',
-        'path': '/admin/friend-link/list',
-    },
-    {
-        'name': '博客设置',
-        'icon': 'Setting',
-        'path': '/admin/blog/setting',
-    },
-]
 </script>
 
-<style>
+<style scoped>
 .el-menu {
-    background-color: rgb(30 41 59 / 1);
-    border-right: 0;
-}
-
-.el-sub-menu__title {
-    color: #fff;
-}
-
-.el-sub-menu__title:hover {
-    background-color: #ffffff10;
-}
-
-
-.el-menu-item.is-active {
-    background-color: #409eff10;
-    color: #fff;
-}
-
-.el-menu-item.is-active:before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 2px;
-    height: 100%;
-    background-color: var(--el-color-primary);
+    border-right: none;
 }
 
 .el-menu-item {
-    color: #fff;
+    @apply my-1 mx-2 rounded-lg;
 }
 
-.el-menu-item:hover {
-    background-color: #ffffff10;
+.el-menu-item:not(.is-active):hover {
+    @apply bg-gray-50 dark:bg-gray-700;
 }
 
+.el-menu-item.is-active {
+    @apply bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400;
+}
 </style>
