@@ -1,7 +1,7 @@
 <template>
-    <div class="flex flex-col h-full dark:bg-gray-800">
+    <div class="flex flex-col h-full bg-white dark:bg-gray-800">
         <div class="h-[60px] flex items-center justify-center border-b border-gray-100 dark:border-gray-700">
-            <span class="text-3xl font-bold text-blue-600 italic dark:text-blue-400">Terminal</span>
+            <span :class="isCollapse ? 'text-sm' : 'text-3xl'" class="font-bold text-blue-600 italic dark:text-blue-400 transition-all duration-300 whitespace-nowrap">Terminal</span>
         </div>
 
         <el-menu
