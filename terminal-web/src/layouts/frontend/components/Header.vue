@@ -4,7 +4,7 @@
     <nav class="bg-white border-gray-200 border-b dark:bg-gray-900">
       <div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4">
         <!-- 博客 LOGO 、博客名称 -->
-        <a href="/public" class="flex items-center">
+        <a href="/blog/" class="flex items-center">
           <img :src="blogSettingsStore.blogSettings.logo" class="h-8 mr-3 rounded-full" alt="Flowbite Logo"/>
           <span class="self-center text-2xl font-semibold whitespace-nowrap dark:text-white">{{
               blogSettingsStore.blogSettings.name
