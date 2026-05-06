@@ -1,4 +1,4 @@
-import { createRouter, createWebHashHistory } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 
 // 统一在这里声明所有路由
 const routes = [
@@ -148,8 +148,8 @@ const routes = [
 
 // 创建路由
 const router = createRouter({
-    // 指定路由的历史管理方式，hash 模式指的是 URL 的路径是通过 hash 符号（#）进行标识
-    history: createWebHashHistory(),
+    // 指定路由的历史管理方式，使用 HTML5 History 模式
+    history: createWebHistory('/blog/'),
     // routes: routes 的缩写
     routes,
     // 每次切换路由后，页面滚动到顶部
