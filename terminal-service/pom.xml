@@ -56,6 +56,7 @@
         <commons-io.version>2.11.0</commons-io.version>
         <mysql.version>8.0.33</mysql.version>
         <okhttp.version>4.12.0</okhttp.version>
+        <redis.version>2.7.18</redis.version>
     </properties>
 
     <!-- 统一依赖管理 -->
@@ -229,6 +230,12 @@
                 <groupId>commons-io</groupId>
                 <artifactId>commons-io</artifactId>
                 <version>${commons-io.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-data-redis</artifactId>
+                <version>${redis.version}</version>
             </dependency>
 
 
