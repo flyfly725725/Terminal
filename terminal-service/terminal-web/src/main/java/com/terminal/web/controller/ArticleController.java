@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.servlet.http.HttpServletRequest;
+
 /**
  * ClassName: ArticleController
  * Package: com.terminal.weblog.web.controller
@@ -33,26 +35,28 @@ public class ArticleController {
 
     /**
      * 获取首页文章分页数据
+     *
      * @param findIndexArticlePageListReqVO
      * @return R
      */
     @PostMapping("/list")
     @ApiOperation(value = "获取首页文章分页数据")
     @ApiOperationLog(description = "获取首页文章分页数据")
-    public Result findArticlePageList(@RequestBody FindIndexArticlePageListReqVO findIndexArticlePageListReqVO){
+    public Result findArticlePageList(@RequestBody FindIndexArticlePageListReqVO findIndexArticlePageListReqVO) {
         return articleService.findArticlePageList(findIndexArticlePageListReqVO);
     }
 
     /**
      * 获取文章详情
+     *
      * @param findArticleDetailReqVO
      * @return R
      */
     @PostMapping("/detail")
     @ApiOperation(value = "获取文章详情")
     @ApiOperationLog(description = "获取文章详情")
-    public Result findArticleDetail(@RequestBody FindArticleDetailReqVO findArticleDetailReqVO) {
-        return articleService.findArticleDetail(findArticleDetailReqVO);
+    public Result findArticleDetail(@RequestBody FindArticleDetailReqVO findArticleDetailReqVO, HttpServletRequest request) {
+        return articleService.findArticleDetail(findArticleDetailReqVO, request);
     }
 
 }

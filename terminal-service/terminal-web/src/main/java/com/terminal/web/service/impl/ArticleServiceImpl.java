@@ -2,11 +2,14 @@ package com.terminal.web.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.google.common.collect.Lists;
 import com.terminal.admin.event.ReadArticleEvent;
+import com.terminal.common.constant.RedisKeyConstants;
 import com.terminal.common.domain.entity.*;
 import com.terminal.common.domain.mapper.*;
 import com.terminal.common.enums.ResultCodeEnum;
 import com.terminal.common.exception.BizException;
+import com.terminal.common.utils.IpUtil;
 import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
 import com.terminal.web.markdown.MarkdownHelper;
@@ -15,14 +18,17 @@ import com.terminal.web.model.vo.category.FindCategoryListRspVO;
 import com.terminal.web.model.vo.tag.FindTagListRspVO;
 import com.terminal.web.service.ArticleService;
 import com.terminal.web.utils.MarkdownStatsUtil;
-import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
+import javax.servlet.http.HttpServletRequest;
+import java.time.LocalDate;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
@@ -59,6 +65,9 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Autowired
     private ApplicationEventPublisher eventPublisher;
+
+    @Autowired
+    private RedisTemplate<String, Object> redisTemplate;
 
     /**
      * 查询文章分页列表
@@ -160,10 +169,11 @@ public class ArticleServiceImpl implements ArticleService {
      * 获取文章详情
      *
      * @param findArticleDetailReqVO
+     * @param request
      * @return
      */
     @Override
-    public Result findArticleDetail(FindArticleDetailReqVO findArticleDetailReqVO) {
+    public Result findArticleDetail(FindArticleDetailReqVO findArticleDetailReqVO, HttpServletRequest request) {
         Long articleId = findArticleDetailReqVO.getArticleId();
 
         ArticleDO articleDO = articleMapper.selectById(articleId);
@@ -186,7 +196,7 @@ public class ArticleServiceImpl implements ArticleService {
                 .summary(articleDO.getSummary())
                 .createTime(articleDO.getCreateTime())
                 .content(MarkdownHelper.convertMarkdown2Html(articleContentDO.getContent()))
-                .readNum(articleDO.getReadNum())
+                .readNum(articleDO.getReadNum() + 1)
                 .totalWords(totalWords)
                 .readTime(MarkdownStatsUtil.calculateReadingTime(totalWords))
                 .build();
@@ -228,7 +238,19 @@ public class ArticleServiceImpl implements ArticleService {
             vo.setNextArticle(nextArticleVO);
         }
 
-        eventPublisher.publishEvent(new ReadArticleEvent(this, articleId));
+        //获取IP
+        String ip = IpUtil.getIpAddress(request);
+        //构建key
+        String key = RedisKeyConstants.buildIpKey(String.valueOf(articleId), ip);
+
+        //判断阅读量是否需要加1
+        boolean isRead = redisTemplate.hasKey(key);
+        if (!isRead) {
+            eventPublisher.publishEvent(new ReadArticleEvent(this, articleId));
+        }
+
+        //不存在时将key添加到redis 设置过期时间
+        redisTemplate.opsForValue().set(key,  System.currentTimeMillis(), 30, TimeUnit.MINUTES);
 
         return Result.success(vo);
     }

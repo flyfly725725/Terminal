@@ -4,6 +4,8 @@ import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.article.FindArticleDetailReqVO;
 import com.terminal.web.model.vo.article.FindIndexArticlePageListReqVO;
 
+import javax.servlet.http.HttpServletRequest;
+
 /**
  * ClassName: ArticleService
  * Package: com.terminal.weblog.web.service
@@ -17,5 +19,5 @@ public interface ArticleService {
 
     Result findArticlePageList(FindIndexArticlePageListReqVO findIndexArticlePageListReqVO);
 
-    Result findArticleDetail(FindArticleDetailReqVO findArticleDetailReqVO);
+    Result findArticleDetail(FindArticleDetailReqVO findArticleDetailReqVO, HttpServletRequest request);
 }
