@@ -48,7 +48,7 @@
         <guava.version>31.1-jre</guava.version>
         <commons-lang3.version>3.12.0</commons-lang3.version>
         <knife4j.version>4.3.0</knife4j.version>
-        <mybatis-plus.version>3.5.3.1</mybatis-plus.version>
+        <mybatis-plus.version>3.5.5</mybatis-plus.version>
         <jjwt.version>0.11.2</jjwt.version>
         <minio.version>8.2.1</minio.version>
         <commonmark.version>0.20.0</commonmark.version>
