@@ -196,7 +196,7 @@ public class ArticleServiceImpl implements ArticleService {
                 .summary(articleDO.getSummary())
                 .createTime(articleDO.getCreateTime())
                 .content(MarkdownHelper.convertMarkdown2Html(articleContentDO.getContent()))
-                .readNum(articleDO.getReadNum() + 1)
+                .readNum(articleDO.getReadNum())
                 .totalWords(totalWords)
                 .readTime(MarkdownStatsUtil.calculateReadingTime(totalWords))
                 .build();
@@ -246,6 +246,7 @@ public class ArticleServiceImpl implements ArticleService {
         //判断阅读量是否需要加1
         boolean isRead = redisTemplate.hasKey(key);
         if (!isRead) {
+            vo.setReadNum(vo.getReadNum() + 1);
             eventPublisher.publishEvent(new ReadArticleEvent(this, articleId));
         }
 
