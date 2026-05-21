@@ -236,7 +236,7 @@
                   class="items-center block p-3 sm:flex hover:bg-gray-100 hover:rounded-lg dark:hover:bg-gray-700 cursor-pointer">
                 <img
                   class="w-24 h-12 mb-3 mr-3 rounded-lg sm:mb-0"
-                  :src="article.cover">
+                  :src="article.cover || defaultImage">
                 <div class="text-gray-600 dark:text-gray-400">
                   <h2 class="text-base font-normal text-gray-900" v-html="article.title"></h2><span
                     class="inline-flex items-center text-xs font-normal text-gray-500 dark:text-gray-400"><svg
@@ -555,7 +555,8 @@ import {useRoute, useRouter} from 'vue-router'
 import {showMessage} from '@/composables/util'
 import {getArticleSearchPageList} from "@/api/frontend/search";
 import { useDark, useToggle } from '@vueuse/core'
-
+// 导入默认图片
+import defaultImage from '@/assets/no-image.png';
 const router = useRouter()
 const route = useRoute()
 // 当前路由地址
