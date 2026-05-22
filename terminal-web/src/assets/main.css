@@ -10,6 +10,17 @@ body {
   line-height: 1.6;
 }
 
+/* 修复滚动条出现/消失导致页面左右移动的问题 */
+html {
+  overflow-y: scroll;
+  margin-left: calc(100vw - 100%);
+}
+
+/* 暗色模式 */
+.dark html {
+  background-color: #141414;
+}
+
 [type='text']:focus, [type='email']:focus, [type='url']:focus, [type='password']:focus, [type='number']:focus, [type='date']:focus, [type='datetime-local']:focus, [type='month']:focus, [type='search']:focus, [type='tel']:focus, [type='time']:focus, [type='week']:focus, [multiple]:focus, textarea:focus, select:focus {
   box-shadow: 0 0 0 1px transparent inset!important;
 }

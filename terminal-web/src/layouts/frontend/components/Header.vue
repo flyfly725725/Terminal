@@ -238,7 +238,7 @@
                   class="w-24 h-12 mb-3 mr-3 rounded-lg sm:mb-0"
                   :src="article.cover || defaultImage">
                 <div class="text-gray-600 dark:text-gray-400">
-                  <h2 class="text-base font-normal text-gray-900" v-html="article.title"></h2><span
+                  <h2 class="text-base font-normal text-gray-900 dark:text-white" v-html="article.title"></h2><span
                     class="inline-flex items-center text-xs font-normal text-gray-500 dark:text-gray-400"><svg
                     class="inline w-2.5 h-2.5 mr-2 text-gray-400 dark:text-white" aria-hidden="true"
                     xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
