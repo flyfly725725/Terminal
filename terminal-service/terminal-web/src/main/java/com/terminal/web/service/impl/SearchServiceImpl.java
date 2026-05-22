@@ -43,6 +43,8 @@ import java.util.List;
 @Service
 public class SearchServiceImpl implements SearchService {
 
+    private static final int SIZE = 5;
+
     @Autowired
     private LuceneProperties luceneProperties;
     @Autowired
@@ -51,7 +53,6 @@ public class SearchServiceImpl implements SearchService {
     @Override
     public Result searchArticlePageList(SearchArticlePageListReqVO searchArticlePageListReqVO) {
         int current = Math.toIntExact(searchArticlePageListReqVO.getCurrent());
-        int size = Math.toIntExact(searchArticlePageListReqVO.getSize());
 
         // 文章索引存放目录
         String articleIndexDir = luceneProperties.getIndexDir() + File.separator + ArticleIndex.NAME;
@@ -64,11 +65,11 @@ public class SearchServiceImpl implements SearchService {
         long total = luceneHelper.searchTotal(ArticleIndex.NAME, word, columns);
 
         // 执行搜索（分页查询）
-        List<Document> documents = luceneHelper.search(ArticleIndex.NAME, word, columns, current, size);
+        List<Document> documents = luceneHelper.search(ArticleIndex.NAME, word, columns, current, SIZE);
 
         // 若未查询到相关文档，只接 return
         if (CollectionUtils.isEmpty(documents)) {
-            return PageResult.success(total, current, size, null);
+            return PageResult.success(total, current, SIZE, null);
         }
 
         // ======================== 开始关键词高亮处理 ========================
@@ -121,6 +122,6 @@ public class SearchServiceImpl implements SearchService {
             }
         });
 
-        return PageResult.success(total, current, size, vos);
+        return PageResult.success(total, current, SIZE, vos);
     }
 }
