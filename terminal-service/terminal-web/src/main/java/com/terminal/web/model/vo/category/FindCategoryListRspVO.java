@@ -25,4 +25,5 @@ public class FindCategoryListRspVO {
 
     private String name;
 
+    private Long count;
 }

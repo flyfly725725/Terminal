@@ -22,7 +22,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -61,6 +63,8 @@ public class CategoryServiceImpl implements CategoryService {
 
         List<CategoryDO> categoryList = categoryMapper.selectList(wrapper);
 
+        HashMap<Long, Long> sumByCategory = articleCategoryRelMapper.selectSumByCategory();
+
         List<FindCategoryListRspVO> vos = null;
         //封装返回数据
         if (!CollectionUtils.isEmpty(categoryList)) {
@@ -68,6 +72,7 @@ public class CategoryServiceImpl implements CategoryService {
                     .map(category -> FindCategoryListRspVO.builder()
                             .id(category.getId())
                             .name(category.getName())
+                            .count(sumByCategory.getOrDefault(category.getId(), 0L))
                             .build())
                     .collect(Collectors.toList());
         }

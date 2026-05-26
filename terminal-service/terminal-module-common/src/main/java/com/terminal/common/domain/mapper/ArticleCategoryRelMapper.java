@@ -1,10 +1,13 @@
 package com.terminal.common.domain.mapper;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.terminal.common.domain.entity.ArticleCategoryRelDO;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * ClassName: ArticleCategoryRelMapper
@@ -41,6 +44,7 @@ public interface ArticleCategoryRelMapper extends BaseMapper<ArticleCategoryRelD
 
     /**
      * 根据分类 ID 查询
+     *
      * @param categoryId
      * @return
      */
@@ -53,21 +57,39 @@ public interface ArticleCategoryRelMapper extends BaseMapper<ArticleCategoryRelD
 
     /**
      * 根据文章 ID 批量查询
+     *
      * @param articleIds
      * @return
      */
-    default List<ArticleCategoryRelDO> selectByArticleIds(List<Long> articleIds){
+    default List<ArticleCategoryRelDO> selectByArticleIds(List<Long> articleIds) {
         return selectList(Wrappers.<ArticleCategoryRelDO>lambdaQuery()
                 .in(ArticleCategoryRelDO::getArticleId, articleIds));
-    };
+    }
+
+    ;
 
     /**
      * 根据分类 ID 批量查询
+     *
      * @param categoryId 分类 ID
      * @return R
      */
-    default List<ArticleCategoryRelDO> selectListByCategoryId(Long categoryId){
+    default List<ArticleCategoryRelDO> selectListByCategoryId(Long categoryId) {
         return selectList(Wrappers.<ArticleCategoryRelDO>lambdaQuery()
-                .eq(ArticleCategoryRelDO::getCategoryId,categoryId));
+                .eq(ArticleCategoryRelDO::getCategoryId, categoryId));
+    }
+
+    default HashMap<Long, Long> selectSumByCategory() {
+        List<Map<String, Object>> maps = selectMaps(new QueryWrapper<ArticleCategoryRelDO>()
+                .select("category_id", "COUNT(*) AS article_count")
+                .groupBy("category_id"));
+
+        HashMap<Long, Long> hashMap = new HashMap<>();
+        maps.forEach(map -> {
+            Long categoryId = Long.valueOf(map.get("category_id").toString());
+            Long articleCount = Long.valueOf(map.get("article_count").toString());
+            hashMap.put(categoryId, articleCount);
+        });
+        return hashMap;
     }
 }
