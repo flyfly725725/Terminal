@@ -1,0 +1,29 @@
+package com.terminal.common.domain.mapper;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.toolkit.StringUtils;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.terminal.common.domain.entity.MemoryDO;
+
+import java.util.Objects;
+
+/**
+ * ClassName: MemoryMapper
+ */
+
+public interface MemoryMapper extends BaseMapper<MemoryDO> {
+
+    default Page<MemoryDO> selectPageList(Long ccurrent, Long size, String title, Integer type) {
+        Page<MemoryDO> page = new Page<>(ccurrent, size);
+
+        LambdaQueryWrapper<MemoryDO> wrapper = Wrappers.<MemoryDO>lambdaQuery()
+                .like(StringUtils.isNotBlank(title), MemoryDO::getTitle, title)
+                .eq(Objects.nonNull(type), MemoryDO::getType, type)
+                .orderByDesc(MemoryDO::getCreateTime);
+
+        return selectPage(page, wrapper);
+    }
+
+}

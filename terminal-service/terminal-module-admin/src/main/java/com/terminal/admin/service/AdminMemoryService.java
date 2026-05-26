@@ -1,0 +1,22 @@
+package com.terminal.admin.service;
+
+import com.terminal.admin.model.vo.memory.AddMemoryReqVO;
+import com.terminal.admin.model.vo.memory.DeleteMemoryReqVO;
+import com.terminal.admin.model.vo.memory.FindMemoryPageListVO;
+import com.terminal.admin.model.vo.memory.UpdateMemoryReqVO;
+import com.terminal.common.utils.Result;
+
+/**
+ * @author smile
+ * @create 26-5-26 11:15
+ */
+public interface AdminMemoryService {
+
+    Result deleteMemory(DeleteMemoryReqVO deleteMemoryReqVO);
+
+    Result addMemory(AddMemoryReqVO addMemoryReqVO);
+
+    Result updateMemory(UpdateMemoryReqVO updateMemoryReqVO);
+
+    Result list(FindMemoryPageListVO findMemoryPageListVO);
+}

@@ -1,0 +1,105 @@
+package com.terminal.admin.service.impl;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.terminal.admin.model.vo.memory.*;
+import com.terminal.admin.service.AdminMemoryService;
+import com.terminal.common.domain.entity.MemoryDO;
+import com.terminal.common.domain.mapper.MemoryMapper;
+import com.terminal.common.enums.ConstantEnum;
+import com.terminal.common.enums.ResultCodeEnum;
+import com.terminal.common.utils.PageResult;
+import com.terminal.common.utils.Result;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+
+/**
+ * @author smile
+ * @create 26-5-26 11:17
+ */
+@Service
+@Slf4j
+public class AdminMemoryServiceImpl implements AdminMemoryService {
+
+    @Autowired
+    private MemoryMapper memoryMapper;
+
+    @Override
+    public Result deleteMemory(DeleteMemoryReqVO deleteMemoryReqVO) {
+
+        String id = deleteMemoryReqVO.getId();
+
+        MemoryDO memoryDO = memoryMapper.selectById(id);
+        if (Objects.isNull(memoryDO)) {
+            log.warn("id:{}，文不存在！", id);
+            return Result.error(ResultCodeEnum.ARTICLE_NOT_EXIST);
+        }
+
+        memoryDO.setIsDeleted(ConstantEnum.DATABASE_IS_DELETE.getCode());
+        memoryDO.setUpdateTime(LocalDateTime.now());
+        memoryMapper.updateById(memoryDO);
+        return Result.success();
+    }
+
+    @Override
+    public Result addMemory(AddMemoryReqVO addMemoryReqVO) {
+        MemoryDO memoryDO = MemoryDO.builder()
+                .id(UUID.randomUUID().toString())
+                .title(addMemoryReqVO.getTitle())
+                .content(addMemoryReqVO.getContent())
+                .type(addMemoryReqVO.getType())
+                .recordTime(addMemoryReqVO.getRecordTime())
+                .isDeleted(ConstantEnum.DATABASE_NOT_DELETE.getCode())
+                .createTime(LocalDateTime.now())
+                .updateTime(LocalDateTime.now())
+                .build();
+
+        memoryMapper.insert(memoryDO);
+
+        return Result.success();
+    }
+
+    @Override
+    public Result updateMemory(UpdateMemoryReqVO updateMemoryReqVO) {
+        String id = updateMemoryReqVO.getId();
+
+        MemoryDO memory = memoryMapper.selectById(id);
+
+        BeanUtils.copyProperties(updateMemoryReqVO, memory);
+        memory.setUpdateTime(LocalDateTime.now());
+        memoryMapper.updateById(memory);
+        return Result.success();
+    }
+
+    @Override
+    public Result list(FindMemoryPageListVO findMemoryPageListVO) {
+        //分页参数
+        Long current = findMemoryPageListVO.getCurrent();
+        Long size = findMemoryPageListVO.getSize();
+        String title = findMemoryPageListVO.getTitle();
+        Integer type = findMemoryPageListVO.getType();
+
+        Page<MemoryDO> memoryDOPage = memoryMapper.selectPageList(current, size, title, type);
+
+        //封装VO
+        List<FindMemoryPageListRspVO> vos = null;
+        memoryDOPage.getRecords().forEach(memoryDO -> {
+            FindMemoryPageListRspVO vo = FindMemoryPageListRspVO.builder()
+                    .id(memoryDO.getId())
+                    .title(memoryDO.getTitle())
+                    .content(memoryDO.getContent())
+                    .type(memoryDO.getType())
+                    .recordTime(memoryDO.getRecordTime())
+                    .build();
+            vos.add(vo);
+        });
+
+        return PageResult.success(memoryDOPage,vos);
+    }
+}

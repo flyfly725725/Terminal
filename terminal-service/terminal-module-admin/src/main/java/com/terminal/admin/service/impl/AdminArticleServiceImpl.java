@@ -278,7 +278,7 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
         ArticleDO articleDO = articleMapper.selectById(id);
 
         if (Objects.isNull(articleDO)) {
-            log.warn("===> 查询文章不存�?articleId:{}", id);
+            log.warn("===> 查询文章不存在articleId:{}", id);
             throw new BizException(ResultCodeEnum.ARTICLE_NOT_EXIST);
         }
 
@@ -336,7 +336,7 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
         int update = articleMapper.updateById(articleDO);
 
         if (update == 0) {
-            log.warn("===> 更新文章失败,文章不存�?articleId:{}", id);
+            log.warn("===> 更新文章失败,文章不存在articleId:{}", id);
             throw new BizException(ResultCodeEnum.ARTICLE_NOT_EXIST);
         }
 
@@ -380,7 +380,7 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
 
         //判断文章是否置顶
         if (isTop) {
-            //查询文章最大的置顶�?
+            //查询文章最大的置顶数
             ArticleDO articleDO = articleMapper.selectMaxWeight();
             Integer maxWeight = articleDO.getWeight();
             weight = maxWeight + 1;

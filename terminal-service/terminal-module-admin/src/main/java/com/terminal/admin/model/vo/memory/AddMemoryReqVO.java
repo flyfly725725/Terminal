@@ -1,0 +1,48 @@
+package com.terminal.admin.model.vo.memory;
+
+import io.swagger.annotations.ApiModel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
+import java.time.LocalDate;
+
+/**
+ * @author smile
+ * @create 26-5-26 14:24
+ */
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+@ApiModel("添加碎记入参")
+public class AddMemoryReqVO {
+
+    /**
+     * 标题
+     */
+    @NotBlank(message = "标题不能为空")
+    private String title;
+
+    /**
+     * 内容
+     */
+    private String content;
+
+    /**
+     * 类型 1- 人间碎记 2- 厨神记
+     */
+    @NotNull(message = "类型不能为空")
+    private Integer type;
+
+    /**
+     * 记录时间
+     */
+    @NotBlank(message = "记录时间不能为空")
+    private LocalDate recordTime;
+
+}
