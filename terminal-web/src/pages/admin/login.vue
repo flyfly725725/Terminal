@@ -1,67 +1,165 @@
 <template>
-    <!-- 使用 grid 网格布局，并指定列数为 2，高度占满全屏 -->
-    <div class="grid grid-cols-2 h-screen">
-        <!-- 默认占两列，order 用于指定排列顺序，md 用于适配非移动端（PC 端） -->
-        <div class="col-span-2 order-2 p-10 md:col-span-1 md:order-1 bg-slate-900">
-            <!-- 指定为 flex 布局，并设置为屏幕垂直水平居中，高度为 100% -->
+    <div class="flex h-screen relative bg-gray-900">
+        <!-- ==================== 左侧面板：终端主题品牌区 ==================== -->
+        <div
+            ref="leftPanelRef"
+            class="hidden md:flex flex-1 bg-gray-900 relative overflow-hidden flex-col justify-center items-center"
+        >
+            <!-- 粒子背景 -->
+            <div class="particles absolute inset-0 pointer-events-none overflow-hidden" ref="particlesRef"></div>
+
+            <!-- 网格装饰线 -->
             <div
-                class="flex justify-center items-center h-full flex-col animate__animated animate__bounceInLeft animate__fast">
-                <h2 class="font-bold text-4xl mb-7 text-white">blog 博客登录</h2>
-                <p class="text-white">主人，您来啦~请登录</p>
-                <!-- 指定图片宽度为父级元素的 1/2 -->
-                <img src="@/assets/developer.png" class="w-1/2">
+                class="absolute inset-0 opacity-[0.03]"
+                style="background-image: linear-gradient(rgba(16,185,129,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(16,185,129,0.3) 1px, transparent 1px); background-size: 60px 60px;"
+            ></div>
+
+            <div class="relative z-10 max-w-lg px-12 text-center">
+                <!-- 终端窗口装饰 -->
+                <div
+                    class="inline-block bg-gray-800 rounded-xl overflow-hidden shadow-2xl mb-10 animate__animated animate__fadeInDown"
+                >
+                    <!-- 终端标题栏 -->
+                    <div class="flex items-center gap-1.5 px-4 py-2.5" style="background: #1a1a1a;">
+                        <span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background: #ef4444; box-shadow: 0 0 8px #ef4444;"></span>
+                        <span class="inline-block w-2.5 h-2.5 rounded-full mr-1" style="background: #f59e0b; box-shadow: 0 0 8px #f59e0b;"></span>
+                        <span class="inline-block w-2.5 h-2.5 rounded-full" style="background: #10b981; box-shadow: 0 0 8px #10b981;"></span>
+                        <span class="text-gray-500 text-xs ml-3 font-mono">terminal — bash</span>
+                    </div>
+                    <!-- 终端内容 -->
+                    <div class="px-5 py-4 text-left font-mono text-sm space-y-1.5" style="min-width: 320px;">
+                        <div class="code-line text-green-400">
+                            <span class="text-green-500">❯</span> ssh blog@terminal
+                        </div>
+                        <div class="code-line text-gray-300">
+                            <span class="text-green-500">❯</span> cat /etc/motd
+                        </div>
+                        <div class="code-line text-gray-400 pl-4">
+                            欢迎来到 <span class="text-emerald-400">终端旁的碎语</span>
+                        </div>
+                        <div class="code-line text-gray-500 pl-4">
+                            terminal_blog v2.0
+                        </div>
+                        <div class="code-line text-gray-300 mt-2">
+                            <span class="text-green-500">❯</span> ./login.sh
+                        </div>
+                        <div class="code-line text-gray-400 pl-4 typing-cursor">
+                            请输入开机密码
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 标题 -->
+                <h1 class="text-4xl font-bold text-white mb-3 tracking-wide animate__animated animate__fadeInUp">
+                    终端旁的碎语
+                </h1>
+                <p class="text-gray-400 text-lg animate__animated animate__fadeInUp animate__delay-1s">
+                    By-fly
+                </p>
+                <p class="text-gray-500 text-sm mt-3 animate__animated animate__fadeInUp animate__delay-1s">
+                    终端敲出逻辑，碎语写下心得
+                </p>
+                <p class="text-gray-500 text-sm mt-3 animate__animated animate__fadeInUp animate__delay-1s">
+                    这里是技术人的自留地
+                </p>
             </div>
         </div>
-        <div class="col-span-2 order-1 md:col-span-1 md:order-2 bg-white">
-          <div class="flex flex-col col-span-2 order-1 md:col-span-1 md:order-2 bg-white dark:bg-gray-800">
-            <!-- From Uiverse.io by juanpabl0svn -->
-            <label for="switch" class="switch ml-auto mt-4 mr-4">
-              <input id="switch" type="checkbox" v-model="isLight" @click="toggleDark()"/>
-              <span class="slider"></span>
-              <span class="decoration"></span>
-            </label>
-          </div>
-          <!-- flex-col 用于指定子元素垂直排列 -->
-            <div
-                class="flex justify-center items-center h-full flex-col animate__animated animate__bounceInRight animate__fast dark:bg-gray-800">
-                <!-- 大标题，设置字体粗细、大小、下边距 -->
-                <h1 class="font-bold text-4xl mb-5 dark:text-white" >欢迎回来</h1>
-                <!-- 设置 flex 布局，内容垂直水平居中，文字颜色，以及子内容水平方向 x 轴间距 -->
-                <div class="flex items-center justify-center mb-7 text-gray-400 space-x-2 dark:text-gray-500">
-                    <!-- 左边横线，高度为 1px, 宽度为 16，背景色设置 -->
-                    <span class="h-[1px] w-16 bg-gray-200 dark:bg-gray-700"></span>
-                    <span>账号密码登录</span>
-                    <!-- 右边横线 -->
-                    <span class="h-[1px] w-16 bg-gray-200 dark:bg-gray-700"></span>
+
+        <!-- ==================== 右侧面板：登录表单区 ==================== -->
+        <div class="w-full md:flex-1 bg-white dark:bg-gray-800 flex flex-col transition-colors duration-500">
+
+            <!-- 顶部：暗色模式切换 -->
+            <div class="flex justify-end p-5">
+                <label class="theme-switch">
+                    <input type="checkbox" v-model="isLight" @click="toggleDark()" />
+                    <span class="theme-slider"></span>
+                </label>
+            </div>
+
+            <!-- 表单区域 -->
+            <div class="flex-1 flex items-center justify-center px-8">
+                <div class="w-full max-w-md animate__animated animate__fadeInRight">
+
+                    <!-- 移动端才显示的 Logo -->
+                    <div class="md:hidden text-center mb-10">
+                        <div class="inline-flex items-center justify-center w-16 h-16 bg-gray-900 rounded-2xl mb-4 shadow-lg">
+                            <span class="text-green-400 text-2xl font-mono font-bold">&gt;_</span>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-800 dark:text-white">终端旁的碎语</h2>
+                        <p class="text-gray-400 text-sm mt-1">fly-blog</p>
+                    </div>
+
+                    <!-- 欢迎文字 -->
+                    <div class="mb-8 text-center md:text-left">
+                        <h2 class="text-3xl font-bold text-gray-800 dark:text-white">欢迎回来</h2>
+                        <p class="text-gray-400 mt-2">登录以继续管理您的博客</p>
+                    </div>
+
+                    <!-- 登录表单 -->
+                    <el-form ref="formRef" :rules="rules" :model="form">
+                        <!-- 用户名 -->
+                        <el-form-item prop="username">
+                            <el-input
+                                v-model="form.username"
+                                placeholder="请输入用户名"
+                                clearable
+                            >
+                                <template #prefix>
+                                    <!-- 用户图标 -->
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="input-icon-svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                    </svg>
+                                </template>
+                            </el-input>
+                        </el-form-item>
+
+                        <!-- 密码 -->
+                        <el-form-item prop="password">
+                            <el-input
+                                type="password"
+                                v-model="form.password"
+                                placeholder="请输入密码"
+                                clearable
+                                show-password
+                            >
+                                <template #prefix>
+                                    <!-- 锁图标 -->
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" class="input-icon-svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                    </svg>
+                                </template>
+                            </el-input>
+                        </el-form-item>
+
+                        <!-- 登录按钮 -->
+                        <el-form-item>
+                            <el-button
+                                class="w-full mt-2 login-btn"
+                                :loading="loading"
+                                @click="onSubmit"
+                            >
+                                登 录
+                            </el-button>
+                        </el-form-item>
+                    </el-form>
+
+                    <!-- 底部提示 -->
+                    <p class="text-center text-gray-400 text-sm mt-8">
+                        终端旁的碎语 · 记录每一个瞬间
+                    </p>
                 </div>
-                <!-- 引入 Element Plus 表单组件，移动端设置宽度为 5/6，PC 端设置为 2/5 -->
-                <el-form class="w-5/6 md:w-2/5" ref="formRef" :rules="rules" :model="form">
-                    <el-form-item prop="username">
-                        <!-- 输入框组件 -->
-                        <el-input size="large" v-model="form.username" placeholder="请输入用户名" :prefix-icon="User" clearable />
-                    </el-form-item>
-                    <el-form-item prop="password">
-                        <!-- 密码框组件 -->
-                        <el-input size="large" type="password" v-model="form.password" placeholder="请输入密码"
-                            :prefix-icon="Lock" clearable show-password />
-                    </el-form-item>
-                    <el-form-item>
-                        <!-- 登录按钮，宽度设置为 100% -->
-                        <el-button class="w-full mt-2" size="large" :loading="loading" type="primary" @click="onSubmit">登录</el-button>
-                    </el-form-item>
-                </el-form>
             </div>
         </div>
     </div>
 </template>
 
 <script setup>
-// 引入 Element Plus 中的用户、锁图标
-import { User, Lock } from '@element-plus/icons-vue'
 import { login } from '@/api/admin/user'
 import { ref, reactive, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
-import { showMessage} from '@/composables/util'
+import { showMessage } from '@/composables/util'
 import { setToken } from '@/composables/cookie'
 import { useUserStore } from '@/stores/user'
 import { useDark, useToggle } from '@vueuse/core'
@@ -148,10 +246,41 @@ function onKeyUp(e) {
     }
 }
 
-// 添加键盘监听
+// 粒子容器引用
+const particlesRef = ref(null)
+
+// 创建粒子背景
+function createParticles() {
+    const container = particlesRef.value
+    if (!container) return
+
+    const colors = [
+        'rgba(16, 185, 129, 0.12)',
+        'rgba(5, 150, 105, 0.1)',
+        'rgba(52, 211, 153, 0.08)',
+    ]
+
+    for (let i = 0; i < 30; i++) {
+        const particle = document.createElement('div')
+        particle.classList.add('particle')
+
+        const size = Math.random() * 6 + 2
+        particle.style.width = size + 'px'
+        particle.style.height = size + 'px'
+        particle.style.left = Math.random() * 100 + '%'
+        particle.style.background = colors[Math.floor(Math.random() * colors.length)]
+        particle.style.animationDuration = (Math.random() * 15 + 10) + 's'
+        particle.style.animationDelay = (Math.random() * 10) + 's'
+
+        container.appendChild(particle)
+    }
+}
+
+// 添加键盘监听 + 创建粒子
 onMounted(() => {
     console.log('添加键盘监听')
     document.addEventListener('keyup', onKeyUp)
+    createParticles()
 })
 
 // 移除键盘监听
@@ -162,99 +291,212 @@ onBeforeUnmount(() => {
 // 是否是白天
 const isLight = ref(true)
 const isDark = useDark({
-  onChanged(dark) {
-    // update the dom, call the API or something
-    console.log('onchange:' + dark)
-    if (dark) {
-      // 给 body 添加 class="dark"
-      document.documentElement.classList.add('dark');
-      // 设置 switch 的值
-      isLight.value = false
-    } else {
-      // 移除 body 中添加 class="dark"
-      document.documentElement.classList.remove('dark');
-      isLight.value = true
-    }
-  },
+    onChanged(dark) {
+        console.log('onchange:' + dark)
+        if (dark) {
+            document.documentElement.classList.add('dark')
+            isLight.value = false
+        } else {
+            document.documentElement.classList.remove('dark')
+            isLight.value = true
+        }
+    },
 })
 const toggleDark = useToggle(isDark)
 </script>
 
 <style scoped>
-/* The switch - the box around the slider */
-.switch {
-  font-size: 17px;
-  position: relative;
-  display: inline-block;
-  width: 3.5em;
-  height: 2em;
-  cursor: pointer;
+/* ========== 打字机光标闪烁 ========== */
+.typing-cursor::after {
+    content: '_';
+    color: #10b981;
+    animation: blink 1s step-end infinite;
+}
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
 }
 
-/* Hide default HTML checkbox */
-.switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
+/* ========== 终端代码行渐入动画 ========== */
+.code-line {
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-size: 13px;
+    opacity: 0;
+    animation: fadeInCode 0.6s ease forwards;
+}
+.code-line:nth-child(1) { animation-delay: 0.3s; }
+.code-line:nth-child(2) { animation-delay: 0.6s; }
+.code-line:nth-child(3) { animation-delay: 0.9s; }
+.code-line:nth-child(4) { animation-delay: 1.2s; }
+.code-line:nth-child(5) { animation-delay: 1.5s; }
+.code-line:nth-child(6) { animation-delay: 1.8s; }
+
+@keyframes fadeInCode {
+    from {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
 }
 
-/* The slider */
-.slider {
-  --background: #20262c;
-  position: absolute;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: var(--background);
-  transition: 0.5s;
-  border-radius: 30px;
+/* ========== 粒子浮动动画 ========== */
+.particle {
+    position: absolute;
+    border-radius: 50%;
+    animation: floatUp linear infinite;
+}
+@keyframes floatUp {
+    0% {
+        transform: translateY(100vh) scale(0);
+        opacity: 0;
+    }
+    10% {
+        opacity: 1;
+    }
+    90% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(-10vh) scale(1);
+        opacity: 0;
+    }
 }
 
-.slider:before {
-  position: absolute;
-  content: "";
-  height: 1.4em;
-  width: 1.4em;
-  border-radius: 50%;
-  left: 10%;
-  bottom: 15%;
-  box-shadow: inset 8px -4px 0px 0px #ececd9, -4px 1px 4px 0px #dadada;
-  background: var(--background);
-  transition: 0.5s;
+/* ========== Element Plus 输入框样式覆盖 ========== */
+:deep(.el-input__wrapper) {
+    border-radius: 10px !important;
+    padding: 10px 14px 10px 38px !important;
+    background: #f8f9fa !important;
+    border: 1.5px solid #e5e7eb !important;
+    box-shadow: none !important;
+    transition: all 0.3s ease !important;
+}
+:deep(.el-input__wrapper:hover) {
+    border-color: #d1d5db !important;
+}
+:deep(.el-input__wrapper.is-focus) {
+    border-color: #10b981 !important;
+    background: #fff !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1) !important;
 }
 
-.decoration {
-  position: absolute;
-  content: "";
-  height: 2px;
-  width: 2px;
-  border-radius: 50%;
-  right: 20%;
-  top: 15%;
-  background: #e5f041e6;
-  backdrop-filter: blur(10px);
-  transition: all 0.5s;
-  box-shadow: -7px 10px 0 #e5f041e6, 8px 15px 0 #e5f041e6, -17px 1px 0 #e5f041e6,
-  -20px 10px 0 #e5f041e6, -7px 23px 0 #e5f041e6, -15px 25px 0 #e5f041e6;
+/* 暗色模式输入框 */
+.dark :deep(.el-input__wrapper) {
+    background: #282828 !important;
+    border-color: #374151 !important;
+}
+.dark :deep(.el-input__wrapper.is-focus) {
+    border-color: #10b981 !important;
+    background: #1e1e1e !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
+}
+.dark :deep(.el-input__inner) {
+    color: #e5e7eb !important;
 }
 
-input:checked ~ .decoration {
-  transform: translateX(-20px);
-  width: 10px;
-  height: 10px;
-  background: white;
-  box-shadow: -12px 0 0 white, -6px 0 0 1.6px white, 5px 15px 0 1px white,
-  1px 17px 0 white, 10px 17px 0 white;
+/* 输入框内边距调整（prefix 图标用） */
+:deep(.el-input--large .el-input__wrapper) {
+    padding-left: 38px !important;
 }
 
-input:checked + .slider {
-  background-color: #5494de;
+/* 前缀图标样式 */
+.input-icon-svg {
+    width: 18px;
+    height: 18px;
+    color: #9ca3af;
+    transition: color 0.3s ease;
+}
+:deep(.el-input__wrapper.is-focus) .input-icon-svg,
+:deep(.el-input__wrapper.is-focus) ~ .input-icon-svg {
+    color: #10b981;
 }
 
-input:checked + .slider:before {
-  transform: translateX(100%);
-  box-shadow: inset 15px -4px 0px 15px #efdf2b, 0 0 10px 0px #efdf2b;
+/* 使用 :has 实现 focus 时图标变色（如果浏览器支持） */
+:deep(.el-form-item) :has(.el-input__wrapper.is-focus) .input-icon-svg {
+    color: #10b981;
+}
+
+/* ========== 登录按钮样式覆盖 ========== */
+:deep(.login-btn) {
+    border-radius: 10px !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.05em !important;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    border: none !important;
+    transition: all 0.3s ease !important;
+    position: relative !important;
+    overflow: hidden !important;
+    height: 42px !important;
+}
+:deep(.login-btn:hover) {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.35) !important;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+}
+:deep(.login-btn:active) {
+    transform: translateY(0) !important;
+}
+
+/* 按钮 loading 状态 */
+:deep(.login-btn.is-loading) {
+    pointer-events: none;
+    opacity: 0.85;
+}
+
+/* ========== 暗色模式切换开关 ========== */
+.theme-switch {
+    position: relative;
+    display: inline-block;
+    width: 52px;
+    height: 28px;
+}
+.theme-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+.theme-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #d1d5db;
+    border-radius: 28px;
+    transition: 0.4s;
+}
+.theme-slider::before {
+    content: '';
+    position: absolute;
+    height: 22px;
+    width: 22px;
+    left: 3px;
+    bottom: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.4s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+input:checked + .theme-slider {
+    background: #10b981;
+}
+input:checked + .theme-slider::before {
+    transform: translateX(24px);
+}
+
+/* ========== 表单项间距调整 ========== */
+:deep(.el-form-item) {
+    margin-bottom: 20px !important;
+}
+
+/* ========== 错误状态输入框 ========== */
+:deep(.el-form-item.is-error .el-input__wrapper) {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.08) !important;
 }
 </style>
