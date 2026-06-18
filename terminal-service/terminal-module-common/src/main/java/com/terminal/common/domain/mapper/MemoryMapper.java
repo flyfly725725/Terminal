@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.terminal.common.domain.entity.MemoryDO;
+import com.terminal.common.enums.ConstantEnum;
 
 import java.util.Objects;
 
@@ -15,15 +16,23 @@ import java.util.Objects;
 
 public interface MemoryMapper extends BaseMapper<MemoryDO> {
 
-    default Page<MemoryDO> selectPageList(Long ccurrent, Long size, String title, Integer type) {
-        Page<MemoryDO> page = new Page<>(ccurrent, size);
+    default Page<MemoryDO> selectPageList(Long current, Long size, String title, Integer type) {
+        Page<MemoryDO> page = new Page<>(current, size);
 
         LambdaQueryWrapper<MemoryDO> wrapper = Wrappers.<MemoryDO>lambdaQuery()
+                .eq(MemoryDO::getIsDeleted, ConstantEnum.DATABASE_NOT_DELETE.getCode())
                 .like(StringUtils.isNotBlank(title), MemoryDO::getTitle, title)
                 .eq(Objects.nonNull(type), MemoryDO::getType, type)
+                .orderByDesc(MemoryDO::getRecordTime)
                 .orderByDesc(MemoryDO::getCreateTime);
 
         return selectPage(page, wrapper);
+    }
+
+    default MemoryDO selectNotDeletedById(String id) {
+        return selectOne(Wrappers.<MemoryDO>lambdaQuery()
+                .eq(MemoryDO::getId, id)
+                .eq(MemoryDO::getIsDeleted, ConstantEnum.DATABASE_NOT_DELETE.getCode()));
     }
 
 }
