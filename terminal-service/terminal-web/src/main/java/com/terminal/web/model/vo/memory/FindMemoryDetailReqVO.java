@@ -1,0 +1,29 @@
+package com.terminal.web.model.vo.memory;
+
+import io.swagger.annotations.ApiModel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import javax.validation.constraints.NotBlank;
+
+/**
+ * @author smile
+ * @create 26-6-18 00:00
+ */
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+@ApiModel(value = "查询碎记详情 VO")
+public class FindMemoryDetailReqVO {
+
+    /**
+     * ID
+     */
+    @NotBlank(message = "ID 不能为空")
+    private String id;
+
+}

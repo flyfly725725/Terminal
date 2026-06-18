@@ -1,0 +1,59 @@
+package com.terminal.web.controller;
+
+import com.terminal.common.aspect.ApiOperationLog;
+import com.terminal.common.utils.Result;
+import com.terminal.web.model.vo.memory.FindMemoryDetailReqVO;
+import com.terminal.web.model.vo.memory.FindMemoryPageListReqVO;
+import com.terminal.web.service.MemoryService;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * @author smile
+ * @create 26-6-7 10:49
+ *
+ * 人间碎记
+ */
+
+@Slf4j
+@Api(tags = "人间碎记")
+@RestController
+@RequestMapping("/memory")
+public class MemoryController {
+
+    @Autowired
+    private MemoryService memoryService;
+
+    /**
+     * 获取碎记分页列表
+     *
+     * @param findMemoryPageListReqVO 查询vo
+     * @return R
+     */
+    @PostMapping("/list")
+    @ApiOperation(value = "获取碎记分页列表")
+    @ApiOperationLog(description = "获取碎记分页列表")
+    public Result findMemoryPageList(@RequestBody @Validated FindMemoryPageListReqVO findMemoryPageListReqVO) {
+        return memoryService.findMemoryPageList(findMemoryPageListReqVO);
+    }
+
+    /**
+     * 获取碎记详情
+     *
+     * @param findMemoryDetailReqVO 查询详情vo
+     * @return R
+     */
+    @PostMapping("/detail")
+    @ApiOperation(value = "获取碎记详情")
+    @ApiOperationLog(description = "获取碎记详情")
+    public Result findMemoryDetail(@RequestBody @Validated FindMemoryDetailReqVO findMemoryDetailReqVO) {
+        return memoryService.findMemoryDetail(findMemoryDetailReqVO);
+    }
+}
