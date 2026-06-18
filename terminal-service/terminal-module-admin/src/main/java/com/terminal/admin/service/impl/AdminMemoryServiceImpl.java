@@ -7,6 +7,7 @@ import com.terminal.common.domain.entity.MemoryDO;
 import com.terminal.common.domain.mapper.MemoryMapper;
 import com.terminal.common.enums.ConstantEnum;
 import com.terminal.common.enums.ResultCodeEnum;
+import com.terminal.common.exception.BizException;
 import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
 import lombok.extern.slf4j.Slf4j;
@@ -15,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -35,10 +37,10 @@ public class AdminMemoryServiceImpl implements AdminMemoryService {
 
         String id = deleteMemoryReqVO.getId();
 
-        MemoryDO memoryDO = memoryMapper.selectById(id);
+        MemoryDO memoryDO = memoryMapper.selectNotDeletedById(id);
         if (Objects.isNull(memoryDO)) {
-            log.warn("id:{}，文不存在！", id);
-            return Result.error(ResultCodeEnum.ARTICLE_NOT_EXIST);
+            log.warn("id:{}，碎记不存在！", id);
+            throw new BizException(ResultCodeEnum.MEMORY_NOT_EXIST);
         }
 
         memoryDO.setIsDeleted(ConstantEnum.DATABASE_IS_DELETE.getCode());
@@ -69,7 +71,11 @@ public class AdminMemoryServiceImpl implements AdminMemoryService {
     public Result updateMemory(UpdateMemoryReqVO updateMemoryReqVO) {
         String id = updateMemoryReqVO.getId();
 
-        MemoryDO memory = memoryMapper.selectById(id);
+        MemoryDO memory = memoryMapper.selectNotDeletedById(id);
+        if (Objects.isNull(memory)) {
+            log.warn("id:{}，碎记不存在！", id);
+            throw new BizException(ResultCodeEnum.MEMORY_NOT_EXIST);
+        }
 
         BeanUtils.copyProperties(updateMemoryReqVO, memory);
         memory.setUpdateTime(LocalDateTime.now());
@@ -78,7 +84,7 @@ public class AdminMemoryServiceImpl implements AdminMemoryService {
     }
 
     @Override
-    public Result list(FindMemoryPageListVO findMemoryPageListVO) {
+    public Result findMemoryPageList(FindMemoryPageListVO findMemoryPageListVO) {
         //分页参数
         Long current = findMemoryPageListVO.getCurrent();
         Long size = findMemoryPageListVO.getSize();
@@ -88,7 +94,7 @@ public class AdminMemoryServiceImpl implements AdminMemoryService {
         Page<MemoryDO> memoryDOPage = memoryMapper.selectPageList(current, size, title, type);
 
         //封装VO
-        List<FindMemoryPageListRspVO> vos = null;
+        List<FindMemoryPageListRspVO> vos = new ArrayList<>();
         memoryDOPage.getRecords().forEach(memoryDO -> {
             FindMemoryPageListRspVO vo = FindMemoryPageListRspVO.builder()
                     .id(memoryDO.getId())
@@ -100,6 +106,29 @@ public class AdminMemoryServiceImpl implements AdminMemoryService {
             vos.add(vo);
         });
 
-        return PageResult.success(memoryDOPage,vos);
+        return PageResult.success(memoryDOPage, vos);
+    }
+
+    @Override
+    public Result findMemoryDetail(FindMemoryDetailReqVO findMemoryDetailReqVO) {
+        String id = findMemoryDetailReqVO.getId();
+
+        MemoryDO memoryDO = memoryMapper.selectNotDeletedById(id);
+        if (Objects.isNull(memoryDO)) {
+            log.warn("id:{}，碎记不存在！", id);
+            throw new BizException(ResultCodeEnum.MEMORY_NOT_EXIST);
+        }
+
+        FindMemoryDetailRspVO vo = FindMemoryDetailRspVO.builder()
+                .id(memoryDO.getId())
+                .title(memoryDO.getTitle())
+                .content(memoryDO.getContent())
+                .type(memoryDO.getType())
+                .recordTime(memoryDO.getRecordTime())
+                .createTime(memoryDO.getCreateTime())
+                .updateTime(memoryDO.getUpdateTime())
+                .build();
+
+        return Result.success(vo);
     }
 }

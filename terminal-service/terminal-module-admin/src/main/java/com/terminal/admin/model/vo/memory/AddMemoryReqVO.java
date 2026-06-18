@@ -42,7 +42,7 @@ public class AddMemoryReqVO {
     /**
      * 记录时间
      */
-    @NotBlank(message = "记录时间不能为空")
+    @NotNull(message = "记录时间不能为空")
     private LocalDate recordTime;
 
 }

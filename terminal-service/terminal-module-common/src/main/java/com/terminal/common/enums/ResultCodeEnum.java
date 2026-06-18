@@ -52,7 +52,10 @@ public enum ResultCodeEnum implements BaseExceptionInterface {
     UPLOAD_FILE_ERROR("20001", "文件上传失败"),
 
     // ----------- 文章相关状态码 -----------
-    ARTICLE_NOT_EXIST("200010", "文章不存在");
+    ARTICLE_NOT_EXIST("200010", "文章不存在"),
+
+    // ----------- 碎记相关状态码 -----------
+    MEMORY_NOT_EXIST("20030", "该碎记不存在");
 
     // 异常码
     private String errorCode;

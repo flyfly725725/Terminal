@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
+import java.time.LocalDate;
 
 /**
  * @author smile
@@ -26,6 +28,7 @@ public class UpdateMemoryReqVO {
     /**
      * 标题
      */
+    @NotBlank(message = "标题不能为空")
     private String title;
 
     /**
@@ -36,6 +39,13 @@ public class UpdateMemoryReqVO {
     /**
      * 类型
      */
+    @NotNull(message = "类型不能为空")
     private Integer type;
+
+    /**
+     * 记录时间
+     */
+    @NotNull(message = "记录时间不能为空")
+    private LocalDate recordTime;
 
 }

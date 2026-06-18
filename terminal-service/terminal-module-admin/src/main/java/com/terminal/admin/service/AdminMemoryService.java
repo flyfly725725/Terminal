@@ -2,6 +2,7 @@ package com.terminal.admin.service;
 
 import com.terminal.admin.model.vo.memory.AddMemoryReqVO;
 import com.terminal.admin.model.vo.memory.DeleteMemoryReqVO;
+import com.terminal.admin.model.vo.memory.FindMemoryDetailReqVO;
 import com.terminal.admin.model.vo.memory.FindMemoryPageListVO;
 import com.terminal.admin.model.vo.memory.UpdateMemoryReqVO;
 import com.terminal.common.utils.Result;
@@ -18,5 +19,7 @@ public interface AdminMemoryService {
 
     Result updateMemory(UpdateMemoryReqVO updateMemoryReqVO);
 
-    Result list(FindMemoryPageListVO findMemoryPageListVO);
+    Result findMemoryPageList(FindMemoryPageListVO findMemoryPageListVO);
+
+    Result findMemoryDetail(FindMemoryDetailReqVO findMemoryDetailReqVO);
 }

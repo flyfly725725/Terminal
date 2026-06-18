@@ -2,6 +2,7 @@ package com.terminal.admin.controller;
 
 import com.terminal.admin.model.vo.memory.AddMemoryReqVO;
 import com.terminal.admin.model.vo.memory.DeleteMemoryReqVO;
+import com.terminal.admin.model.vo.memory.FindMemoryDetailReqVO;
 import com.terminal.admin.model.vo.memory.FindMemoryPageListVO;
 import com.terminal.admin.model.vo.memory.UpdateMemoryReqVO;
 import com.terminal.admin.service.AdminMemoryService;
@@ -73,12 +74,28 @@ public class AdminMemoryController {
 
     /**
      * 分页查询
+     *
      * @param findMemoryPageListVO 查询vo
-     * @return  R
+     * @return R
      */
     @PostMapping("/list")
-    public Result list(@RequestBody @Validated FindMemoryPageListVO findMemoryPageListVO){
-        return adminMemoryService.list(findMemoryPageListVO);
-        }
+    @ApiOperation(value = "分页查询")
+    @ApiOperationLog(description = "分页查询")
+    public Result findMemoryPageList(@RequestBody @Validated FindMemoryPageListVO findMemoryPageListVO) {
+        return adminMemoryService.findMemoryPageList(findMemoryPageListVO);
+    }
+
+    /**
+     * 查询详情
+     *
+     * @param findMemoryDetailReqVO 查询详情vo
+     * @return R
+     */
+    @PostMapping("/detail")
+    @ApiOperation(value = "查询详情")
+    @ApiOperationLog(description = "查询详情")
+    public Result findMemoryDetail(@RequestBody @Validated FindMemoryDetailReqVO findMemoryDetailReqVO) {
+        return adminMemoryService.findMemoryDetail(findMemoryDetailReqVO);
+    }
 
 }
