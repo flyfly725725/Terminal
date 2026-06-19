@@ -253,14 +253,18 @@
 
 <script setup>
 
-import {ref} from 'vue'
-import {getArticlePVStatisticsInfo, getBaseStatisticsInfo, getPublishArticleStatisticsInfo, getCategoryDistributionInfo, getTagDistributionInfo} from '@/api/admin/dashboard'
-import CountTo from '@/components/CountTo.vue'
-import ArticlePublishCalendar from '@/components/ArticlePublishCalendar.vue'
-import ArticlePVLineChat from "@/components/ArticlePVLineChat.vue";
-import CategoryDistributionPieChart from "@/components/CategoryDistributionPieChart.vue";
-import TagDistributionBarChart from "@/components/TagDistributionBarChart.vue";
+defineOptions({
+  name: 'AdminIndex'
+})
 
+import {defineAsyncComponent, onActivated, ref} from 'vue'
+import {getDashboardStatisticsInfo} from '@/api/admin/dashboard'
+import CountTo from '@/components/CountTo.vue'
+
+const ArticlePublishCalendar = defineAsyncComponent(() => import('@/components/ArticlePublishCalendar.vue'))
+const ArticlePVLineChat = defineAsyncComponent(() => import('@/components/ArticlePVLineChat.vue'))
+const CategoryDistributionPieChart = defineAsyncComponent(() => import('@/components/CategoryDistributionPieChart.vue'))
+const TagDistributionBarChart = defineAsyncComponent(() => import('@/components/TagDistributionBarChart.vue'))
 
 // 文章总数，默认值为 0
 const articleTotalCount = ref(0)
@@ -270,45 +274,57 @@ const categoryTotalCount = ref(0)
 const tagTotalCount = ref(0)
 // PV 总访问量
 const pvTotalCount = ref(0)
-
-getBaseStatisticsInfo().then(res => {
-  if (res.success) {
-    articleTotalCount.value = res.data.articleTotalCount
-    categoryTotalCount.value = res.data.categoryTotalCount
-    tagTotalCount.value = res.data.tagTotalCount
-    pvTotalCount.value = res.data.pvTotalCount
-  }
-})
-
 // 按日统计文章发布数据
 const articlePublishInfo = ref({})
-getPublishArticleStatisticsInfo().then((res) => {
-  if (res.success) {
-    articlePublishInfo.value = res.data
-  }
-})
-
 // 近一周文章 PV 数据
 const articlePVInfo = ref({})
-getArticlePVStatisticsInfo().then((res) => {
-  if (res.success) {
-    articlePVInfo.value = res.data
-  }
-})
-
 // 分类分布数据
 const categoryDistributionInfo = ref([])
-getCategoryDistributionInfo().then((res) => {
-  if (res.success) {
-    categoryDistributionInfo.value = res.data
-  }
-})
-
 // 标签分布数据
 const tagDistributionInfo = ref({})
-getTagDistributionInfo().then((res) => {
-  if (res.success) {
-    tagDistributionInfo.value = res.data
+
+const lastLoadedAt = ref(0)
+const DASHBOARD_CACHE_DURATION = 60 * 1000
+
+function loadDashboardData(force = false) {
+  const now = Date.now()
+  if (!force && lastLoadedAt.value && now - lastLoadedAt.value < DASHBOARD_CACHE_DURATION) {
+    return Promise.resolve()
   }
+
+  return getDashboardStatisticsInfo().then((results) => {
+    const [baseRes, publishRes, pvRes, categoryRes, tagRes] = results
+
+    if (baseRes.success) {
+      articleTotalCount.value = baseRes.data.articleTotalCount
+      categoryTotalCount.value = baseRes.data.categoryTotalCount
+      tagTotalCount.value = baseRes.data.tagTotalCount
+      pvTotalCount.value = baseRes.data.pvTotalCount
+    }
+
+    if (publishRes.success) {
+      articlePublishInfo.value = publishRes.data
+    }
+
+    if (pvRes.success) {
+      articlePVInfo.value = pvRes.data
+    }
+
+    if (categoryRes.success) {
+      categoryDistributionInfo.value = categoryRes.data
+    }
+
+    if (tagRes.success) {
+      tagDistributionInfo.value = tagRes.data
+    }
+
+    lastLoadedAt.value = now
+  })
+}
+
+loadDashboardData(true)
+
+onActivated(() => {
+  loadDashboardData(false)
 })
 </script>

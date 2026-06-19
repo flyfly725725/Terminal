@@ -24,3 +24,14 @@ export function getCategoryDistributionInfo() {
 export function getTagDistributionInfo() {
     return axios.post("/admin/dashboard/tag")
 }
+
+// 并发获取仪表盘所有统计信息
+export function getDashboardStatisticsInfo() {
+    return Promise.all([
+        getBaseStatisticsInfo(),
+        getPublishArticleStatisticsInfo(),
+        getArticlePVStatisticsInfo(),
+        getCategoryDistributionInfo(),
+        getTagDistributionInfo()
+    ])
+}

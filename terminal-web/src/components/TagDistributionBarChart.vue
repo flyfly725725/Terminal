@@ -3,8 +3,13 @@
 </template>
 
 <script setup>
-import * as echarts from 'echarts'
+import { BarChart } from 'echarts/charts'
+import { GridComponent, TooltipComponent } from 'echarts/components'
+import { CanvasRenderer } from 'echarts/renderers'
+import { init, use } from 'echarts/core'
 import { watch, onMounted, ref, onBeforeUnmount } from 'vue'
+
+use([GridComponent, TooltipComponent, BarChart, CanvasRenderer])
 
 const props = defineProps({
   value: {
@@ -20,7 +25,7 @@ function initBarChart() {
   if (!chartRef.value) return
 
   if (!myChart) {
-    myChart = echarts.init(chartRef.value)
+    myChart = init(chartRef.value)
   }
 
   const names = props.value?.name || []
@@ -57,11 +62,11 @@ onMounted(() => {
 })
 
 watch(
-  () => props.value,
+  () => [props.value?.name, props.value?.count],
   () => {
     initBarChart()
   },
-  { immediate: true, deep: true }
+  { immediate: true }
 )
 
 onBeforeUnmount(() => {

@@ -29,8 +29,9 @@ router.beforeEach((to, from, next) => {
         // 引入博客设置 store
         let blogSettingsStore = useBlogSettingsStore()
         // 获取博客设置信息并保存到全局状态中
-        blogSettingsStore.getBlogSettings()
-        next()
+        blogSettingsStore.getBlogSettings().finally(() => {
+            next()
+        })
     } else {
         next()
     }
