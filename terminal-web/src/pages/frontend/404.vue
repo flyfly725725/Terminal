@@ -1,8 +1,9 @@
 <template>
+    <div class="flex flex-col min-h-screen">
     <Header></Header>
 
     <!-- 主内容区域 -->
-    <main class="flex-1 flex items-center justify-center flex-col text-center px-5 py-10 min-h-[60vh]">
+    <main class="flex-1 flex items-center justify-center flex-col text-center px-5 py-10">
         <!-- 终端窗口装饰 -->
         <div class="terminal-404">
             <!-- 终端标题栏 -->
@@ -44,6 +45,7 @@
     </main>
 
     <Footer></Footer>
+    </div>
 </template>
 
 <script setup>
