@@ -6,40 +6,21 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDate;
+import java.util.List;
 
 /**
  * @author smile
- * @create 26-6-18 00:00
+ * @create 26-6-22 14:26
  */
-
 @Data
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Builder
-@ApiModel(value = "查询碎记分页返回 VO")
+@ApiModel("获取碎记列表返回参数VO")
 public class FindMemoryPageListRspVO {
 
-    private String id;
+    private String recordTime;
 
-    /**
-     * 标题
-     */
-    private String title;
-
-    /**
-     * 内容
-     */
-    private String content;
-
-    /**
-     * 类型 1- 人间碎记 2- 厨神记
-     */
-    private Integer type;
-
-    /**
-     * 记录时间
-     */
-    private LocalDate recordTime;
+    private List<FindMemoryRspVO> list;
 
 }

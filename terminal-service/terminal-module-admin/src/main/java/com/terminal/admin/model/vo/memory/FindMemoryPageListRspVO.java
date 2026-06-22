@@ -45,4 +45,9 @@ public class FindMemoryPageListRspVO {
      */
     private LocalDate recordTime;
 
+    /**
+     * 创建时间
+     */
+    private LocalDateTime createTime;
+
 }

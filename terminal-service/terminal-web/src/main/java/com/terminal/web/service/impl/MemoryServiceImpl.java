@@ -1,24 +1,24 @@
 package com.terminal.web.service.impl;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.terminal.common.constant.Constants;
 import com.terminal.common.domain.entity.MemoryDO;
 import com.terminal.common.domain.mapper.MemoryMapper;
 import com.terminal.common.enums.ResultCodeEnum;
 import com.terminal.common.exception.BizException;
 import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
-import com.terminal.web.model.vo.memory.FindMemoryDetailReqVO;
-import com.terminal.web.model.vo.memory.FindMemoryDetailRspVO;
-import com.terminal.web.model.vo.memory.FindMemoryPageListReqVO;
-import com.terminal.web.model.vo.memory.FindMemoryPageListRspVO;
+import com.terminal.web.model.vo.memory.*;
 import com.terminal.web.service.MemoryService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * @author smile
@@ -39,17 +39,27 @@ public class MemoryServiceImpl implements MemoryService {
 
         Page<MemoryDO> memoryDOPage = memoryMapper.selectPageList(current, size, null, type);
 
-        List<FindMemoryPageListRspVO> vos = new ArrayList<>();
-        memoryDOPage.getRecords().forEach(memoryDO -> {
-            FindMemoryPageListRspVO vo = FindMemoryPageListRspVO.builder()
-                    .id(memoryDO.getId())
-                    .title(memoryDO.getTitle())
-                    .content(memoryDO.getContent())
-                    .type(memoryDO.getType())
-                    .recordTime(memoryDO.getRecordTime())
-                    .build();
-            vos.add(vo);
-        });
+        //按月份分组，封装
+        List<FindMemoryPageListRspVO> vos = memoryDOPage.getRecords().stream()
+                .sorted(Comparator.comparing(MemoryDO::getRecordTime).reversed())
+                .collect(Collectors.groupingBy(
+                        memoryDO -> memoryDO.getRecordTime().format(Constants.YEAR_MONTH_FORMATTER),
+                        LinkedHashMap::new,
+                        Collectors.mapping(memoryDO -> FindMemoryRspVO.builder()
+                                        .id(memoryDO.getId())
+                                        .title(memoryDO.getTitle())
+                                        .content(memoryDO.getContent())
+                                        .type(memoryDO.getType())
+                                        .recordTime(memoryDO.getRecordTime())
+                                        .build(),
+                                Collectors.toList())
+                ))
+                .entrySet().stream()
+                .map(entry -> FindMemoryPageListRspVO.builder()
+                        .recordTime(entry.getKey())
+                        .list(entry.getValue())
+                        .build())
+                .collect(Collectors.toList());
 
         return PageResult.success(memoryDOPage, vos);
     }

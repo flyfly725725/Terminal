@@ -102,6 +102,7 @@ public class AdminMemoryServiceImpl implements AdminMemoryService {
                     .content(memoryDO.getContent())
                     .type(memoryDO.getType())
                     .recordTime(memoryDO.getRecordTime())
+                    .createTime(memoryDO.getCreateTime())
                     .build();
             vos.add(vo);
         });
