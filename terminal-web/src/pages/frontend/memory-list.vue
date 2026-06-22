@@ -96,9 +96,18 @@
           <div v-if="selectedMemory"
                class="h-full border border-gray-200 rounded-lg bg-white dark:bg-gray-800 dark:border-gray-700 overflow-hidden flex flex-col">
             <div class="px-6 py-5 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
-              <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
-                {{ selectedMemory.title }}
-              </h3>
+              <div class="flex items-start justify-between gap-3">
+                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+                  {{ selectedMemory.title }}
+                </h3>
+                <button @click="shareMemory"
+                        class="flex-shrink-0 p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:text-gray-300 dark:hover:bg-gray-700 transition-colors"
+                        title="分享链接">
+                  <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13" />
+                  </svg>
+                </button>
+              </div>
               <div class="flex items-center gap-2 mt-2 text-sm text-gray-500 dark:text-gray-400">
                 <svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
                   <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -141,6 +150,7 @@ import { useDark } from '@vueuse/core'
 import Header from '@/layouts/frontend/components/Header.vue'
 import Footer from '@/layouts/frontend/components/Footer.vue'
 import { getMemoryPageList } from '@/api/frontend/memory'
+import { showMessage } from '@/composables/util'
 
 import { MdPreview } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
@@ -217,9 +227,14 @@ function loadFirstPage() {
       total.value = res.total || 0
       pages.value = res.pages || 1
       noMore.value = current.value >= pages.value
-      // 仅当尚未选中任何记录时自动选中第一条
+      // 优先根据 URL 中的 id 参数定位，否则默认选中第一条
       if (!selectedMemory.value) {
-        selectFirstItem()
+        const targetId = route.query.id
+        if (targetId) {
+          selectItemById(targetId)
+        } else {
+          selectFirstItem()
+        }
       }
     }
   })
@@ -290,6 +305,19 @@ function selectFirstItem() {
   }
 }
 
+// 根据 ID 从所有分组中查找并选中对应记录
+function selectItemById(id) {
+  for (const group of memoryList.value) {
+    const found = group.list?.find(item => item.id === id)
+    if (found) {
+      selectItem(found)
+      return
+    }
+  }
+  // 未找到时回退选中第一条
+  selectFirstItem()
+}
+
 // 时间轴滚动监听：接近底部时加载下一页
 function onTimelineScroll() {
   if (loading.value || noMore.value) return
@@ -325,6 +353,18 @@ function formatFullDate(dateStr) {
   if (!dateStr) return ''
   const [year, month, day] = dateStr.split('-')
   return `${year}年${parseInt(month, 10)}月${parseInt(day, 10)}日`
+}
+
+// 分享链接：复制当前记录的链接到剪贴板
+function shareMemory() {
+  if (!selectedMemory.value) return
+  const basePath = pageType.value === 2 ? '/memory-food/list' : '/memory/list'
+  const url = `${window.location.origin}/blog${basePath}?id=${selectedMemory.value.id}`
+  navigator.clipboard.writeText(url).then(() => {
+    showMessage('链接已复制，快去分享吧~')
+  }).catch(() => {
+    showMessage('复制失败，请手动复制', 'error')
+  })
 }
 
 // 初始加载
