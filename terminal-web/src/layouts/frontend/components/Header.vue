@@ -1,7 +1,7 @@
 <template>
   <header class="sticky top-0 z-100"
           :style="{ zIndex: 999 }">
-    <nav class="bg-white border-gray-200 border-b dark:bg-gray-900">
+    <nav class="bg-white border-gray-200 border-b dark:bg-gray-900 dark:border-gray-700">
       <div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4">
         <!-- 博客 LOGO 、博客名称 -->
         <a href="/blog/" class="flex items-center">
@@ -21,7 +21,7 @@
             </svg>
             <span class="sr-only">Search</span>
           </button>
-          <div lass="ml-1 mr-4" aria-label="切换深色模式">
+          <div class="ml-1 mr-4" aria-label="切换深色模式">
             <label for="switch" class="switch ml-auto mt-4 mr-4">
               <input id="switch" type="checkbox" v-model="isLight" @click="toggleDark()"/>
               <span class="slider"></span>
@@ -146,6 +146,37 @@
               <a @click="router.push('/friend/list')"
                 :class="[currPath == '/friend/list' ? 'text-sky-600 md:border-b-2 md:border-sky-600 dark:text-sky-500 dark:md:border-sky-600' : 'text-gray-900 dark:text-white']"
                 class="block py-2 pl-3 pr-4 rounded md:rounded-none hover:bg-gray-100 md:hover:bg-transparent md:hover:text-sky-600 md:p-0 md:dark:hover:text-sky-500 dark:hover:bg-gray-700 dark:hover:text-white md:dark:hover:bg-transparent dark:border-gray-700 cursor-pointer">友链</a>
+            </li>
+            <li class="relative group hidden md:block">
+              <a :class="[isMoreActive ? 'text-sky-600 md:border-b-2 md:border-sky-600 dark:text-sky-500 dark:md:border-sky-600' : 'text-gray-900 dark:text-white']"
+                 class="flex items-center py-2 pl-3 pr-4 rounded md:rounded-none hover:bg-gray-100 md:hover:bg-transparent md:hover:text-sky-600 md:p-0 md:dark:hover:text-sky-500 dark:hover:bg-gray-700 dark:hover:text-white md:dark:hover:bg-transparent dark:border-gray-700 cursor-pointer">
+                更多
+                <svg class="w-3 h-3 ml-1" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
+                  <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4" />
+                </svg>
+              </a>
+              <div class="absolute left-0 top-full hidden min-w-[140px] pt-3 group-hover:block">
+                <div class="overflow-hidden rounded-lg border border-gray-100 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800">
+                  <a @click="router.push('/memory/list')"
+                     class="block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-sky-600 dark:text-gray-200 dark:hover:bg-gray-700 cursor-pointer">
+                    人间碎记
+                  </a>
+                  <a @click="router.push('/memory-food/list')"
+                     class="block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-sky-600 dark:text-gray-200 dark:hover:bg-gray-700 cursor-pointer">
+                    厨神记
+                  </a>
+                </div>
+              </div>
+            </li>
+            <li class="md:hidden">
+              <a @click="router.push('/memory/list')"
+                 :class="[currPath == '/memory/list' ? 'text-sky-600 dark:text-sky-500' : 'text-gray-900 dark:text-white']"
+                 class="block py-2 pl-3 pr-4 rounded hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer">人间碎记</a>
+            </li>
+            <li class="md:hidden">
+              <a @click="router.push('/memory-food/list')"
+                 :class="[currPath == '/memory-food/list' ? 'text-sky-600 dark:text-sky-500' : 'text-gray-900 dark:text-white']"
+                 class="block py-2 pl-3 pr-4 rounded hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer">厨神记</a>
             </li>
           </ul>
 
@@ -547,7 +578,7 @@
 </template>
 
 <script setup>
-import {onBeforeUnmount, onMounted, ref, watch} from 'vue'
+import {computed, onBeforeUnmount, onMounted, ref, watch} from 'vue'
 import {initCollapses, initDropdowns, initModals, Modal} from 'flowbite'
 import {useBlogSettingsStore} from '@/stores/blogsettings'
 import {useUserStore} from '@/stores/user'
@@ -561,61 +592,11 @@ const router = useRouter()
 const route = useRoute()
 // 当前路由地址
 const currPath = ref(route.path)
+const isMoreActive = computed(() => currPath.value === '/memory/list' || currPath.value === '/memory-food/list')
 // 搜索输入框引用
 const searchInputRef = ref(null)
-// 初始化 flowbit 相关组件
-onMounted(() => {
-  initCollapses();
-  initDropdowns();
-
-  // 初始化
-  const $modalElement = document.querySelector('#search-modal');
-  searchModal.value = new Modal($modalElement, modalOptions, instanceOptions);
-
-  // 注册键盘事件监听器
-  window.addEventListener('keydown', handleKeyDown);
-})
-
-onBeforeUnmount(() => {
-  // 在组件销毁前移除事件监听器，防止内存泄漏
-  window.removeEventListener('keydown', handleKeyDown);
-})
-
-// 键盘监听
-const handleKeyDown = (event) => {
-  // 检查是否按下了 Ctrl 键和 K 键
-  if (event.ctrlKey && event.key === 'k') {
-    // 阻止激活浏览器本身的搜索框
-    event.preventDefault()
-    console.log('ctrl k 被按了')
-
-    searchModal.value.show()
-
-    // 激活搜索框
-    searchInputRef.value.focus()
-  }
-}
-
-// 引入博客设置信息 store
-const blogSettingsStore = useBlogSettingsStore()
-
-// 是否登录，通过 userStore 中的 userInfo 对象是否有数据来判断
-const userStore = useUserStore()
-// 获取 userInfo 对象所有属性名称的数组
-const keys = Object.keys(userStore.userInfo)
-// 若大于零，则表示用户已登录
-const isLogined = ref(keys.length > 0)
-
-// 退出登录
-const logout = () => {
-  userStore.logout()
-  // 标记为未登录
-  isLogined.value = false
-  showMessage('退出登录成功')
-}
-
-// 初始化 flowbit 相关组件
 const searchModal = ref(null)
+let searchTimer = null
 
 const modalOptions = {
   placement: 'top-center', // 弹框位置
@@ -638,23 +619,82 @@ const instanceOptions = {
   override: true
 };
 
+function initSearchModal() {
+  if (searchModal.value) {
+    return searchModal.value
+  }
+
+  const $modalElement = document.querySelector('#search-modal')
+  if (!$modalElement) {
+    return null
+  }
+
+  searchModal.value = new Modal($modalElement, modalOptions, instanceOptions)
+  return searchModal.value
+}
+
 // 初始化 flowbit 相关组件
 onMounted(() => {
-  initCollapses();
-  initDropdowns();
-  initModals();
+  initCollapses()
+  initDropdowns()
+  initModals()
+  initSearchModal()
 
-  // 初始化
+  // 注册键盘事件监听器
+  window.addEventListener('keydown', handleKeyDown)
 })
+
+onBeforeUnmount(() => {
+  // 在组件销毁前移除事件监听器，防止内存泄漏
+  window.removeEventListener('keydown', handleKeyDown)
+  if (searchTimer) {
+    clearTimeout(searchTimer)
+    searchTimer = null
+  }
+})
+
+watch(() => route.path, (newPath) => {
+  currPath.value = newPath
+})
+
+// 键盘监听
+const handleKeyDown = (event) => {
+  // 检查是否按下了 Ctrl 键和 K 键
+  if (event.ctrlKey && event.key === 'k') {
+    // 阻止激活浏览器本身的搜索框
+    event.preventDefault()
+    console.log('ctrl k 被按了')
+
+    initSearchModal()?.show()
+
+    // 激活搜索框
+    searchInputRef.value?.focus()
+  }
+}
+
+// 引入博客设置信息 store
+const blogSettingsStore = useBlogSettingsStore()
+
+// 是否登录，通过 userStore 中的 userInfo 对象是否有数据来判断
+const userStore = useUserStore()
+// 获取 userInfo 对象所有属性名称的数组
+const keys = Object.keys(userStore.userInfo)
+// 若大于零，则表示用户已登录
+const isLogined = ref(keys.length > 0)
+
+// 退出登录
+const logout = () => {
+  userStore.logout()
+  // 标记为未登录
+  isLogined.value = false
+  showMessage('退出登录成功')
+}
 
 // 点击搜索框
 const clickSearchBtn = () => {
-  const $modalElement = document.querySelector('#search-modal');
-  searchModal.value = new Modal($modalElement, modalOptions, instanceOptions);
-
-  searchModal.value.show()
+  initSearchModal()?.show()
   // 激活搜索框
-  searchInputRef.value.focus()
+  searchInputRef.value?.focus()
 }
 
 
@@ -674,8 +714,17 @@ const searchWord = ref('')
 // 侦听属性，监听 searchWord 变量变化
 watch(searchWord, (newText, oldText) => {
   console.log(`新值: ${newText}, 老值: ${oldText}`)
+
+  if (searchTimer) {
+    clearTimeout(searchTimer)
+    searchTimer = null
+  }
+
   if (newText && newText !== oldText) { // 若搜索关键词不为空，且和之前的值不相同
-    renderSearchArticles({current: current.value, size: size.value, word: newText})
+    searchTimer = setTimeout(() => {
+      current.value = 1
+      renderSearchArticles({current: current.value, size: size.value, word: newText})
+    }, 300)
   } else if (newText == '') { // 搜索词为空
     // 置空
     searchArticles.value = []
@@ -709,7 +758,7 @@ const prePage = () => {
 // 点击搜索结果，跳转文章详情页
 const jumpToArticleDetailPage = (articleId) => {
   // 隐藏搜索对话框
-  searchModal.value.hide()
+  searchModal.value?.hide()
   // 路由跳转
   router.push('/article/' + articleId)
 }

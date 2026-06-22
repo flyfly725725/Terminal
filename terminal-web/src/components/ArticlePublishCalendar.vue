@@ -1,12 +1,17 @@
 <template>
   <!-- 日历热点图容器 -->
-  <div id="calendar" class="overflow-x-auto w-full h-60"></div>
+  <div ref="calendarRef" class="overflow-x-auto w-full h-60"></div>
 </template>
 
 <script setup>
-import * as echarts from 'echarts'
-import { watch } from 'vue'
+import { HeatmapChart } from 'echarts/charts'
+import { CalendarComponent, TooltipComponent, VisualMapComponent } from 'echarts/components'
+import { CanvasRenderer } from 'echarts/renderers'
+import { init, use } from 'echarts/core'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { format, subMonths } from 'date-fns'
+
+use([CalendarComponent, TooltipComponent, VisualMapComponent, HeatmapChart, CanvasRenderer])
 
 // 对外暴露的属性值
 const props = defineProps({
@@ -16,8 +21,11 @@ const props = defineProps({
   }
 })
 
+const calendarRef = ref(null)
+let myChart = null
+
 // 当前日期
-const currentDate = new Date();
+const currentDate = new Date()
 // 半年前
 const sixMonthsAgo = subMonths(currentDate, 6)
 
@@ -25,25 +33,23 @@ const sixMonthsAgo = subMonths(currentDate, 6)
 const startDate = format(sixMonthsAgo, 'yyyy-MM-dd')
 const endDate = format(currentDate, 'yyyy-MM-dd')
 
-// 日历热点数据
-const myData = []
+function buildCalendarData() {
+  const map = props.value || {}
+  return Object.keys(map).map((key) => [key, map[key]])
+}
 
 // 初始化日历热点图
 function initCalendar() {
-  // 将传入的数据设置到 myDate 数组中
-  let map = props.value
-  for (let key in map) {
-    myData.push([
-      key,
-      map[key]
-    ]);
+  if (!calendarRef.value) return
+
+  if (!myChart) {
+    myChart = init(calendarRef.value, null, { width: 600 })
   }
 
-  var chartDom = document.getElementById('calendar');
-  var myChart = echarts.init(chartDom, null, { width: 600 });
-  var option;
-
-  option = {
+  const option = {
+    tooltip: {
+      position: 'top'
+    },
     visualMap: {
       show: false,
       min: 0,
@@ -55,7 +61,7 @@ function initCalendar() {
     series: {
       type: 'heatmap',
       coordinateSystem: 'calendar',
-      data: myData
+      data: buildCalendarData()
     },
     gradientColor: [ // 自定义热点颜色，参考了 GitHub 代码提交的颜色
       '#fff',
@@ -63,12 +69,22 @@ function initCalendar() {
       '#30a14e',
       '#216e39',
     ]
-  };
+  }
 
-  option && myChart.setOption(option);
+  myChart.setOption(option)
 }
+
+onMounted(() => {
+  initCalendar()
+})
 
 // 侦听属性, 监听 props.value 的变化，一旦 props.value 发生变化，就调用 initCalendar 初始化日历热点图
 watch(() => props.value, () => initCalendar())
 
+onBeforeUnmount(() => {
+  if (myChart) {
+    myChart.dispose()
+    myChart = null
+  }
+})
 </script>

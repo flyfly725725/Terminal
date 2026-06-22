@@ -3,8 +3,13 @@
 </template>
 
 <script setup>
-import * as echarts from 'echarts'
+import { PieChart } from 'echarts/charts'
+import { LegendComponent, TooltipComponent } from 'echarts/components'
+import { CanvasRenderer } from 'echarts/renderers'
+import { init, use } from 'echarts/core'
 import { watch, onMounted, ref, onBeforeUnmount } from 'vue'
+
+use([LegendComponent, TooltipComponent, PieChart, CanvasRenderer])
 
 const props = defineProps({
   value: {
@@ -20,7 +25,7 @@ function initPieChart() {
   if (!chartRef.value) return
 
   if (!myChart) {
-    myChart = echarts.init(chartRef.value)
+    myChart = init(chartRef.value)
   }
 
   const option = {
@@ -60,7 +65,7 @@ watch(
   () => {
     initPieChart()
   },
-  { immediate: true, deep: true }
+  { immediate: true }
 )
 
 onBeforeUnmount(() => {

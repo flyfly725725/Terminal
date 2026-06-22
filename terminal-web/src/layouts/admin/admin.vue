@@ -10,7 +10,11 @@
             </el-header>
 
             <el-main class="!p-5 bg-gray-50 dark:bg-gray-900">
-                <router-view></router-view>
+                <router-view v-slot="{ Component, route }">
+                    <keep-alive include="AdminIndex">
+                        <component :is="Component" :key="route.path"></component>
+                    </keep-alive>
+                </router-view>
             </el-main>
         </el-container>
     </el-container>

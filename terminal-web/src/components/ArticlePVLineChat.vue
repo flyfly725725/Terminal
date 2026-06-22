@@ -4,8 +4,13 @@
 </template>
 
 <script setup>
-import * as echarts from 'echarts'
+import { LineChart } from 'echarts/charts'
+import { GridComponent, TooltipComponent } from 'echarts/components'
+import { CanvasRenderer } from 'echarts/renderers'
+import { init, use } from 'echarts/core'
 import { watch, onMounted, ref, onBeforeUnmount } from 'vue'
+
+use([GridComponent, TooltipComponent, LineChart, CanvasRenderer])
 
 // 对外暴露的属性值
 const props = defineProps({
@@ -22,7 +27,7 @@ function initLineChat() {
   if (!chartRef.value) return
 
   if (!myChart) {
-    myChart = echarts.init(chartRef.value)
+    myChart = init(chartRef.value)
   }
 
   const pvDates = props.value?.pvDates || []
@@ -53,11 +58,11 @@ onMounted(() => {
 })
 
 watch(
-  () => props.value,
+  () => [props.value?.pvDates, props.value?.pvCounts],
   () => {
     initLineChat()
   },
-  { immediate: true, deep: true }
+  { immediate: true }
 )
 
 onBeforeUnmount(() => {

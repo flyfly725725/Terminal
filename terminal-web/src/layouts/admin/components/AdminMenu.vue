@@ -46,6 +46,7 @@ const menus = [
     { name: '标签管理', icon: 'PriceTag', path: '/admin/tag/list' },
     { name: '知识库', icon: 'Collection', path: '/admin/wiki/list' },
     { name: '友链管理', icon: 'Link', path: '/admin/friend-link/list' },
+    { name: '碎记管理', icon: 'Document', path: '/admin/memory/list' },
     { name: '博客设置', icon: 'Setting', path: '/admin/blog/setting' },
 ]
 
