@@ -59,6 +59,20 @@ const routes = [
         }
     },
     {
+        path: '/memory/list', // 人间碎记页
+        component: () => import('@/pages/frontend/memory-list.vue'),
+        meta: {
+            title: '人间碎记'
+        }
+    },
+    {
+        path: '/memory-food/list', // 厨神记页
+        component: () => import('@/pages/frontend/memory-list.vue'),
+        meta: {
+            title: '厨神记'
+        }
+    },
+    {
         path: '/article/:articleId', // 文章详情页
         component: () => import('@/pages/frontend/article-detail.vue'),
         meta: { // meta 信息
@@ -139,6 +153,13 @@ const routes = [
                 component: () => import('@/pages/admin/friend-link-list.vue'),
                 meta: {
                     title: '友链管理'
+                }
+            },
+            {
+                path: "/admin/memory/list",
+                component: () => import('@/pages/admin/memory-list.vue'),
+                meta: {
+                    title: '碎记管理'
                 }
             },
         ]
