@@ -9,3 +9,8 @@ export function getMemoryPageList(data) {
 export function getMemoryDetail(id) {
     return axios.post("/memory/detail", {id})
 }
+
+// 获取碎记类型列表
+export function getMemoryTypeList() {
+    return axios.post("/memory/type")
+}

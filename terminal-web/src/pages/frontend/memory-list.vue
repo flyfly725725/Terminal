@@ -14,6 +14,20 @@
             共 {{ displayTotal }} 条记录
           </span>
         </div>
+        <!-- 类型选择器 -->
+        <div class="flex flex-wrap gap-2 mt-4">
+          <button
+            v-for="type in typeOptions"
+            :key="type.id"
+            @click="changeType(type.id)"
+            class="px-3 py-1.5 text-sm rounded-full border transition-all duration-200 cursor-pointer"
+            :class="selectedType === type.id
+              ? accentClasses.typeActive
+              : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:border-gray-500'"
+          >
+            {{ type.name }}
+          </button>
+        </div>
       </div>
 
       <!-- 主内容区域：时间轴 + 内容面板（固定高度，各自内部滚动） -->
@@ -149,7 +163,7 @@ import { useDark } from '@vueuse/core'
 
 import Header from '@/layouts/frontend/components/Header.vue'
 import Footer from '@/layouts/frontend/components/Footer.vue'
-import { getMemoryPageList } from '@/api/frontend/memory'
+import { getMemoryPageList, getMemoryTypeList } from '@/api/frontend/memory'
 import { showMessage } from '@/composables/util'
 
 import { MdPreview } from 'md-editor-v3'
@@ -176,9 +190,12 @@ const timelineRef = ref(null)
 const selectedMemory = ref(null)
 const selectedMemoryId = ref('')
 
-// 页面类型
-const pageType = computed(() => route.path === '/memory-food/list' ? 2 : 1)
-const pageTitle = computed(() => pageType.value === 1 ? '人间碎记' : '厨神记')
+// 页面标题
+const pageTitle = '碎记'
+
+// 类型筛选状态
+const typeOptions = ref([{ id: null, name: '全部' }])
+const selectedType = ref(null)
 
 // 计算当前页所有分组中的记录总数
 const displayTotal = computed(() => {
@@ -186,26 +203,17 @@ const displayTotal = computed(() => {
   return memoryList.value.reduce((sum, group) => sum + (group.list?.length || 0), 0)
 })
 
-// 主题色方案（根据页面类型切换）
-const accentClasses = computed(() => {
-  if (pageType.value === 2) {
-    return {
-      titleActive: 'text-amber-600 dark:text-amber-300',
-      entryCard: 'bg-amber-50/80 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30',
-      entryBorder: 'border-amber-400 dark:border-amber-400',
-      countBadge: 'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300',
-    }
-  }
-  return {
-    titleActive: 'text-blue-600 dark:text-blue-300',
-    entryCard: 'bg-blue-50/80 dark:bg-blue-500/10 border-blue-200 dark:border-blue-500/30',
-    entryBorder: 'border-blue-400 dark:border-blue-400',
-    countBadge: 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300',
-  }
-})
+// 主题色方案
+const accentClasses = {
+  titleActive: 'text-blue-600 dark:text-blue-300',
+  entryCard: 'bg-blue-50/80 dark:bg-blue-500/10 border-blue-200 dark:border-blue-500/30',
+  entryBorder: 'border-blue-400 dark:border-blue-400',
+  countBadge: 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300',
+  typeActive: 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300 border-blue-200 dark:border-blue-500/30',
+}
 
-// 路由变化时重置所有状态
-watch(() => route.path, () => {
+// 类型变化时重置并重新加载
+watch(selectedType, () => {
   current.value = 1
   noMore.value = false
   memoryList.value = []
@@ -216,11 +224,15 @@ watch(() => route.path, () => {
 
 // 首次加载（替换数据）
 function loadFirstPage() {
-  getMemoryPageList({
+  const params = {
     current: 1,
-    size: PAGE_SIZE,
-    type: pageType.value
-  }).then((res) => {
+    size: PAGE_SIZE
+  }
+  // 如果选中了特定类型，则传递 type 参数
+  if (selectedType.value !== null) {
+    params.type = selectedType.value
+  }
+  getMemoryPageList(params).then((res) => {
     if (res.success) {
       memoryList.value = res.data || []
       current.value = res.current || 1
@@ -249,11 +261,15 @@ function loadNextPage() {
     return
   }
   loading.value = true
-  getMemoryPageList({
+  const params = {
     current: nextPage,
-    size: PAGE_SIZE,
-    type: pageType.value
-  }).then((res) => {
+    size: PAGE_SIZE
+  }
+  // 如果选中了特定类型，则传递 type 参数
+  if (selectedType.value !== null) {
+    params.type = selectedType.value
+  }
+  getMemoryPageList(params).then((res) => {
     if (res.success) {
       const newGroups = res.data || []
       memoryList.value = mergeGroups(memoryList.value, newGroups)
@@ -358,8 +374,7 @@ function formatFullDate(dateStr) {
 // 分享链接：复制当前记录的链接到剪贴板
 function shareMemory() {
   if (!selectedMemory.value) return
-  const basePath = pageType.value === 2 ? '/memory-food/list' : '/memory/list'
-  const url = `${window.location.origin}/blog${basePath}?id=${selectedMemory.value.id}`
+  const url = `${window.location.origin}/blog/memory/list?id=${selectedMemory.value.id}`
   navigator.clipboard.writeText(url).then(() => {
     showMessage('链接已复制，快去分享吧~')
   }).catch(() => {
@@ -367,7 +382,26 @@ function shareMemory() {
   })
 }
 
+// 切换类型
+function changeType(typeId) {
+  selectedType.value = typeId
+}
+
+// 加载类型列表
+function loadTypeList() {
+  getMemoryTypeList().then((res) => {
+    if (res.success && res.data) {
+      const types = res.data.map(item => {
+        const key = Object.keys(item)[0]
+        return { id: Number(key), name: item[key] }
+      })
+      typeOptions.value = [{ id: null, name: '全部' }, ...types]
+    }
+  })
+}
+
 // 初始加载
+loadTypeList()
 loadFirstPage()
 </script>
 

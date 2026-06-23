@@ -159,11 +159,7 @@
                 <div class="overflow-hidden rounded-lg border border-gray-100 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800">
                   <a @click="router.push('/memory/list')"
                      class="block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-sky-600 dark:text-gray-200 dark:hover:bg-gray-700 cursor-pointer">
-                    人间碎记
-                  </a>
-                  <a @click="router.push('/memory-food/list')"
-                     class="block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-sky-600 dark:text-gray-200 dark:hover:bg-gray-700 cursor-pointer">
-                    厨神记
+                    碎记
                   </a>
                 </div>
               </div>
@@ -171,12 +167,7 @@
             <li class="md:hidden">
               <a @click="router.push('/memory/list')"
                  :class="[currPath == '/memory/list' ? 'text-sky-600 dark:text-sky-500' : 'text-gray-900 dark:text-white']"
-                 class="block py-2 pl-3 pr-4 rounded hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer">人间碎记</a>
-            </li>
-            <li class="md:hidden">
-              <a @click="router.push('/memory-food/list')"
-                 :class="[currPath == '/memory-food/list' ? 'text-sky-600 dark:text-sky-500' : 'text-gray-900 dark:text-white']"
-                 class="block py-2 pl-3 pr-4 rounded hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer">厨神记</a>
+                 class="block py-2 pl-3 pr-4 rounded hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer">碎记</a>
             </li>
           </ul>
 
@@ -592,7 +583,7 @@ const router = useRouter()
 const route = useRoute()
 // 当前路由地址
 const currPath = ref(route.path)
-const isMoreActive = computed(() => currPath.value === '/memory/list' || currPath.value === '/memory-food/list')
+const isMoreActive = computed(() => currPath.value === '/memory/list')
 // 搜索输入框引用
 const searchInputRef = ref(null)
 const searchModal = ref(null)

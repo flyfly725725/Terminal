@@ -22,9 +22,8 @@ import javax.validation.constraints.NotNull;
 public class FindMemoryPageListReqVO extends BasePageQuery {
 
     /**
-     * 类型 1- 人间碎记 2- 厨神记
+     * 类型 1- 人间碎记 2- 厨神记 为空查询所有
      */
-    @NotNull(message = "类型不能为空")
     private Integer type;
 
 }

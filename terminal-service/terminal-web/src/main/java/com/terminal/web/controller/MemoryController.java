@@ -1,6 +1,7 @@
 package com.terminal.web.controller;
 
 import com.terminal.common.aspect.ApiOperationLog;
+import com.terminal.common.enums.MemoryTypeEnum;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.memory.FindMemoryDetailReqVO;
 import com.terminal.web.model.vo.memory.FindMemoryPageListReqVO;
@@ -18,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * @author smile
  * @create 26-6-7 10:49
- *
+ * <p>
  * 人间碎记
  */
 
@@ -55,5 +56,17 @@ public class MemoryController {
     @ApiOperationLog(description = "获取碎记详情")
     public Result findMemoryDetail(@RequestBody @Validated FindMemoryDetailReqVO findMemoryDetailReqVO) {
         return memoryService.findMemoryDetail(findMemoryDetailReqVO);
+    }
+
+    /**
+     * 获取碎记类型
+     *
+     * @return R
+     */
+    @PostMapping("/type")
+    @ApiOperation(value = "获取碎记类型")
+    @ApiOperationLog(description = "获取碎记类型")
+    public Result findMemoryType() {
+        return Result.success(MemoryTypeEnum.getAllMemoryType());
     }
 }

@@ -59,17 +59,10 @@ const routes = [
         }
     },
     {
-        path: '/memory/list', // 人间碎记页
+        path: '/memory/list', // 碎记页
         component: () => import('@/pages/frontend/memory-list.vue'),
         meta: {
-            title: '人间碎记'
-        }
-    },
-    {
-        path: '/memory-food/list', // 厨神记页
-        component: () => import('@/pages/frontend/memory-list.vue'),
-        meta: {
-            title: '厨神记'
+            title: '碎记'
         }
     },
     {
