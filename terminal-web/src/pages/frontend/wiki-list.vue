@@ -1,69 +1,56 @@
 <template>
-  <div class="flex flex-col min-h-screen">
-    <Header></Header>
+  <Header></Header>
 
-    <!-- 主内容区域 -->
-    <main class="container max-w-screen-xl mx-auto px-4 md:px-6 py-4 flex-grow">
-      <!-- grid 表格布局，分为 12 列 -->
-      <div class="grid grid-cols-12 gap-7">
-        <div v-if="wikis && wikis.length > 0" v-for="(wiki, index) in wikis" :key="index"
-             class="col-span-12 md:col-span-6 lg:col-span-4 animate__animated animate__fadeInUp">
-          <div
-              class="relative bg-white h-full border border-gray-200 rounded-lg hover:scale-[1.03] dark:bg-gray-800 dark:border-gray-700">
-            <!-- 知识库封面 -->
-            <a @click="goWikiArticleDetailPage(wiki.id, wiki.firstArticleId)" class="cursor-pointer">
-              <img class="rounded-t-lg h-36 w-full"
-                   :src="wiki.cover || defaultImage"/>
-            </a>
-            <div class="p-5">
-              <!-- 知识库标题 -->
-              <a @click="goWikiArticleDetailPage(wiki.id, wiki.firstArticleId)" class="cursor-pointer">
-                <h2 class="mb-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
-                                        <span
-                                            class="hover:border-gray-600 hover:border-b-2 dark:hover:border-gray-400">{{
-                                            wiki.title
-                                          }}</span>
-                </h2>
-              </a>
-              <!-- 知识库摘要 -->
-              <p class="font-normal text-gray-500 dark:text-gray-400">
-                {{ wiki.summary }}
-              </p>
-            </div>
+  <!-- 主内容区域 -->
+  <main class="flex-1 max-w-4xl mx-auto w-full px-5 py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
 
-            <!-- 是否置顶 -->
-            <div v-if="wiki.isTop"
-                 class="absolute inline-flex items-center justify-center w-14 h-7 text-xs font-bold text-white bg-red-500 border-2 border-white rounded-full -top-2 -end-2 dark:border-gray-900">
-              置顶
+      <!-- 左侧：知识库列表 -->
+      <div class="lg:col-span-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div v-for="(wiki, index) in wikis" :key="index" class="fade-in">
+            <div @click="goWikiArticleDetailPage(wiki.id, wiki.firstArticleId)" class="wiki-card cursor-pointer">
+              <img :src="wiki.cover || defaultImage" class="wiki-card-cover" alt="">
+              <div class="p-4">
+                <div class="wiki-card-name">{{ wiki.title }}</div>
+                <div v-if="wiki.summary" class="wiki-card-desc mt-1">{{ wiki.summary }}</div>
+                <div class="flex items-center justify-between mt-3 pt-3 border-t border-gray-100 dark:border-gray-800 text-xs text-gray-400">
+                  <span>{{ wiki.articleCount || 0 }} 篇文章</span>
+                  <span>{{ wiki.updateTime }}</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
+        <!-- 空状态 -->
+        <div v-if="wikis.length === 0" class="flex flex-col items-center justify-center py-20">
+          <svg class="w-20 h-20 text-gray-300 dark:text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <p class="text-gray-400">暂无知识库</p>
+        </div>
       </div>
 
+      <!-- 右侧边栏 -->
+      <aside class="space-y-6">
+        <UserInfoCard></UserInfoCard>
+      </aside>
+    </div>
+  </main>
 
-    </main>
-
-    <!-- 返回顶部 -->
-    <ScrollToTopButton></ScrollToTopButton>
-
-    <Footer></Footer>
-  </div>
+  <Footer></Footer>
 </template>
 
 <script setup>
 import Header from '@/layouts/frontend/components/Header.vue'
 import Footer from '@/layouts/frontend/components/Footer.vue'
-import ScrollToTopButton from '@/layouts/frontend/components/ScrollToTopButton.vue'
+import UserInfoCard from '@/layouts/frontend/components/UserInfoCard.vue'
 import defaultImage from '@/assets/no-image.png'
 import { getWikiList } from '@/api/frontend/wiki'
 import { ref } from 'vue'
-
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
 
-// 知识库
 const wikis = ref([])
 getWikiList().then(res => {
   if (res.success) {
@@ -71,10 +58,7 @@ getWikiList().then(res => {
   }
 })
 
-// 跳转文章详情页
 const goWikiArticleDetailPage = (wikiId, articleId) => {
-  console.log('跳转' + wikiId + ',' + articleId)
-  router.push({path: '/wiki/' + wikiId, query: {articleId}})
+  router.push({ path: '/wiki/' + wikiId, query: { articleId } })
 }
 </script>
-

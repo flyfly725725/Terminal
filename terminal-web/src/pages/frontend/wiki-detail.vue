@@ -1,8 +1,8 @@
 <template>
   <div class="main min-h-screen flex flex-col">
-    <WikiHeader></WikiHeader>
+    <Header></Header>
     <main
-      class="grow container max-w-screen-3xl mx-auto px-4 sm:px-6 md:px-8 py-4"
+      class="flex-1 container max-w-screen-3xl mx-auto px-4 sm:px-6 md:px-8 py-4"
     >
       <!-- 左边栏 -->
       <div
@@ -65,7 +65,7 @@
                 class="flex items-center ps-10 py-2 pe-3 rounded-lg cursor-pointer dark:text-gray-400"
                 :class="[
                   childCatalog.articleId == route.query.articleId
-                    ? 'bg-sky-50 text-sky-600 dark:bg-sky-950 dark:text-sky-500'
+                    ? 'bg-gray-50 text-accent dark:bg-gray-800 dark:text-accent'
                     : 'hover:bg-gray-100 dark:hover:bg-gray-800',
                 ]"
                 @click="goWikiArticleDetailPage(childCatalog.articleId)"
@@ -295,7 +295,7 @@
                     @click="
                       goWikiArticleDetailPage(preNext.preArticle.articleId)
                     "
-                    class="cursor-pointer flex flex-col h-full p-4 mr-3 text-base font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:border-sky-500 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+                    class="nav-article cursor-pointer"
                   >
                     <div>
                       <svg
@@ -326,7 +326,7 @@
                     @click="
                       goWikiArticleDetailPage(preNext.nextArticle.articleId)
                     "
-                    class="cursor-pointer flex flex-col h-full text-right p-4 text-base font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:border-sky-500 hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+                    class="nav-article cursor-pointer text-right"
                   >
                     <div>
                       下一篇
@@ -358,19 +358,19 @@
       <div
         class="fixed top-[3.8125rem] bottom-0 right-[max(0px,calc(50%-50rem))] w-[19.5rem] py-10 overflow-y-auto hidden xl:block"
       >
-        <WikiToc></WikiToc>
+        <Toc></Toc>
       </div>
     </main>
-    <WikiFooter></WikiFooter>
+    <Footer></Footer>
   </div>
   <!-- 返回顶部 -->
   <ScrollToTopButton></ScrollToTopButton>
 </template>
 
 <script setup>
-import WikiToc from "@/layouts/frontend/components/WikiToc.vue";
-import WikiHeader from "@/layouts/frontend/components/WikiHeader.vue";
-import WikiFooter from "@/layouts/frontend/components/WikiFooter.vue";
+import Toc from "@/layouts/frontend/components/Toc.vue";
+import Header from "@/layouts/frontend/components/Header.vue";
+import Footer from "@/layouts/frontend/components/Footer.vue";
 import ScrollToTopButton from "@/layouts/frontend/components/ScrollToTopButton.vue";
 import { ref, watch, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -513,290 +513,162 @@ getWikiCatalogs(route.params.wikiId).then(res => {
 </script>
 
 <style scoped>
-/* 背景色设置为白色 */
+/* 背景色 */
 .main {
-  background-color: #fff;
+  background-color: #fafafa;
 }
 
-/* 暗黑主题的背景色 */
 .dark .main {
-  background-color: #0d1117;
-}
-/* h1, h2, h3, h4, h5, h6 标题样式 */
-::v-deep(
-  .article-content h1,
-  .article-content h2,
-  .article-content h3,
-  .article-content h4,
-  .article-content h5,
-  .article-content h6
-) {
-  color: #292525;
-  line-height: 150%;
-  font-family:
-    PingFang SC,
-    Helvetica Neue,
-    Helvetica,
-    Hiragino Sans GB,
-    Microsoft YaHei,
-    "\5FAE\8F6F\96C5\9ED1",
-    Arial,
-    sans-serif;
+  background-color: #0a0a0a;
 }
 
+/* 文章正文样式 - 与 article-detail 保持一致 */
 ::v-deep(.article-content h2) {
-  line-height: 1.5;
+  font-size: 22px;
   font-weight: 700;
-  font-synthesis: style;
-  font-size: 24px;
-  margin-top: 40px;
-  margin-bottom: 26px;
-  line-height: 140%;
-  border-bottom: 1px solid rgb(241 245 249);
-  padding-bottom: 15px;
+  color: #1a1a1a;
+  margin-top: 36px;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #f0f0f0;
 }
-
-::v-deep(.dark .article-content h2) {
-  --tw-text-opacity: 1;
-  color: rgb(226 232 240 / var(--tw-text-opacity));
-  border-bottom: 1px solid;
-  border-color: rgb(55 65 81 / 1);
+.dark ::v-deep(.article-content h2) {
+  color: #e5e5e5;
+  border-bottom-color: #222;
 }
 
 ::v-deep(.article-content h3) {
-  font-size: 20px;
-  margin-top: 40px;
-  margin-bottom: 16px;
+  font-size: 18px;
   font-weight: 600;
+  color: #1a1a1a;
+  margin-top: 28px;
+  margin-bottom: 12px;
 }
-
-::v-deep(.dark .article-content h3) {
-  --tw-text-opacity: 1;
-  color: rgb(226 232 240 / var(--tw-text-opacity));
-}
+.dark ::v-deep(.article-content h3) { color: #e5e5e5; }
 
 ::v-deep(.article-content h4) {
-  font-size: 18px;
-  margin-top: 30px;
-  margin-bottom: 16px;
-  font-weight: 600;
-}
-
-::v-deep(.dark .article-content h4) {
-  --tw-text-opacity: 1;
-  color: rgb(226 232 240 / var(--tw-text-opacity));
-}
-
-::v-deep(.article-content h5) {
   font-size: 16px;
-  margin-top: 30px;
-  margin-bottom: 14px;
   font-weight: 600;
+  color: #1a1a1a;
+  margin-top: 24px;
+  margin-bottom: 10px;
 }
+.dark ::v-deep(.article-content h4) { color: #e5e5e5; }
 
-::v-deep(.dark .article-content h5) {
-  --tw-text-opacity: 1;
-  color: rgb(226 232 240 / var(--tw-text-opacity));
-}
-
-::v-deep(.article-content h6) {
-  font-size: 16px;
-  margin-top: 30px;
-  margin-bottom: 14px;
-  font-weight: 600;
-}
-
-::v-deep(.dark .article-content h6) {
-  --tw-text-opacity: 1;
-  color: rgb(226 232 240 / var(--tw-text-opacity));
-}
-
-/* p 段落样式 */
 ::v-deep(.article-content p) {
-  letter-spacing: 0.3px;
-  margin: 0 0 20px;
-  line-height: 30px;
-  color: #4c4e4d;
-  font-weight: 400;
-  word-break: normal;
-  word-wrap: break-word;
-  font-family:
-    -apple-system,
-    BlinkMacSystemFont,
-    PingFang SC,
-    Hiragino Sans GB,
-    Microsoft Yahei,
-    Arial,
-    sans-serif;
+  font-size: 15px;
+  line-height: 1.85;
+  color: #555;
+  margin-bottom: 16px;
 }
+.dark ::v-deep(.article-content p) { color: #aaa; }
 
-::v-deep(.dark .article-content p) {
-  color: #9e9e9e;
-}
-
-/* blockquote 引用样式 */
-::v-deep(.article-content blockquote) {
-  border-left: 2.3px solid rgb(52, 152, 219);
-  quotes: none;
-  background: rgb(236, 240, 241);
-  color: #777;
-  font-size: 16px;
-  margin-bottom: 20px;
-  padding: 24px;
-}
-
-::v-deep(.dark .article-content blockquote) {
-  quotes: none;
-  --tw-bg-opacity: 1;
-  background-color: rgb(31 41 55 / var(--tw-bg-opacity));
-  border-left: 2.3px solid #555;
-  color: #666;
-  font-size: 16px;
-  margin-bottom: 20px;
-  padding: 0.25rem 0 0.25rem 1rem;
-}
-
-/* 设置 blockquote 中最后一个 p 标签的 margin-bottom 为 0 */
-::v-deep(.article-content blockquote p:last-child) {
-  margin-bottom: 0;
-}
-
-/* 斜体样式 */
-::v-deep(.article-content em) {
-  color: #c849ff;
-}
-
-/* 超链接样式 */
 ::v-deep(.article-content a) {
-  color: #167bc2;
+  color: #10b981;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s;
 }
-
 ::v-deep(.article-content a:hover) {
-  text-decoration: underline;
+  border-bottom-color: #10b981;
 }
 
-/* ul 样式 */
+::v-deep(.article-content code:not(pre code)) {
+  font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+  font-size: 13px;
+  color: #10b981;
+  background: #f5f5f5;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.dark ::v-deep(.article-content code:not(pre code)) {
+  background: #1a1a1a;
+}
+
+::v-deep(.article-content blockquote) {
+  border-left: 3px solid #10b981;
+  background: #f0fdf4;
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 16px 0;
+  font-style: italic;
+  color: #555;
+}
+.dark ::v-deep(.article-content blockquote) {
+  background: rgba(16,185,129,0.05);
+  color: #aaa;
+}
+
 ::v-deep(.article-content ul) {
   padding-left: 2rem;
-}
-
-::v-deep(.dark .article-content ul) {
-  padding-left: 2rem;
-  color: #9e9e9e;
-}
-
-::v-deep(.article-content) > ul {
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 ::v-deep(.article-content ul li) {
   list-style-type: disc;
-  padding-top: 5px;
-  padding-bottom: 5px;
-  font-size: 16px;
+  padding: 4px 0;
+  font-size: 15px;
+  color: #555;
 }
+.dark ::v-deep(.article-content ul li) { color: #aaa; }
 
-::v-deep(.article-content ul li p) {
-  margin-bottom: 0 !important;
-}
-
-::v-deep(.article-content ul ul li) {
-  list-style-type: square;
-}
-
-/* ol 样式 */
 ::v-deep(.article-content ol) {
   list-style-type: decimal;
   padding-left: 2rem;
+  margin-bottom: 16px;
 }
 
-::v-deep(.dark .article-content ol) {
-  color: #9e9e9e;
+::v-deep(.article-content ol li) {
+  padding: 4px 0;
+  font-size: 15px;
+  color: #555;
 }
+.dark ::v-deep(.article-content ol li) { color: #aaa; }
 
-/* 图片样式 */
 ::v-deep(.article-content img) {
   max-width: 100%;
-  overflow: hidden;
-  display: block;
-  margin: 0 auto;
   border-radius: 8px;
+  margin: 16px 0;
 }
 
-::v-deep(.article-content img:hover, img:focus) {
-  box-shadow: 2px 2px 10px 0 rgba(0, 0, 0, 0.15);
+::v-deep(.article-content table) {
+  width: 100%;
+  margin-bottom: 16px;
+  border-collapse: collapse;
 }
 
-/* 图片描述文字 */
-::v-deep(.image-caption) {
-  min-width: 20%;
-  max-width: 80%;
-  min-height: 43px;
-  display: block;
-  padding: 10px;
-  margin: 0 auto;
-  font-size: 13px;
-  color: #999;
-  text-align: center;
+::v-deep(.article-content table th),
+::v-deep(.article-content table td) {
+  padding: 8px 12px;
+  border: 1px solid #e5e7eb;
+}
+.dark ::v-deep(.article-content table th),
+.dark ::v-deep(.article-content table td) {
+  border-color: #333;
 }
 
-/* code 样式 */
-::v-deep(.article-content code:not(pre code)) {
-  padding: 2px 4px;
-  margin: 0 2px;
-  font-size: 95% !important;
-  border-radius: 4px;
-  color: rgb(41, 128, 185);
-  background-color: rgba(27, 31, 35, 0.05);
-  font-family:
-    Operator Mono,
-    Consolas,
-    Monaco,
-    Menlo,
-    monospace;
+::v-deep(.article-content table th) {
+  background: #f9fafb;
+  font-weight: 600;
+}
+.dark ::v-deep(.article-content table th) {
+  background: #1a1a1a;
 }
 
-::v-deep(.dark .article-content code:not(pre code)) {
-  padding: 2px 4px;
-  margin: 0 2px;
-  font-size: 0.85em;
-  border-radius: 5px;
-  color: #abb2bf;
-  background: #333;
-  font-family:
-    Operator Mono,
-    Consolas,
-    Monaco,
-    Menlo,
-    monospace;
-}
-
-::v-deep(code) {
-  font-size: 98%;
-}
-
-/* pre 样式 */
+/* 代码块样式 */
 ::v-deep(pre) {
-  margin-bottom: 20px;
-  padding-top: 30px;
-  background: #21252b;
-  border-radius: 6px;
+  margin: 16px 0;
+  background: #1e1e1e;
+  border-radius: 10px;
+  overflow: hidden;
   position: relative;
-}
-
-::v-deep(pre code.hljs) {
-  padding: 0.7rem 1rem;
-  border-bottom-left-radius: 6px;
-  border-bottom-right-radius: 6px;
 }
 
 ::v-deep(pre:before) {
   background: #fc625d;
   border-radius: 50%;
-  box-shadow:
-    20px 0 #fdbc40,
-    40px 0 #35cd4b;
-  content: " ";
+  box-shadow: 20px 0 #fdbc40, 40px 0 #35cd4b;
+  content: ' ';
   height: 10px;
   margin-top: -19px;
   margin-left: 10px;
@@ -804,59 +676,12 @@ getWikiCatalogs(route.params.wikiId).then(res => {
   width: 10px;
 }
 
-/* 表格样式 */
-::v-deep(table) {
-  margin-bottom: 20px;
-  width: 100%;
-}
-
-::v-deep(table tr) {
-  background-color: #fff;
-  border-top: 1px solid #c6cbd1;
-}
-
-::v-deep(table th) {
-  padding: 6px 13px;
-  border: 1px solid #dfe2e5;
-}
-
-::v-deep(table td) {
-  padding: 6px 13px;
-  border: 1px solid #dfe2e5;
-}
-
-::v-deep(table tr:nth-child(2n)) {
-  background-color: #f6f8fa;
-}
-
-::v-deep(.dark table tr) {
-  background-color: rgb(31 41 55 / 1);
-}
-
-::v-deep(.dark table) {
-  color: #9e9e9e;
-}
-
-::v-deep(.dark table th) {
-  border: 1px solid #394048;
-}
-
-::v-deep(.dark table td) {
-  border: 1px solid #394048;
-}
-
-::v-deep(.dark table tr:nth-child(2n)) {
-  background-color: rgb(21 41 55 / 1);
-}
-
-/* hr 横线 */
-::v-deep(hr) {
-  margin-bottom: 20px;
-}
-
-::v-deep(.dark hr) {
-  --tw-border-opacity: 1;
-  border-color: rgb(55 65 81 / var(--tw-border-opacity));
+::v-deep(pre code.hljs) {
+  padding: 14px;
+  font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+  font-size: 13px;
+  color: #d4d4d4;
+  line-height: 1.6;
 }
 
 ::v-deep(.copy-code-btn) {
@@ -871,7 +696,10 @@ getWikiCatalogs(route.params.wikiId).then(res => {
   padding: 0;
   border-radius: 0.5rem;
   opacity: 0;
-  transition: opacity 0.4s;
+  transition: opacity .4s;
+}
+
+::v-deep(pre:hover .copy-code-btn) {
   opacity: 1;
 }
 
@@ -906,25 +734,17 @@ getWikiCatalogs(route.params.wikiId).then(res => {
   content: "已复制";
   position: absolute;
   top: 0;
-  right: calc(100% + 0.25rem);
+  right: calc(100% + .25rem);
   display: block;
   height: 2.5rem;
-  padding: 0.625rem;
-  border-radius: 0.5rem;
+  padding: .625rem;
+  border-radius: .5rem;
   background: #2f3542;
   color: #9e9e9e;
   font-weight: 500;
   line-height: 1.25rem;
   white-space: nowrap;
   font-size: 14px;
-  font-family:
-    -apple-system,
-    BlinkMacSystemFont,
-    PingFang SC,
-    Hiragino Sans GB,
-    Microsoft Yahei,
-    Arial,
-    sans-serif;
 }
 
 ::v-deep(.copied .copy-icon) {
