@@ -6,6 +6,10 @@
 
 一款现代化的前后端分离博客系统，基于 Spring Boot + Vue 3 构建，提供完整的博客管理功能和优雅的用户体验。
 
+>访问地址：https://byfly.top
+>
+>现部署版本为2.0，若要1.0可自行拉取1.0分支代码，若有新功能，1.0会同步更新！
+
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-2.7-brightgreen)
 ![Vue](https://img.shields.io/badge/Vue-3.2-brightgreen)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-blue)
