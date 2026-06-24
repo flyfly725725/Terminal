@@ -92,4 +92,17 @@ public interface WikiCatalogMapper extends BaseMapper<WikiCatalogDO> {
                 .last("limit 1") // 第一条记录即为下一篇文章
         );
     }
+
+    /**
+     * 查询指定知识库的目录总数
+     *
+     * @param wikiId
+     * @return
+     */
+    default Long selectSumByWikiId(Long wikiId) {
+        return selectCount(Wrappers.<WikiCatalogDO>lambdaQuery()
+                .eq(WikiCatalogDO::getWikiId, wikiId)
+                .eq(WikiCatalogDO::getLevel, WikiCatalogLevelEnum.TWO.getValue())
+                .eq(WikiCatalogDO::getIsDeleted, false));
+    }
 }
