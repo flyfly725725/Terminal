@@ -5,9 +5,11 @@ module.exports = {
     "./src/**/*.{vue,js,ts,jsx,tsx}",
     "./node_modules/flowbite/**/*.js",
   ],
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
+        accent: '#10b981',
         gray: {
           // 覆盖默认的灰色调色板，将深色部分改为基于 #141414
           900: '#141414', // 原来的是 #111827

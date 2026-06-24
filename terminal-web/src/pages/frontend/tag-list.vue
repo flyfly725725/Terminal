@@ -1,40 +1,37 @@
 <template>
-  <div class="flex flex-col min-h-screen">
-    <Header></Header>
+  <Header></Header>
 
-    <!-- 主内容区域 -->
-    <main class="container max-w-screen-xl mx-auto p-4 px-6 flex-grow">
-      <!-- grid 表格布局，分为 4 列 -->
-      <div class="grid grid-cols-4 gap-7">
-        <!-- 左边栏，占用 3 列 -->
-        <div class="col-span-4 md:col-span-3 mb-3">
-          <!-- 标签 -->
-          <div v-if="tags && tags.length > 0"
-               class="w-full p-5 mb-3 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
-            <!-- 标签标题 -->
-            <h2 class="mb-2 font-bold text-gray-900 uppercase dark:text-white">标签</h2>
-            <!-- 标签列表 -->
-            <span v-for="(tag, index) in tags" :key="index" @click="goTagArticleListPage(tag.id, tag.name)"
-                  class="inline-block mb-1 cursor-pointer bg-green-100 text-green-800 text-xs font-medium mr-2 px-3 py-1 rounded-full hover:bg-green-200 hover:text-green-900 dark:bg-green-900 dark:text-green-300">
-                        {{ tag.name }}
-                    </span>
+  <!-- 主内容区域 -->
+  <main class="flex-1 max-w-4xl mx-auto w-full px-5 py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+
+      <!-- 左侧：标签列表 -->
+      <div class="lg:col-span-2">
+        <div class="flex flex-wrap gap-3">
+          <div v-for="(tag, index) in tags" :key="index" class="fade-in" :style="{ animationDelay: `${index * 0.03}s` }">
+            <div @click="goTagArticleListPage(tag.id, tag.name)" class="tag-pill flex items-center gap-2">
+              <span>{{ tag.name }}</span>
+              <span class="text-xs opacity-60">{{ tag.count }}</span>
+            </div>
           </div>
         </div>
 
-        <!-- 右边侧边栏，占用一列 -->
-        <aside class="col-span-4 md:col-span-1">
-          <!-- 博主信息 -->
-          <UserInfoCard></UserInfoCard>
-
-          <!-- 分类 -->
-          <CategoryListCard></CategoryListCard>
-        </aside>
+        <!-- 空状态 -->
+        <div v-if="tags.length === 0" class="flex flex-col items-center justify-center py-20">
+          <svg class="w-20 h-20 text-gray-300 dark:text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+          <p class="text-gray-400">暂无标签</p>
+        </div>
       </div>
 
-    </main>
+      <!-- 右侧边栏 -->
+      <aside class="space-y-6">
+        <UserInfoCard></UserInfoCard>
+        <CategoryListCard></CategoryListCard>
+      </aside>
+    </div>
+  </main>
 
-    <Footer></Footer>
-  </div>
+  <Footer></Footer>
 </template>
 
 <script setup>
@@ -48,7 +45,6 @@ import { useRouter } from 'vue-router'
 
 const router = useRouter()
 
-// 所有标签
 const tags = ref([])
 getTagList().then((res) => {
   if (res.success) {
@@ -56,10 +52,7 @@ getTagList().then((res) => {
   }
 })
 
-// 跳转标签文章列表页
 const goTagArticleListPage = (id, name) => {
-  // 跳转时通过 query 携带参数（标签 ID、标签名称）
-  router.push({path: '/tag/article/list', query: {id, name}})
+  router.push({ path: '/tag/article/list', query: { id, name } })
 }
 </script>
-

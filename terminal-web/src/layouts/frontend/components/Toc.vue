@@ -34,22 +34,38 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
 
 // 响应式的目录数据
 const titles = ref([])
+let observer = null
+
 onMounted(() => {
-  // 通过 .artilce-content 样式来获取父级 div
-  const container = document.querySelector('.article-content')
+  // 等待 DOM 更新完成后再初始化
+  nextTick(() => {
+    initObserver()
+  })
+})
+
+// 初始化 MutationObserver
+function initObserver() {
+  // 通过 .article-body 样式来获取父级 div
+  const container = document.querySelector('.article-body')
+
+  // 如果容器不存在，则延迟重试
+  if (!container) {
+    setTimeout(initObserver, 100)
+    return
+  }
 
   // 使用 MutationObserver 监视 DOM 的变化
-  const observer = new MutationObserver(mutationsList => {
+  observer = new MutationObserver(mutationsList => {
     for (let mutation of mutationsList) {
       if (mutation.type === 'childList') {
         // 先清空目录缓存数据
         titles.value = []
         // 监听所有图片的加载事件
-        const images = container.querySelectorAll('img');
+        const images = container.querySelectorAll('img')
         images.forEach(img => {
           img.addEventListener('load', () => {
             // 图片加载完成后重新计算标题的 offsetTop
@@ -57,8 +73,11 @@ onMounted(() => {
           })
         })
 
+        // 初始化目录数据
+        initTocData(container)
+
         // 添加滚动事件监听
-        window.addEventListener('scroll', handleContentScroll);
+        window.addEventListener('scroll', handleContentScroll)
       }
     }
   })
@@ -67,7 +86,10 @@ onMounted(() => {
   const config = { childList: true, subtree: true }
   // 开始观察正文 div 的内容变化
   observer.observe(container, config)
-})
+
+  // 初始化目录数据
+  initTocData(container)
+}
 
 // 记录当前被选中的标题下标
 const activeHeadingIndex = ref(-1)
@@ -97,8 +119,13 @@ function handleContentScroll() {
   })
 }
 
-// 移除滚动监听
-onBeforeUnmount(() => window.removeEventListener('scroll', handleContentScroll))
+// 移除滚动监听和断开 observer
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', handleContentScroll)
+  if (observer) {
+    observer.disconnect()
+  }
+})
 
 // 滚动到指定的位置
 function scrollToView(offsetTop) {
