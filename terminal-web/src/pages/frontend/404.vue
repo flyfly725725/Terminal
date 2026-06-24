@@ -165,13 +165,18 @@ const router = useRouter()
 }
 
 /* ========== 亮色模式终端适配 ========== */
-@media (prefers-color-scheme: light) {
-    .terminal-404 {
-        background: #ffffff;
-        border-color: #e5e7eb;
-    }
-    .terminal-404-body .cmd {
-        color: #4c4e4d;
-    }
+.terminal-404 {
+    background: #ffffff;
+    border-color: #f0f0f0;
+}
+.dark .terminal-404 {
+    background: #1e1e1e;
+    border-color: #222;
+}
+.terminal-404-body .cmd {
+    color: #4c4e4d;
+}
+.dark .terminal-404-body .cmd {
+    color: #e5e7eb;
 }
 </style>
