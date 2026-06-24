@@ -26,6 +26,11 @@ public class FindWikiListRspVO {
     private String summary;
 
     /**
+     * 文章数量
+     */
+    private Long articleCount;
+
+    /**
      * 是否置顶
      */
     private Boolean isTop;

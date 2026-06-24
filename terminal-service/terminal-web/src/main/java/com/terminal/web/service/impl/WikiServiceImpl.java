@@ -62,6 +62,7 @@ public class WikiServiceImpl implements WikiService {
             vos.forEach(vo -> {
                 Long wikiId = vo.getId();
                 WikiCatalogDO wikiCatalogDO = wikiCatalogMapper.selectFirstArticleId(wikiId);
+                vo.setArticleCount(wikiCatalogMapper.selectSumByWikiId(wikiId));
                 vo.setFirstArticleId(Objects.nonNull(wikiCatalogDO) ? wikiCatalogDO.getArticleId() : null);
             });
         }
