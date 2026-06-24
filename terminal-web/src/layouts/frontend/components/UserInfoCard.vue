@@ -2,7 +2,7 @@
   <div class="card p-5">
     <div class="flex items-center gap-3 mb-4">
       <img :src="blogSettingsStore.blogSettings.avatar" class="w-12 h-12 rounded-full" alt="博主头像">
-      <div>
+      <div class="space-y-1">
         <div class="font-semibold text-gray-900 dark:text-white">{{ blogSettingsStore.blogSettings.author }}</div>
         <div class="text-xs text-gray-400">{{ blogSettingsStore.blogSettings.introduction }}</div>
       </div>
