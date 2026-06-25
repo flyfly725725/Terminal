@@ -1,15 +1,13 @@
 package com.terminal.web.service.impl;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.terminal.web.model.vo.archive.FindArchiveArticlePageListRspVO;
-import com.terminal.web.service.ArchiveService;
 import com.google.common.collect.Lists;
 import com.terminal.common.domain.entity.ArticleDO;
 import com.terminal.common.domain.mapper.ArticleMapper;
-import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.archive.FindArchiveArticlePageListReqVO;
+import com.terminal.web.model.vo.archive.FindArchiveArticlePageListRspVO;
 import com.terminal.web.model.vo.archive.FindArchiveArticleRspVO;
+import com.terminal.web.service.ArchiveService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -56,7 +54,9 @@ public class ArchiveServiceImpl implements ArchiveService {
         ArrayList<FindArchiveArticlePageListRspVO> vos = Lists.newArrayList();
         if (!CollectionUtils.isEmpty(articleList)) {
             //封装数据
-            List<FindArchiveArticleRspVO> archiveArticleRspVOS = articleList.stream().map(article ->
+            List<FindArchiveArticleRspVO> archiveArticleRspVOS = articleList.stream()
+                    .sorted(Comparator.comparing(ArticleDO::getCreateTime).reversed())
+                    .map(article ->
                             FindArchiveArticleRspVO.builder()
                                     .id(article.getId())
                                     .title(article.getTitle())
