@@ -1,0 +1,142 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "终端旁的碎语",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/article/list",
+      "style": {
+        "navigationBarTitleText": "文章列表",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/article/detail",
+      "style": {
+        "navigationBarTitleText": "文章详情",
+        "enablePullDownRefresh": false
+      }
+    },
+    {
+      "path": "pages/category/list",
+      "style": {
+        "navigationBarTitleText": "文章分类"
+      }
+    },
+    {
+      "path": "pages/category/articles",
+      "style": {
+        "navigationBarTitleText": "分类文章",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/tag/list",
+      "style": {
+        "navigationBarTitleText": "文章标签"
+      }
+    },
+    {
+      "path": "pages/tag/articles",
+      "style": {
+        "navigationBarTitleText": "标签文章",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/archive/list",
+      "style": {
+        "navigationBarTitleText": "文章归档",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/wiki/list",
+      "style": {
+        "navigationBarTitleText": "知识库",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/wiki/detail",
+      "style": {
+        "navigationBarTitleText": "知识库详情",
+        "enablePullDownRefresh": false
+      }
+    },
+    {
+      "path": "pages/memory/list",
+      "style": {
+        "navigationBarTitleText": "碎碎念",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/memory/detail",
+      "style": {
+        "navigationBarTitleText": "碎记详情"
+      }
+    },
+    {
+      "path": "pages/friendlink/list",
+      "style": {
+        "navigationBarTitleText": "友情链接"
+      }
+    },
+    {
+      "path": "pages/search/index",
+      "style": {
+        "navigationBarTitleText": "搜索"
+      }
+    },
+    {
+      "path": "pages/about/index",
+      "style": {
+        "navigationBarTitleText": "关于"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "终端旁的碎语",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarIconPath": "static/images/logo.png",
+    "backgroundColor": "#fafafa"
+  },
+  "tabBar": {
+    "color": "#888",
+    "selectedColor": "#10b981",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "static/icons/home.png",
+        "selectedIconPath": "static/icons/home-active.png"
+      },
+      {
+        "pagePath": "pages/category/list",
+        "text": "分类",
+        "iconPath": "static/icons/category.png",
+        "selectedIconPath": "static/icons/category-active.png"
+      },
+      {
+        "pagePath": "pages/tag/list",
+        "text": "标签",
+        "iconPath": "static/icons/tag.png",
+        "selectedIconPath": "static/icons/tag-active.png"
+      },
+      {
+        "pagePath": "pages/about/index",
+        "text": "关于",
+        "iconPath": "static/icons/about.png",
+        "selectedIconPath": "static/icons/about-active.png"
+      }
+    ]
+  }
+}

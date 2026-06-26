@@ -1,0 +1,26 @@
+/**
+ * uni-app 全局 SCSS 变量
+ * 对齐 terminal-web 风格
+ */
+
+@import './styles/design-tokens.scss';
+
+/* uni-app 默认样式变量覆盖 */
+$uni-color-primary: $primary;
+$uni-color-primary-light: $primary-light;
+$uni-color-success: #10b981;
+$uni-color-warning: #f59e0b;
+$uni-color-error: #ef4444;
+
+$uni-text-color: $text;
+$uni-text-color-inverse: #fff;
+$uni-text-color-grey: $text-muted;
+
+$uni-bg-color: $bg;
+$uni-bg-color-grey: $bg-secondary;
+
+$uni-border-color: $border;
+
+$uni-font-size-base: 28rpx;
+$uni-font-size-sm: 24rpx;
+$uni-font-size-lg: 32rpx;
