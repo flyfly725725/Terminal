@@ -1,0 +1,86 @@
+/**
+ * 设计规范变量 - 对齐 terminal-web 风格
+ * 主色调: #10b981 (emerald-500)
+ */
+
+// ==================== 颜色 ====================
+
+// 主色调
+$primary: #10b981;
+$primary-light: #f0fdf4;
+$primary-dark: #059669;
+
+// 页面背景
+$bg: #fafafa;
+$bg-secondary: #f5f5f5;
+
+// 卡片
+$card-bg: #fff;
+$card-border: #f0f0f0;
+
+// 文字颜色
+$text: #1a1a1a;
+$text-secondary: #555;
+$text-muted: #888;
+$text-placeholder: #bbb;
+
+// 分割线
+$border: #f0f0f0;
+
+// 标签
+$tag-bg: #f0fdf4;
+$tag-text: #16a34a;
+
+// 代码块
+$code-bg: #1e1e1e;
+$code-text: #d4d4d4;
+
+// 行内代码
+$inline-code-text: #10b981;
+$inline-code-bg: #f5f5f5;
+
+// ==================== 字体 ====================
+
+$font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+$font-mono: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+
+// 字号
+$font-xs: 22rpx;    // 11px
+$font-sm: 24rpx;    // 12px
+$font-base: 28rpx;  // 14px
+$font-md: 30rpx;    // 15px
+$font-lg: 32rpx;    // 16px
+$font-xl: 34rpx;    // 17px
+$font-2xl: 36rpx;   // 18px
+$font-3xl: 40rpx;   // 20px
+
+// ==================== 间距 ====================
+
+$spacing-xs: 8rpx;
+$spacing-sm: 12rpx;
+$spacing-md: 16rpx;
+$spacing-lg: 24rpx;
+$spacing-xl: 32rpx;
+$spacing-2xl: 40rpx;
+
+// 页面水平内边距
+$page-padding: 32rpx;
+
+// ==================== 圆角 ====================
+
+$radius-sm: 8rpx;
+$radius-md: 12rpx;
+$radius-lg: 16rpx;
+$radius-xl: 20rpx;
+$radius-full: 9999rpx;
+
+// ==================== 阴影 ====================
+
+$shadow-sm: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+$shadow-md: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+$shadow-lg: 0 8rpx 24rpx rgba(0, 0, 0, 0.08);
+
+// ==================== 动画 ====================
+
+$transition-fast: 0.2s ease;
+$transition-normal: 0.3s ease;
