@@ -1,5 +1,3 @@
-
-
 # Terminal 博客系统
 
 [English](./README_EN.md)
@@ -26,6 +24,7 @@
 - **响应式设计**：适配各种设备尺寸，移动端友好
 - **JWT 认证**：安全的用户认证和授权机制
 - **数据统计**：文章访问量统计和可视化仪表盘
+- **小程序支持**：基于 uni-app 的微信小程序端
 
 ## 🛠 技术栈
 
@@ -54,6 +53,15 @@
 | Vue Router | 路由管理 |
 | Axios | HTTP 客户端 |
 
+### 小程序技术
+
+| 技术 | 说明 |
+|------|------|
+| uni-app | 小程序开发框架 |
+| Vue 3 | 前端框架 |
+| Pinia | 状态管理 |
+| Vite | 构建工具 |
+
 ## 📁 项目结构
 
 ```
@@ -61,51 +69,28 @@ terminal/
 ├── terminal-service/           # 后端服务根目录
 │   ├── pom.xml                # 后端父 POM
 │   ├── terminal-module-common/    # 公共模块
-│   │   └── src/main/java/com/terminal/common/
-│   │       ├── aspect/             # AOP 切面
-│   │       ├── config/             # 配置类
-│   │       ├── constant/           # 常量
-│   │       ├── domain/              # 领域模型
-│   │       ├── enums/               # 枚举
-│   │       ├── exception/          # 异常处理
-│   │       ├── model/               # 模型
-│   │       └── utils/               # 工具类
 │   ├── terminal-module-jwt/        # JWT 认证模块
 │   ├── terminal-module-search/      # 搜索模块
 │   ├── terminal-module-admin/       # 管理后台模块
-│   │   └── src/main/java/com/terminal/admin/
-│   │       ├── config/              # 配置类
-│   │       ├── controller/         # 控制器
-│   │       ├── event/               # 事件处理
-│   │       │   └── subscriber/     # 事件订阅者
-│   │       ├── model/               # 数据模型
-│   │       ├── schedule/            # 定时任务
-│   │       ├── service/            # 服务层
-│   │       │   └── impl/           # 服务实现
-│   │       └── utils/              # 工具类
 │   └── terminal-web/               # 后端启动模块
-│       └── src/main/java/com/terminal/web/
-│           ├── controller/         # 前端控制器
-│           ├── service/            # 服务层
-│           │   └── impl/           # 服务实现
-│           ├── model/              # 数据模型
-│           └── markdown/            # Markdown 处理
-└── terminal-web/                   # 前端项目
-    └── src/
-        ├── api/                    # API 接口
-        │   ├── admin/              # 管理后台 API
-        │   └── frontend/           # 前端展示 API
-        ├── assets/                 # 静态资源
-        ├── components/             # 公共组件
-        ├── composables/            # 组合式函数
-        ├── layouts/                # 布局组件
-        │   ├── admin/              # 后台布局
-        │   └── frontend/           # 前端布局
-        ├── pages/                  # 页面视图
-        │   ├── admin/              # 后台页面
-        │   └── frontend/           # 前端页面
-        ├── router/                 # 路由配置
-        └── stores/                 # 状态管理
+├── terminal-web/                   # 前端项目（Web 端）
+│   └── src/
+│       ├── api/                    # API 接口
+│       ├── components/             # 公共组件
+│       ├── composables/            # 组合式函数
+│       ├── layouts/                # 布局组件
+│       ├── pages/                  # 页面视图
+│       ├── router/                 # 路由配置
+│       └── stores/                 # 状态管理
+├── terminal-mp/                    # 小程序项目
+│   └── src/
+│       ├── api/                    # API 接口
+│       ├── components/             # 公共组件
+│       ├── composables/            # 组合式函数
+│       ├── pages/                  # 页面
+│       ├── stores/                 # 状态管理
+│       └── utils/                  # 工具函数
+└── terminal-nuxt3-web/            # Nuxt 3 前端（SSR 版本）
 ```
 
 ## 📦 快速开始
@@ -114,6 +99,7 @@ terminal/
 
 - **后端**：JDK 1.8+, Maven 3.6+, MySQL 8.0+
 - **前端**：Node.js 16+, npm 8+
+- **小程序**：微信开发者工具
 
 ### 后端启动
 
@@ -131,7 +117,7 @@ mvn spring-boot:run
 
 后端默认端口：`8881`
 
-### 前端启动
+### 前端启动（Web 端）
 
 ```bash
 # 进入前端目录
@@ -146,6 +132,22 @@ npm run dev
 
 前端默认端口：`5173`
 
+### 小程序端启动
+
+```bash
+# 进入小程序目录
+cd terminal-mp
+
+# 安装依赖
+npm install
+
+# 微信小程序开发
+npm run dev:mp-weixin
+
+# 构建微信小程序
+npm run build:mp-weixin
+```
+
 ### 访问地址
 
 | 服务 | 地址 |
@@ -153,6 +155,7 @@ npm run dev
 | 前台首页 | http://localhost:5173 |
 | 管理后台 | http://localhost:5173/admin |
 | API 文档 | http://localhost:8881/doc.html |
+| 小程序端 | 使用微信开发者工具导入 `terminal-mp/dist/build/mp-weixin` |
 
 ## 🔧 核心功能
 
@@ -176,6 +179,20 @@ npm run dev
 - **文件管理**： MinIO 文件上传
 - **博客设置**：基本信息配置
 - **用户管理**：密码修改
+
+### 小程序端
+
+- **首页**：博客信息、统计、最新文章
+- **文章列表**：分页加载、下拉刷新
+- **文章详情**：Markdown 渲染、上下篇导航
+- **分类浏览**：分类列表、分类文章
+- **标签浏览**：标签云、标签文章
+- **归档**：按年月归档的时间线
+- **知识库**：知识库列表、目录、文章
+- **碎碎念**：动态列表
+- **友情链接**：友链展示
+- **搜索**：文章搜索、搜索历史
+- **关于**：博主信息、统计、功能菜单
 
 ## ⚙️ 配置说明
 
@@ -216,6 +233,14 @@ ai:
   apiKey: your_api_key
 ```
 
+### 小程序配置
+
+小程序配置文件位于 `terminal-mp/src/manifest.json`
+
+需要配置：
+- 微信小程序 AppID
+- 后端 API 地址
+
 ## 🐳 部署说明
 
 ### Docker 部署（推荐）
@@ -233,6 +258,17 @@ mvn clean package -DskipTests
 docker-compose up -d
 ```
 
+### 小程序发布
+
+```bash
+# 1. 构建小程序
+cd terminal-mp
+npm run build:mp-weixin
+
+# 2. 使用微信开发者工具导入 dist/build/mp-weixin 目录
+# 3. 上传代码并提交审核
+```
+
 ### 生产环境注意事项
 
 1. 修改 `application-prod.yml` 中的数据库连接信息
@@ -240,6 +276,7 @@ docker-compose up -d
 3. 设置安全的 JWT 密钥
 4. 配置反向代理（Nginx）处理静态资源
 5. 启用 HTTPS 安全连接
+6. 小程序需要配置合法域名
 
 ## 📈 技术亮点
 
@@ -248,6 +285,7 @@ docker-compose up -d
 3. **搜索引擎**：启动时自动初始化 Lucene 索引
 4. **Markdown 渲染**：支持自定义链接属性和图片处理
 5. **邮件通知**：友链审核结果自动发送邮件通知
+6. **多端支持**：Web 端 + 小程序端，复用同一套后端 API
 
 ## 🤝 贡献
 
