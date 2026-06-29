@@ -22,7 +22,7 @@
 - **文件管理**：集成 MinIO 对象存储，支持文件上传和管理
 - **AI 智能集成**：集成 DeepSeek API 提供智能摘要生成
 - **响应式设计**：适配各种设备尺寸，移动端友好
-- **JWT 认证**：安全的用户认证和授权机制
+- **Sa-Token 认证**：轻量级、高性能的认证授权框架
 - **数据统计**：文章访问量统计和可视化仪表盘
 - **小程序支持**：基于 uni-app 的微信小程序端
 
@@ -35,8 +35,7 @@
 | Spring Boot 2.7 | 后端框架 |
 | MyBatis Plus | ORM 持久层框架 |
 | MySQL 8.0 | 数据库 |
-| Spring Security | 安全框架 |
-| JWT |  token 认证 |
+| Sa-Token | 认证授权框架 |
 | Lucene | 全文搜索引擎 |
 | MinIO | 对象存储服务 |
 | DeepSeek API | AI 智能服务 |
@@ -69,7 +68,7 @@ terminal/
 ├── terminal-service/           # 后端服务根目录
 │   ├── pom.xml                # 后端父 POM
 │   ├── terminal-module-common/    # 公共模块
-│   ├── terminal-module-jwt/        # JWT 认证模块
+│   ├── terminal-module-auth/        # 认证授权模块（Sa-Token）
 │   ├── terminal-module-search/      # 搜索模块
 │   ├── terminal-module-admin/       # 管理后台模块
 │   └── terminal-web/               # 后端启动模块
@@ -97,7 +96,7 @@ terminal/
 
 ### 环境要求
 
-- **后端**：JDK 1.8+, Maven 3.6+, MySQL 8.0+
+- **后端**：JDK 17+, Maven 3.6+, MySQL 8.0+
 - **前端**：Node.js 16+, npm 8+
 - **小程序**：微信开发者工具
 
@@ -217,11 +216,13 @@ minio:
   secretKey: minioadmin
   bucketName: terminal
 
-# JWT 配置
-jwt:
-  secret: your_jwt_secret
-  issuer: terminal
-  tokenExpireTime: 86400
+# Sa-Token 配置
+sa-token:
+  token-name: Authorization
+  timeout: 86400
+  active-timeout: -1
+  is-concurrent: true
+  token-style: uuid
 
 # Lucene 配置
 lucene:
@@ -273,7 +274,7 @@ npm run build:mp-weixin
 
 1. 修改 `application-prod.yml` 中的数据库连接信息
 2. 配置正确的 MinIO 对象存储服务地址
-3. 设置安全的 JWT 密钥
+3. 设置安全的 Sa-Token 密钥
 4. 配置反向代理（Nginx）处理静态资源
 5. 启用 HTTPS 安全连接
 6. 小程序需要配置合法域名
