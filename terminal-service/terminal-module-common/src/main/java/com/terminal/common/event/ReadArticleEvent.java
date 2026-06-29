@@ -1,4 +1,4 @@
-package com.terminal.admin.event;
+package com.terminal.common.event;
 
 import lombok.Getter;
 import org.springframework.context.ApplicationEvent;
@@ -12,7 +12,6 @@ import org.springframework.context.ApplicationEvent;
  * @Create: 25-8-26 22:16
  * @Version 1.0
  */
-
 @Getter
 public class ReadArticleEvent extends ApplicationEvent {
 

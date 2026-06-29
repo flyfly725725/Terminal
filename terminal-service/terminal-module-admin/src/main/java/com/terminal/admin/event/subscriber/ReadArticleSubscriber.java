@@ -1,6 +1,6 @@
 package com.terminal.admin.event.subscriber;
 
-import com.terminal.admin.event.ReadArticleEvent;
+import com.terminal.common.event.ReadArticleEvent;
 import com.terminal.common.domain.mapper.ArticleMapper;
 import com.terminal.common.domain.mapper.StatisticsArticlePVMapper;
 import lombok.extern.slf4j.Slf4j;

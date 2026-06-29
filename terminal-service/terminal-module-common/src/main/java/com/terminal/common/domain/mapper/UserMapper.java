@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.terminal.common.domain.entity.UserDO;
-import org.apache.ibatis.annotations.Mapper;
 
 import java.time.LocalDateTime;
 
@@ -17,7 +16,7 @@ import java.time.LocalDateTime;
  * @Create: 25-4-20 8:28
  * @Version 1.0
  */
-public interface  UserMapper extends BaseMapper<UserDO> {
+public interface UserMapper extends BaseMapper<UserDO> {
 
     default UserDO findByUsername(String username) {
         LambdaQueryWrapper<UserDO> wrapper = new LambdaQueryWrapper<>();
@@ -25,7 +24,7 @@ public interface  UserMapper extends BaseMapper<UserDO> {
         return selectOne(wrapper);
     }
 
-    default int UpdateAdminUserPasswordReqVO(String username, String password){
+    default int UpdateAdminUserPasswordReqVO(String username, String password) {
         LambdaUpdateWrapper<UserDO> wrapper = new LambdaUpdateWrapper<>();
 
         //设置需要更新的字段

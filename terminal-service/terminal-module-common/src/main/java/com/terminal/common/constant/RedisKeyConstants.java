@@ -14,12 +14,24 @@ public class RedisKeyConstants {
 
 
     /**
-     * 构建文章浏览记录的 key
+     * 构建文章浏览记录的 key（基于 IP）
      *
      * @param articleId 文章ID
+     * @param ip IP地址
      * @return Redis key
      */
     public static String buildIpKey(String articleId, String ip) {
         return TERMINAL_IP_PRE_KEY + articleId + "ip:" + ip;
+    }
+
+    /**
+     * 构建文章浏览记录的 key（基于用户 ID）
+     *
+     * @param articleId 文章ID
+     * @param userId 用户ID
+     * @return Redis key
+     */
+    public static String buildUserIdKey(String articleId, Long userId) {
+        return TERMINAL_IP_PRE_KEY + articleId + "user:" + userId;
     }
 }
