@@ -26,6 +26,8 @@ public enum ResultCodeEnum implements BaseExceptionInterface {
     UNAUTHORIZED("20002", "无访问权限，请先登录"),
     USERNAME_NOT_FOUND("20003", "该用户不存在"),
     IP_ERROR_NOT_VALID("20004", "IP地址不合法"),
+    FORBIDDEN("20005", "权限不足"),
+
 
 
     // ----------- 业务异常状态码 -----------

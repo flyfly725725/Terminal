@@ -1,4 +1,4 @@
-package com.terminal.jwt.model;
+package com.terminal.admin.model.vo.auth;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

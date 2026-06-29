@@ -1,5 +1,6 @@
 package com.terminal.admin.controller;
 
+import cn.dev33.satoken.annotation.SaCheckRole;
 import com.terminal.admin.model.vo.wiki.*;
 import com.terminal.admin.service.AdminWikiService;
 import com.terminal.common.aspect.ApiOperationLog;
@@ -8,8 +9,6 @@ import com.terminal.common.utils.Result;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -17,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
-import java.util.List;
 
 /**
  * ClassName: AdminWikiController
@@ -47,7 +45,7 @@ public class AdminWikiController {
     @PostMapping("/add")
     @ApiOperation(value = "新增知识库")
     @ApiOperationLog(description = "新增知识库")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @SaCheckRole("ROLE_ADMIN")
     public Result addWiki(@RequestBody @Validated AddWikiReqVO addWikiReqVO) {
         return adminWikiService.addWiki(addWikiReqVO);
     }
@@ -80,61 +78,66 @@ public class AdminWikiController {
 
     /**
      * 更新知识库置顶状态
+     *
      * @param updateWikiIsTopReqVO
      * @return R
      */
     @PostMapping("/isTop/update")
     @ApiOperation(value = "更新知识库置顶状态")
     @ApiOperationLog(description = "更新知识库置顶状态")
-    public Result updateIsTop(@RequestBody @Validated UpdateWikiIsTopReqVO updateWikiIsTopReqVO){
+    public Result updateIsTop(@RequestBody @Validated UpdateWikiIsTopReqVO updateWikiIsTopReqVO) {
         return adminWikiService.updateIsTop(updateWikiIsTopReqVO);
     }
 
     /**
      * 更新知识库发布状态
+     *
      * @param updateWikiIsPublishReqVO
      * @return R
      */
     @PostMapping("/isPublish/update")
     @ApiOperation(value = "更新知识库发布状态")
     @ApiOperationLog(description = "更新知识库发布状态")
-    public Result updateIsPublish(@RequestBody @Validated UpdateWikiIsPublishReqVO updateWikiIsPublishReqVO){
+    public Result updateIsPublish(@RequestBody @Validated UpdateWikiIsPublishReqVO updateWikiIsPublishReqVO) {
         return adminWikiService.updateIsPublish(updateWikiIsPublishReqVO);
     }
 
     /**
-     *  更新知识库
+     * 更新知识库
+     *
      * @param updateWikiReqVO
      * @return
      */
     @PostMapping("/update")
     @ApiOperation(value = "更新知识库")
     @ApiOperationLog(description = "更新知识库")
-    public Result updateWiki(@RequestBody @Validated UpdateWikiReqVO updateWikiReqVO){
+    public Result updateWiki(@RequestBody @Validated UpdateWikiReqVO updateWikiReqVO) {
         return adminWikiService.updateWiki(updateWikiReqVO);
     }
 
     /**
      * 查询知识库目录列表
+     *
      * @param findWikiCatalogListReqVO
      * @return R
      */
     @PostMapping("/catalog/list")
     @ApiOperation(value = "查询知识库目录列表")
     @ApiOperationLog(description = "查询知识库目录列表")
-    public Result findWikiCatalogList(@RequestBody @Validated FindWikiCatalogListReqVO findWikiCatalogListReqVO){
+    public Result findWikiCatalogList(@RequestBody @Validated FindWikiCatalogListReqVO findWikiCatalogListReqVO) {
         return adminWikiService.findWikiCatalogList(findWikiCatalogListReqVO);
     }
 
     /**
      * 更新知识库目录
+     *
      * @param updateWikiCatalogReqVO
      * @return
      */
     @PostMapping("/catalog/update")
     @ApiOperation(value = "更新知识库目录")
     @ApiOperationLog(description = "更新知识库目录")
-    public Result updateWikiCatalogs(@RequestBody @Validated UpdateWikiCatalogReqVO updateWikiCatalogReqVO){
+    public Result updateWikiCatalogs(@RequestBody @Validated UpdateWikiCatalogReqVO updateWikiCatalogReqVO) {
         return adminWikiService.updateWikiCatalogs(updateWikiCatalogReqVO);
     }
 

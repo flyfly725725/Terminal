@@ -1,5 +1,6 @@
 package com.terminal.admin.controller;
 
+import cn.dev33.satoken.annotation.SaCheckRole;
 import com.terminal.admin.model.vo.article.*;
 import com.terminal.admin.service.AdminArticleService;
 import com.terminal.common.aspect.ApiOperationLog;
@@ -7,7 +8,6 @@ import com.terminal.common.utils.Result;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -25,7 +25,8 @@ public class AdminArticleController {
     @Autowired
     private AdminArticleService adminArticleService;
 
-    /**f
+    /**
+     * f
      * 文章发布
      *
      * @param publishArticleReqVO 文章发布VO
@@ -34,7 +35,7 @@ public class AdminArticleController {
     @PostMapping("/publish")
     @ApiOperation(value = "文章发布")
     @ApiOperationLog(description = "文章发布")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @SaCheckRole("ADMIN")
     public Result publishArticle(@RequestBody PublishArticleReqVO publishArticleReqVO) {
         return adminArticleService.publishArticle(publishArticleReqVO);
     }
@@ -48,7 +49,7 @@ public class AdminArticleController {
     @PostMapping("/delete")
     @ApiOperation(value = "文章删除")
     @ApiOperationLog(description = "文章删除")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @SaCheckRole("ROLE_ADMIN")
     public Result deleteArticle(@RequestBody @Validated DeleteArticleReqVO deleteArticleReqVO) {
         return adminArticleService.deleteArticle(deleteArticleReqVO);
     }

@@ -1,14 +1,14 @@
 package com.terminal.admin.service.impl;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.terminal.admin.model.vo.user.FindUserInfoRspVO;
 import com.terminal.admin.model.vo.user.UpdateAdminUserPasswordReqVO;
 import com.terminal.admin.service.AdminUserService;
+import com.terminal.common.domain.entity.UserDO;
 import com.terminal.common.domain.mapper.UserMapper;
 import com.terminal.common.enums.ResultCodeEnum;
 import com.terminal.common.utils.Result;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -61,11 +61,9 @@ public class AdminUserServiceImpl implements AdminUserService {
     @Override
     public Result findUserInfo() {
 
-        // 获取存储在 ThreadLocal 中的用户信息
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Long loginId = StpUtil.getLoginIdAsLong();
+        UserDO userDO = userMapper.selectById(loginId);
 
-        String name = authentication.getName();
-
-        return Result.success(FindUserInfoRspVO.builder().username(name).build());
+        return Result.success(FindUserInfoRspVO.builder().username(userDO.getUsername()).build());
     }
 }
