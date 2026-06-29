@@ -3,7 +3,7 @@ package com.terminal.web.service.impl;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.google.common.collect.Lists;
-import com.terminal.admin.event.ReadArticleEvent;
+import com.terminal.common.event.ReadArticleEvent;
 import com.terminal.common.constant.RedisKeyConstants;
 import com.terminal.common.domain.entity.*;
 import com.terminal.common.domain.mapper.*;
