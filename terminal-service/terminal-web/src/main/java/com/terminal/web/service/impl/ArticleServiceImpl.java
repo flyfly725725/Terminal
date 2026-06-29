@@ -250,7 +250,7 @@ public class ArticleServiceImpl implements ArticleService {
         }
 
         //不存在时将key添加到redis 设置过期时间
-        redisTemplate.opsForValue().set(key,  System.currentTimeMillis(), 30, TimeUnit.MINUTES);
+        redisTemplate.opsForValue().set(key,  System.currentTimeMillis(), 1, TimeUnit.HOURS);
 
         return Result.success(vo);
     }
