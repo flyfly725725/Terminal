@@ -1,0 +1,26 @@
+package com.terminal.admin.config;
+
+import cn.dev33.satoken.interceptor.SaInterceptor;
+import cn.dev33.satoken.router.SaRouter;
+import cn.dev33.satoken.stp.StpUtil;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+/**
+ * @author smile
+ * @create 26-6-29 16:50
+ * @description SaToken配置类
+ */
+
+@Configuration
+public class SaTokenConfig implements WebMvcConfigurer {
+
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(new SaInterceptor(handle -> {
+            //拦截路径
+            SaRouter.match("/admin/**").check(StpUtil::checkLogin);
+        })).addPathPatterns("/**");
+    }
+}
