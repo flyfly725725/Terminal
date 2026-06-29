@@ -30,7 +30,7 @@
         <!-- 通用模块 -->
         <module>terminal-module-common</module>
         <!--鉴权-->
-        <module>terminal-module-jwt</module>
+        <module>terminal-module-auth</module>
         <!--搜索-->
         <module>terminal-module-search</module>
     </modules>
@@ -57,6 +57,7 @@
         <mysql.version>8.0.33</mysql.version>
         <okhttp.version>4.12.0</okhttp.version>
         <redis.version>2.7.18</redis.version>
+        <sa-token.version>1.39.0</sa-token.version>
     </properties>
 
     <!-- 统一依赖管理 -->
@@ -76,7 +77,7 @@
 
             <dependency>
                 <groupId>com.terminal</groupId>
-                <artifactId>terminal-module-jwt</artifactId>
+                <artifactId>terminal-module-auth</artifactId>
                 <version>${revision}</version>
             </dependency>
 
@@ -238,7 +239,17 @@
                 <version>${redis.version}</version>
             </dependency>
 
-
+            <!-- 新增 Sa-Token 依赖管理 -->
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-spring-boot-starter</artifactId>
+                <version>${sa-token.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-jwt</artifactId>
+                <version>${sa-token.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 

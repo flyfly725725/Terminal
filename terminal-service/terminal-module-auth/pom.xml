@@ -11,7 +11,7 @@
     </parent>
 
     <groupId>com.terminal</groupId>
-    <artifactId>terminal-module-jwt</artifactId>
+    <artifactId>terminal-module-auth</artifactId>
     <name>terminal-module-jwt</name>
     <description>terminal-module-jwt (JWT 模块，管理用户认证、鉴权)</description>
 
@@ -47,24 +47,18 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- Spring Security -->
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-security</artifactId>
-        </dependency>
-
-        <!-- JWT -->
-        <dependency>
-            <groupId>io.jsonwebtoken</groupId>
-            <artifactId>jjwt-api</artifactId>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-spring-boot-starter</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.jsonwebtoken</groupId>
-            <artifactId>jjwt-impl</artifactId>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-jwt</artifactId>
         </dependency>
+        <!-- 新增：密码编码器（轻量级，只包含密码编码功能） -->
         <dependency>
-            <groupId>io.jsonwebtoken</groupId>
-            <artifactId>jjwt-jackson</artifactId>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
         </dependency>
 
         <dependency>

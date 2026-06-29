@@ -22,7 +22,7 @@
 
 		<dependency>
 			<groupId>com.terminal</groupId>
-			<artifactId>terminal-module-jwt</artifactId>
+			<artifactId>terminal-module-auth</artifactId>
 		</dependency>
 
 		<dependency>
@@ -49,11 +49,10 @@
 			<artifactId>minio</artifactId>
 		</dependency>
 
-		<!-- Spring Security -->
+		<!-- sa-token -->
 		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-security</artifactId>
-			<version>2.6.9</version>
+			<groupId>cn.dev33</groupId>
+			<artifactId>sa-token-spring-boot-starter</artifactId>
 		</dependency>
 
 		<!-- 单元测试 -->
