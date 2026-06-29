@@ -5,14 +5,22 @@ spring:
     #读取相关环境配置
     import: classpath:config/${spring.profiles.active}/config.properties
 
-jwt:
-  # 签发人
-  issuer: terminal
-  # 秘钥
-  secret: xFuJ83HdXz5T6SmQVGRIC1FZW2rUvjHGGD7peQHFa47FKrUqmaPEtlZYNLGjAIbsheTc2WcuWMwRngoFbbszKA==
-  # token 过期时间（单位：分钟） 24*60
-  tokenExpireTime: 1440
-  # token 请求头中的 key 值
-  tokenHeaderKey: Authorization
-  # token 请求头中的 value 值前缀
-  tokenPrefix: Bearer
+#jwt:
+#  # 签发人
+#  issuer: terminal
+#  # 秘钥
+#  secret: xFuJ83HdXz5T6SmQVGRIC1FZW2rUvjHGGD7peQHFa47FKrUqmaPEtlZYNLGjAIbsheTc2WcuWMwRngoFbbszKA==
+#  # token 过期时间（单位：分钟） 24*60
+#  tokenExpireTime: 1440
+#  # token 请求头中的 key 值
+#  tokenHeaderKey: Authorization
+#  # token 请求头中的 value 值前缀
+#  tokenPrefix: Bearer
+
+sa-token:
+  token-name: Authorization
+  token-prefix: Bearer
+  timeout: 86400          # 24小时（秒）
+  is-concurrent: true     # 允许同一账号并发登录
+  is-read-cookie: false   # 前后端分离，不读 cookie
+  jwt-secret-key: xFuJ83HdXz5T6SmQVGRIC1FZW2rUvjHGGD7peQHFa47FKrUqmaPEtlZYNLGjAIbsheTc2WcuWMwRngoFbbszKA     # 复用现有密钥
