@@ -39,5 +39,8 @@ build/
 # 排除包含敏感信息的配置文件
 **/application-dev.yml
 **/application-prod.yml
+# 排除环境配置目录
+**/config/dev/
+**/config/prod/
 # 保留主配置文件
 !**/application.yml
