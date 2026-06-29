@@ -35,6 +35,11 @@
 
         <dependency>
             <groupId>com.terminal</groupId>
+            <artifactId>terminal-module-mp</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.terminal</groupId>
             <artifactId>terminal-module-search</artifactId>
         </dependency>
 
