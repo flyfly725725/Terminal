@@ -7,6 +7,10 @@
             <el-icon><Search /></el-icon>
           </template>
         </el-input>
+        <el-select v-model="articleStatus" placeholder="文章状态" clearable class="!w-32" @change="getTableData">
+          <el-option label="已发布" :value="1"/>
+          <el-option label="草稿" :value="0"/>
+        </el-select>
         <el-date-picker v-model="pickDate" type="daterange" range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间" size="default" :shortcuts="shortcuts" @change="datepickerChange" class="!w-80"/>
         <el-button type="primary" @click="getTableData">查询</el-button>
         <el-button @click="reset">重置</el-button>
@@ -35,6 +39,12 @@
             <el-switch v-model="scope.row.isTop" @change="handleIsTopChange(scope.row)" active-color="#409eff"/>
           </template>
         </el-table-column>
+        <el-table-column label="是否发布" width="100" align="center">
+          <template #default="scope">
+            <el-tag v-if="scope.row.isPublish" type="success" size="small">已发布</el-tag>
+            <el-tag v-else type="warning" size="small">草稿</el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="createTime" label="发布时间" width="160"/>
         <el-table-column label="操作" width="200" fixed="right">
           <template #default="scope">
@@ -57,7 +67,8 @@
         <h4 class="font-medium">写文章</h4>
         <div class="flex gap-2">
           <el-button @click="isArticlePublishEditorShow = false">取消</el-button>
-          <el-button type="primary" @click="publishArticleSubmit">发布</el-button>
+          <el-button @click="publishArticleSubmit(0)">草稿</el-button>
+          <el-button type="primary" @click="publishArticleSubmit(1)">发布</el-button>
         </div>
       </div>
     </template>
@@ -100,7 +111,8 @@
         <h4 class="font-medium">编辑文章</h4>
         <div class="flex gap-2">
           <el-button @click="isArticleUpdateEditorShow = false">取消</el-button>
-          <el-button type="primary" @click="updateSubmit">保存</el-button>
+          <el-button @click="updateSubmit(0)">草稿</el-button>
+          <el-button type="primary" @click="updateSubmit(1)">保存</el-button>
         </div>
       </div>
     </template>
@@ -155,6 +167,7 @@ import {useRouter} from 'vue-router'
 const router = useRouter()
 
 const searchArticleTitle = ref('')
+const articleStatus = ref(null)
 const pickDate = ref('')
 const isArticlePublishEditorShow = ref(false)
 const publishArticleFormRef = ref(null)
@@ -185,6 +198,7 @@ const reset = () => {
   startDate.value = null
   endDate.value = null
   searchArticleTitle.value = ''
+  articleStatus.value = null
   getTableData()
 }
 
@@ -196,7 +210,7 @@ const size = ref(10)
 
 function getTableData() {
   tableLoading.value = true
-  getArticlePageList({ current: current.value, size: size.value, startDate: startDate.value, endDate: endDate.value, title: searchArticleTitle.value })
+  getArticlePageList({ current: current.value, size: size.value, startDate: startDate.value, endDate: endDate.value, title: searchArticleTitle.value, status: articleStatus.value })
     .then((res) => {
       if (res.success) {
         tableData.value = res.data
@@ -265,12 +279,12 @@ const remoteMethod = (query) => {
   }
 }
 
-const publishArticleSubmit = () => {
+const publishArticleSubmit = (status) => {
   publishArticleFormRef.value?.validate((valid) => {
     if (!valid) return
-    publishArticle(form).then((res) => {
+    publishArticle({ ...form, status }).then((res) => {
       if (res.success) {
-        showMessage('发布成功')
+        showMessage(status === 1 ? '发布成功' : '已保存为草稿')
         isArticlePublishEditorShow.value = false
         Object.assign(form, { title: '', content: '请输入内容', cover: '', summary: '', categoryId: null, tags: [] })
         getTableData()
@@ -303,12 +317,12 @@ const showArticleUpdateEditor = (row) => {
   })
 }
 
-const updateSubmit = () => {
+const updateSubmit = (status) => {
   updateArticleFormRef.value?.validate((valid) => {
     if (!valid) return
-    updateArticle(updateArticleForm).then((res) => {
+    updateArticle({ ...updateArticleForm, status }).then((res) => {
       if (res.success) {
-        showMessage('保存成功')
+        showMessage(status === 1 ? '保存成功' : '已保存为草稿')
         isArticleUpdateEditorShow.value = false
         getTableData()
       }

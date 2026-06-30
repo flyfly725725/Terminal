@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.terminal.common.constant.RedisKeyConstants;
 import com.terminal.common.domain.entity.*;
 import com.terminal.common.domain.mapper.*;
+import com.terminal.common.enums.ArticleStatusEnum;
 import com.terminal.common.enums.ResultCodeEnum;
 import com.terminal.common.event.ReadArticleEvent;
 import com.terminal.common.exception.BizException;
@@ -63,7 +64,7 @@ public class MpArticleServiceImpl implements MpArticleService {
     public Result findArticlePageList(MpArticleListReqVO reqVO) {
         // 1. 查询文章
         Page<ArticleDO> page = articleMapper.selectPageList(
-                reqVO.getCurrent(), reqVO.getSize(), null, null, null, null
+                reqVO.getCurrent(), reqVO.getSize(), null, null, null, null, ArticleStatusEnum.ARTICLE_STATUS_PUBLISHED.getCode()
         );
 
         List<ArticleDO> records = page.getRecords();

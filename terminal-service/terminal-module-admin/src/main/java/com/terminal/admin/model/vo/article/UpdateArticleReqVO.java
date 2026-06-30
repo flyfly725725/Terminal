@@ -49,4 +49,7 @@ public class UpdateArticleReqVO {
     @NotEmpty(message = "文章标签不能为空")
     private List<String> tags;
 
+    @NotNull(message = "文章状态不能为空")
+    private Integer status;
+
 }
