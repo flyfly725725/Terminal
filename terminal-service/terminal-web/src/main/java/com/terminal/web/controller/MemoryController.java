@@ -1,7 +1,7 @@
 package com.terminal.web.controller;
 
 import com.terminal.common.aspect.ApiOperationLog;
-import com.terminal.common.enums.MemoryTypeEnum;
+import com.terminal.common.enums.memory.MemoryTypeEnum;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.memory.FindMemoryDetailReqVO;
 import com.terminal.web.model.vo.memory.FindMemoryPageListReqVO;

@@ -6,7 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.terminal.common.constant.RedisKeyConstants;
 import com.terminal.common.domain.entity.*;
 import com.terminal.common.domain.mapper.*;
-import com.terminal.common.enums.ArticleStatusEnum;
+import com.terminal.common.enums.article.ArticleStatusEnum;
 import com.terminal.common.enums.ResultCodeEnum;
 import com.terminal.common.event.ReadArticleEvent;
 import com.terminal.common.exception.BizException;

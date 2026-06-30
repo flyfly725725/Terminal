@@ -6,7 +6,7 @@ import com.terminal.admin.model.vo.FriendLink.*;
 import com.terminal.admin.service.AdminFriendLinkService;
 import com.terminal.common.domain.entity.FriendLinkDO;
 import com.terminal.common.domain.mapper.FriendLinkMapper;
-import com.terminal.common.enums.LinkStatusEnum;
+import com.terminal.common.enums.link.LinkStatusEnum;
 import com.terminal.common.enums.ResultCodeEnum;
 import com.terminal.common.utils.MailUtil;
 import com.terminal.common.utils.Result;

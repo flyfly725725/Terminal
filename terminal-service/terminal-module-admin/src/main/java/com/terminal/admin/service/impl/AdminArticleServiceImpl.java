@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.terminal.admin.event.DeleteArticleEvent;
 import com.terminal.admin.event.PublishArticleEvent;
-import com.terminal.common.enums.ArticleStatusEnum;
+import com.terminal.common.enums.article.ArticleStatusEnum;
 import com.terminal.common.event.ReadArticleEvent;
 import com.terminal.admin.event.UpdateArticleEvent;
 import com.terminal.admin.model.vo.article.*;

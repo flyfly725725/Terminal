@@ -5,7 +5,7 @@ import com.terminal.common.domain.entity.WikiCatalogDO;
 import com.terminal.common.domain.entity.WikiDO;
 import com.terminal.common.domain.mapper.WikiCatalogMapper;
 import com.terminal.common.domain.mapper.WikiMapper;
-import com.terminal.common.enums.WikiCatalogLevelEnum;
+import com.terminal.common.enums.wiki.WikiCatalogLevelEnum;
 import com.terminal.common.utils.Result;
 import com.terminal.mp.model.vo.wiki.MpWikiArticlePreNextReqVO;
 import com.terminal.mp.model.vo.wiki.MpWikiCatalogListReqVO;

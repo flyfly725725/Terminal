@@ -3,7 +3,7 @@ package com.terminal.common.domain.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.terminal.common.domain.entity.WikiCatalogDO;
-import com.terminal.common.enums.WikiCatalogLevelEnum;
+import com.terminal.common.enums.wiki.WikiCatalogLevelEnum;
 
 import java.util.List;
 
