@@ -1,9 +1,9 @@
 <template>
-  <!-- text-sm/[30px] 表示文字小号，行高为 30px -->
+  <!-- text-xs 表示文字超小号(12px)，leading-6 行高为 24px -->
   <div v-if="titles && titles.length > 0"
-       class="sticky top-[5.5rem] text-sm/[30px] w-full p-5 mb-3 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
+       class="sticky top-[5.5rem] text-xs leading-6 w-full min-w-[16rem] p-5 mb-3 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
     <!-- 目录标题 -->
-    <h2 class="flex items-center mb-2 font-bold text-gray-900 uppercase dark:text-white">
+    <h2 class="flex items-center text-lg mb-2 font-bold text-gray-900 uppercase dark:text-white">
       <!-- 目录图标 -->
       <svg t="1699441758495" class="icon w-3.5 h-3.5 mr-2" viewBox="0 0 1024 1024" version="1.1"
            xmlns="http://www.w3.org/2000/svg" p-id="4043" width="200" height="200">
@@ -19,12 +19,12 @@
     <div class="border-l-2 border-gray-200">
       <ul>
         <!-- 二级标题 -->
-        <li v-for="(h2, index) in titles" :key="index" class="pl-5" :class="[h2.index == activeHeadingIndex ? 'active text-sky-600 border-l-2 border-sky-600 font-bold' : 'text-gray-500 font-normal']">
-          <span @click="scrollToView(h2.offsetTop)">{{ h2.text }}</span>
+        <li v-for="(h2, index) in titles" :key="index" class="pl-5" :class="[h2.index == activeHeadingIndex ? 'active text-sky-600 border-l-2 border-sky-600 font-bold' : 'text-gray-500 font-normal hover:text-gray-700 dark:hover:text-gray-300']">
+          <span class="cursor-pointer" @click="scrollToView(h2.offsetTop)">{{ h2.text }}</span>
           <!-- 三级标题 -->
           <ul v-if="h2.children && h2.children.length > 0">
-            <li v-for="(h3, index2) in h2.children" :key="index2" class="pl-5" :class="[h3.index == activeHeadingIndex ? 'active text-sky-600 border-l-2 border-sky-600 font-bold' : 'text-gray-500 font-normal']">
-              <span @click="scrollToView(h3.offsetTop)">{{ h3.text }}</span>
+            <li v-for="(h3, index2) in h2.children" :key="index2" class="pl-5" :class="[h3.index == activeHeadingIndex ? 'active text-sky-600 border-l-2 border-sky-600 font-bold' : 'text-gray-500 font-normal hover:text-gray-700 dark:hover:text-gray-300']">
+              <span class="cursor-pointer" @click="scrollToView(h3.offsetTop)">{{ h3.text }}</span>
             </li>
           </ul>
         </li>
