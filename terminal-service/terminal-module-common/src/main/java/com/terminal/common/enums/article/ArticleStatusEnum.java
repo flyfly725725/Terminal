@@ -1,4 +1,4 @@
-package com.terminal.common.enums;
+package com.terminal.common.enums.article;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
