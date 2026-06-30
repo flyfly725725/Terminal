@@ -3,6 +3,7 @@ package com.terminal.web.service.impl;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.google.common.collect.Lists;
+import com.terminal.common.enums.ArticleStatusEnum;
 import com.terminal.common.event.ReadArticleEvent;
 import com.terminal.common.constant.RedisKeyConstants;
 import com.terminal.common.domain.entity.*;
@@ -80,7 +81,7 @@ public class ArticleServiceImpl implements ArticleService {
         //1.查询文章
         Long current = findIndexArticlePageListReqVO.getCurrent();
         Long size = findIndexArticlePageListReqVO.getSize();
-        Page<ArticleDO> articleDoPage = articleMapper.selectPageList(current, size, null, null, null, null);
+        Page<ArticleDO> articleDoPage = articleMapper.selectPageList(current, size, null, null, null, null, ArticleStatusEnum.ARTICLE_STATUS_PUBLISHED.getCode());
 
         //分页数据
         List<ArticleDO> records = articleDoPage.getRecords();

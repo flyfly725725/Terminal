@@ -40,4 +40,9 @@ public class FindArticlePageListReqVO extends BasePageQuery {
      * 文章类型
      */
     private Integer type;
+
+    /**
+     * 是否发布
+     */
+    private Integer status;
 }

@@ -35,8 +35,7 @@ public class AdminArticleController {
     @PostMapping("/publish")
     @ApiOperation(value = "文章发布")
     @ApiOperationLog(description = "文章发布")
-    @SaCheckRole("ADMIN")
-    public Result publishArticle(@RequestBody PublishArticleReqVO publishArticleReqVO) {
+    public Result publishArticle(@RequestBody @Validated PublishArticleReqVO publishArticleReqVO) {
         return adminArticleService.publishArticle(publishArticleReqVO);
     }
 

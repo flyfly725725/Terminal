@@ -31,17 +31,18 @@ public interface ArticleMapper extends BaseMapper<ArticleDO> {
      * @param size      分页大小
      * @param current   当前页数
      * @param title     标题
-     * @param startDate 开始时�?
+     * @param startDate 开始时间
      * @param endDate   结束时间
      * @return
      */
-    default Page<ArticleDO> selectPageList(Long current, Long size, String title, LocalDate startDate, LocalDate endDate, Integer type) {
+    default Page<ArticleDO> selectPageList(Long current, Long size, String title, LocalDate startDate, LocalDate endDate, Integer type, Integer status) {
         // 分页对象(查询第几页、每页多少数)
         Page<ArticleDO> page = new Page<>(current, size);
 
         // 构建查询条件
         LambdaQueryWrapper<ArticleDO> wrapper = Wrappers.<ArticleDO>lambdaQuery()
                 .like(StringUtils.isNotBlank(title), ArticleDO::getTitle, title)
+                .eq(Objects.nonNull(status), ArticleDO::getStatus, status)
                 .ge(Objects.nonNull(startDate), ArticleDO::getCreateTime, startDate)
                 .le(Objects.nonNull(endDate), ArticleDO::getCreateTime, endDate)
                 .orderByDesc(ArticleDO::getWeight) //按照权重排序

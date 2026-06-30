@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.terminal.admin.event.DeleteArticleEvent;
 import com.terminal.admin.event.PublishArticleEvent;
+import com.terminal.common.enums.ArticleStatusEnum;
 import com.terminal.common.event.ReadArticleEvent;
 import com.terminal.admin.event.UpdateArticleEvent;
 import com.terminal.admin.model.vo.article.*;
@@ -26,10 +27,7 @@ import org.springframework.util.CollectionUtils;
 import javax.annotation.Resource;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -70,7 +68,7 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
     private DeepSeekUtil deepSeekUtil;
 
     @Override
-    @Transactional(rollbackFor = Exception.class) //开启事�?
+    @Transactional(rollbackFor = Exception.class) //开启事务
     public Result publishArticle(PublishArticleReqVO publishArticleReqVO) {
 
         //生成摘要
@@ -84,6 +82,7 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
                 .title(publishArticleReqVO.getTitle())
                 .cover(publishArticleReqVO.getCover())
                 .summary(publishArticleReqVO.getSummary())
+                .status(publishArticleReqVO.getStatus())
                 .createTime(LocalDateTime.now())
                 .updateTime(LocalDateTime.now())
                 .build();
@@ -111,34 +110,34 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
                 .build();
         articleCategoryRelMapper.insert(articleCategoryRel);
 
-        //处理文章标签关系�?
+        //处理文章标签关系
         List<String> tags = publishArticleReqVO.getTags();
         insertTags(id, tags);
 
-        // 发送文章发布事�?
+        // 发送文章发布事件
         eventPublisher.publishEvent(new PublishArticleEvent(this, id));
 
         return Result.success();
     }
 
     public void insertTags(Long articleId, List<String> tags) {
-        //1. 先筛选出存在和不存在的标�?
+        //1. 先筛选出存在和不存在的标签
         // 筛选提交的标签（表中不存在的标签）
         List<String> notExistTags = null;
         // 筛选提交的标签（表中已存在的标签）
         List<String> existedTags = null;
 
-        //查询所有标�?
+        //查询所有标签
         List<TagDO> tagDOS = tagMapper.selectList(null);
 
-        //表里没有数据�?
+        //表里没有数据
         if (CollectionUtils.isEmpty(tagDOS)) {
             notExistTags = tags;
         } else {
             //取出所有的标签id
             List<String> tagIds = tagDOS.stream().map(tag -> String.valueOf(tag.getId())).collect(Collectors.toList());
 
-            //通过标签id筛选出存在的数�?
+            //通过标签id筛选出存在的标签
             existedTags = tags.stream().filter(tag -> tagIds.contains(tag)).collect(Collectors.toList());
             //通过标签id筛选出不存在的数据
             notExistTags = tags.stream().filter(tag -> !tagIds.contains(tag)).collect(Collectors.toList());
@@ -147,20 +146,20 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
             // 还有一种可能：按字符串名称提交上来的标签，也有可能是表中已存在的，比如表中已经有了 Java 标签，用户提交了�?java 小写的标签，需要内部装换为 Java 标签
             Map<String, Long> tagNameMap = tagDOS.stream().collect(Collectors.toMap(tagDO -> tagDO.getName().toLowerCase(), TagDO::getId));
 
-            //使用迭代器进行删除操�?
+            //使用迭代器进行删除操作
             Iterator<String> iterator = notExistTags.iterator();
             while (iterator.hasNext()) {
                 String tagName = iterator.next();
                 //将名称转换为小写，判断是否存在，若存在则将其从不存在的列表删�?
                 if (tagNameMap.containsKey(tagName.toLowerCase())) {
                     iterator.remove();
-                    //并将其添加到已存在的列表�?
+                    //并将其添加到已存在的列表
                     existedTags.add(String.valueOf(tagNameMap.get(tagName.toLowerCase())));
                 }
             }
         }
 
-        //已存在于表中的标签，文章-标签关联关系存入数据�?
+        //已存在于表中的标签，文章-标签关联关系存入数据库
         if (!CollectionUtils.isEmpty(existedTags)) {
             List<ArticleTagRelDO> articleTagRelDOS = Lists.newArrayList();
             //建立标签文章关联关系
@@ -177,10 +176,10 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
 
         //不存在的标签，需要先存入标签表，再存入关系表
         if (!CollectionUtils.isEmpty(notExistTags)) {
-            // 先将标签入库，拿到对应标�?ID 后，再把文章-标签关联关系入库
+            // 先将标签入库，拿到对应标签ID 后，再把文章-标签关联关系入库
             List<ArticleTagRelDO> articleTagRelDOS = Lists.newArrayList();
             notExistTags.forEach(tag -> {
-                //将新增的标签存入标签�?
+                //将新增的标签存入标签表
                 TagDO tagDO = TagDO.builder()
                         .name(tag)
                         .createTime(LocalDateTime.now())
@@ -196,7 +195,7 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
                         .build();
                 articleTagRelDOS.add(articleTagRelDO);
             });
-            //存入关系�?
+            //存入关系表
             articleTagRelMapper.insertBatchSomeColumn(articleTagRelDOS);
         }
     }
@@ -216,9 +215,9 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
         articleMapper.deleteById(id);
         //删除文章内容
         articleContentMapper.deleteByArticleId(id);
-        //删除文章标签关系�?
+        //删除文章标签关系
         articleTagRelMapper.deleteByArticleId(id);
-        //删除文章分类关系�?
+        //删除文章分类关系
         articleCategoryRelMapper.deleteByArticleId(id);
 
         // 发布文章删除事件
@@ -243,19 +242,23 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
         LocalDate startDate = findArticlePageListReqVO.getStartDate();
         LocalDate endDate = findArticlePageListReqVO.getEndDate();
         Integer type = findArticlePageListReqVO.getType();
+        Integer status = findArticlePageListReqVO.getStatus();
 
-        Page<ArticleDO> pageList = articleMapper.selectPageList(current, size, title, startDate, endDate, type);
+        Page<ArticleDO> pageList = articleMapper.selectPageList(current, size, title, startDate, endDate, type,status);
         List<ArticleDO> articleDOList = pageList.getRecords();
 
         List<FindArticlePageListRspVO> vos = null;
 
         if (!CollectionUtils.isEmpty(articleDOList)) {
             vos = articleDOList.stream()
+                    .sorted(Comparator.comparing(ArticleDO::getWeight).reversed())
+                    .sorted(Comparator.comparing(ArticleDO::getStatus))
                     .map(articleDO -> FindArticlePageListRspVO.builder()
                             .id(articleDO.getId())
                             .title(articleDO.getTitle())
                             .cover(articleDO.getCover())
                             .isTop(articleDO.getWeight() > 0) //判断是否置顶
+                            .isPublish(ArticleStatusEnum.ARTICLE_STATUS_PUBLISHED.getCode().equals(articleDO.getStatus()))
                             .createTime(articleDO.getCreateTime())
                             .build())
                     .collect(Collectors.toList());
@@ -332,6 +335,7 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
                 .cover(updateArticleReqVO.getCover())
                 .summary(updateArticleReqVO.getSummary())
                 .updateTime(LocalDateTime.now())
+                .status(updateArticleReqVO.getStatus())
                 .build();
         int update = articleMapper.updateById(articleDO);
 
