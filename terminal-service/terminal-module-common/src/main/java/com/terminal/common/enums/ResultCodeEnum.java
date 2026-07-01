@@ -27,7 +27,7 @@ public enum ResultCodeEnum implements BaseExceptionInterface {
     USERNAME_NOT_FOUND("20003", "该用户不存在"),
     IP_ERROR_NOT_VALID("20004", "IP地址不合法"),
     FORBIDDEN("20005", "权限不足"),
-
+    AUTH_TYPE_NOT_SUPPORT("20006", "不支持的认证类型"),
 
 
     // ----------- 业务异常状态码 -----------
@@ -43,7 +43,7 @@ public enum ResultCodeEnum implements BaseExceptionInterface {
     // ----------- 标签异常状态码 -----------
     TAG_NAME_IS_EXISTED("20001", "此标签已存在，请勿重复添加！"),
     TAG_NOT_EXIST("20001", "此标签不存在，无法删除！"),
-    TAG_NOT_DELETE("200011","此标签下存在文章，禁止删除！请先删除关联文章"),
+    TAG_NOT_DELETE("200011", "此标签下存在文章，禁止删除！请先删除关联文章"),
     WIKI_NOT_FOUND("20013", "该知识库不存在"),
     LINK_IS_EXIST("20020", "此友链已存在或正在审核中。"),
     LINK_NOT_FOUND("20021", "此友链不存在"),

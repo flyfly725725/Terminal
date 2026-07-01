@@ -1,4 +1,4 @@
-package com.terminal.jwt.config;
+package com.terminal.auth.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -6,8 +6,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
- * @author: Lf
- * @url:
+ * @author: smile
  * @date: 2023-08-24 9:17
  * @description: 密码加密
  **/
