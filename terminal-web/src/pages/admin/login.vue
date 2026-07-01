@@ -101,7 +101,7 @@
                         <el-form-item prop="username">
                             <el-input
                                 v-model="form.username"
-                                placeholder="请输入用户名"
+                                placeholder="请输入邮箱"
                                 clearable
                             >
                                 <template #prefix>
