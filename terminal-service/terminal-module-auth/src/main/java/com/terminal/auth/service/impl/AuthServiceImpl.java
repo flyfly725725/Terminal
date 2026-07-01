@@ -1,0 +1,49 @@
+package com.terminal.auth.service.impl;
+
+import com.terminal.common.domain.dto.LoginRequest;
+import com.terminal.auth.handler.LoginHandler;
+import com.terminal.auth.model.LoginUser;
+import com.terminal.auth.service.AuthService;
+import com.terminal.auth.service.TokenService;
+import com.terminal.common.enums.ResultCodeEnum;
+import com.terminal.common.exception.BizException;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.List;
+
+/**
+ * @author smile
+ * @create 26-6-30 22:21
+ * @description 认证服务实现类
+ */
+@Service
+public class AuthServiceImpl implements AuthService {
+
+    @Resource
+    private List<LoginHandler> handlers;
+
+    @Resource
+    private TokenService tokenService;
+
+
+    @Override
+    public String login(LoginRequest request) {
+
+        // 校验登录方式
+        LoginHandler handler = handlers.stream()
+                .filter(i -> i.support() == request.getType())
+                .findFirst()
+                .orElseThrow(() -> new BizException(ResultCodeEnum.AUTH_TYPE_NOT_SUPPORT));
+
+        LoginUser login = handler.login(request);
+
+        // 生成token
+        return tokenService.createToken(login);
+    }
+
+    @Override
+    public void logout() {
+        tokenService.logout();
+    }
+}
