@@ -25,12 +25,16 @@ import javax.validation.constraints.NotBlank;
 @ApiModel(value = "修改用户密码 VO")
 public class UpdateAdminUserPasswordReqVO {
 
-    @NotBlank(message = "用户名不能为空")
-    @ApiModelProperty(value = "用户名")
-    private String username;
+    @NotBlank(message = "邮箱不能为空")
+    @ApiModelProperty(value = "邮箱")
+    private String email;
 
     @NotBlank(message = "密码不能为空")
     @ApiModelProperty(value = "密码")
     private String password;
+
+    @NotBlank(message = "确认密码不能为空")
+    @ApiModelProperty(value = "确认密码")
+    private String rePassword;
 
 }

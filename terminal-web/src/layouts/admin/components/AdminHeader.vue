@@ -73,8 +73,8 @@
 
     <el-dialog v-model="dialogVisible" title="修改密码" width="400px" :close-on-click-modal="false">
       <el-form ref="formRef" :rules="rules" :model="form" label-position="top">
-        <el-form-item label="用户名">
-          <el-input v-model="form.username" disabled/>
+        <el-form-item label="邮箱">
+          <el-input v-model="form.email" disabled/>
         </el-form-item>
         <el-form-item label="新密码" prop="password">
           <el-input v-model="form.password" type="password" placeholder="请输入新密码" show-password/>
@@ -135,13 +135,13 @@ const logout = () => {
 
 const formRef = ref(null)
 const form = reactive({
-  username: userStore.userInfo.username || '',
+  email: userStore.userInfo.email || '',
   password: '',
   rePassword: ''
 })
 
-watch(() => userStore.userInfo.username, (newValue) => {
-  form.username = newValue
+watch(() => userStore.userInfo.email, (newValue) => {
+  form.email = newValue
 })
 
 const rules = {

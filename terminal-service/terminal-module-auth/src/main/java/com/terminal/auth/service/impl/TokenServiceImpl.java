@@ -1,7 +1,7 @@
 package com.terminal.auth.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
-import com.terminal.auth.model.LoginUser;
+import com.terminal.auth.model.vo.LoginUser;
 import com.terminal.auth.service.TokenService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

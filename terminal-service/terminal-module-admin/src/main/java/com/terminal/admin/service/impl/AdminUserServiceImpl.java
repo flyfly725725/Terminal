@@ -2,14 +2,11 @@ package com.terminal.admin.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.terminal.admin.model.vo.user.FindUserInfoRspVO;
-import com.terminal.admin.model.vo.user.UpdateAdminUserPasswordReqVO;
 import com.terminal.admin.service.AdminUserService;
-import com.terminal.common.domain.entity.UserDO;
-import com.terminal.common.domain.mapper.UserMapper;
-import com.terminal.common.enums.ResultCodeEnum;
+import com.terminal.common.domain.entity.SysUserDO;
+import com.terminal.common.domain.mapper.SysUserMapper;
 import com.terminal.common.utils.Result;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 /**
@@ -26,32 +23,8 @@ import org.springframework.stereotype.Service;
 public class AdminUserServiceImpl implements AdminUserService {
 
     @Autowired
-    private UserMapper userMapper;
+    private SysUserMapper sysUserMapper;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-
-
-    /**
-     * 修改用户密码
-     *
-     * @param adminUserPasswordReqVO
-     * @return R
-     */
-    @Override
-    public Result updatePassword(UpdateAdminUserPasswordReqVO adminUserPasswordReqVO) {
-
-        //获取用户名和密码
-        String username = adminUserPasswordReqVO.getUsername();
-        String password = adminUserPasswordReqVO.getPassword();
-
-        //加密后的密码
-        String encode = passwordEncoder.encode(password);
-
-        int count = userMapper.UpdateAdminUserPasswordReqVO(username, encode);
-
-        return count == 1 ? Result.success() : Result.error(ResultCodeEnum.USERNAME_NOT_FOUND);
-    }
 
     /**
      * 获取当前登录用户信息
@@ -61,9 +34,13 @@ public class AdminUserServiceImpl implements AdminUserService {
     @Override
     public Result findUserInfo() {
 
-        Long loginId = StpUtil.getLoginIdAsLong();
-        UserDO userDO = userMapper.selectById(loginId);
+        String loginId = StpUtil.getLoginIdAsString();
+        SysUserDO userDO = sysUserMapper.selectById(loginId);
 
-        return Result.success(FindUserInfoRspVO.builder().username(userDO.getUsername()).build());
+        FindUserInfoRspVO userInfoRspVO = FindUserInfoRspVO.builder()
+                .username(userDO.getUsername())
+                .email(userDO.getEmail())
+                .build();
+        return Result.success(userInfoRspVO);
     }
 }

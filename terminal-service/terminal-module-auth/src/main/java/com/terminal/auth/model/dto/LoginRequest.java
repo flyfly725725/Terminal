@@ -1,4 +1,4 @@
-package com.terminal.common.domain.dto;
+package com.terminal.auth.model.dto;
 
 import com.terminal.common.enums.auth.AuthType;
 import lombok.AllArgsConstructor;

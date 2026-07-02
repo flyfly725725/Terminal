@@ -14,12 +14,5 @@ import com.terminal.common.utils.Result;
  */
 public interface AdminUserService {
 
-    /**
-     * 修改用户密码
-     * @param adminUserPasswordReqVO
-     * @return
-     */
-    Result updatePassword(UpdateAdminUserPasswordReqVO adminUserPasswordReqVO);
-
     Result findUserInfo();
 }

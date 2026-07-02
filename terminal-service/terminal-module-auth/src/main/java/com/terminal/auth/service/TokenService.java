@@ -1,6 +1,6 @@
 package com.terminal.auth.service;
 
-import com.terminal.auth.model.LoginUser;
+import com.terminal.auth.model.vo.LoginUser;
 
 /**
  * @author smile

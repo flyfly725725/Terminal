@@ -1,8 +1,10 @@
 package com.terminal.auth.handler;
 
-import com.terminal.auth.model.LoginUser;
-import com.terminal.common.domain.dto.LoginRequest;
+import com.terminal.auth.model.dto.UpdatePasswordDTO;
+import com.terminal.auth.model.vo.LoginUser;
+import com.terminal.auth.model.dto.LoginRequest;
 import com.terminal.common.enums.auth.AuthType;
+import com.terminal.common.utils.Result;
 
 /**
  * @author smile
@@ -13,4 +15,6 @@ public interface LoginHandler {
     AuthType support();
 
     LoginUser login(LoginRequest loginInfo);
+
+    Result updatePassword(UpdatePasswordDTO updatePasswordDTO);
 }

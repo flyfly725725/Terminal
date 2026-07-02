@@ -1,12 +1,14 @@
 package com.terminal.auth.service.impl;
 
-import com.terminal.common.domain.dto.LoginRequest;
 import com.terminal.auth.handler.LoginHandler;
-import com.terminal.auth.model.LoginUser;
+import com.terminal.auth.model.dto.LoginRequest;
+import com.terminal.auth.model.dto.UpdatePasswordDTO;
+import com.terminal.auth.model.vo.LoginUser;
 import com.terminal.auth.service.AuthService;
 import com.terminal.auth.service.TokenService;
 import com.terminal.common.enums.ResultCodeEnum;
 import com.terminal.common.exception.BizException;
+import com.terminal.common.utils.Result;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -45,5 +47,16 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public void logout() {
         tokenService.logout();
+    }
+
+    @Override
+    public Result updatePassword(UpdatePasswordDTO updatePasswordDTO) {
+        // 校验登录方式
+        LoginHandler handler = handlers.stream()
+                .filter(i -> i.support() == updatePasswordDTO.getType())
+                .findFirst()
+                .orElseThrow(() -> new BizException(ResultCodeEnum.AUTH_TYPE_NOT_SUPPORT));
+
+        return handler.updatePassword(updatePasswordDTO);
     }
 }

@@ -33,18 +33,6 @@ public class AdminUserController {
     private AdminUserService userService;
 
     /**
-     * 修改用户密码
-     * @param adminUserPasswordReqVO
-     * @return R
-     */
-    @PostMapping("/password/update")
-    @ApiOperation("修改用户密码")
-    @ApiOperationLog(description = "修改用户密码")
-    public Result updatePassword(@RequestBody @Validated UpdateAdminUserPasswordReqVO adminUserPasswordReqVO){
-        return userService.updatePassword(adminUserPasswordReqVO);
-    }
-
-    /**
      * 获取用户信息
      * @return R
      */

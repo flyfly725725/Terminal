@@ -1,4 +1,4 @@
-package com.terminal.auth.model;
+package com.terminal.auth.model.vo;
 
 import lombok.Builder;
 import lombok.Data;

@@ -25,4 +25,9 @@ public class FindUserInfoRspVO {
      * 用户名
      */
     private String username;
+
+    /**
+     * 邮箱
+     */
+    private String email;
 }

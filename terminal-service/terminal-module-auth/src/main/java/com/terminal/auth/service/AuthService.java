@@ -1,6 +1,8 @@
 package com.terminal.auth.service;
 
-import com.terminal.common.domain.dto.LoginRequest;
+import com.terminal.auth.model.dto.UpdatePasswordDTO;
+import com.terminal.auth.model.dto.LoginRequest;
+import com.terminal.common.utils.Result;
 
 /**
  * @author smile
@@ -22,4 +24,10 @@ public interface AuthService {
      */
     void logout();
 
+    /**
+     * 修改密码
+     * @param updatePasswordDTO
+     * @return
+     */
+    Result updatePassword(UpdatePasswordDTO updatePasswordDTO);
 }
