@@ -311,15 +311,15 @@ onPullDownRefresh(async () => {
 .catalog-child {
   padding: 16rpx 24rpx 16rpx 48rpx;
   border-left: 4rpx solid transparent;
+}
 
-  &.active {
-    border-left-color: #10b981;
-    background: #f0fdf4;
-  }
+.catalog-child.active {
+  border-left-color: #10b981;
+  background: #f0fdf4;
+}
 
-  &:active {
-    background: #f5f5f5;
-  }
+.catalog-child:active {
+  background: #f5f5f5;
 }
 
 .child-title {
@@ -360,14 +360,14 @@ onPullDownRefresh(async () => {
 .nav-item {
   padding: 24rpx 0;
   border-bottom: 1rpx solid #f0f0f0;
+}
 
-  &:last-child {
-    border-bottom: none;
-  }
+.nav-item:last-child {
+  border-bottom: none;
+}
 
-  &:active {
-    background: #f5f5f5;
-  }
+.nav-item:active {
+  background: #f5f5f5;
 }
 
 .nav-item.next {

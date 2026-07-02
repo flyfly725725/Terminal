@@ -98,10 +98,10 @@ function goToDetail(id) {
   padding: 16rpx 0;
   padding-left: 24rpx;
   position: relative;
+}
 
-  &:active {
-    background: #f5f5f5;
-  }
+.article-item:active {
+  background: #f5f5f5;
 }
 
 .article-dot {

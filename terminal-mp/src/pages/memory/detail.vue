@@ -58,7 +58,7 @@ async function loadMemory(id) {
       memory.value = res.data
     }
   } catch (error) {
-    console.error('加载碎记失败:', error)
+    // ignore memory load failure
   } finally {
     loading.value = false
   }
@@ -69,8 +69,11 @@ function goBack() {
 }
 
 onLoad((options) => {
-  if (options.id) {
-    loadMemory(Number(options.id))
+  const id = options.id
+  if (id && id !== 'undefined' && id !== 'null') {
+    loadMemory(id)
+  } else {
+    loading.value = false
   }
 })
 </script>

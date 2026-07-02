@@ -47,10 +47,10 @@ function goToLink() {
   justify-content: space-between;
   padding: 24rpx 0;
   border-bottom: 1rpx solid #f0f0f0;
+}
 
-  &:active {
-    background: #f5f5f5;
-  }
+.friend-link-card:active {
+  background: #f5f5f5;
 }
 
 .card-content {

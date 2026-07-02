@@ -51,10 +51,10 @@ function goToDetail() {
 .article-card {
   background: #fff;
   border-bottom: 1rpx solid #f0f0f0;
+}
 
-  &:active {
-    background: #f5f5f5;
-  }
+.article-card:active {
+  background: #f5f5f5;
 }
 
 .card-body {

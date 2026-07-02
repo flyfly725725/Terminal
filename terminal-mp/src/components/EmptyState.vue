@@ -53,10 +53,10 @@ defineEmits(['action'])
   padding: 16rpx 48rpx;
   background: #10b981;
   border-radius: 9999rpx;
+}
 
-  &:active {
-    opacity: 0.8;
-  }
+.empty-btn:active {
+  opacity: 0.8;
 }
 
 .btn-text {
