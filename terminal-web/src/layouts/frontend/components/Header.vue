@@ -194,9 +194,10 @@ const isLogined = ref(keys.length > 0)
 
 // 退出登录
 const logout = () => {
-  userStore.logout()
-  isLogined.value = false
-  showMessage('退出登录成功')
+  userStore.logout().then(() => {
+    isLogined.value = false
+    showMessage('退出登录成功')
+  })
 }
 
 // 搜索文章
