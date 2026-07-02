@@ -1,15 +1,16 @@
 package com.terminal.auth.handler;
 
-import com.terminal.common.domain.dto.LoginRequest;
 import com.terminal.auth.model.LoginUser;
 import com.terminal.auth.service.PasswordService;
 import com.terminal.auth.service.UserAuthService;
 import com.terminal.auth.service.UserService;
+import com.terminal.common.domain.dto.LoginRequest;
 import com.terminal.common.domain.entity.SysUserAuthDO;
 import com.terminal.common.domain.entity.SysUserDO;
 import com.terminal.common.enums.ResultCodeEnum;
 import com.terminal.common.enums.auth.AuthType;
 import com.terminal.common.exception.BizException;
+import com.terminal.common.utils.IpUtil;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
@@ -37,22 +38,26 @@ public class EmailLoginHandler implements LoginHandler {
     }
 
     @Override
-    public LoginUser login(LoginRequest request) {
+    public LoginUser login(LoginRequest loginInfo) {
 
         // 校验邮箱是否存在
-        SysUserAuthDO auth = userAuthService.findByEmail(request.getPrincipal());
+        SysUserAuthDO auth = userAuthService.findByEmail(loginInfo.getPrincipal());
 
         if (auth == null) {
             throw new BizException(ResultCodeEnum.USERNAME_NOT_FOUND);
         }
 
         //判断密码是否正确
-        if (!passwordService.matches(request.getCredential(), auth.getCredential())) {
+        if (!passwordService.matches(loginInfo.getCredential(), auth.getCredential())) {
             throw new BizException(ResultCodeEnum.USERNAME_OR_PWD_ERROR);
         }
 
         //查询用户
         SysUserDO user = userService.getByUuid(auth.getUserUuid());
+
+        //保存用户IP
+        String ipAddress = IpUtil.getIpAddress(loginInfo.getRequest());
+        userService.updateLoginIp(user.getUuid(), ipAddress);
 
         //返回用户信息
         return LoginUser.builder()

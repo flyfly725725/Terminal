@@ -1,8 +1,12 @@
 package com.terminal.common.domain.dto;
 
 import com.terminal.common.enums.auth.AuthType;
-import lombok.AllArgsConstructor;import lombok.Builder;
-import lombok.Data;import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import javax.servlet.http.HttpServletRequest;
 
 /**
  * @author smile
@@ -26,4 +30,9 @@ public class LoginRequest {
      * 密码
      */
     private String credential;
+
+    /**
+     * 请求对象
+     */
+    private HttpServletRequest request;
 }

@@ -1,7 +1,7 @@
 package com.terminal.auth.handler;
 
-import com.terminal.common.domain.dto.LoginRequest;
 import com.terminal.auth.model.LoginUser;
+import com.terminal.common.domain.dto.LoginRequest;
 import com.terminal.common.enums.auth.AuthType;
 
 /**
@@ -12,5 +12,5 @@ public interface LoginHandler {
 
     AuthType support();
 
-    LoginUser login(LoginRequest request);
+    LoginUser login(LoginRequest loginInfo);
 }
