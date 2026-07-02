@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 
 
 /**
@@ -41,9 +42,9 @@ public class AuthController {
      */
     @PostMapping("/login")
     @ApiOperation(value = "登录")
-    public Result<LoginRspVO> login(@RequestBody @Validated LoginReqVO reqVO) {
+    public Result<LoginRspVO> login(@RequestBody @Validated LoginReqVO reqVO, HttpServletRequest request) {
 
-        LoginRequest loginRequest = new LoginRequest(AuthType.EMAIL, reqVO.getUsername(), reqVO.getPassword());
+        LoginRequest loginRequest = new LoginRequest(AuthType.EMAIL, reqVO.getUsername(), reqVO.getPassword(), request);
 
         String token = authService.login(loginRequest);
 
