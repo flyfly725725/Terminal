@@ -12,6 +12,7 @@ import com.terminal.common.enums.ResultCodeEnum;
 import com.terminal.common.exception.BizException;
 import com.terminal.common.utils.IpUtil;
 import com.terminal.common.utils.PageResult;
+import com.terminal.common.utils.RedisUtil;
 import com.terminal.common.utils.Result;
 import com.terminal.web.markdown.MarkdownHelper;
 import com.terminal.web.model.vo.article.*;
@@ -67,7 +68,7 @@ public class ArticleServiceImpl implements ArticleService {
     private ApplicationEventPublisher eventPublisher;
 
     @Autowired
-    private RedisTemplate<String, Object> redisTemplate;
+    private RedisUtil redisUtil;
 
     /**
      * 查询文章分页列表
@@ -243,15 +244,14 @@ public class ArticleServiceImpl implements ArticleService {
         String key = RedisKeyConstants.buildIpKey(String.valueOf(articleId), ip);
 
         //判断阅读量是否需要加1
-        boolean isRead = redisTemplate.hasKey(key);
+        boolean isRead = redisUtil.hasKey(key);
         if (!isRead) {
             vo.setReadNum(vo.getReadNum() + 1);
             eventPublisher.publishEvent(new ReadArticleEvent(this, articleId));
         }
 
         //不存在时将key添加到redis 设置过期时间
-        redisTemplate.opsForValue().set(key,  System.currentTimeMillis(), 1, TimeUnit.HOURS);
-
+        redisUtil.set(key, System.currentTimeMillis(), 1, TimeUnit.HOURS);
         return Result.success(vo);
     }
 }
