@@ -197,11 +197,9 @@ const rules = {
 }
 
 const onSubmit = () => {
-    console.log('登录')
     // 先验证 form 表单字段
     formRef.value.validate((valid) => {
         if (!valid) {
-            console.log('表单验证不通过')
             return false
         }
         // 开始加载
@@ -209,7 +207,6 @@ const onSubmit = () => {
 
         // 调用登录接口
         login(form.username, form.password).then((res) => {
-            console.log(res)
             // 判断是否成功
             if (res.success == true) {
                 // 提示登录成功
@@ -240,7 +237,6 @@ const onSubmit = () => {
 
 // 按回车键后，执行登录事件
 function onKeyUp(e) {
-    console.log(e)
     if (e.key == 'Enter') {
         onSubmit()
     }
@@ -278,7 +274,6 @@ function createParticles() {
 
 // 添加键盘监听 + 创建粒子
 onMounted(() => {
-    console.log('添加键盘监听')
     document.addEventListener('keyup', onKeyUp)
     createParticles()
 })
@@ -292,7 +287,6 @@ onBeforeUnmount(() => {
 const isLight = ref(true)
 const isDark = useDark({
     onChanged(dark) {
-        console.log('onchange:' + dark)
         if (dark) {
             document.documentElement.classList.add('dark')
             isLight.value = false

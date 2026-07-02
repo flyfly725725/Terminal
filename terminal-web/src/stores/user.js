@@ -19,8 +19,8 @@ export const useUserStore = defineStore('user', () => {
 
   // 退出登录
   function logout() {
-    // 调用后端退出登录接口，无论成功失败都清除本地状态
-    return logoutApi().finally(() => {
+    // 调用后端退出登录接口，无论成功失败都清除本地状态并 resolve
+    return logoutApi().catch(() => {}).then(() => {
       // 删除 cookie 中的 token 令牌
       removeToken()
       // 删除登录用户信息

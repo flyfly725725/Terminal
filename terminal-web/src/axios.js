@@ -2,6 +2,10 @@ import axios from "axios";
 import {getToken, removeToken} from "@/composables/cookie"
 import { useUserStore } from '@/stores/user'
 import { showMessage} from '@/composables/util'
+import router from '@/router'
+
+// 标记是否已触发未登录跳转，防止多个接口同时返回 10004 时重复弹窗和跳转
+let isRedirectingToLogin = false
 
 // 创建 Axios 实例
 const instance = axios.create({
@@ -30,8 +34,25 @@ instance.interceptors.request.use(function (config) {
 // 添加响应拦截器
 instance.interceptors.response.use(function (response) {
     // 2xx 范围内的状态码都会触发该函数。
-    // 对响应数据做点什么
-    return response.data
+    const data = response.data
+
+    // 检测未登录状态
+    if (data.errorCode === '10004') {
+        if (!isRedirectingToLogin) {
+            isRedirectingToLogin = true
+            showMessage(data.message || '无访问权限，请先登录', 'warning')
+            // 已无权限，无需调后端 logout，直接清除本地状态
+            removeToken()
+            let userStore = useUserStore()
+            userStore.userInfo = {}
+            router.push('/login')
+            // 跳转后重置标志位
+            setTimeout(() => { isRedirectingToLogin = false }, 1000)
+        }
+        return Promise.reject(data)
+    }
+
+    return data
 }, function (error) {
     // 超出 2xx 范围的状态码都会触发该函数。
     let status = error.response.status
