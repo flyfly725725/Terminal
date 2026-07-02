@@ -11,4 +11,5 @@ public interface UserAuthService {
 
     SysUserAuthDO findByEmail(String email);
 
+    void updateBypassWord(SysUserAuthDO auth);
 }

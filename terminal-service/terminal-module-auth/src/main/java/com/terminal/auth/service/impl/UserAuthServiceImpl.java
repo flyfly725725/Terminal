@@ -28,4 +28,9 @@ public class UserAuthServiceImpl implements UserAuthService {
     public SysUserAuthDO findByEmail(String email) {
         return sysUserAuthMapper.findByEmail(email);
     }
+
+    @Override
+    public void updateBypassWord(SysUserAuthDO auth) {
+        sysUserAuthMapper.updateById(auth);
+    }
 }

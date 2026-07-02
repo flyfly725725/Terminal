@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { getUserInfo } from '@/api/admin/user'
+import { getUserInfo, logout as logoutApi } from '@/api/admin/user'
 import { removeToken } from '@/composables/cookie'
 
 export const useUserStore = defineStore('user', () => {
@@ -19,10 +19,13 @@ export const useUserStore = defineStore('user', () => {
 
   // 退出登录
   function logout() {
-    // 删除 cookie 中的 token 令牌
-    removeToken()
-    // 删除登录用户信息
-    userInfo.value = {}
+    // 调用后端退出登录接口，无论成功失败都清除本地状态
+    return logoutApi().finally(() => {
+      // 删除 cookie 中的 token 令牌
+      removeToken()
+      // 删除登录用户信息
+      userInfo.value = {}
+    })
   }
 
   return { userInfo, setUserInfo, logout }

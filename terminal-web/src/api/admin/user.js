@@ -12,5 +12,10 @@ export function getUserInfo() {
 
 // 修改用户密码
 export function updateAdminPassword(data) {
-    return axios.post("/admin/password/update", data)
+    return axios.post("/admin/auth/password/update", data)
+}
+
+// 退出登录
+export function logout() {
+    return axios.post("/admin/auth/logout")
 }
