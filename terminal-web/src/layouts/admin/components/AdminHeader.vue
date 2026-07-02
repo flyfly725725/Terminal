@@ -126,9 +126,10 @@ const handleCommand = (command) => {
 
 const logout = () => {
   showModel('确定要退出登录吗？').then(() => {
-    userStore.logout()
-    showMessage('已退出登录')
-    router.push('/login')
+    userStore.logout().then(() => {
+      showMessage('已退出登录')
+      router.push('/login')
+    })
   })
 }
 
@@ -160,9 +161,10 @@ const onSubmit = () => {
     updateAdminPassword(form).then((res) => {
       if (res.success) {
         showMessage('密码修改成功，请重新登录')
-        userStore.logout()
-        dialogVisible.value = false
-        router.push('/login')
+        userStore.logout().then(() => {
+          dialogVisible.value = false
+          router.push('/login')
+        })
       }
     })
   })

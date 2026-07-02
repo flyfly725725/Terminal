@@ -51,4 +51,17 @@ public class AuthController {
         return Result.success(new LoginRspVO(token));
     }
 
+
+    /**
+     * 登出
+     *
+     * @return
+     */
+    @PostMapping("/logout")
+    @ApiOperation(value = "登出")
+    public Result<Void> logout() {
+        authService.logout();
+        return Result.success();
+    }
+
 }
