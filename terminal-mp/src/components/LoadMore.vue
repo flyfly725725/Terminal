@@ -76,13 +76,14 @@ defineEmits(['load'])
   padding: 12rpx 32rpx;
   border: 1rpx solid #f0f0f0;
   border-radius: 8rpx;
+}
 
-  &:active {
-    border-color: #10b981;
-    .load-more-text {
-      color: #10b981;
-    }
-  }
+.load-more-btn:active {
+  border-color: #10b981;
+}
+
+.load-more-btn:active .load-more-text {
+  color: #10b981;
 }
 
 .load-more-text {

@@ -20,16 +20,25 @@ export function request(url, data = {}, options = {}) {
   return new Promise((resolve, reject) => {
     // 获取本地存储的 Token
     const token = uni.getStorageSync('token')
+    const method = options.method || 'POST'
+    const header = {
+      'content-type': 'application/json',
+      'Authorization': token ? 'Bearer ' + token : '',
+      ...options.header
+    }
+    const contentType = header['content-type'] || header['Content-Type'] || ''
+    const requestData = method.toUpperCase() !== 'GET' &&
+      typeof data === 'object' &&
+      data !== null &&
+      contentType.includes('application/json')
+      ? JSON.stringify(data)
+      : data
 
     uni.request({
       url: BASE_URL + url,
-      method: options.method || 'POST',
-      data,
-      header: {
-        'Content-Type': 'application/json',
-        'Authorization': token ? 'Bearer ' + token : '',
-        ...options.header
-      },
+      method,
+      data: requestData,
+      header,
       success: (res) => {
         if (res.statusCode === 200) {
           const result = res.data

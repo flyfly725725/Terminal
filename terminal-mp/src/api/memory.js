@@ -10,10 +10,16 @@ export function getMemoryPageList(data) {
 
 /**
  * 获取碎记详情
- * @param {number} id - 碎记 ID
+ * @param {string} id - 碎记 ID
  */
 export function getMemoryDetail(id) {
-  return request('/memory/detail', { id: Number(id) })
+  if (id === '' || id === null || id === undefined) {
+    return Promise.reject(new Error('碎记详情 id 不能为空'))
+  }
+
+  const memoryId = String(id)
+  const payload = { id: memoryId }
+  return request('/memory/detail', payload)
 }
 
 /**

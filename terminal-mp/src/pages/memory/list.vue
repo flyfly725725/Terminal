@@ -30,11 +30,13 @@
         </view>
         <!-- 该月的碎记 -->
         <view class="month-memories">
-          <MemoryCard
+          <view
             v-for="memory in group.list"
-            :key="memory.id"
-            :memory="memory"
-          />
+            :key="getMemoryId(memory)"
+            @click="goToDetail(memory)"
+          >
+            <MemoryCard :memory="memory" />
+          </view>
         </view>
       </view>
     </view>
@@ -70,6 +72,10 @@ const memoryGroups = ref([])
 const current = ref(1)
 const loading = ref(false)
 const finished = ref(false)
+
+function getMemoryId(memory) {
+  return memory?.id ?? memory?.memoryId ?? memory?.recordId ?? ''
+}
 
 async function loadTypes() {
   try {
@@ -142,10 +148,22 @@ async function loadMemories(isRefresh = false) {
       current.value++
     }
   } catch (error) {
-    console.error('加载碎记失败:', error)
+    // ignore memory load failure
   } finally {
     loading.value = false
   }
+}
+
+function goToDetail(memory) {
+  const id = getMemoryId(memory)
+  if (id === '' || id === null || id === undefined) {
+    return
+  }
+
+  const url = `/pages/memory/detail?id=${encodeURIComponent(String(id))}`
+  uni.navigateTo({
+    url
+  })
 }
 
 function loadMore() {
@@ -193,13 +211,14 @@ onReachBottom(() => {
   border-radius: 9999rpx;
   background: #f5f5f5;
   flex-shrink: 0;
+}
 
-  &.active {
-    background: #10b981;
-    .tab-text {
-      color: #fff;
-    }
-  }
+.tab-item.active {
+  background: #10b981;
+}
+
+.tab-item.active .tab-text {
+  color: #fff;
 }
 
 .tab-text {

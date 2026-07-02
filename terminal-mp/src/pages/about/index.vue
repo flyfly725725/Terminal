@@ -207,14 +207,14 @@ onMounted(() => {
   align-items: center;
   padding: 32rpx 24rpx;
   border-bottom: 1rpx solid #f0f0f0;
+}
 
-  &:last-child {
-    border-bottom: none;
-  }
+.menu-item:last-child {
+  border-bottom: none;
+}
 
-  &:active {
-    background: #f5f5f5;
-  }
+.menu-item:active {
+  background: #f5f5f5;
 }
 
 .menu-icon {

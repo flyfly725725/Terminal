@@ -444,7 +444,7 @@ export default {
           source: node.name,
           attrs: node.attrs,
           // #ifndef H5 && VUE3
-          errMsg: e.detail.errMsg
+          errMsg: e && e.detail ? e.detail.errMsg : ''
           // #endif
         })
       }

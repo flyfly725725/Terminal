@@ -28,16 +28,18 @@ function goToArticles() {
   padding: 12rpx 24rpx;
   background: #f5f5f5;
   border-radius: 9999rpx;
+}
 
-  &:active {
-    background: #10b981;
-    .tag-name {
-      color: #fff;
-    }
-    .tag-count {
-      color: rgba(255, 255, 255, 0.8);
-    }
-  }
+.tag-card:active {
+  background: #10b981;
+}
+
+.tag-card:active .tag-name {
+  color: #fff;
+}
+
+.tag-card:active .tag-count {
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .tag-name {

@@ -53,11 +53,11 @@ function goToDetail() {
   border: 1rpx solid #f0f0f0;
   border-radius: 12rpx;
   overflow: hidden;
+}
 
-  &:active {
-    transform: translateY(-2rpx);
-    box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
-  }
+.wiki-card:active {
+  transform: translateY(-2rpx);
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
 }
 
 .card-header {

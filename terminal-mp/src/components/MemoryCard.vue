@@ -1,5 +1,5 @@
 <template>
-  <view class="memory-card" @click="goToDetail">
+  <view class="memory-card">
     <view class="card-header">
       <view class="type-badge" v-if="typeName">
         <text class="type-text">{{ typeName }}</text>
@@ -30,12 +30,6 @@ const typeMap = {
 const typeName = computed(() => {
   return typeMap[props.memory.type] || ''
 })
-
-function goToDetail() {
-  uni.navigateTo({
-    url: `/pages/memory/detail?id=${props.memory.id}`
-  })
-}
 </script>
 
 <style scoped>
