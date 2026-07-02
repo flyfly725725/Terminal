@@ -21,13 +21,13 @@ public enum ResultCodeEnum implements BaseExceptionInterface {
     // ----------- 通用异常状态码 -----------
     SYSTEM_ERROR("10000", "出错啦，后台小哥正在努力修复中..."),
     PARAM_NOT_VALID("10001", "参数错误"),
-    LOGIN_FAIL("20000", "登录失败"),
-    USERNAME_OR_PWD_ERROR("20001", "用户名或密码错误"),
-    UNAUTHORIZED("20002", "无访问权限，请先登录"),
-    USERNAME_NOT_FOUND("20003", "该用户不存在"),
-    IP_ERROR_NOT_VALID("20004", "IP地址不合法"),
-    FORBIDDEN("20005", "权限不足"),
-    AUTH_TYPE_NOT_SUPPORT("20006", "不支持的认证类型"),
+    LOGIN_FAIL("10002", "登录失败"),
+    USERNAME_OR_PWD_ERROR("10003", "用户名或密码错误"),
+    UNAUTHORIZED("10004", "无访问权限，请先登录"),
+    USERNAME_NOT_FOUND("10005", "该用户不存在"),
+    IP_ERROR_NOT_VALID("10006", "IP地址不合法"),
+    FORBIDDEN("10007", "权限不足"),
+    AUTH_TYPE_NOT_SUPPORT("10008", "不支持的认证类型"),
 
 
     // ----------- 业务异常状态码 -----------
