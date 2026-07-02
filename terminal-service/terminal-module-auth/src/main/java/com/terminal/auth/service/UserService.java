@@ -10,4 +10,6 @@ import com.terminal.common.domain.entity.SysUserDO;
 public interface UserService {
 
     SysUserDO getByUuid(String uuid);
+
+    void updateLoginIp(String uuid, String ipAddress);
 }

@@ -6,6 +6,7 @@ import com.terminal.common.domain.mapper.SysUserMapper;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.time.LocalDateTime;
 
 /**
  * @author smile
@@ -22,5 +23,14 @@ public class UserServiceImpl implements UserService {
     @Override
     public SysUserDO getByUuid(String uuid) {
         return sysUserMapper.selectById(uuid);
+    }
+
+    @Override
+    public void updateLoginIp(String uuid, String ipAddress) {
+        SysUserDO sysUserDO = sysUserMapper.selectById(uuid);
+
+        sysUserDO.setLoginIp(ipAddress);
+        sysUserDO.setUpdateTime(LocalDateTime.now());
+        sysUserMapper.updateById(sysUserDO);
     }
 }
