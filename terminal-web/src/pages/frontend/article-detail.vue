@@ -102,7 +102,7 @@ import { getArticleDetail } from '@/api/frontend/article'
 import { nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import hljs from 'highlight.js'
-import 'highlight.js/styles/tokyo-night-dark.css'
+import 'highlight.js/styles/atom-one-dark.css'
 
 const route = useRoute()
 const router = useRouter()
@@ -135,6 +135,7 @@ function refreshArticleDetail(articleId) {
     article.value = res.data
 
     nextTick(() => {
+      // 高亮所有代码块
       let highlight = document.querySelectorAll('pre code')
       highlight.forEach((block) => {
         hljs.highlightElement(block)
@@ -143,19 +144,37 @@ function refreshArticleDetail(articleId) {
       let preElements = document.querySelectorAll('pre')
       preElements.forEach(preElement => {
         let firstCode = preElement.querySelector('code')
-        if (firstCode) {
-          let copyCodeBtn = '<button class="hidden copy-code-btn flex items-center justify-center"><div class="copy-icon"></div></button>'
-          firstCode.insertAdjacentHTML('beforebegin', copyCodeBtn)
+        if (!firstCode) return
 
-          let copyBtn = firstCode.previousSibling
-          copyBtn.addEventListener('click', () => {
-            copyBtn.classList.add('copied')
-            copyToClipboard(preElement.textContent)
-            setTimeout(() => {
-              copyBtn.classList.remove('copied')
-            }, 1500)
-          })
+        // 获取语言类型并添加标签
+        let lang = ''
+        firstCode.classList.forEach(cls => {
+          if (cls.startsWith('language-')) {
+            lang = cls.replace('language-', '')
+          }
+        })
+        if (!lang && firstCode.className.includes('hljs')) {
+          // 从 hljs 添加的 class 中提取语言
+          const langMatch = firstCode.className.match(/hljs language-(\w+)/)
+          if (langMatch) lang = langMatch[1]
         }
+        if (lang) {
+          const langTag = `<span class="code-lang-tag">${lang}</span>`
+          preElement.insertAdjacentHTML('afterbegin', langTag)
+        }
+
+        // 添加复制按钮
+        let copyCodeBtn = '<button class="hidden copy-code-btn"><div class="copy-icon"></div></button>'
+        preElement.insertAdjacentHTML('afterbegin', copyCodeBtn)
+
+        let copyBtn = preElement.querySelector('.copy-code-btn')
+        copyBtn.addEventListener('click', () => {
+          copyBtn.classList.add('copied')
+          copyToClipboard(firstCode.textContent)
+          setTimeout(() => {
+            copyBtn.classList.remove('copied')
+          }, 1500)
+        })
 
         preElement.addEventListener('mouseenter', handleMouseEnter)
         preElement.addEventListener('mouseleave', handleMouseLeave)
@@ -313,48 +332,87 @@ watch(route, (newRoute) => {
   background: #1a1a1a;
 }
 
-/* 代码块样式 */
+/* ========== 代码块样式 ========== */
 ::v-deep(pre) {
   margin: 16px 0;
-  background: #1e1e1e;
-  border-radius: 10px;
+  background: #282c34;
+  border-radius: 8px;
+  border: 1px solid #3e4451;
   overflow: hidden;
   position: relative;
+  /* 顶部留出空间给圆点 */
+  padding-top: 36px;
 }
 
 ::v-deep(pre:before) {
-  background: #fc625d;
-  border-radius: 50%;
-  box-shadow: 20px 0 #fdbc40, 40px 0 #35cd4b;
-  content: ' ';
-  height: 10px;
-  margin-top: -19px;
-  margin-left: 10px;
+  content: '';
   position: absolute;
+  top: 12px;
+  left: 16px;
   width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fc625d;
+  box-shadow: 18px 0 #fdbc40, 36px 0 #35cd4b;
 }
 
 ::v-deep(pre code.hljs) {
-  padding: 14px;
+  display: block;
+  padding: 14px 16px;
   font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
-  font-size: 13px;
-  color: #d4d4d4;
-  line-height: 1.6;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: #abb2bf;
+  background: transparent;
+  overflow-x: auto;
 }
 
+/* 代码块细滚动条 */
+::v-deep(pre code.hljs::-webkit-scrollbar) {
+  height: 5px;
+}
+::v-deep(pre code.hljs::-webkit-scrollbar-track) {
+  background: transparent;
+}
+::v-deep(pre code.hljs::-webkit-scrollbar-thumb) {
+  background: #4b5263;
+  border-radius: 3px;
+}
+::v-deep(pre code.hljs::-webkit-scrollbar-thumb:hover) {
+  background: #5c6370;
+}
+
+/* 语言标签 */
+::v-deep(.code-lang-tag) {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+  font-size: 11px;
+  color: #636d83;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  user-select: none;
+}
+
+/* 复制按钮 */
 ::v-deep(.copy-code-btn) {
   border-width: 0;
   cursor: pointer;
   position: absolute;
-  top: 0.5em;
-  right: 0.5em;
+  top: 40px;
+  right: 10px;
   z-index: 5;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.25rem;
+  height: 2.25rem;
   padding: 0;
-  border-radius: 0.5rem;
+  border-radius: 6px;
   opacity: 0;
-  transition: opacity .4s;
+  transition: opacity 0.25s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
 }
 
 ::v-deep(pre:hover .copy-code-btn) {
@@ -362,11 +420,11 @@ watch(route, (newRoute) => {
 }
 
 ::v-deep(.copy-code-btn:hover) {
-  background: #2f3542;
+  background: rgba(255, 255, 255, 0.08);
 }
 
 ::v-deep(.copy-icon) {
-  --copy-icon: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' height='20' width='20' stroke='rgba(128,128,128,1)' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2'/%3E%3C/svg%3E");
+  --copy-icon: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' height='20' width='20' stroke='rgba(171,178,191,0.7)' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2'/%3E%3C/svg%3E");
   background: currentcolor;
   -webkit-mask-image: var(--copy-icon);
   mask-image: var(--copy-icon);
@@ -376,37 +434,37 @@ watch(route, (newRoute) => {
   mask-repeat: no-repeat;
   -webkit-mask-size: 1em;
   mask-size: 1em;
-  width: 1.25rem;
-  height: 1.25rem;
-  padding: 0.625rem;
-  color: #9e9e9e;
-  font-size: 1.25rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  padding: 0.575rem;
+  color: #636d83;
+  font-size: 1.1rem;
 }
 
 ::v-deep(.copied) {
   display: flex;
-  background: #2f3542;
+  background: rgba(255, 255, 255, 0.08);
 }
 
 ::v-deep(.copied:after) {
   content: "已复制";
   position: absolute;
   top: 0;
-  right: calc(100% + .25rem);
+  right: calc(100% + 6px);
   display: block;
-  height: 2.5rem;
-  padding: .625rem;
-  border-radius: .5rem;
-  background: #2f3542;
-  color: #9e9e9e;
+  height: 2.25rem;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: #3e4451;
+  color: #abb2bf;
   font-weight: 500;
-  line-height: 1.25rem;
+  font-size: 12px;
+  line-height: 2.25rem;
   white-space: nowrap;
-  font-size: 14px;
 }
 
 ::v-deep(.copied .copy-icon) {
-  --copied-icon: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' height='20' width='20' stroke='rgba(128,128,128,1)' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9 2 2 4-4'/%3E%3C/svg%3E");
+  --copied-icon: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' height='20' width='20' stroke='rgba(171,178,191,0.7)' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9 2 2 4-4'/%3E%3C/svg%3E");
   -webkit-mask-image: var(--copied-icon);
   mask-image: var(--copied-icon);
 }
