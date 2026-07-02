@@ -32,7 +32,7 @@
         <el-table-column prop="title" label="标题" min-width="180"/>
         <el-table-column prop="type" label="类型" min-width="100">
           <template #default="scope">
-            <el-tag :type="scope.row.type === 1 ? 'primary' : 'success'">
+            <el-tag :type="scope.row.type === 1 ? '' : 'success'">
               {{ scope.row.type === 1 ? '人间碎记' : '厨神记' }}
             </el-tag>
           </template>
