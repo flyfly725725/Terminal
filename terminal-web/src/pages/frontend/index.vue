@@ -21,6 +21,11 @@
               <span>{{ article.category?.name || '未分类' }}</span>
               <span v-if="article.wordCount" class="dot"></span>
               <span v-if="article.wordCount">{{ article.wordCount }} 字</span>
+              <span v-if="article.readNum" class="dot"></span>
+              <span v-if="article.readNum" class="inline-flex items-center gap-0.5">
+                <el-icon><View /></el-icon>
+                {{ article.readNum }}
+              </span>
               <span v-if="article.isTop" class="ml-2 px-2 py-0.5 text-xs bg-red-500 text-white rounded">置顶</span>
             </div>
           </a>

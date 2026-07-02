@@ -62,4 +62,9 @@ public class FindIndexArticlePageListRspVO {
      * 是否置顶
      */
     private Boolean isTop;
+
+    /**
+     * 阅读数
+     */
+    private Integer readNum;
 }

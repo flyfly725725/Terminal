@@ -96,6 +96,7 @@ public class ArticleServiceImpl implements ArticleService {
                         .title(item.getTitle())
                         .summary(item.getSummary())
                         .cover(item.getCover())
+                        .readNum(item.getReadNum().intValue())
                         .isTop(item.getWeight() > 0)//判断是否置顶
                         .createTime(item.getCreateTime())
                         .build();
