@@ -2,20 +2,19 @@ package com.terminal.auth.model.dto;
 
 import com.terminal.common.enums.auth.AuthType;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
 
 /**
  * @author smile
  * @create 26-7-2 19:49
  */
-
 @Data
+@SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-@Builder
-public class UpdatePasswordDTO {
+public class UpdatePasswordDTO extends BaseDTO {
 
     private AuthType type;
 

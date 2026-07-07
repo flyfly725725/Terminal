@@ -1,10 +1,9 @@
 package com.terminal.auth.model.dto;
 
-import com.terminal.common.enums.auth.AuthType;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -12,14 +11,11 @@ import javax.servlet.http.HttpServletRequest;
  * @author smile
  * @create 26-6-30 22:12
  */
-
 @Data
+@SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-@Builder
-public class LoginRequest {
-
-    private AuthType type;
+public class LoginRequest extends BaseDTO {
 
     /**
      * 邮箱、code等
