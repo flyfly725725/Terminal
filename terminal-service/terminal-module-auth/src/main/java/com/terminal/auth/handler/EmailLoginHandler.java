@@ -1,23 +1,32 @@
 package com.terminal.auth.handler;
 
+import cn.hutool.core.util.RandomUtil;
 import com.terminal.auth.model.dto.LoginRequest;
+import com.terminal.auth.model.dto.RegisterDTO;
 import com.terminal.auth.model.dto.UpdatePasswordDTO;
 import com.terminal.auth.model.vo.LoginUser;
 import com.terminal.auth.service.PasswordService;
 import com.terminal.auth.service.UserAuthService;
 import com.terminal.auth.service.UserService;
+import com.terminal.common.constant.RedisKeyConstants;
 import com.terminal.common.domain.entity.SysUserAuthDO;
 import com.terminal.common.domain.entity.SysUserDO;
 import com.terminal.common.enums.ResultCodeEnum;
 import com.terminal.common.enums.auth.AuthType;
+import com.terminal.common.enums.auth.SourceType;
 import com.terminal.common.exception.BizException;
 import com.terminal.common.utils.IpUtil;
+import com.terminal.common.utils.MailUtil;
+import com.terminal.common.utils.RedisUtil;
 import com.terminal.common.utils.Result;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+import java.time.LocalDateTime;
+import java.util.concurrent.TimeUnit;
 
 /**
  * @author smile
@@ -38,6 +47,12 @@ public class EmailLoginHandler implements LoginHandler {
 
     @Resource
     private PasswordEncoder encoder;
+
+    @Resource
+    private MailUtil mailUtil;
+
+    @Resource
+    private RedisUtil redisUtil;
 
     @Override
     public AuthType support() {
@@ -102,6 +117,82 @@ public class EmailLoginHandler implements LoginHandler {
         //保存用户IP todo
         //String ipAddress = IpUtil.getIpAddress(loginInfo.getRequest());
         //userService.updateLoginIp(user.getUuid(), ipAddress);
+
+        return Result.success();
+    }
+
+    /**
+     * 注册
+     *
+     * @return
+     */
+    public Result register(RegisterDTO registerDto) {
+
+        String code = registerDto.getCode();
+        String email = registerDto.getEmail();
+        String password = registerDto.getPassword();
+        HttpServletRequest request = registerDto.getRequest();
+
+
+        SysUserAuthDO auth = userAuthService.findByEmail(email);
+        if (auth != null) {
+            throw new BizException(ResultCodeEnum.USERNAME_EXIST);
+        }
+
+        //判断验证码是否过期
+        Boolean hasKey = redisUtil.hasKey(RedisKeyConstants.buildEmailCodeKey(email));
+
+        if (!hasKey) {
+            throw new BizException(ResultCodeEnum.CODE_EXPIRE);
+        }
+
+        SysUserDO user = SysUserDO.builder()
+                .email(email)
+                .username("碎语" + RandomUtil.randomNumbers(4))
+                .nickname(email)
+                .avatar("https://minio.byfly.top/blog/efe919b46b7e49a987a9265d6bd18fb6.png")
+                .gender("未知")
+                .location("未知")
+                .state(1)
+                .source(SourceType.EMAIL.name())
+                .loginIp(IpUtil.getIpAddress(request))
+                .isDeleted(0)
+                .build();
+
+        userService.insert(user);
+
+        auth = SysUserAuthDO.builder()
+                .userUuid(user.getUuid())
+                .authId(email)
+                .authType(AuthType.EMAIL.name())
+                .credential(encoder.encode(password))
+                .createTime(LocalDateTime.now())
+                .isDeleted(0)
+                .build();
+        userAuthService.insert(auth);
+
+        return Result.success();
+    }
+
+    public Result sendCode(String email) {
+
+        Boolean hasKey = redisUtil.hasKey(RedisKeyConstants.buildEmailCodeKey(email));
+
+        //判断验证码是否已存在
+        if (hasKey) {
+            throw new BizException(ResultCodeEnum.CODE_EXIST);
+        }
+
+        //生成随机验证码
+        String code = RandomUtil.randomNumbers(6);
+
+        //存储到redis 设置过期时间
+        redisUtil.set(RedisKeyConstants.buildEmailCodeKey(email), code, 5, TimeUnit.MINUTES);
+
+        //发送邮箱
+        String content = "【终端旁的碎语】登录/注册账号验证码为："
+                + code + "，五分钟内有效，请勿泄露给其他人。";
+        mailUtil.sendHtml(email, "注册验证码—终端旁的碎语", content);
 
         return Result.success();
     }

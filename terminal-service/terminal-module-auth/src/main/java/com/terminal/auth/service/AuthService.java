@@ -1,5 +1,7 @@
 package com.terminal.auth.service;
 
+import com.terminal.auth.model.dto.RegisterDTO;
+import com.terminal.auth.model.dto.SendCodeDTO;
 import com.terminal.auth.model.dto.UpdatePasswordDTO;
 import com.terminal.auth.model.dto.LoginRequest;
 import com.terminal.common.utils.Result;
@@ -30,4 +32,18 @@ public interface AuthService {
      * @return
      */
     Result updatePassword(UpdatePasswordDTO updatePasswordDTO);
+
+    /**
+     *  注册
+     * @param registerDto
+     * @return R
+     */
+    Result register(RegisterDTO registerDto);
+
+    /**
+     *  发验证码
+     * @param codeDTO
+     * @return R
+     */
+    Result sendCode(SendCodeDTO codeDTO);
 }

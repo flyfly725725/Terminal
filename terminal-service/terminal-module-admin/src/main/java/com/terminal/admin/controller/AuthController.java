@@ -2,8 +2,12 @@ package com.terminal.admin.controller;
 
 import com.terminal.admin.model.vo.auth.LoginReqVO;
 import com.terminal.admin.model.vo.auth.LoginRspVO;
+import com.terminal.admin.model.vo.auth.RegisterReqVO;
+import com.terminal.admin.model.vo.auth.SendCodeReqVO;
 import com.terminal.admin.model.vo.user.UpdateAdminUserPasswordReqVO;
 import com.terminal.auth.model.dto.LoginRequest;
+import com.terminal.auth.model.dto.RegisterDTO;
+import com.terminal.auth.model.dto.SendCodeDTO;
 import com.terminal.auth.model.dto.UpdatePasswordDTO;
 import com.terminal.auth.service.AuthService;
 import com.terminal.common.aspect.ApiOperationLog;
@@ -12,7 +16,6 @@ import com.terminal.common.utils.Result;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.BeanUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -49,7 +52,12 @@ public class AuthController {
     @ApiOperationLog(description = "登录")
     public Result<LoginRspVO> login(@RequestBody @Validated LoginReqVO reqVO, HttpServletRequest request) {
 
-        LoginRequest loginRequest = new LoginRequest(AuthType.EMAIL, reqVO.getUsername(), reqVO.getPassword(), request);
+        LoginRequest loginRequest = LoginRequest.builder()
+                .type(AuthType.EMAIL)
+                .principal(reqVO.getUsername())
+                .credential(reqVO.getPassword())
+                .request(request)
+                .build();
 
         String token = authService.login(loginRequest);
 
@@ -81,11 +89,48 @@ public class AuthController {
     @ApiOperationLog(description = "修改用户密码")
     public Result updatePassword(@RequestBody @Validated UpdateAdminUserPasswordReqVO adminUserPasswordReqVO) {
 
-        UpdatePasswordDTO updatePasswordDTO = new UpdatePasswordDTO();
-        updatePasswordDTO.setType(AuthType.EMAIL);
-        BeanUtils.copyProperties(adminUserPasswordReqVO, updatePasswordDTO);
+        UpdatePasswordDTO updatePasswordDTO = UpdatePasswordDTO.builder()
+                .type(AuthType.EMAIL)
+                .email(adminUserPasswordReqVO.getEmail())
+                .password(adminUserPasswordReqVO.getPassword())
+                .rePassword(adminUserPasswordReqVO.getRePassword())
+                .build();
 
         return authService.updatePassword(updatePasswordDTO);
+    }
+
+    /**
+     * 注册
+     *
+     * @param registerReqVO
+     * @return
+     */
+    @PostMapping("/register")
+    @ApiOperation("注册")
+    @ApiOperationLog(description = "注册")
+    public Result register(@RequestBody @Validated RegisterReqVO registerReqVO, HttpServletRequest request) {
+
+        RegisterDTO registerDTO = RegisterDTO.builder()
+                .type(AuthType.EMAIL)
+                .email(registerReqVO.getEmail())
+                .code(registerReqVO.getCode())
+                .password(registerReqVO.getPassword())
+                .request(request)
+                .build();
+        return authService.register(registerDTO);
+    }
+
+    @PostMapping("/sendCode")
+    @ApiOperation("发送验证码")
+    @ApiOperationLog(description = "发送验证码")
+    public Result sendCode(@RequestBody @Validated SendCodeReqVO sendCodeReqVO) {
+
+        SendCodeDTO codeDTO = SendCodeDTO.builder()
+                .type(AuthType.EMAIL)
+                .email(sendCodeReqVO.getEmail())
+                .build();
+
+        return authService.sendCode(codeDTO);
     }
 
 }
