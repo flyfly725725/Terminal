@@ -33,6 +33,9 @@ public enum ResultCodeEnum implements BaseExceptionInterface {
     // ----------- 业务异常状态码 -----------
     PRODUCT_NOT_FOUND("20000", "该产品不存在（测试使用）"),
     AI_ERROR("20001", "AI提取错误，请呼叫后台小哥...."),
+    USERNAME_EXIST("20000", "该邮箱已存在"),
+    CODE_EXPIRE("20000", "验证码已过期或不存在"),
+    CODE_EXIST("20000", "当前验证码在有效期，请输入或五分钟后重试"),
 
     // ----------- 分类异常状态码 -----------
     CATEGORY_NAME_IS_EXISTED("20001", "此分类已存在，请勿重复添加！"),

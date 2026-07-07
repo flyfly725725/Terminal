@@ -1,5 +1,6 @@
 package com.terminal.auth.handler;
 
+import com.terminal.auth.model.dto.RegisterDTO;
 import com.terminal.auth.model.dto.UpdatePasswordDTO;
 import com.terminal.auth.model.vo.LoginUser;
 import com.terminal.auth.model.dto.LoginRequest;
@@ -17,4 +18,8 @@ public interface LoginHandler {
     LoginUser login(LoginRequest loginInfo);
 
     Result updatePassword(UpdatePasswordDTO updatePasswordDTO);
+
+    Result register(RegisterDTO registerDto);
+
+    Result sendCode(String email);
 }

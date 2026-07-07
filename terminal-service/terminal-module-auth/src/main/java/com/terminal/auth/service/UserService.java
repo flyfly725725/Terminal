@@ -12,4 +12,6 @@ public interface UserService {
     SysUserDO getByUuid(String uuid);
 
     void updateLoginIp(String uuid, String ipAddress);
+
+    void insert(SysUserDO user);
 }

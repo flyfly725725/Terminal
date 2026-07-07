@@ -33,4 +33,9 @@ public class UserServiceImpl implements UserService {
         sysUserDO.setUpdateTime(LocalDateTime.now());
         sysUserMapper.updateById(sysUserDO);
     }
+
+    @Override
+    public void insert(SysUserDO user) {
+        sysUserMapper.insert(user);
+    }
 }

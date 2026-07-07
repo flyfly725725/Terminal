@@ -33,4 +33,9 @@ public class UserAuthServiceImpl implements UserAuthService {
     public void updateBypassWord(SysUserAuthDO auth) {
         sysUserAuthMapper.updateById(auth);
     }
+
+    @Override
+    public void insert(SysUserAuthDO auth) {
+        sysUserAuthMapper.insert(auth);
+    }
 }

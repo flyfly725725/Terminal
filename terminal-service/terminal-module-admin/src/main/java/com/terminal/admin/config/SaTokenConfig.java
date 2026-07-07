@@ -21,7 +21,7 @@ public class SaTokenConfig implements WebMvcConfigurer {
         registry.addInterceptor(new SaInterceptor(handle -> {
             //拦截路径
             SaRouter.match("/admin/**")
-                    .notMatch("/admin/auth/login")
+                    .notMatch("/admin/auth/**")
                     .check(StpUtil::checkLogin);
         })).addPathPatterns("/**");
     }
