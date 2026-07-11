@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.terminal.common.domain.mapper.SysUserRoleMapper">
+
+    <!-- 根据用户UUID查询角色列表 -->
+    <select id="selectRolesByUserUuid" resultType="com.terminal.common.domain.entity.SysRoleDO">
+        SELECT r.id, r.role_key, r.role_name, r.description, r.sort_order,
+               r.create_time, r.update_time, r.is_deleted
+        FROM sys_user_role ur
+        JOIN sys_role r ON ur.role_id = r.id
+        WHERE ur.user_uuid = #{userUuid}
+          AND ur.is_deleted = 0
+          AND r.is_deleted = 0
+        ORDER BY r.sort_order
+    </select>
+
+    <!-- 根据用户UUID查询角色标识列表 -->
+    <select id="selectRoleKeysByUserUuid" resultType="java.lang.String">
+        SELECT r.role_key
+        FROM sys_user_role ur
+        JOIN sys_role r ON ur.role_id = r.id
+        WHERE ur.user_uuid = #{userUuid}
+          AND ur.is_deleted = 0
+          AND r.is_deleted = 0
+    </select>
+
+</mapper>
