@@ -1,4 +1,4 @@
-package com.terminal.admin.controller;
+package com.terminal.admin.controller.admin;
 
 import com.terminal.admin.model.vo.FriendLink.*;
 import com.terminal.admin.service.AdminFriendLinkService;

@@ -1,4 +1,4 @@
-package com.terminal.admin.controller;
+package com.terminal.admin.controller.admin;
 
 import cn.dev33.satoken.annotation.SaCheckRole;
 import com.terminal.admin.model.vo.wiki.*;

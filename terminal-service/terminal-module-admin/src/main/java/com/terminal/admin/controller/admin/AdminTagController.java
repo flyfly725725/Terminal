@@ -1,4 +1,4 @@
-package com.terminal.admin.controller;
+package com.terminal.admin.controller.admin;
 
 import com.terminal.admin.model.vo.tag.AddTagReqVO;
 import com.terminal.admin.model.vo.tag.DeleteTagReqVO;
