@@ -26,4 +26,9 @@ public interface AdminArticleService {
     Result updateArticle(UpdateArticleReqVO updateArticleReqVO);
 
     Result updateArticleIsTop(UpdateArticleIsTopReqVO updateArticleIsTopReqVO);
+
+    /**
+     * 创作者文章列表（只查自己的）
+     */
+    Result findMyArticlePageList(FindArticlePageListReqVO findArticlePageListReqVO);
 }

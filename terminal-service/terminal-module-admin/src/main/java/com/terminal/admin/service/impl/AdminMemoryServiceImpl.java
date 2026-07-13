@@ -9,6 +9,7 @@ import com.terminal.common.enums.ConstantEnum;
 import com.terminal.common.enums.ResultCodeEnum;
 import com.terminal.common.exception.BizException;
 import com.terminal.common.utils.PageResult;
+import com.terminal.admin.utils.PermissionUtil;
 import com.terminal.common.utils.Result;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -32,6 +33,9 @@ public class AdminMemoryServiceImpl implements AdminMemoryService {
     @Autowired
     private MemoryMapper memoryMapper;
 
+    @Autowired
+    private PermissionUtil permissionUtil;
+
     @Override
     public Result deleteMemory(DeleteMemoryReqVO deleteMemoryReqVO) {
 
@@ -42,6 +46,9 @@ public class AdminMemoryServiceImpl implements AdminMemoryService {
             log.warn("id:{}，碎记不存在！", id);
             throw new BizException(ResultCodeEnum.MEMORY_NOT_EXIST);
         }
+
+        // 校验数据归属
+        permissionUtil.checkOwnership(memoryDO.getAuthorId());
 
         memoryDO.setIsDeleted(ConstantEnum.DATABASE_IS_DELETE.getCode());
         memoryDO.setUpdateTime(LocalDateTime.now());
@@ -57,6 +64,8 @@ public class AdminMemoryServiceImpl implements AdminMemoryService {
                 .content(addMemoryReqVO.getContent())
                 .type(addMemoryReqVO.getType())
                 .recordTime(addMemoryReqVO.getRecordTime())
+                .authorId(permissionUtil.getCurrentUserId())
+                .createBy(permissionUtil.getCurrentUserId())
                 .isDeleted(ConstantEnum.DATABASE_NOT_DELETE.getCode())
                 .createTime(LocalDateTime.now())
                 .updateTime(LocalDateTime.now())
@@ -77,8 +86,12 @@ public class AdminMemoryServiceImpl implements AdminMemoryService {
             throw new BizException(ResultCodeEnum.MEMORY_NOT_EXIST);
         }
 
+        // 校验数据归属
+        permissionUtil.checkOwnership(memory.getAuthorId());
+
         BeanUtils.copyProperties(updateMemoryReqVO, memory);
         memory.setUpdateTime(LocalDateTime.now());
+        memory.setUpdateBy(permissionUtil.getCurrentUserId());
         memoryMapper.updateById(memory);
         return Result.success();
     }
@@ -131,5 +144,36 @@ public class AdminMemoryServiceImpl implements AdminMemoryService {
                 .build();
 
         return Result.success(vo);
+    }
+
+    /**
+     * 创作者碎记列表（只查自己的）
+     */
+    @Override
+    public Result findMyMemoryPageList(FindMemoryPageListVO findMemoryPageListVO) {
+        //分页参数
+        Long current = findMemoryPageListVO.getCurrent();
+        Long size = findMemoryPageListVO.getSize();
+        String title = findMemoryPageListVO.getTitle();
+        Integer type = findMemoryPageListVO.getType();
+
+        // 只查自己的
+        Page<MemoryDO> memoryDOPage = memoryMapper.selectPageList(current, size, title, type, permissionUtil.getCurrentUserId());
+
+        //封装VO
+        List<FindMemoryPageListRspVO> vos = new ArrayList<>();
+        memoryDOPage.getRecords().forEach(memoryDO -> {
+            FindMemoryPageListRspVO vo = FindMemoryPageListRspVO.builder()
+                    .id(memoryDO.getId())
+                    .title(memoryDO.getTitle())
+                    .content(memoryDO.getContent())
+                    .type(memoryDO.getType())
+                    .recordTime(memoryDO.getRecordTime())
+                    .createTime(memoryDO.getCreateTime())
+                    .build();
+            vos.add(vo);
+        });
+
+        return PageResult.success(memoryDOPage, vos);
     }
 }

@@ -14,6 +14,7 @@ import com.terminal.common.enums.ResultCodeEnum;
 import com.terminal.common.enums.wiki.WikiCatalogLevelEnum;
 import com.terminal.common.exception.BizException;
 import com.terminal.common.utils.PageResult;
+import com.terminal.admin.utils.PermissionUtil;
 import com.terminal.common.utils.Result;
 import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
@@ -51,6 +52,9 @@ public class AdminWikiServiceImpl implements AdminWikiService {
     @Autowired
     private ArticleMapper articleMapper;
 
+    @Autowired
+    private PermissionUtil permissionUtil;
+
     /**
      * 新增知识库
      *
@@ -65,6 +69,8 @@ public class AdminWikiServiceImpl implements AdminWikiService {
                 .cover(addWikiReqVO.getCover())
                 .summary(addWikiReqVO.getSummary())
                 .title(addWikiReqVO.getTitle())
+                .authorId(permissionUtil.getCurrentUserId())
+                .createBy(permissionUtil.getCurrentUserId())
                 .createTime(LocalDateTime.now())
                 .updateTime(LocalDateTime.now())
                 .build();
@@ -89,6 +95,12 @@ public class AdminWikiServiceImpl implements AdminWikiService {
     @Transactional(rollbackFor = Exception.class)
     public Result deleteWiki(DeleteWikiReqVO deleteWikiReqVO) {
         Long id = deleteWikiReqVO.getId();
+
+        // 校验数据归属
+        WikiDO existingWiki = wikiMapper.selectById(id);
+        if (existingWiki != null) {
+            permissionUtil.checkOwnership(existingWiki.getAuthorId());
+        }
 
         //删除知识库
         int count = wikiMapper.updateById(WikiDO.builder().id(id).isDeleted(true).build());
@@ -206,11 +218,18 @@ public class AdminWikiServiceImpl implements AdminWikiService {
      */
     @Override
     public Result updateWiki(UpdateWikiReqVO updateWikiReqVO) {
+        // 校验数据归属
+        WikiDO existingWiki = wikiMapper.selectById(updateWikiReqVO.getId());
+        if (existingWiki != null) {
+            permissionUtil.checkOwnership(existingWiki.getAuthorId());
+        }
+
         WikiDO wikiDO = WikiDO.builder().id(updateWikiReqVO.getId())
                 .title(updateWikiReqVO.getTitle())
                 .cover(updateWikiReqVO.getCover())
                 .summary(updateWikiReqVO.getSummary())
                 .updateTime(LocalDateTime.now())
+                .updateBy(permissionUtil.getCurrentUserId())
                 .build();
         wikiMapper.updateById(wikiDO);
 
@@ -380,5 +399,39 @@ public class AdminWikiServiceImpl implements AdminWikiService {
         return Result.success();
     }
 
+    /**
+     * 创作者知识库列表（只查自己的）
+     */
+    @Override
+    public PageResult findMyWikiPageList(FindWikiPageListReqVO findWikiPageListReqVO) {
+        //获取分页参数
+        Long size = findWikiPageListReqVO.getSize();
+        Long current = findWikiPageListReqVO.getCurrent();
+        String title = findWikiPageListReqVO.getTitle();
+        LocalDate startDate = findWikiPageListReqVO.getStartDate();
+        LocalDate endDate = findWikiPageListReqVO.getEndDate();
 
+        //分页查询，只查自己的
+        Page<WikiDO> wikiDOPage = wikiMapper.selectPageList(current, size, title, startDate, endDate, null, permissionUtil.getCurrentUserId());
+
+        //提取记录
+        List<WikiDO> wikiDOList = wikiDOPage.getRecords();
+
+        //转VO
+        List<FindWikiPageListRspVO> vos = null;
+        if (!CollectionUtils.isEmpty(wikiDOList)) {
+            vos = wikiDOList.stream()
+                    .map(wikiDO -> FindWikiPageListRspVO.builder()
+                            .id(wikiDO.getId())
+                            .title(wikiDO.getTitle())
+                            .cover(wikiDO.getCover())
+                            .summary(wikiDO.getSummary())
+                            .createTime(wikiDO.getCreateTime())
+                            .isPublish(wikiDO.getIsPublish())
+                            .isTop(wikiDO.getWeight() > 0)
+                            .build()
+                    ).collect(Collectors.toList());
+        }
+        return PageResult.success(wikiDOPage, vos);
+    }
 }

@@ -1,22 +1,25 @@
 package com.terminal.admin.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.google.common.collect.Lists;
 import com.terminal.admin.event.DeleteArticleEvent;
 import com.terminal.admin.event.PublishArticleEvent;
-import com.terminal.common.enums.article.ArticleStatusEnum;
-import com.terminal.common.event.ReadArticleEvent;
 import com.terminal.admin.event.UpdateArticleEvent;
 import com.terminal.admin.model.vo.article.*;
 import com.terminal.admin.service.AdminArticleService;
+import com.terminal.admin.utils.PermissionUtil;
 import com.terminal.common.domain.entity.*;
 import com.terminal.common.domain.mapper.*;
 import com.terminal.common.enums.ResultCodeEnum;
+import com.terminal.common.enums.article.ArticleStatusEnum;
+import com.terminal.common.event.ReadArticleEvent;
 import com.terminal.common.exception.BizException;
 import com.terminal.common.utils.DeepSeekUtil;
 import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
-import com.google.common.collect.Lists;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
@@ -67,6 +70,9 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
     @Resource
     private DeepSeekUtil deepSeekUtil;
 
+    @Resource
+    private PermissionUtil permissionUtil;
+
     @Override
     @Transactional(rollbackFor = Exception.class) //开启事务
     public Result publishArticle(PublishArticleReqVO publishArticleReqVO) {
@@ -83,6 +89,8 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
                 .cover(publishArticleReqVO.getCover())
                 .summary(publishArticleReqVO.getSummary())
                 .status(publishArticleReqVO.getStatus())
+                .authorId(permissionUtil.getCurrentUserId())
+                .createBy(permissionUtil.getCurrentUserId())
                 .createTime(LocalDateTime.now())
                 .updateTime(LocalDateTime.now())
                 .build();
@@ -211,6 +219,13 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
     public Result deleteArticle(DeleteArticleReqVO deleteArticleReqVO) {
 
         Long id = deleteArticleReqVO.getId();
+
+        // 校验数据归属
+        ArticleDO article = articleMapper.selectById(id);
+        if (article != null) {
+            permissionUtil.checkOwnership(article.getAuthorId());
+        }
+
         //删除文章
         articleMapper.deleteById(id);
         //删除文章内容
@@ -324,6 +339,12 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
         //文章id
         Long id = updateArticleReqVO.getId();
 
+        // 校验数据归属
+        ArticleDO existingArticle = articleMapper.selectById(id);
+        if (existingArticle != null) {
+            permissionUtil.checkOwnership(existingArticle.getAuthorId());
+        }
+
         if (updateArticleReqVO.getSummary() == null || updateArticleReqVO.getSummary().isBlank()){
             updateArticleReqVO.setSummary(deepSeekUtil.tryGenerateSummary(updateArticleReqVO.getContent()).orElse(""));
         }
@@ -335,6 +356,7 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
                 .cover(updateArticleReqVO.getCover())
                 .summary(updateArticleReqVO.getSummary())
                 .updateTime(LocalDateTime.now())
+                .updateBy(permissionUtil.getCurrentUserId())
                 .status(updateArticleReqVO.getStatus())
                 .build();
         int update = articleMapper.updateById(articleDO);
@@ -397,5 +419,50 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
                 .build());
 
         return Result.success();
+    }
+
+    /**
+     * 创作者文章列表（只查自己的）
+     */
+    @Override
+    public Result findMyArticlePageList(FindArticlePageListReqVO findArticlePageListReqVO) {
+        //获取分页参数
+        Long size = findArticlePageListReqVO.getSize();
+        Long current = findArticlePageListReqVO.getCurrent();
+        String title = findArticlePageListReqVO.getTitle();
+        LocalDate startDate = findArticlePageListReqVO.getStartDate();
+        LocalDate endDate = findArticlePageListReqVO.getEndDate();
+        Integer type = findArticlePageListReqVO.getType();
+        Integer status = findArticlePageListReqVO.getStatus();
+
+        // 构建查询条件，只查自己的文章
+        Page<ArticleDO> page = new Page<>(current, size);
+        LambdaQueryWrapper<ArticleDO> wrapper = new LambdaQueryWrapper<ArticleDO>()
+                .eq(ArticleDO::getAuthorId, permissionUtil.getCurrentUserId())
+                .like(StringUtils.isNotBlank(title), ArticleDO::getTitle, title)
+                .eq(Objects.nonNull(status), ArticleDO::getStatus, status)
+                .ge(Objects.nonNull(startDate), ArticleDO::getCreateTime, startDate)
+                .le(Objects.nonNull(endDate), ArticleDO::getCreateTime, endDate)
+                .orderByDesc(ArticleDO::getWeight)
+                .orderByDesc(ArticleDO::getCreateTime);
+
+        Page<ArticleDO> pageList = articleMapper.selectPage(page, wrapper);
+        List<ArticleDO> articleDOList = pageList.getRecords();
+
+        List<FindArticlePageListRspVO> vos = null;
+        if (!CollectionUtils.isEmpty(articleDOList)) {
+            vos = articleDOList.stream()
+                    .map(articleDO -> FindArticlePageListRspVO.builder()
+                            .id(articleDO.getId())
+                            .title(articleDO.getTitle())
+                            .cover(articleDO.getCover())
+                            .isTop(articleDO.getWeight() > 0)
+                            .isPublish(ArticleStatusEnum.ARTICLE_STATUS_PUBLISHED.getCode().equals(articleDO.getStatus()))
+                            .createTime(articleDO.getCreateTime())
+                            .build())
+                    .collect(Collectors.toList());
+        }
+
+        return PageResult.success(pageList, vos);
     }
 }

@@ -30,4 +30,9 @@ public interface AdminWikiService {
     Result findWikiCatalogList(FindWikiCatalogListReqVO findWikiCatalogListReqVO);
 
     Result updateWikiCatalogs(UpdateWikiCatalogReqVO updateWikiCatalogReqVO);
+
+    /**
+     * 创作者知识库列表（只查自己的）
+     */
+    PageResult findMyWikiPageList(FindWikiPageListReqVO findWikiPageListReqVO);
 }

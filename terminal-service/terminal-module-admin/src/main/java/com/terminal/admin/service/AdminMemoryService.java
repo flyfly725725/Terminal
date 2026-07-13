@@ -22,4 +22,9 @@ public interface AdminMemoryService {
     Result findMemoryPageList(FindMemoryPageListVO findMemoryPageListVO);
 
     Result findMemoryDetail(FindMemoryDetailReqVO findMemoryDetailReqVO);
+
+    /**
+     * 创作者碎记列表（只查自己的）
+     */
+    Result findMyMemoryPageList(FindMemoryPageListVO findMemoryPageListVO);
 }
