@@ -11,6 +11,9 @@ import com.terminal.auth.service.UserService;
 import com.terminal.common.constant.RedisKeyConstants;
 import com.terminal.common.domain.entity.SysUserAuthDO;
 import com.terminal.common.domain.entity.SysUserDO;
+import com.terminal.common.domain.entity.SysUserRoleDO;
+import com.terminal.common.domain.mapper.SysUserRoleMapper;
+import com.terminal.common.enums.ConstantEnum;
 import com.terminal.common.enums.ResultCodeEnum;
 import com.terminal.common.enums.auth.AuthType;
 import com.terminal.common.enums.auth.SourceType;
@@ -53,6 +56,9 @@ public class EmailLoginHandler implements LoginHandler {
 
     @Resource
     private RedisUtil redisUtil;
+
+    @Resource
+    private SysUserRoleMapper sysUserRoleMapper;
 
     @Override
     public AuthType support() {
@@ -148,7 +154,7 @@ public class EmailLoginHandler implements LoginHandler {
 
         SysUserDO user = SysUserDO.builder()
                 .email(email)
-                .username("碎语" + RandomUtil.randomNumbers(4))
+                .username("碎语用户-" + RandomUtil.randomNumbers(4))
                 .nickname(email)
                 .avatar("https://minio.byfly.top/blog/efe919b46b7e49a987a9265d6bd18fb6.png")
                 .gender("未知")
@@ -171,6 +177,14 @@ public class EmailLoginHandler implements LoginHandler {
                 .build();
         userAuthService.insert(auth);
 
+        //角色表插入数据，默认为普通用户
+        SysUserRoleDO userRole = SysUserRoleDO.builder()
+                .userUuid(user.getUuid())
+                .roleId("3")
+                .createTime(LocalDateTime.now())
+                .isDeleted(ConstantEnum.DATABASE_NOT_DELETE.getCode())
+                .build();
+        sysUserRoleMapper.insert(userRole);
         return Result.success();
     }
 
