@@ -17,6 +17,7 @@ import com.terminal.common.enums.ConstantEnum;
 import com.terminal.common.enums.ResultCodeEnum;
 import com.terminal.common.enums.auth.AuthType;
 import com.terminal.common.enums.auth.SourceType;
+import com.terminal.common.enums.auth.StateEnum;
 import com.terminal.common.exception.BizException;
 import com.terminal.common.utils.IpUtil;
 import com.terminal.common.utils.MailUtil;
@@ -29,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -82,6 +84,10 @@ public class EmailLoginHandler implements LoginHandler {
 
         //查询用户
         SysUserDO user = userService.getByUuid(auth.getUserUuid());
+
+        if (!Objects.equals(StateEnum.NORMAL.getCode(), user.getState())){
+            throw new BizException(ResultCodeEnum.USER_FREEZE);
+        }
 
         //保存用户IP
         String ipAddress = IpUtil.getIpAddress(loginInfo.getRequest());
@@ -159,7 +165,7 @@ public class EmailLoginHandler implements LoginHandler {
                 .avatar("https://minio.byfly.top/blog/efe919b46b7e49a987a9265d6bd18fb6.png")
                 .gender("未知")
                 .location("未知")
-                .state(1)
+                .state(0)
                 .source(SourceType.EMAIL.name())
                 .loginIp(IpUtil.getIpAddress(request))
                 .isDeleted(0)
