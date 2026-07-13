@@ -52,6 +52,12 @@ instance.interceptors.response.use(function (response) {
         return Promise.reject(data)
     }
 
+    // 当 success 为 false 时，显示错误信息
+    if (data.success === false && data.message) {
+        showMessage(data.message, 'error')
+        return Promise.reject(data)
+    }
+
     return data
 }, function (error) {
     // 超出 2xx 范围的状态码都会触发该函数。

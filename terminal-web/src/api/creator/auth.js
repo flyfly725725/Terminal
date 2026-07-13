@@ -1,0 +1,26 @@
+import axios from "@/axios"
+
+// 创作者登录
+export function creatorLogin(username, password) {
+    return axios.post("/admin/auth/login", { username, password })
+}
+
+// 创作者注册
+export function creatorRegister(email, code, password) {
+    return axios.post("/admin/auth/register", { email, code, password })
+}
+
+// 发送验证码
+export function sendVerificationCode(email) {
+    return axios.post("/admin/auth/sendCode", { email })
+}
+
+// 创作者登出
+export function creatorLogout() {
+    return axios.post("/admin/auth/logout")
+}
+
+// 修改密码
+export function updatePassword(email, password, rePassword) {
+    return axios.post("/admin/auth/password/update", { email, password, rePassword })
+}
