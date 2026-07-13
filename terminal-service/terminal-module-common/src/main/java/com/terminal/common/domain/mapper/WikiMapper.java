@@ -30,14 +30,32 @@ public interface WikiMapper extends BaseMapper<WikiDO> {
      * @param title
      * @param startDate
      * @param endDate
+     * @param isPublish
      * @return
      */
     default Page<WikiDO> selectPageList(Long current, Long size, String title, LocalDate startDate, LocalDate endDate, Boolean isPublish) {
+        return selectPageList(current, size, title, startDate, endDate, isPublish, null);
+    }
+
+    /**
+     * 分页查询（支持按作者过滤）
+     *
+     * @param current
+     * @param size
+     * @param title
+     * @param startDate
+     * @param endDate
+     * @param isPublish
+     * @param authorId
+     * @return
+     */
+    default Page<WikiDO> selectPageList(Long current, Long size, String title, LocalDate startDate, LocalDate endDate, Boolean isPublish, String authorId) {
         // 分页对象(查询第几页、每页多少条)
         Page<WikiDO> page = new Page<>(current, size);
 
         // 构建查询条件
         LambdaQueryWrapper<WikiDO> wrapper = Wrappers.<WikiDO>lambdaQuery()
+                .eq(StringUtils.isNotBlank(authorId), WikiDO::getAuthorId, authorId) // 按作者过滤
                 .like(StringUtils.isNotBlank(title), WikiDO::getTitle, title) // like 模块查询
                 .ge(Objects.nonNull(startDate), WikiDO::getCreateTime, startDate) // 大于等于 startDate
                 .le(Objects.nonNull(endDate), WikiDO::getCreateTime, endDate)  // 小于等于 endDate

@@ -1,5 +1,6 @@
 package com.terminal.admin.controller.admin;
 
+import cn.dev33.satoken.annotation.SaCheckRole;
 import com.terminal.admin.model.vo.blogsetting.UpdateBlogSettingsReqVO;
 import com.terminal.admin.service.AdminBlogSettingsService;
 import com.terminal.common.aspect.ApiOperationLog;
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/admin/blog/settings")
 @Api(tags = "Admin 博客设置模块")
+@SaCheckRole("admin")
 public class AdminBlogSettingsController {
 
     @Autowired

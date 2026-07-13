@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/admin/article")
 @Api(tags = "Admin 文章模块")
+@SaCheckRole("admin")
 public class AdminArticleController {
 
     @Autowired

@@ -1,5 +1,6 @@
 package com.terminal.admin.controller.admin;
 
+import cn.dev33.satoken.annotation.SaCheckRole;
 import com.terminal.admin.service.AdminUserService;
 import com.terminal.common.aspect.ApiOperationLog;
 import com.terminal.common.utils.Result;

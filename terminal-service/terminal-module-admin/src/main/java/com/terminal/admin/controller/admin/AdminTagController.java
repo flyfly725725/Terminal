@@ -1,5 +1,6 @@
 package com.terminal.admin.controller.admin;
 
+import cn.dev33.satoken.annotation.SaCheckRole;
 import com.terminal.admin.model.vo.tag.AddTagReqVO;
 import com.terminal.admin.model.vo.tag.DeleteTagReqVO;
 import com.terminal.admin.model.vo.tag.FindTagPageListReqVO;
@@ -31,6 +32,7 @@ import javax.annotation.Resource;
 @RestController
 @RequestMapping("/admin")
 @Api(tags = "Admin 标签模块")
+@SaCheckRole("admin")
 public class AdminTagController {
 
     @Resource

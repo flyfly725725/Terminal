@@ -1,5 +1,6 @@
 package com.terminal.admin.controller.admin;
 
+import cn.dev33.satoken.annotation.SaCheckRole;
 import com.terminal.admin.service.AdminFileService;
 import com.terminal.common.aspect.ApiOperationLog;
 import com.terminal.common.utils.Result;
@@ -19,6 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("/admin")
 @Api(tags = "Admin 文件模块")
+@SaCheckRole("admin")
 public class AdminFileController {
 
     @Autowired

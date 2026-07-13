@@ -1,5 +1,6 @@
 package com.terminal.admin.controller.admin;
 
+import cn.dev33.satoken.annotation.SaCheckRole;
 import com.terminal.admin.model.vo.FriendLink.*;
 import com.terminal.admin.service.AdminFriendLinkService;
 import com.terminal.common.aspect.ApiOperationLog;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/admin/Link")
 @Api(tags = "Admin友链模块")
+@SaCheckRole("admin")
 public class AdminFriendLinkController {
 
     @Autowired

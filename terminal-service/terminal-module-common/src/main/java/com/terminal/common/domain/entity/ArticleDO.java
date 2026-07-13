@@ -48,4 +48,19 @@ public class ArticleDO {
     private Integer type;
 
     private Integer status;
+
+    /**
+     * 作者UUID
+     */
+    private String authorId;
+
+    /**
+     * 创建人UUID
+     */
+    private String createBy;
+
+    /**
+     * 更新人UUID
+     */
+    private String updateBy;
 }

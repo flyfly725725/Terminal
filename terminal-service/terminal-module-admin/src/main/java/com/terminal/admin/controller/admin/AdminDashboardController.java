@@ -1,5 +1,6 @@
 package com.terminal.admin.controller.admin;
 
+import cn.dev33.satoken.annotation.SaCheckRole;
 import com.terminal.admin.service.AdminDashboardService;
 import com.terminal.common.aspect.ApiOperationLog;
 import com.terminal.common.utils.Result;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/admin/dashboard")
 @Api(tags = "Admin 仪表盘")
+@SaCheckRole("admin")
 public class AdminDashboardController {
 
     @Autowired

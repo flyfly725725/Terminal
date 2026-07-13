@@ -45,4 +45,19 @@ public class WikiDO {
     private Integer weight;
 
     private Boolean isPublish;
+
+    /**
+     * 作者UUID
+     */
+    private String authorId;
+
+    /**
+     * 创建人UUID
+     */
+    private String createBy;
+
+    /**
+     * 更新人UUID
+     */
+    private String updateBy;
 }

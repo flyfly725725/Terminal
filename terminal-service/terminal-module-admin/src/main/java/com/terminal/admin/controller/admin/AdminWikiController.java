@@ -31,6 +31,7 @@ import javax.annotation.Resource;
 @RequestMapping("/admin/wiki")
 @Api(tags = "后台知识库模块")
 @Slf4j
+@SaCheckRole("admin")
 public class AdminWikiController {
 
     @Resource

@@ -17,10 +17,15 @@ import java.util.Objects;
 public interface MemoryMapper extends BaseMapper<MemoryDO> {
 
     default Page<MemoryDO> selectPageList(Long current, Long size, String title, Integer type) {
+        return selectPageList(current, size, title, type, null);
+    }
+
+    default Page<MemoryDO> selectPageList(Long current, Long size, String title, Integer type, String authorId) {
         Page<MemoryDO> page = new Page<>(current, size);
 
         LambdaQueryWrapper<MemoryDO> wrapper = Wrappers.<MemoryDO>lambdaQuery()
                 .eq(MemoryDO::getIsDeleted, ConstantEnum.DATABASE_NOT_DELETE.getCode())
+                .eq(StringUtils.isNotBlank(authorId), MemoryDO::getAuthorId, authorId)
                 .like(StringUtils.isNotBlank(title), MemoryDO::getTitle, title)
                 .eq(Objects.nonNull(type), MemoryDO::getType, type)
                 .orderByDesc(MemoryDO::getRecordTime)

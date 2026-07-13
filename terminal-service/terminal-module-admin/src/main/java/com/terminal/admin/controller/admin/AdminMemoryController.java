@@ -1,5 +1,6 @@
 package com.terminal.admin.controller.admin;
 
+import cn.dev33.satoken.annotation.SaCheckRole;
 import com.terminal.admin.model.vo.memory.AddMemoryReqVO;
 import com.terminal.admin.model.vo.memory.DeleteMemoryReqVO;
 import com.terminal.admin.model.vo.memory.FindMemoryDetailReqVO;
@@ -28,6 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Api(tags = "人间碎记")
 @RestController
 @RequestMapping("/admin/memory")
+@SaCheckRole("admin")
 public class AdminMemoryController {
 
     @Autowired

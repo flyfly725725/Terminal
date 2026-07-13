@@ -47,4 +47,14 @@ public class WikiCatalogDO {
     private LocalDateTime updateTime;
 
     private Boolean isDeleted;
+
+    /**
+     * 创建人UUID
+     */
+    private String createBy;
+
+    /**
+     * 更新人UUID
+     */
+    private String updateBy;
 }

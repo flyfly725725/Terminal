@@ -5,6 +5,7 @@ import com.terminal.common.domain.entity.SysRoleDO;
 import com.terminal.common.domain.entity.SysUserRoleDO;
 import com.terminal.common.domain.mapper.SysRoleMapper;
 import com.terminal.common.domain.mapper.SysUserRoleMapper;
+import com.terminal.common.enums.ResultCodeEnum;
 import com.terminal.common.exception.BizException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,7 +40,7 @@ public class SysRoleServiceImpl implements SysRoleService {
         // 查询角色
         SysRoleDO role = sysRoleMapper.findByRoleKey(roleKey);
         if (role == null) {
-            throw new BizException("角色不存在：" + roleKey);
+            throw new BizException(ResultCodeEnum.SYSTEM_ERROR);
         }
 
         // 检查是否已分配
@@ -68,7 +69,7 @@ public class SysRoleServiceImpl implements SysRoleService {
         // 查询角色
         SysRoleDO role = sysRoleMapper.findByRoleKey(roleKey);
         if (role == null) {
-            throw new BizException("角色不存在：" + roleKey);
+            throw new BizException(ResultCodeEnum.SYSTEM_ERROR);
         }
 
         // 逻辑删除关联关系

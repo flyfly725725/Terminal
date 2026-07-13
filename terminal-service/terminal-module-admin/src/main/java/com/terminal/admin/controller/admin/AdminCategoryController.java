@@ -1,5 +1,6 @@
 package com.terminal.admin.controller.admin;
 
+import cn.dev33.satoken.annotation.SaCheckRole;
 import com.terminal.admin.model.vo.category.AddCategoryReqVO;
 import com.terminal.admin.service.AdminCategoryService;
 import com.terminal.admin.model.vo.category.DeleteCategoryReqVO;
@@ -30,6 +31,7 @@ import javax.annotation.Resource;
 @RestController
 @RequestMapping("/admin")
 @Api(tags = "Admin 分类模块")
+@SaCheckRole("admin")
 public class AdminCategoryController {
 
     @Resource
