@@ -1,39 +1,58 @@
 package com.terminal.admin.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
-import com.terminal.admin.model.vo.user.FindUserInfoRspVO;
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.terminal.admin.model.vo.user.*;
 import com.terminal.admin.service.AdminUserService;
+import com.terminal.common.domain.entity.SysUserAuthDO;
 import com.terminal.common.domain.entity.SysUserDO;
+import com.terminal.common.domain.entity.SysUserRoleDO;
+import com.terminal.common.domain.mapper.SysUserAuthMapper;
 import com.terminal.common.domain.mapper.SysUserMapper;
+import com.terminal.common.domain.mapper.SysUserRoleMapper;
+import com.terminal.common.enums.ResultCodeEnum;
+import com.terminal.common.exception.BizException;
+import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * ClassName: AdminUserServiceImpl
- * Package: com.terminal.weblog.admin.service.impl
- * Description:
+ * Package: com.terminal.admin.service.impl
+ * Description: 后台用户管理服务实现
  *
  * @Author: Smile
  * @Create: 25-6-25 21:42
  * @Version 1.0
  */
-
 @Service
 public class AdminUserServiceImpl implements AdminUserService {
 
-    @Autowired
+    @Resource
     private SysUserMapper sysUserMapper;
 
+    @Resource
+    private SysUserAuthMapper sysUserAuthMapper;
+
+    @Resource
+    private SysUserRoleMapper sysUserRoleMapper;
 
     /**
      * 获取当前登录用户信息
      *
-     * @return R
+     * @return Result
      */
     @Override
     public Result findUserInfo() {
-
         String loginId = StpUtil.getLoginIdAsString();
         SysUserDO userDO = sysUserMapper.selectById(loginId);
 
@@ -42,5 +61,253 @@ public class AdminUserServiceImpl implements AdminUserService {
                 .email(userDO.getEmail())
                 .build();
         return Result.success(userInfoRspVO);
+    }
+
+    /**
+     * 用户分页列表
+     *
+     * @param reqVO 分页查询参数
+     * @return PageResult
+     */
+    @Override
+    public PageResult findUserPageList(FindUserPageListReqVO reqVO) {
+        Page<SysUserDO> page = new Page<>(reqVO.getCurrent(), reqVO.getSize());
+
+        LambdaQueryWrapper<SysUserDO> wrapper = new LambdaQueryWrapper<SysUserDO>()
+                .like(StrUtil.isNotBlank(reqVO.getUsername()), SysUserDO::getUsername, reqVO.getUsername())
+                .like(StrUtil.isNotBlank(reqVO.getEmail()), SysUserDO::getEmail, reqVO.getEmail())
+                .eq(reqVO.getState() != null, SysUserDO::getState, reqVO.getState())
+                .eq(SysUserDO::getIsDeleted, 0)
+                .orderByDesc(SysUserDO::getCreateTime);
+
+        Page<SysUserDO> userPage = sysUserMapper.selectPage(page, wrapper);
+
+        List<FindUserPageListRspVO> voList = userPage.getRecords().stream()
+                .map(user -> FindUserPageListRspVO.builder()
+                        .uuid(user.getUuid())
+                        .username(user.getUsername())
+                        .nickname(user.getNickname())
+                        .email(user.getEmail())
+                        .avatar(user.getAvatar())
+                        .gender(user.getGender())
+                        .location(user.getLocation())
+                        .source(user.getSource())
+                        .loginIp(user.getLoginIp())
+                        .state(user.getState())
+                        .createTime(user.getCreateTime())
+                        .build())
+                .collect(Collectors.toList());
+
+        return PageResult.success(userPage.getTotal(), userPage.getCurrent(), userPage.getSize(), voList);
+    }
+
+    /**
+     * 用户详情
+     *
+     * @param uuid 用户UUID
+     * @return Result
+     */
+    @Override
+    public Result findUserDetail(String uuid) {
+        SysUserDO userDO = sysUserMapper.selectById(uuid);
+        if (userDO == null) {
+            throw new BizException(ResultCodeEnum.USER_NOT_FOUND);
+        }
+
+        // 查询用户角色列表
+        List<String> roleKeys = sysUserRoleMapper.selectRoleKeysByUserUuid(uuid);
+
+        FindUserDetailRspVO detailVO = FindUserDetailRspVO.builder()
+                .uuid(userDO.getUuid())
+                .username(userDO.getUsername())
+                .nickname(userDO.getNickname())
+                .avatar(userDO.getAvatar())
+                .location(userDO.getLocation())
+                .email(userDO.getEmail())
+                .gender(userDO.getGender())
+                .remark(userDO.getRemark())
+                .occupation(userDO.getOccupation())
+                .source(userDO.getSource())
+                .state(userDO.getState())
+                .loginIp(userDO.getLoginIp())
+                .createTime(userDO.getCreateTime())
+                .updateTime(userDO.getUpdateTime())
+                .roles(roleKeys)
+                .build();
+
+        return Result.success(detailVO);
+    }
+
+    /**
+     * 新增用户
+     *
+     * @param reqVO 新增用户参数
+     * @return Result
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Result addUser(AddUserReqVO reqVO) {
+        // 检查用户名是否已存在
+        SysUserDO existUser = sysUserMapper.findByUsername(reqVO.getUsername());
+        if (existUser != null) {
+            throw new BizException(ResultCodeEnum.USER_NAME_ALREADY_EXISTS);
+        }
+
+        // 检查邮箱是否已存在
+        SysUserAuthDO existEmail = sysUserAuthMapper.findByEmail(reqVO.getEmail());
+        if (existEmail != null) {
+            throw new BizException(ResultCodeEnum.EMAIL_ALREADY_EXISTS);
+        }
+
+        // 创建用户
+        SysUserDO userDO = SysUserDO.builder()
+                .username(reqVO.getUsername())
+                .nickname(reqVO.getNickname() != null ? reqVO.getNickname() : reqVO.getUsername())
+                .email(reqVO.getEmail())
+                .gender(reqVO.getGender())
+                .remark(reqVO.getRemark())
+                .source("ADMIN_CREATE")
+                .state(0)
+                .isDeleted(0)
+                .createTime(LocalDateTime.now())
+                .updateTime(LocalDateTime.now())
+                .build();
+        sysUserMapper.insert(userDO);
+
+        // 创建用户认证信息（密码加密存储）
+        SysUserAuthDO userAuthDO = SysUserAuthDO.builder()
+                .userUuid(userDO.getUuid())
+                .authType("EMAIL")
+                .authId(reqVO.getEmail())
+                .credential(reqVO.getPassword()) // TODO: 密码加密
+                .createTime(LocalDateTime.now())
+                .isDeleted(0)
+                .build();
+        sysUserAuthMapper.insert(userAuthDO);
+
+        // 分配默认角色（READER）
+        SysUserRoleDO userRoleDO = SysUserRoleDO.builder()
+                .userUuid(userDO.getUuid())
+                .roleId("3") // READER角色ID
+                .createTime(LocalDateTime.now())
+                .isDeleted(0)
+                .build();
+        sysUserRoleMapper.insert(userRoleDO);
+
+        return Result.success();
+    }
+
+    /**
+     * 更新用户
+     *
+     * @param reqVO 更新用户参数
+     * @return Result
+     */
+    @Override
+    public Result updateUser(UpdateUserReqVO reqVO) {
+        SysUserDO userDO = sysUserMapper.selectById(reqVO.getUuid());
+        if (userDO == null) {
+            throw new BizException(ResultCodeEnum.USER_NOT_FOUND);
+        }
+
+        // 如果修改了用户名，检查是否已存在
+        if (StrUtil.isNotBlank(reqVO.getUsername()) && !reqVO.getUsername().equals(userDO.getUsername())) {
+            SysUserDO existUser = sysUserMapper.findByUsername(reqVO.getUsername());
+            if (existUser != null) {
+                throw new BizException(ResultCodeEnum.USER_NAME_ALREADY_EXISTS);
+            }
+            userDO.setUsername(reqVO.getUsername());
+        }
+
+        if (StrUtil.isNotBlank(reqVO.getNickname())) {
+            userDO.setNickname(reqVO.getNickname());
+        }
+        if (StrUtil.isNotBlank(reqVO.getEmail())) {
+            userDO.setEmail(reqVO.getEmail());
+        }
+        if (StrUtil.isNotBlank(reqVO.getGender())) {
+            userDO.setGender(reqVO.getGender());
+        }
+        if (StrUtil.isNotBlank(reqVO.getRemark())) {
+            userDO.setRemark(reqVO.getRemark());
+        }
+        if (StrUtil.isNotBlank(reqVO.getOccupation())) {
+            userDO.setOccupation(reqVO.getOccupation());
+        }
+        if (StrUtil.isNotBlank(reqVO.getLocation())) {
+            userDO.setLocation(reqVO.getLocation());
+        }
+        userDO.setUpdateTime(LocalDateTime.now());
+
+        sysUserMapper.updateById(userDO);
+
+        return Result.success();
+    }
+
+    /**
+     * 删除用户（逻辑删除）
+     *
+     * @param reqVO 删除用户参数
+     * @return Result
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Result deleteUser(DeleteUserReqVO reqVO) {
+        SysUserDO userDO = sysUserMapper.selectById(reqVO.getUuid());
+        if (userDO == null) {
+            throw new BizException(ResultCodeEnum.USER_NOT_FOUND);
+        }
+
+        // 逻辑删除用户
+        userDO.setIsDeleted(1);
+        userDO.setUpdateTime(LocalDateTime.now());
+        sysUserMapper.updateById(userDO);
+
+        // 逻辑删除用户认证信息
+        LambdaQueryWrapper<SysUserAuthDO> authWrapper = new LambdaQueryWrapper<SysUserAuthDO>()
+                .eq(SysUserAuthDO::getUserUuid, reqVO.getUuid())
+                .eq(SysUserAuthDO::getIsDeleted, 0);
+        SysUserAuthDO userAuthDO = sysUserAuthMapper.selectOne(authWrapper);
+        if (userAuthDO != null) {
+            userAuthDO.setIsDeleted(1);
+            sysUserAuthMapper.updateById(userAuthDO);
+        }
+
+        // 逻辑删除用户角色关联
+        LambdaQueryWrapper<SysUserRoleDO> roleWrapper = new LambdaQueryWrapper<SysUserRoleDO>()
+                .eq(SysUserRoleDO::getUserUuid, reqVO.getUuid())
+                .eq(SysUserRoleDO::getIsDeleted, 0);
+        List<SysUserRoleDO> userRoles = sysUserRoleMapper.selectList(roleWrapper);
+        for (SysUserRoleDO userRole : userRoles) {
+            userRole.setIsDeleted(1);
+            sysUserRoleMapper.updateById(userRole);
+        }
+
+        return Result.success();
+    }
+
+    /**
+     * 更新用户状态（冻结/解冻）
+     *
+     * @param reqVO 更新用户状态参数
+     * @return Result
+     */
+    @Override
+    public Result updateUserState(UpdateUserStateReqVO reqVO) {
+        SysUserDO userDO = sysUserMapper.selectById(reqVO.getUuid());
+        if (userDO == null) {
+            throw new BizException(ResultCodeEnum.USER_NOT_FOUND);
+        }
+
+        // 状态只能是 0（正常）或 1（冻结）
+        if (reqVO.getState() != 0 && reqVO.getState() != 1) {
+            throw new BizException(ResultCodeEnum.PARAM_ERROR);
+        }
+
+        userDO.setState(reqVO.getState());
+        userDO.setUpdateTime(LocalDateTime.now());
+        sysUserMapper.updateById(userDO);
+
+        return Result.success();
     }
 }
