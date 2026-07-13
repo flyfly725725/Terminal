@@ -221,12 +221,10 @@ const onSubmit = () => {
 
                 // 跳转到后台首页
                 router.push('/admin/index')
-            } else {
-                // 获取服务端返回的错误消息
-                let message = res.message
-                // 提示消息
-                showMessage(message, 'error')
             }
+        })
+        .catch(() => {
+            // 错误已经在 axios 拦截器中处理
         })
         .finally(() => {
             // 结束加载

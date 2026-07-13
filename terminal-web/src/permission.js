@@ -3,7 +3,8 @@ import {getToken} from '@/composables/cookie'
 import {showMessage} from '@/composables/util'
 import {showPageLoading, hidePageLoading} from '@/composables/util'
 import { useBlogSettingsStore } from '@/stores/blogsettings'
-
+import { useCreatorStore } from '@/stores/creator'
+import { getUserInfo } from '@/api/admin/user'
 
 // 全局路由前置守卫
 router.beforeEach((to, from, next) => {
@@ -19,13 +20,53 @@ router.beforeEach((to, from, next) => {
         // 未登录，则强制跳转登录页
         showMessage('请先登录', 'warning')
         next({path: '/login'})
+    } else if (!token && to.path.startsWith('/creator')) {
+        // 若用户想访问创作者后台（以 /creator 为前缀的路由）
+        // 未登录，则强制跳转首页
+        showMessage('请先登录', 'warning')
+        next({path: '/'})
     } else if (token && to.path == '/login') {
         // 若用户已经登录，且重复访问登录页
         showMessage('请勿重复登录', 'warning')
         // 跳转后台首页
         next({path: '/admin/index'})
-    } else if (!to.path.startsWith('/admin')) {
-        // 如果访问的非 /admin 前缀路由
+    } else if (token && (to.path.startsWith('/admin') || to.path.startsWith('/creator'))) {
+        // 访问需要认证的路由，验证 token 是否有效
+        getUserInfo().then(res => {
+            if (res.success) {
+                // token 有效，更新用户信息
+                const creatorStore = useCreatorStore()
+                creatorStore.creatorInfo = res.data
+                creatorStore.isLogined = true
+                next()
+            } else {
+                // token 无效，清除登录状态
+                const creatorStore = useCreatorStore()
+                creatorStore.creatorInfo = {}
+                creatorStore.isLogined = false
+                showMessage('登录已过期，请重新登录', 'warning')
+                // 创作者后台跳转到首页，管理员后台跳转到登录页
+                if (to.path.startsWith('/creator')) {
+                    next({path: '/'})
+                } else {
+                    next({path: '/login'})
+                }
+            }
+        }).catch(() => {
+            // 请求失败，清除登录状态
+            const creatorStore = useCreatorStore()
+            creatorStore.creatorInfo = {}
+            creatorStore.isLogined = false
+            showMessage('登录已过期，请重新登录', 'warning')
+            // 创作者后台跳转到首页，管理员后台跳转到登录页
+            if (to.path.startsWith('/creator')) {
+                next({path: '/'})
+            } else {
+                next({path: '/login'})
+            }
+        })
+    } else if (!to.path.startsWith('/admin') && !to.path.startsWith('/creator')) {
+        // 如果访问的非 /admin 和 /creator 前缀路由
         // 引入博客设置 store
         let blogSettingsStore = useBlogSettingsStore()
         // 获取博客设置信息并保存到全局状态中

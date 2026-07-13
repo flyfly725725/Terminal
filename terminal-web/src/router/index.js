@@ -157,6 +157,41 @@ const routes = [
             },
         ]
 
+    },
+    {
+        path: "/creator", // 创作者后台
+        component: () => import('@/layouts/creator/creator.vue'),
+        // 使用到 creator.vue 布局的，都需要放置在其子路由下面
+        children: [
+            {
+                path: "/creator/index",
+                component: () => import('@/pages/creator/index.vue'),
+                meta: {
+                    title: '创作者中心'
+                }
+            },
+            {
+                path: "/creator/article/list",
+                component: () => import('@/pages/creator/article-list.vue'),
+                meta: {
+                    title: '文章管理'
+                }
+            },
+            {
+                path: "/creator/wiki/list",
+                component: () => import('@/pages/creator/wiki-list.vue'),
+                meta: {
+                    title: '知识库管理'
+                }
+            },
+            {
+                path: "/creator/memory/list",
+                component: () => import('@/pages/creator/memory-list.vue'),
+                meta: {
+                    title: '碎记管理'
+                }
+            },
+        ]
     }
 ]
 
