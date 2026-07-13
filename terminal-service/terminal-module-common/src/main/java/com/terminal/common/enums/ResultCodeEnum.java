@@ -28,6 +28,7 @@ public enum ResultCodeEnum implements BaseExceptionInterface {
     IP_ERROR_NOT_VALID("10006", "IP地址不合法"),
     FORBIDDEN("10007", "权限不足"),
     AUTH_TYPE_NOT_SUPPORT("10008", "不支持的认证类型"),
+    USER_FREEZE("10002","此用户已被冻结或删除"),
 
 
     // ----------- 业务异常状态码 -----------
@@ -60,7 +61,20 @@ public enum ResultCodeEnum implements BaseExceptionInterface {
     ARTICLE_NOT_EXIST("200010", "文章不存在"),
 
     // ----------- 碎记相关状态码 -----------
-    MEMORY_NOT_EXIST("20030", "该碎记不存在");
+    MEMORY_NOT_EXIST("20030", "该碎记不存在"),
+
+    // ----------- 用户相关状态码 -----------
+    USER_NOT_FOUND("20040", "用户不存在"),
+    USER_NAME_ALREADY_EXISTS("20041", "用户名已存在"),
+    EMAIL_ALREADY_EXISTS("20042", "邮箱已存在"),
+    PARAM_ERROR("20043", "参数错误"),
+
+    // ----------- 角色相关状态码 -----------
+    ROLE_NOT_FOUND("20050", "角色不存在"),
+    ROLE_KEY_ALREADY_EXISTS("20051", "角色标识已存在"),
+    ROLE_HAS_USERS("20052", "该角色下存在用户，无法删除"),
+    ROLE_ALREADY_ASSIGNED("20053", "该角色已分配给用户"),
+    ROLE_NOT_ASSIGNED("20054", "该角色未分配给用户");
 
     // 异常码
     private String errorCode;
