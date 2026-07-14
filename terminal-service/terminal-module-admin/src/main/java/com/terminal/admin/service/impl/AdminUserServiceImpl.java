@@ -18,6 +18,7 @@ import com.terminal.common.enums.auth.StateEnum;
 import com.terminal.common.exception.BizException;
 import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,6 +47,9 @@ public class AdminUserServiceImpl implements AdminUserService {
 
     @Resource
     private SysUserRoleMapper sysUserRoleMapper;
+
+    @Resource
+    private PasswordEncoder encoder;
 
     /**
      * 获取当前登录用户信息
@@ -184,7 +188,7 @@ public class AdminUserServiceImpl implements AdminUserService {
                 .userUuid(userDO.getUuid())
                 .authType("EMAIL")
                 .authId(reqVO.getEmail())
-                .credential(reqVO.getPassword()) // TODO: 密码加密
+                .credential(encoder.encode(reqVO.getPassword()))
                 .createTime(LocalDateTime.now())
                 .isDeleted(0)
                 .build();

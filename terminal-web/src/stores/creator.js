@@ -13,11 +13,12 @@ export const useCreatorStore = defineStore('creator', () => {
   // 设置创作者信息
   function setCreatorInfo() {
     // 调用后端获取用户信息接口
-    getUserInfo().then(res => {
+    return getUserInfo().then(res => {
       if (res.success == true) {
         creatorInfo.value = res.data
         isLogined.value = true
       }
+      return res
     })
   }
 

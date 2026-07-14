@@ -263,15 +263,13 @@ const handleLogin = () => {
     loginLoading.value = true
     creatorLogin(loginForm.username, loginForm.password).then((res) => {
       if (res.success) {
-        showMessage('登录成功')
         // 存储 Token
         setToken(res.data.token)
-        // 获取用户信息
-        creatorStore.setCreatorInfo()
-        // 关闭弹窗
-        dialogVisible.value = false
-        // 跳转到创作者后台
-        router.push('/creator/index')
+        // 获取用户信息，获取完后再关闭弹窗
+        creatorStore.setCreatorInfo().then(() => {
+          showMessage('登录成功')
+          dialogVisible.value = false
+        })
       }
     }).catch(() => {
       // 错误已经在 axios 拦截器中处理，这里只需恢复 loading 状态

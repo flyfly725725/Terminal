@@ -1,6 +1,15 @@
 <template>
   <div class="card p-5">
-    <div class="flex items-center gap-3 mb-4">
+    <!-- 已登录：显示用户信息 -->
+    <div v-if="isCreatorLogined" class="flex items-center gap-3 mb-4">
+      <img :src="creatorStore.creatorInfo.avatar" class="w-12 h-12 rounded-full" alt="用户头像">
+      <div class="space-y-1">
+        <div class="font-semibold text-gray-900 dark:text-white">{{ creatorStore.creatorInfo.nickName }}</div>
+        <div class="text-xs text-gray-400">{{ creatorStore.creatorInfo.remark }}</div>
+      </div>
+    </div>
+    <!-- 未登录：显示博主信息 -->
+    <div v-else class="flex items-center gap-3 mb-4">
       <img :src="blogSettingsStore.blogSettings.avatar" class="w-12 h-12 rounded-full" alt="博主头像">
       <div class="space-y-1">
         <div class="font-semibold text-gray-900 dark:text-white">{{ blogSettingsStore.blogSettings.author }}</div>
@@ -8,8 +17,9 @@
       </div>
     </div>
 
-    <!-- 统计信息 -->
-    <div class="grid grid-cols-3 gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
+    <!-- 本站数据 -->
+    <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 pt-4 border-t border-gray-100 dark:border-gray-800">本站数据</h3>
+    <div class="grid grid-cols-3 gap-3">
       <div @click="router.push('/archive/list')" class="text-center cursor-pointer hover:text-accent transition-colors">
         <div class="font-bold text-accent text-lg">{{ statisticsInfo.articleTotalCount || 0 }}</div>
         <div class="text-xs text-gray-400 mt-0.5">文章</div>
@@ -48,12 +58,17 @@
 
 <script setup>
 import { useBlogSettingsStore } from '@/stores/blogsettings'
+import { useCreatorStore } from '@/stores/creator'
 import { computed, ref } from 'vue'
 import { getStatisticsInfo } from '@/api/frontend/statistics'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
 const blogSettingsStore = useBlogSettingsStore()
+const creatorStore = useCreatorStore()
+
+// 创作者登录状态
+const isCreatorLogined = computed(() => creatorStore.isLogined)
 
 // 统计信息
 const statisticsInfo = ref({})

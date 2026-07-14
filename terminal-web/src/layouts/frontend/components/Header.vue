@@ -41,18 +41,17 @@
           <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
         </button>
 
-        <!-- 登录/用户头像 -->
+        <!-- 登录/进入后台 -->
         <div v-if="!isCreatorLogined" class="theme-btn cursor-pointer" @click="openLoginDialog" title="登录">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
         </div>
         <div v-else class="relative group">
-          <button class="flex items-center justify-center w-9 h-9 rounded-full overflow-hidden border-2 border-transparent hover:border-accent transition-colors">
-            <img v-if="creatorStore.creatorInfo.avatar" class="w-full h-full object-cover" :src="creatorStore.creatorInfo.avatar" alt="用户头像">
-            <img v-else class="w-full h-full object-cover" :src="blogSettingsStore.blogSettings.avatar" alt="用户头像">
+          <button @click="router.push('/creator/index')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-emerald-500 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors text-sm font-medium" title="进入创作者后台">
+            <img v-if="creatorStore.creatorInfo.avatar" class="w-5 h-5 rounded-full object-cover" :src="creatorStore.creatorInfo.avatar" alt="头像">
+            <span>进入后台</span>
           </button>
           <div class="absolute right-0 top-full pt-2 hidden group-hover:block z-50">
             <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-lg shadow-lg py-1 min-w-[140px]">
-              <a @click="router.push('/creator/index')" class="block px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover:text-accent hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">创作者中心</a>
               <a @click="logout" class="block px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover:text-accent hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">退出登录</a>
             </div>
           </div>
@@ -79,7 +78,10 @@
         <a @click="openLoginDialog; mobileMenuOpen = false" class="block py-2 text-sm text-emerald-500 font-medium cursor-pointer">登录 / 注册</a>
       </div>
       <div v-else class="pt-2 border-t border-gray-100 dark:border-gray-800 space-y-2">
-        <a @click="router.push('/creator/index'); mobileMenuOpen = false" class="block py-2 text-sm text-gray-500 hover:text-gray-900 dark:hover:text-white cursor-pointer">创作者中心</a>
+        <a @click="router.push('/creator/index'); mobileMenuOpen = false" class="flex items-center gap-2 py-2 text-sm text-emerald-600 dark:text-emerald-400 font-medium cursor-pointer">
+          <img v-if="creatorStore.creatorInfo.avatar" class="w-5 h-5 rounded-full object-cover" :src="creatorStore.creatorInfo.avatar" alt="头像">
+          进入后台
+        </a>
         <a @click="logout; mobileMenuOpen = false" class="block py-2 text-sm text-gray-500 hover:text-gray-900 dark:hover:text-white cursor-pointer">退出登录</a>
       </div>
     </div>

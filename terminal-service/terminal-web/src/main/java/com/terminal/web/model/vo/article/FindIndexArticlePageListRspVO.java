@@ -67,4 +67,9 @@ public class FindIndexArticlePageListRspVO {
      * 阅读数
      */
     private Integer readNum;
+
+    /**
+     * 作者
+     */
+    private String author;
 }
