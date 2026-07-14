@@ -59,7 +59,7 @@
     <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
       <el-table :data="tableData" v-loading="tableLoading" stripe>
         <el-table-column prop="id" label="ID" width="80"/>
-        <el-table-column prop="title" label="标题" min-width="200" show-overflow-tooltip/>
+        <el-table-column prop="title" label="标题" min-width="160" show-overflow-tooltip/>
         <el-table-column label="封面" width="80">
           <template #default="scope">
             <el-image
