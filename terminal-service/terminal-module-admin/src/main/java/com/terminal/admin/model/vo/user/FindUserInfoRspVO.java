@@ -30,4 +30,24 @@ public class FindUserInfoRspVO {
      * 邮箱
      */
     private String email;
+
+    /**
+     * 头像
+     */
+    private String avatar;
+
+    /**
+     * 性别
+     */
+    private String gender;
+
+    /**
+     * 备注
+     */
+    private String remark;
+
+    /**
+     * 职业
+     */
+    private String occupation;
 }

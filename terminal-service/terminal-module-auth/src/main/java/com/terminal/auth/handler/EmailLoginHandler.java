@@ -96,7 +96,7 @@ public class EmailLoginHandler implements LoginHandler {
         //返回用户信息
         return LoginUser.builder()
                 .userUuid(user.getUuid())
-                .nickname(user.getNickname())
+                .nickname(user.getNickName())
                 .build();
     }
 
@@ -163,8 +163,8 @@ public class EmailLoginHandler implements LoginHandler {
 
         SysUserDO user = SysUserDO.builder()
                 .email(email)
-                .username("碎语用户-" + RandomUtil.randomNumbers(6))
-                .nickname(email)
+                .userName("碎语用户-" + RandomUtil.randomNumbers(6))
+                .nickName(email)
                 .avatar("https://minio.byfly.top/blog/efe919b46b7e49a987a9265d6bd18fb6.png")
                 .gender("未知")
                 .location("未知")

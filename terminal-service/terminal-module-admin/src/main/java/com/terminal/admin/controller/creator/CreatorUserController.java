@@ -1,0 +1,49 @@
+package com.terminal.admin.controller.creator;
+
+import com.terminal.admin.model.vo.user.CreatorUpdateUserReqVO;
+import com.terminal.admin.service.AdminUserService;
+import com.terminal.common.aspect.ApiOperationLog;
+import com.terminal.common.utils.Result;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * @author smile
+ * @create 26-7-14 10:31
+ * 用户模块
+ */
+
+@RestController
+@RequestMapping("/creator/user")
+@Api(tags = "用户模块")
+public class CreatorUserController {
+
+    @Autowired
+    private AdminUserService userService;
+
+    /**
+     * 获取当前登录用户信息
+     */
+    @PostMapping("/info")
+    @ApiOperation(value = "获取用户信息")
+    @ApiOperationLog(description = "获取用户信息")
+    public Result getUserInfo() {
+        return userService.findUserInfo();
+    }
+
+    /**
+     * 修改用户信息
+     */
+    @PostMapping("/update")
+    @ApiOperation(value = "修改用户信息")
+    @ApiOperationLog(description = "修改用户信息")
+    public Result updateUser(@Validated @RequestBody CreatorUpdateUserReqVO reqVO) {
+        return userService.updateCreatorUser(reqVO);
+    }
+}
