@@ -25,7 +25,6 @@ import javax.annotation.Resource;
 @RestController
 @RequestMapping("/creator/memory")
 @Api(tags = "创作者碎记模块")
-@SaCheckRole("originator")
 public class CreatorMemoryController {
 
     @Resource

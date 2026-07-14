@@ -27,9 +27,8 @@ public class FindMemoryPageListVO extends BasePageQuery {
     private String title;
 
     /**
-     * 类型 1- 人间碎记 2- 厨神记
+     * 类型 1- 人间碎记 2- 厨神记 不传则默认查所有
      */
-    @NotNull(message = "类型不能为空")
     private Integer type;
 
 }

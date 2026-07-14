@@ -26,7 +26,7 @@ public enum ResultCodeEnum implements BaseExceptionInterface {
     UNAUTHORIZED("10004", "无访问权限，请先登录"),
     USERNAME_NOT_FOUND("10005", "该用户不存在"),
     IP_ERROR_NOT_VALID("10006", "IP地址不合法"),
-    FORBIDDEN("10007", "权限不足"),
+    FORBIDDEN("10007", "暂无权限，请联系管理员授权"),
     AUTH_TYPE_NOT_SUPPORT("10008", "不支持的认证类型"),
     USER_FREEZE("10002","此用户已被冻结或删除"),
 
