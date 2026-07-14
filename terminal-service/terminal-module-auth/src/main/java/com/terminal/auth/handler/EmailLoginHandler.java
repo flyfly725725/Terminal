@@ -153,14 +153,17 @@ public class EmailLoginHandler implements LoginHandler {
 
         //判断验证码是否过期
         Boolean hasKey = redisUtil.hasKey(RedisKeyConstants.buildEmailCodeKey(email));
-
         if (!hasKey) {
+            throw new BizException(ResultCodeEnum.CODE_EXPIRE);
+        }
+        String redisCode = (String) redisUtil.get(RedisKeyConstants.buildEmailCodeKey(email));
+        if (!code.equals(redisCode)) {
             throw new BizException(ResultCodeEnum.CODE_EXPIRE);
         }
 
         SysUserDO user = SysUserDO.builder()
                 .email(email)
-                .username("碎语用户-" + RandomUtil.randomNumbers(4))
+                .username("碎语用户-" + RandomUtil.randomNumbers(6))
                 .nickname(email)
                 .avatar("https://minio.byfly.top/blog/efe919b46b7e49a987a9265d6bd18fb6.png")
                 .gender("未知")
