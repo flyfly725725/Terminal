@@ -2,7 +2,10 @@ package com.terminal.admin.controller.creator;
 
 import cn.dev33.satoken.annotation.SaCheckRole;
 import com.terminal.admin.model.vo.article.*;
+import com.terminal.admin.model.vo.tag.SearchTagReqVO;
 import com.terminal.admin.service.AdminArticleService;
+import com.terminal.admin.service.AdminCategoryService;
+import com.terminal.admin.service.AdminTagService;
 import com.terminal.common.aspect.ApiOperationLog;
 import com.terminal.common.utils.Result;
 import io.swagger.annotations.Api;
@@ -21,11 +24,14 @@ import javax.annotation.Resource;
 @RestController
 @RequestMapping("/creator/article")
 @Api(tags = "创作者文章模块")
-@SaCheckRole("originator")
 public class CreatorArticleController {
 
     @Resource
     private AdminArticleService adminArticleService;
+    @Resource
+    private AdminCategoryService adminCategoryService;
+    @Resource
+    private AdminTagService adminTagService;
 
     /**
      * 我的文章列表（只看自己的）
@@ -53,6 +59,7 @@ public class CreatorArticleController {
     @PostMapping("/publish")
     @ApiOperation(value = "发布文章")
     @ApiOperationLog(description = "发布文章")
+    @SaCheckRole("originator")
     public Result publishArticle(@RequestBody @Validated PublishArticleReqVO reqVO) {
         return adminArticleService.publishArticle(reqVO);
     }
@@ -63,6 +70,7 @@ public class CreatorArticleController {
     @PostMapping("/update")
     @ApiOperation(value = "修改文章")
     @ApiOperationLog(description = "修改文章")
+    @SaCheckRole("originator")
     public Result updateArticle(@RequestBody @Validated UpdateArticleReqVO reqVO) {
         return adminArticleService.updateArticle(reqVO);
     }
@@ -73,7 +81,44 @@ public class CreatorArticleController {
     @PostMapping("/delete")
     @ApiOperation(value = "删除文章")
     @ApiOperationLog(description = "删除文章")
+    @SaCheckRole("originator")
     public Result deleteArticle(@RequestBody @Validated DeleteArticleReqVO reqVO) {
         return adminArticleService.deleteArticle(reqVO);
+    }
+
+    /**
+     * 获取所有分类
+     *
+     * @return
+     */
+    @PostMapping("/category/all")
+    @ApiOperation(value = "分类 Select 下拉列表数据获取")
+    @ApiOperationLog(description = "分类 Select 下拉列表数据获取")
+    public Result allCategoryList() {
+        return adminCategoryService.findCategorySelectList();
+    }
+
+    /**
+     * 模糊查询标签列表
+     *
+     * @return
+     */
+    @PostMapping("/tag/all")
+    @ApiOperation(value = "模糊查询标签下拉列表数据获取")
+    @ApiOperationLog(description = "模糊查询标签下拉列表数据获取")
+    public Result allTagList() {
+        return adminTagService.findTagSelectList();
+    }
+
+    /**
+     * 模糊查询标签列表
+     *
+     * @return
+     */
+    @PostMapping("/tag/search")
+    @ApiOperation(value = "模糊查询标签下拉列表数据获取")
+    @ApiOperationLog(description = "模糊查询标签下拉列表数据获取")
+    public Result searchTag(@RequestBody SearchTagReqVO searchTagReqVO) {
+        return adminTagService.SearchTag(searchTagReqVO);
     }
 }
