@@ -19,6 +19,20 @@
                     <span class="dark:text-gray-200">{{ item.name }}</span>
                 </template>
             </el-menu-item>
+            <el-sub-menu index="/admin/system">
+                <template #title>
+                    <el-icon><Setting /></el-icon>
+                    <span class="dark:text-gray-200">系统管理</span>
+                </template>
+                <el-menu-item v-for="item in systemMenus" :key="item.path" :index="item.path">
+                    <el-icon>
+                        <component :is="item.icon"></component>
+                    </el-icon>
+                    <template #title>
+                        <span class="dark:text-gray-200">{{ item.name }}</span>
+                    </template>
+                </el-menu-item>
+            </el-sub-menu>
         </el-menu>
     </div>
 </template>
@@ -50,6 +64,11 @@ const menus = [
     { name: '博客设置', icon: 'Setting', path: '/admin/blog/setting' },
 ]
 
+const systemMenus = [
+    { name: '用户管理', icon: 'User', path: '/admin/user/list' },
+    { name: '角色管理', icon: 'UserFilled', path: '/admin/role/list' },
+]
+
 const handleSelect = (path) => {
     if (route.path !== path) {
         router.push(path)
@@ -62,15 +81,26 @@ const handleSelect = (path) => {
     border-right: none;
 }
 
-.el-menu-item {
+.el-menu-item,
+:deep(.el-sub-menu .el-menu-item) {
     @apply my-1 mx-2 rounded-lg;
 }
 
-.el-menu-item:not(.is-active):hover {
+.el-menu-item:not(.is-active):hover,
+:deep(.el-sub-menu .el-menu-item:not(.is-active):hover) {
     @apply bg-gray-50 dark:bg-gray-700;
 }
 
-.el-menu-item.is-active {
+.el-menu-item.is-active,
+:deep(.el-sub-menu .el-menu-item.is-active) {
     @apply bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400;
+}
+
+:deep(.el-sub-menu__title) {
+    @apply my-1 mx-2 rounded-lg;
+}
+
+:deep(.el-sub-menu__title:hover) {
+    @apply bg-gray-50 dark:bg-gray-700;
 }
 </style>

@@ -189,8 +189,8 @@ import 'md-editor-v3/lib/style.css'
 import moment from 'moment'
 import { showMessage, showModel } from '@/composables/util'
 import { uploadFile } from '@/api/admin/file'
-import { getCategorySelectList } from '@/api/admin/category'
-import { getTagSelectList, searchTags } from '@/api/admin/tag'
+import { getCategorySelectList } from '@/api/creator/article'
+import { getTagSelectList, searchTags } from '@/api/creator/article'
 import {
   getCreatorArticlePageList,
   getCreatorArticleDetail,

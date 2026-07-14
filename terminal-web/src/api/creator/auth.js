@@ -24,3 +24,13 @@ export function creatorLogout() {
 export function updatePassword(email, password, rePassword) {
     return axios.post("/admin/auth/password/update", { email, password, rePassword })
 }
+
+// 获取登录用户信息
+export function getUserInfo() {
+    return axios.post("/creator/user/info")
+}
+
+// 更新用户信息
+export function updateCreatorInfo(data) {
+    return axios.post("/creator/user/update", data)
+}

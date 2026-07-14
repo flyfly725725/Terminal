@@ -49,4 +49,9 @@ public interface AdminUserService {
      * 更新用户状态（冻结/解冻）
      */
     Result updateUserState(UpdateUserStateReqVO reqVO);
+
+    /**
+     * 创作者修改用户信息
+     */
+    Result updateCreatorUser(CreatorUpdateUserReqVO reqVO);
 }

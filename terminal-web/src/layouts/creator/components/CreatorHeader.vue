@@ -25,21 +25,12 @@
           </svg>
         </button>
 
-        <!-- 用户头像 -->
-        <div class="relative group">
-          <button class="flex items-center justify-center w-9 h-9 rounded-full overflow-hidden border-2 border-transparent hover:border-accent transition-colors">
-            <img v-if="creatorStore.creatorInfo.avatar" class="w-full h-full object-cover" :src="creatorStore.creatorInfo.avatar" alt="用户头像">
-            <svg v-else class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-            </svg>
-          </button>
-          <div class="absolute right-0 top-full pt-2 hidden group-hover:block z-50">
-            <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-lg shadow-lg py-1 min-w-[140px]">
-              <a @click="router.push('/creator/index')" class="block px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover:text-accent hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">创作者中心</a>
-              <a @click="handleLogout" class="block px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover:text-accent hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">退出登录</a>
-            </div>
-          </div>
-        </div>
+        <!-- 退出登录 -->
+        <button class="theme-btn" @click="handleLogout" title="退出登录">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+        </button>
 
         <!-- 移动端菜单按钮 -->
         <button class="theme-btn md:hidden" @click="$emit('toggle-mobile-menu')">

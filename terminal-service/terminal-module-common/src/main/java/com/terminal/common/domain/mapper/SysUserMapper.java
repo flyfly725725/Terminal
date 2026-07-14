@@ -23,7 +23,7 @@ public interface SysUserMapper extends BaseMapper<SysUserDO> {
      */
     default SysUserDO findByUsername(String username) {
         LambdaQueryWrapper<SysUserDO> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(SysUserDO::getUsername, username);
+        wrapper.eq(SysUserDO::getUserName, username);
         return selectOne(wrapper);
     }
 

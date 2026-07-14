@@ -155,6 +155,20 @@ const routes = [
                     title: '碎记管理'
                 }
             },
+            {
+                path: "/admin/user/list",
+                component: () => import('@/pages/admin/user-list.vue'),
+                meta: {
+                    title: '用户管理'
+                }
+            },
+            {
+                path: "/admin/role/list",
+                component: () => import('@/pages/admin/role-list.vue'),
+                meta: {
+                    title: '角色管理'
+                }
+            },
         ]
 
     },

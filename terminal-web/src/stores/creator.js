@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { getUserInfo } from '@/api/admin/user'
-import { creatorLogout } from '@/api/creator/auth'
+import { creatorLogout,getUserInfo } from '@/api/creator/auth'
 import { removeToken } from '@/composables/cookie'
 
 export const useCreatorStore = defineStore('creator', () => {

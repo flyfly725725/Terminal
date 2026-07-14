@@ -14,6 +14,7 @@ import com.terminal.common.domain.mapper.SysUserAuthMapper;
 import com.terminal.common.domain.mapper.SysUserMapper;
 import com.terminal.common.domain.mapper.SysUserRoleMapper;
 import com.terminal.common.enums.ResultCodeEnum;
+import com.terminal.common.enums.auth.StateEnum;
 import com.terminal.common.exception.BizException;
 import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
@@ -57,8 +58,12 @@ public class AdminUserServiceImpl implements AdminUserService {
         SysUserDO userDO = sysUserMapper.selectById(loginId);
 
         FindUserInfoRspVO userInfoRspVO = FindUserInfoRspVO.builder()
-                .username(userDO.getUsername())
+                .nickName(userDO.getNickName())
                 .email(userDO.getEmail())
+                .avatar(userDO.getAvatar())
+                .gender(userDO.getGender())
+                .remark(userDO.getRemark())
+                .occupation(userDO.getOccupation())
                 .build();
         return Result.success(userInfoRspVO);
     }
@@ -74,7 +79,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         Page<SysUserDO> page = new Page<>(reqVO.getCurrent(), reqVO.getSize());
 
         LambdaQueryWrapper<SysUserDO> wrapper = new LambdaQueryWrapper<SysUserDO>()
-                .like(StrUtil.isNotBlank(reqVO.getUsername()), SysUserDO::getUsername, reqVO.getUsername())
+                .like(StrUtil.isNotBlank(reqVO.getUsername()), SysUserDO::getUserName, reqVO.getUsername())
                 .like(StrUtil.isNotBlank(reqVO.getEmail()), SysUserDO::getEmail, reqVO.getEmail())
                 .eq(reqVO.getState() != null, SysUserDO::getState, reqVO.getState())
                 .eq(SysUserDO::getIsDeleted, 0)
@@ -85,8 +90,8 @@ public class AdminUserServiceImpl implements AdminUserService {
         List<FindUserPageListRspVO> voList = userPage.getRecords().stream()
                 .map(user -> FindUserPageListRspVO.builder()
                         .uuid(user.getUuid())
-                        .username(user.getUsername())
-                        .nickname(user.getNickname())
+                        .username(user.getUserName())
+                        .nickname(user.getNickName())
                         .email(user.getEmail())
                         .avatar(user.getAvatar())
                         .gender(user.getGender())
@@ -119,8 +124,8 @@ public class AdminUserServiceImpl implements AdminUserService {
 
         FindUserDetailRspVO detailVO = FindUserDetailRspVO.builder()
                 .uuid(userDO.getUuid())
-                .username(userDO.getUsername())
-                .nickname(userDO.getNickname())
+                .username(userDO.getUserName())
+                .nickname(userDO.getNickName())
                 .avatar(userDO.getAvatar())
                 .location(userDO.getLocation())
                 .email(userDO.getEmail())
@@ -161,8 +166,8 @@ public class AdminUserServiceImpl implements AdminUserService {
 
         // 创建用户
         SysUserDO userDO = SysUserDO.builder()
-                .username(reqVO.getUsername())
-                .nickname(reqVO.getNickname() != null ? reqVO.getNickname() : reqVO.getUsername())
+                .userName(reqVO.getUsername())
+                .nickName(reqVO.getNickname() != null ? reqVO.getNickname() : reqVO.getUsername())
                 .email(reqVO.getEmail())
                 .gender(reqVO.getGender())
                 .remark(reqVO.getRemark())
@@ -211,16 +216,16 @@ public class AdminUserServiceImpl implements AdminUserService {
         }
 
         // 如果修改了用户名，检查是否已存在
-        if (StrUtil.isNotBlank(reqVO.getUsername()) && !reqVO.getUsername().equals(userDO.getUsername())) {
+        if (StrUtil.isNotBlank(reqVO.getUsername()) && !reqVO.getUsername().equals(userDO.getUserName())) {
             SysUserDO existUser = sysUserMapper.findByUsername(reqVO.getUsername());
             if (existUser != null) {
                 throw new BizException(ResultCodeEnum.USER_NAME_ALREADY_EXISTS);
             }
-            userDO.setUsername(reqVO.getUsername());
+            userDO.setUserName(reqVO.getUsername());
         }
 
         if (StrUtil.isNotBlank(reqVO.getNickname())) {
-            userDO.setNickname(reqVO.getNickname());
+            userDO.setNickName(reqVO.getNickname());
         }
         if (StrUtil.isNotBlank(reqVO.getEmail())) {
             userDO.setEmail(reqVO.getEmail());
@@ -300,12 +305,48 @@ public class AdminUserServiceImpl implements AdminUserService {
         }
 
         // 状态只能是 0（正常）或 1（冻结）
-        if (reqVO.getState() != 0 && reqVO.getState() != 1) {
+        if (reqVO.getState() != StateEnum.NORMAL.getCode() && reqVO.getState() != StateEnum.FREEZE.getCode()) {
             throw new BizException(ResultCodeEnum.PARAM_ERROR);
         }
 
         userDO.setState(reqVO.getState());
         userDO.setUpdateTime(LocalDateTime.now());
+        sysUserMapper.updateById(userDO);
+
+        return Result.success();
+    }
+
+    /**
+     * 创作者修改用户信息
+     *
+     * @param reqVO 修改用户参数
+     * @return Result
+     */
+    @Override
+    public Result updateCreatorUser(CreatorUpdateUserReqVO reqVO) {
+        String loginId = StpUtil.getLoginIdAsString();
+        SysUserDO userDO = sysUserMapper.selectById(loginId);
+        if (userDO == null) {
+            throw new BizException(ResultCodeEnum.USER_NOT_FOUND);
+        }
+
+        if (StrUtil.isNotBlank(reqVO.getNickName())) {
+            userDO.setNickName(reqVO.getNickName());
+        }
+        if (StrUtil.isNotBlank(reqVO.getAvatar())) {
+            userDO.setAvatar(reqVO.getAvatar());
+        }
+        if (StrUtil.isNotBlank(reqVO.getGender())) {
+            userDO.setGender(reqVO.getGender());
+        }
+        if (StrUtil.isNotBlank(reqVO.getRemark())) {
+            userDO.setRemark(reqVO.getRemark());
+        }
+        if (StrUtil.isNotBlank(reqVO.getOccupation())) {
+            userDO.setOccupation(reqVO.getOccupation());
+        }
+        userDO.setUpdateTime(LocalDateTime.now());
+
         sysUserMapper.updateById(userDO);
 
         return Result.success();

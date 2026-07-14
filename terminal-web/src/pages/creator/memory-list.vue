@@ -81,39 +81,79 @@
       </div>
     </div>
 
-    <!-- 新增/编辑碎记弹窗 -->
-    <FormDialog ref="formDialogRef" :title="isEditing ? '编辑碎记' : '写碎记'" @submit="handleSubmit">
-      <el-form :model="memoryForm" ref="memoryFormRef" label-width="80px" :rules="formRules">
-        <el-form-item label="标题" prop="title">
-          <el-input v-model="memoryForm.title" placeholder="请输入碎记标题" maxlength="50" show-word-limit clearable/>
+    <!-- 新增碎记弹窗 -->
+    <el-dialog v-model="isAddEditorShow" :fullscreen="true" :show-close="false" :close-on-press-escape="false">
+      <template #header>
+        <div class="flex items-center justify-between">
+          <h4 class="font-medium">写碎记</h4>
+          <div class="flex gap-2">
+            <el-button @click="closeAddDialog">取消</el-button>
+            <el-button type="primary" @click="onAddSubmit">保存</el-button>
+          </div>
+        </div>
+      </template>
+      <el-form :model="addForm" ref="addFormRef" label-position="top" :rules="formRules">
+        <div class="grid grid-cols-2 gap-4">
+          <el-form-item label="标题" prop="title">
+            <el-input v-model="addForm.title" placeholder="请输入标题" maxlength="100" show-word-limit clearable/>
+          </el-form-item>
+          <el-form-item label="类型" prop="type">
+            <el-select v-model="addForm.type" placeholder="请选择类型" class="w-full">
+              <el-option label="人间碎记" :value="1"/>
+              <el-option label="厨神记" :value="2"/>
+            </el-select>
+          </el-form-item>
+        </div>
+        <el-form-item label="记录时间" prop="recordTime">
+          <el-date-picker v-model="addForm.recordTime" type="date" value-format="YYYY-MM-DD" placeholder="请选择记录时间" class="!w-full"/>
         </el-form-item>
         <el-form-item label="内容" prop="content">
-          <el-input v-model="memoryForm.content" :rows="5" type="textarea" placeholder="请输入碎记内容" maxlength="1000" show-word-limit/>
-        </el-form-item>
-        <el-form-item label="类型" prop="type">
-          <el-select v-model="memoryForm.type" placeholder="请选择碎记类型" class="w-full">
-            <el-option label="人间碎记" :value="1"/>
-            <el-option label="厨神记" :value="2"/>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="记录日期" prop="recordTime">
-          <el-date-picker
-            v-model="memoryForm.recordTime"
-            type="date"
-            placeholder="选择记录日期"
-            value-format="YYYY-MM-DD"
-            class="w-full"
-          />
+          <MdEditor v-if="isAddEditorShow" v-model="addForm.content" @onUploadImg="onUploadImg" editorId="memoryAddEditor" style="height: 60vh"/>
         </el-form-item>
       </el-form>
-    </FormDialog>
+    </el-dialog>
+
+    <!-- 编辑碎记弹窗 -->
+    <el-dialog v-model="isUpdateEditorShow" :fullscreen="true" :show-close="false" :close-on-press-escape="false">
+      <template #header>
+        <div class="flex items-center justify-between">
+          <h4 class="font-medium">编辑碎记</h4>
+          <div class="flex gap-2">
+            <el-button @click="closeUpdateDialog">取消</el-button>
+            <el-button type="primary" @click="onUpdateSubmit">保存</el-button>
+          </div>
+        </div>
+      </template>
+      <el-form :model="updateForm" ref="updateFormRef" label-position="top" :rules="formRules">
+        <div class="grid grid-cols-2 gap-4">
+          <el-form-item label="标题" prop="title">
+            <el-input v-model="updateForm.title" placeholder="请输入标题" maxlength="100" show-word-limit clearable/>
+          </el-form-item>
+          <el-form-item label="类型" prop="type">
+            <el-select v-model="updateForm.type" placeholder="请选择类型" class="w-full">
+              <el-option label="人间碎记" :value="1"/>
+              <el-option label="厨神记" :value="2"/>
+            </el-select>
+          </el-form-item>
+        </div>
+        <el-form-item label="记录时间" prop="recordTime">
+          <el-date-picker v-model="updateForm.recordTime" type="date" value-format="YYYY-MM-DD" placeholder="请选择记录时间" class="!w-full"/>
+        </el-form-item>
+        <el-form-item label="内容" prop="content">
+          <MdEditor v-if="isUpdateEditorShow" v-model="updateForm.content" @onUploadImg="onUploadImg" editorId="memoryUpdateEditor" style="height: 60vh"/>
+        </el-form-item>
+      </el-form>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, defineAsyncComponent } from 'vue'
+import { Search } from '@element-plus/icons-vue'
+import 'md-editor-v3/lib/style.css'
+const MdEditor = defineAsyncComponent(() => import('md-editor-v3').then((module) => module.MdEditor))
 import { showMessage, showModel } from '@/composables/util'
-import FormDialog from '@/components/FormDialog.vue'
+import { uploadFile } from '@/api/admin/file'
 import {
   getCreatorMemoryPageList,
   getCreatorMemoryDetail,
@@ -163,66 +203,123 @@ const resetSearch = () => {
 // 分页大小变化
 const handleSizeChange = (chooseSize) => {
   size.value = chooseSize
+  current.value = 1
   loadMemories()
 }
 
-// 表单相关
-const formDialogRef = ref(null)
-const memoryFormRef = ref(null)
-const isEditing = ref(false)
-const memoryForm = reactive({
-  id: null,
+// 表单验证规则
+const formRules = {
+  title: [{ required: true, message: '标题不能为空', trigger: 'blur' }],
+  type: [{ required: true, message: '类型不能为空', trigger: 'change' }],
+  recordTime: [{ required: true, message: '记录时间不能为空', trigger: 'change' }],
+  content: [{ required: true, message: '内容不能为空', trigger: 'blur' }]
+}
+
+// 新增相关
+const isAddEditorShow = ref(false)
+const addFormRef = ref(null)
+const addForm = reactive({
   title: '',
-  content: '',
   type: 1,
-  recordTime: ''
+  recordTime: '',
+  content: ''
 })
 
-const formRules = {
-  type: [{ required: true, message: '请选择碎记类型', trigger: 'blur' }]
+// 编辑相关
+const isUpdateEditorShow = ref(false)
+const updateFormRef = ref(null)
+const updateForm = reactive({
+  id: '',
+  title: '',
+  type: 1,
+  recordTime: '',
+  content: ''
+})
+
+// 上传图片
+const onUploadImg = async (files, callback) => {
+  const urls = []
+  for (const file of files) {
+    const formData = new FormData()
+    formData.append('file', file)
+    const res = await uploadFile(formData)
+    if (res.success) {
+      urls.push(res.data.url)
+    }
+  }
+  if (urls.length > 0) {
+    callback(urls)
+  }
 }
 
 // 显示新增弹窗
 const showAddDialog = () => {
-  isEditing.value = false
-  Object.assign(memoryForm, { id: null, title: '', content: '', type: 1, recordTime: '' })
-  formDialogRef.value.open()
+  addForm.title = ''
+  addForm.type = memoryType.value || 1
+  addForm.recordTime = ''
+  addForm.content = ''
+  isAddEditorShow.value = true
 }
 
 // 显示编辑弹窗
 const showUpdateDialog = (row) => {
-  isEditing.value = true
   getCreatorMemoryDetail(row.id).then((res) => {
     if (res.success) {
-      Object.assign(memoryForm, {
-        id: res.data.id,
-        title: res.data.title,
-        content: res.data.content,
-        type: res.data.type,
-        recordTime: res.data.recordTime
-      })
-      formDialogRef.value.open()
+      updateForm.id = res.data?.id || ''
+      updateForm.title = res.data?.title || ''
+      updateForm.type = res.data?.type || 1
+      updateForm.recordTime = res.data?.recordTime || ''
+      updateForm.content = res.data?.content || ''
+      isUpdateEditorShow.value = true
     }
   })
 }
 
-// 提交表单
-const handleSubmit = () => {
-  memoryFormRef.value?.validate((valid) => {
+// 提交新增
+const onAddSubmit = () => {
+  addFormRef.value?.validate((valid) => {
     if (!valid) return
-
-    formDialogRef.value.showBtnLoading()
-    const submitFn = isEditing.value ? updateCreatorMemory : addCreatorMemory
-    submitFn(memoryForm).then((res) => {
+    addCreatorMemory(addForm).then((res) => {
       if (res.success) {
-        showMessage(isEditing.value ? '更新成功' : '创建成功')
-        formDialogRef.value.close()
+        showMessage('新增成功')
+        isAddEditorShow.value = false
         loadMemories()
       }
-    }).finally(() => {
-      formDialogRef.value.closeBtnLoading()
     })
   })
+}
+
+// 提交编辑
+const onUpdateSubmit = () => {
+  updateFormRef.value?.validate((valid) => {
+    if (!valid) return
+    updateCreatorMemory(updateForm).then((res) => {
+      if (res.success) {
+        showMessage('更新成功')
+        isUpdateEditorShow.value = false
+        loadMemories()
+      }
+    })
+  })
+}
+
+// 关闭新增弹窗
+const closeAddDialog = () => {
+  isAddEditorShow.value = false
+  addForm.title = ''
+  addForm.type = memoryType.value || 1
+  addForm.recordTime = ''
+  addForm.content = ''
+}
+
+// 关闭编辑弹窗
+const closeUpdateDialog = () => {
+  isUpdateEditorShow.value = false
+  updateForm.id = ''
+  updateForm.title = ''
+  updateForm.type = 1
+  updateForm.recordTime = ''
+  updateForm.content = ''
 }
 
 // 删除碎记
@@ -234,9 +331,14 @@ const handleDelete = (row) => {
         loadMemories()
       }
     })
-  })
+  }).catch(() => {})
 }
 
 // 初始加载
 loadMemories()
 </script>
+
+<style scoped>
+:deep(.el-form-item__content) { line-height: normal; }
+:deep(.el-dialog__body) { padding-top: 20px; }
+</style>

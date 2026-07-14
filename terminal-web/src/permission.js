@@ -5,6 +5,7 @@ import {showPageLoading, hidePageLoading} from '@/composables/util'
 import { useBlogSettingsStore } from '@/stores/blogsettings'
 import { useCreatorStore } from '@/stores/creator'
 import { getUserInfo } from '@/api/admin/user'
+import { getUserInfo as getCreatorUserInfo } from '@/api/creator/auth'
 
 // 全局路由前置守卫
 router.beforeEach((to, from, next) => {
@@ -32,7 +33,10 @@ router.beforeEach((to, from, next) => {
         next({path: '/admin/index'})
     } else if (token && (to.path.startsWith('/admin') || to.path.startsWith('/creator'))) {
         // 访问需要认证的路由，验证 token 是否有效
-        getUserInfo().then(res => {
+        // 根据路由类型选择不同的接口
+        const fetchUserInfo = to.path.startsWith('/creator') ? getCreatorUserInfo : getUserInfo
+
+        fetchUserInfo().then(res => {
             if (res.success) {
                 // token 有效，更新用户信息
                 const creatorStore = useCreatorStore()

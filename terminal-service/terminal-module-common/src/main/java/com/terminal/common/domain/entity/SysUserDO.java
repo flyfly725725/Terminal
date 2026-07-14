@@ -32,12 +32,12 @@ public class SysUserDO {
     /**
      * 用户名
      */
-    private String username;
+    private String userName;
 
     /**
      * 用户昵称
      */
-    private String nickname;
+    private String nickName;
 
     /**
      * 用户头像

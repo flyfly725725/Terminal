@@ -24,3 +24,19 @@ export function updateCreatorArticle(data) {
 export function deleteCreatorArticle(id) {
     return axios.post("/creator/article/delete", { id })
 }
+
+// 获取分类select 数据
+export function getCategorySelectList() {
+    return axios.post("/creator/article/category/all")
+}
+
+// 获取标签select 列表数据
+export function getTagSelectList() {
+    return axios.post("/creator/article/tag/all")
+}
+
+// 根据标签名模糊查询
+export function searchTags(name) {
+    return axios.post("/creator/article/tag/search", {name})
+}
+

@@ -19,11 +19,6 @@ import 'element-plus/theme-chalk/dark/css-vars.css'
 import 'viewerjs/dist/viewer.css'
 import VueViewer from 'v-viewer'
 
-// 导入 token 检查相关
-import { getToken } from '@/composables/cookie'
-import { getUserInfo } from '@/api/admin/user'
-import { useCreatorStore } from '@/stores/creator'
-
 const app = createApp(App)
 
 // 应用路由
@@ -38,25 +33,5 @@ for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
     app.component(key, component)
 }
 
-// 应用初始化后验证登录状态
+// 应用初始化
 app.mount('#app')
-
-// 在应用挂载后检查 token 有效性
-const token = getToken()
-if (token) {
-    const creatorStore = useCreatorStore()
-    getUserInfo().then(res => {
-        if (res.success) {
-            creatorStore.creatorInfo = res.data
-            creatorStore.isLogined = true
-        } else {
-            // token 无效，清除状态
-            creatorStore.creatorInfo = {}
-            creatorStore.isLogined = false
-        }
-    }).catch(() => {
-        // 请求失败，清除状态
-        creatorStore.creatorInfo = {}
-        creatorStore.isLogined = false
-    })
-}
