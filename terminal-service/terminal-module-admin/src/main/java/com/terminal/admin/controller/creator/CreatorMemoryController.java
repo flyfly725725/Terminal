@@ -56,7 +56,7 @@ public class CreatorMemoryController {
     @PostMapping("/add")
     @ApiOperation(value = "新增碎记")
     @ApiOperationLog(description = "新增碎记")
-    @SaCheckRole("originator")
+    @SaCheckRole("CREATOR")
     public Result addMemory(@RequestBody @Validated AddMemoryReqVO reqVO) {
         return adminMemoryService.addMemory(reqVO);
     }
@@ -67,7 +67,7 @@ public class CreatorMemoryController {
     @PostMapping("/update")
     @ApiOperation(value = "更新碎记")
     @ApiOperationLog(description = "更新碎记")
-    @SaCheckRole("originator")
+    @SaCheckRole("CREATOR")
     public Result updateMemory(@RequestBody @Validated UpdateMemoryReqVO reqVO) {
         return adminMemoryService.updateMemory(reqVO);
     }
@@ -78,7 +78,7 @@ public class CreatorMemoryController {
     @PostMapping("/delete")
     @ApiOperation(value = "删除碎记")
     @ApiOperationLog(description = "删除碎记")
-    @SaCheckRole("originator")
+    @SaCheckRole("CREATOR")
     public Result deleteMemory(@RequestBody @Validated DeleteMemoryReqVO reqVO) {
         return adminMemoryService.deleteMemory(reqVO);
     }

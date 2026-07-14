@@ -30,7 +30,7 @@ import javax.validation.Valid;
 @RequestMapping("/admin")
 @Slf4j
 @Api(tags = "后台角色管理")
-@SaCheckRole("admin")
+@SaCheckRole("ADMIN")
 public class AdminRoleController {
 
     @Resource

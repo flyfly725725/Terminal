@@ -31,7 +31,7 @@ import javax.annotation.Resource;
 @RestController
 @RequestMapping("/admin")
 @Api(tags = "Admin 分类模块")
-@SaCheckRole("admin")
+@SaCheckRole("ADMIN")
 public class AdminCategoryController {
 
     @Resource

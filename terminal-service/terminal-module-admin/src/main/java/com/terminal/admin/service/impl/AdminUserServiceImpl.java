@@ -14,6 +14,7 @@ import com.terminal.common.domain.mapper.SysUserAuthMapper;
 import com.terminal.common.domain.mapper.SysUserMapper;
 import com.terminal.common.domain.mapper.SysUserRoleMapper;
 import com.terminal.common.enums.ResultCodeEnum;
+import com.terminal.common.enums.RoleEnum;
 import com.terminal.common.enums.auth.StateEnum;
 import com.terminal.common.exception.BizException;
 import com.terminal.common.utils.PageResult;
@@ -24,7 +25,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -91,6 +95,22 @@ public class AdminUserServiceImpl implements AdminUserService {
 
         Page<SysUserDO> userPage = sysUserMapper.selectPage(page, wrapper);
 
+        // 批量查询当前分页用户的角色
+        List<String> userUuids = userPage.getRecords().stream()
+                .map(SysUserDO::getUuid)
+                .collect(Collectors.toList());
+
+        Map<String, List<String>> userRolesMap = new HashMap<>();
+        if (!userUuids.isEmpty()) {
+            List<SysUserRoleDO> userRoles = sysUserRoleMapper.selectByUserUuids(userUuids);
+            userRolesMap = userRoles.stream()
+                    .collect(Collectors.groupingBy(
+                            SysUserRoleDO::getUserUuid,
+                            Collectors.mapping(SysUserRoleDO::getRoleKey, Collectors.toList())
+                    ));
+        }
+
+        Map<String, List<String>> finalUserRolesMap = userRolesMap;
         List<FindUserPageListRspVO> voList = userPage.getRecords().stream()
                 .map(user -> FindUserPageListRspVO.builder()
                         .uuid(user.getUuid())
@@ -104,6 +124,7 @@ public class AdminUserServiceImpl implements AdminUserService {
                         .loginIp(user.getLoginIp())
                         .state(user.getState())
                         .createTime(user.getCreateTime())
+                        .roles(finalUserRolesMap.getOrDefault(user.getUuid(), Collections.emptyList()))
                         .build())
                 .collect(Collectors.toList());
 
@@ -197,7 +218,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         // 分配默认角色（READER）
         SysUserRoleDO userRoleDO = SysUserRoleDO.builder()
                 .userUuid(userDO.getUuid())
-                .roleId("3") // READER角色ID
+                .roleKey(RoleEnum.READER.getRoleKey())
                 .createTime(LocalDateTime.now())
                 .isDeleted(0)
                 .build();

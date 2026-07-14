@@ -15,6 +15,7 @@ import com.terminal.common.domain.entity.SysUserRoleDO;
 import com.terminal.common.domain.mapper.SysUserRoleMapper;
 import com.terminal.common.enums.ConstantEnum;
 import com.terminal.common.enums.ResultCodeEnum;
+import com.terminal.common.enums.RoleEnum;
 import com.terminal.common.enums.auth.AuthType;
 import com.terminal.common.enums.auth.SourceType;
 import com.terminal.common.enums.auth.StateEnum;
@@ -172,6 +173,7 @@ public class EmailLoginHandler implements LoginHandler {
                 .source(SourceType.EMAIL.name())
                 .loginIp(IpUtil.getIpAddress(request))
                 .isDeleted(0)
+                .createTime(LocalDateTime.now())
                 .build();
 
         userService.insert(user);
@@ -189,7 +191,7 @@ public class EmailLoginHandler implements LoginHandler {
         //角色表插入数据，默认为普通用户
         SysUserRoleDO userRole = SysUserRoleDO.builder()
                 .userUuid(user.getUuid())
-                .roleId("3")
+                .roleKey(RoleEnum.READER.getRoleKey())
                 .createTime(LocalDateTime.now())
                 .isDeleted(ConstantEnum.DATABASE_NOT_DELETE.getCode())
                 .build();

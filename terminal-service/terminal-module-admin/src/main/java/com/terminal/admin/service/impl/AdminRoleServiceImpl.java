@@ -86,7 +86,7 @@ public class AdminRoleServiceImpl implements AdminRoleService {
 
         // 统计关联用户数量
         LambdaQueryWrapper<SysUserRoleDO> wrapper = new LambdaQueryWrapper<SysUserRoleDO>()
-                .eq(SysUserRoleDO::getRoleId, id)
+                .eq(SysUserRoleDO::getRoleKey, roleDO.getRoleKey())
                 .eq(SysUserRoleDO::getIsDeleted, 0);
         Long userCount = sysUserRoleMapper.selectCount(wrapper);
 
@@ -187,7 +187,7 @@ public class AdminRoleServiceImpl implements AdminRoleService {
 
         // 检查是否有用户关联此角色
         LambdaQueryWrapper<SysUserRoleDO> wrapper = new LambdaQueryWrapper<SysUserRoleDO>()
-                .eq(SysUserRoleDO::getRoleId, reqVO.getId())
+                .eq(SysUserRoleDO::getRoleKey, roleDO.getRoleKey())
                 .eq(SysUserRoleDO::getIsDeleted, 0);
         Long userCount = sysUserRoleMapper.selectCount(wrapper);
         if (userCount > 0) {
@@ -213,7 +213,7 @@ public class AdminRoleServiceImpl implements AdminRoleService {
         // 检查是否已分配
         LambdaQueryWrapper<SysUserRoleDO> wrapper = new LambdaQueryWrapper<SysUserRoleDO>()
                 .eq(SysUserRoleDO::getUserUuid, reqVO.getUserUuid())
-                .eq(SysUserRoleDO::getRoleId, reqVO.getRoleId())
+                .eq(SysUserRoleDO::getRoleKey, reqVO.getRoleKey())
                 .eq(SysUserRoleDO::getIsDeleted, 0);
         SysUserRoleDO existUserRole = sysUserRoleMapper.selectOne(wrapper);
         if (existUserRole != null) {
@@ -222,7 +222,7 @@ public class AdminRoleServiceImpl implements AdminRoleService {
 
         SysUserRoleDO userRoleDO = SysUserRoleDO.builder()
                 .userUuid(reqVO.getUserUuid())
-                .roleId(reqVO.getRoleId())
+                .roleKey(reqVO.getRoleKey())
                 .createTime(LocalDateTime.now())
                 .isDeleted(0)
                 .build();
@@ -242,7 +242,7 @@ public class AdminRoleServiceImpl implements AdminRoleService {
     public Result removeRoleFromUser(RemoveRoleReqVO reqVO) {
         LambdaQueryWrapper<SysUserRoleDO> wrapper = new LambdaQueryWrapper<SysUserRoleDO>()
                 .eq(SysUserRoleDO::getUserUuid, reqVO.getUserUuid())
-                .eq(SysUserRoleDO::getRoleId, reqVO.getRoleId())
+                .eq(SysUserRoleDO::getRoleKey, reqVO.getRoleKey())
                 .eq(SysUserRoleDO::getIsDeleted, 0);
         SysUserRoleDO userRoleDO = sysUserRoleMapper.selectOne(wrapper);
         if (userRoleDO == null) {

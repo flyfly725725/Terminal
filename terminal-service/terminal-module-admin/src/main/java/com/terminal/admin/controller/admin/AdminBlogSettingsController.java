@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/admin/blog/settings")
 @Api(tags = "Admin 博客设置模块")
-@SaCheckRole("admin")
+@SaCheckRole("ADMIN")
 public class AdminBlogSettingsController {
 
     @Autowired

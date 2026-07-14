@@ -253,7 +253,7 @@ import { getCreatorArticlePageList } from '@/api/creator/article'
 import { getCreatorWikiPageList } from '@/api/creator/wiki'
 import { getCreatorMemoryPageList } from '@/api/creator/memory'
 import { updateCreatorInfo } from '@/api/creator/auth'
-import { uploadFile } from '@/api/creator/file'
+import { uploadFile } from '@/api/admin/file'
 import { showMessage } from '@/composables/util'
 
 const router = useRouter()

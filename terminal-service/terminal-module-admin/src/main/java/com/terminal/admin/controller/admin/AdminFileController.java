@@ -21,7 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("/admin")
 @Api(tags = "Admin 文件模块")
-@SaCheckRole(value = {"admin", "originator"}, mode = SaMode.OR)
+@SaCheckRole(value = {"ADMIN", "CREATOR"}, mode = SaMode.OR)
 public class AdminFileController {
 
     @Autowired

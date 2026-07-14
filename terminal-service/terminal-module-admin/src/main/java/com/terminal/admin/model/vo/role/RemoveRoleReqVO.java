@@ -17,7 +17,7 @@ public class RemoveRoleReqVO {
     @ApiModelProperty(value = "用户UUID", required = true)
     private String userUuid;
 
-    @NotBlank(message = "角色ID不能为空")
-    @ApiModelProperty(value = "角色ID", required = true)
-    private String roleId;
+    @NotBlank(message = "角色标识不能为空")
+    @ApiModelProperty(value = "角色标识", required = true)
+    private String roleKey;
 }

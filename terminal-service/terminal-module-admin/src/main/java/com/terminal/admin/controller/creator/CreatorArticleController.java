@@ -59,7 +59,7 @@ public class CreatorArticleController {
     @PostMapping("/publish")
     @ApiOperation(value = "发布文章")
     @ApiOperationLog(description = "发布文章")
-    @SaCheckRole("originator")
+    @SaCheckRole("CREATOR")
     public Result publishArticle(@RequestBody @Validated PublishArticleReqVO reqVO) {
         return adminArticleService.publishArticle(reqVO);
     }
@@ -70,7 +70,7 @@ public class CreatorArticleController {
     @PostMapping("/update")
     @ApiOperation(value = "修改文章")
     @ApiOperationLog(description = "修改文章")
-    @SaCheckRole("originator")
+    @SaCheckRole("CREATOR")
     public Result updateArticle(@RequestBody @Validated UpdateArticleReqVO reqVO) {
         return adminArticleService.updateArticle(reqVO);
     }
@@ -81,7 +81,7 @@ public class CreatorArticleController {
     @PostMapping("/delete")
     @ApiOperation(value = "删除文章")
     @ApiOperationLog(description = "删除文章")
-    @SaCheckRole("originator")
+    @SaCheckRole("CREATOR")
     public Result deleteArticle(@RequestBody @Validated DeleteArticleReqVO reqVO) {
         return adminArticleService.deleteArticle(reqVO);
     }

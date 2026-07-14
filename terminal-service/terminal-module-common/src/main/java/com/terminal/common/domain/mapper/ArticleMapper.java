@@ -53,9 +53,10 @@ public interface ArticleMapper extends BaseMapper<ArticleDO> {
 
     /**
      * 查询所有文章列表
+     *
      * @return R
      */
-    default List<ArticleDO> selectAllArticleList(){
+    default List<ArticleDO> selectAllArticleList() {
         return selectList(Wrappers.<ArticleDO>lambdaQuery()
                 .eq(ArticleDO::getIsDeleted, false));
     }
@@ -154,5 +155,16 @@ public interface ArticleMapper extends BaseMapper<ArticleDO> {
      */
     default int updateByIds(ArticleDO articleDO, List<Long> ids) {
         return update(articleDO, Wrappers.<ArticleDO>lambdaUpdate().in(ArticleDO::getId, ids));
+    }
+
+    /**
+     * 查询所有指定Id所有文章
+     *
+     * @return R
+     */
+    default List<ArticleDO> selectAllArticleListByUserId(String authorId) {
+        return selectList(Wrappers.<ArticleDO>lambdaQuery()
+                .eq(ArticleDO::getAuthorId, authorId)
+                .eq(ArticleDO::getIsDeleted, false));
     }
 }

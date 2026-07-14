@@ -37,7 +37,7 @@ public class SysRoleServiceImpl implements SysRoleService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void assignRoleToUser(String userUuid, String roleKey) {
-        // 查询角色
+        // 检查角色是否存在
         SysRoleDO role = sysRoleMapper.findByRoleKey(roleKey);
         if (role == null) {
             throw new BizException(ResultCodeEnum.SYSTEM_ERROR);
@@ -47,7 +47,7 @@ public class SysRoleServiceImpl implements SysRoleService {
         Long count = sysUserRoleMapper.selectCount(
                 new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<SysUserRoleDO>()
                         .eq(SysUserRoleDO::getUserUuid, userUuid)
-                        .eq(SysUserRoleDO::getRoleId, role.getId())
+                        .eq(SysUserRoleDO::getRoleKey, roleKey)
         );
         if (count > 0) {
             return; // 已存在，不重复添加
@@ -56,7 +56,7 @@ public class SysRoleServiceImpl implements SysRoleService {
         // 创建关联
         SysUserRoleDO userRole = SysUserRoleDO.builder()
                 .userUuid(userUuid)
-                .roleId(role.getId())
+                .roleKey(roleKey)
                 .createTime(LocalDateTime.now())
                 .isDeleted(0)
                 .build();
@@ -66,7 +66,7 @@ public class SysRoleServiceImpl implements SysRoleService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void removeRoleFromUser(String userUuid, String roleKey) {
-        // 查询角色
+        // 检查角色是否存在
         SysRoleDO role = sysRoleMapper.findByRoleKey(roleKey);
         if (role == null) {
             throw new BizException(ResultCodeEnum.SYSTEM_ERROR);
@@ -76,7 +76,7 @@ public class SysRoleServiceImpl implements SysRoleService {
         sysUserRoleMapper.delete(
                 new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<SysUserRoleDO>()
                         .eq(SysUserRoleDO::getUserUuid, userUuid)
-                        .eq(SysUserRoleDO::getRoleId, role.getId())
+                        .eq(SysUserRoleDO::getRoleKey, roleKey)
         );
     }
 

@@ -30,4 +30,12 @@ public interface SysUserRoleMapper extends BaseMapper<SysUserRoleDO> {
      * @return 角色标识列表
      */
     List<String> selectRoleKeysByUserUuid(@Param("userUuid") String userUuid);
+
+    /**
+     * 批量查询用户角色关联关系
+     *
+     * @param userUuids 用户UUID列表
+     * @return 用户角色关联列表
+     */
+    List<SysUserRoleDO> selectByUserUuids(@Param("userUuids") List<String> userUuids);
 }

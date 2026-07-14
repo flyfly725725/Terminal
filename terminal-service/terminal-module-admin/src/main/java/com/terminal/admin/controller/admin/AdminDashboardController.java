@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/admin/dashboard")
 @Api(tags = "Admin 仪表盘")
-@SaCheckRole("admin")
+@SaCheckRole("ADMIN")
 public class AdminDashboardController {
 
     @Autowired

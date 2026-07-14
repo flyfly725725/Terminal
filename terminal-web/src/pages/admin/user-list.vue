@@ -37,10 +37,25 @@
                 </el-table-column>
                 <el-table-column prop="username" label="用户名" width="150"/>
                 <el-table-column prop="nickname" label="昵称" width="120"/>
-                <el-table-column prop="email" label="邮箱" min-width="200"/>
+                <el-table-column prop="email" label="邮箱" min-width="180"/>
                 <el-table-column prop="gender" label="性别" width="80"/>
                 <el-table-column prop="source" label="用户来源" width="80"/>
-                <el-table-column prop="loginIp" label="登录IP" width="120"/>
+                <el-table-column prop="loginIp" label="登录IP" width="140"/>
+                <el-table-column label="角色" width="180">
+                    <template #default="scope">
+                        <div class="flex flex-wrap gap-1">
+                            <el-tag
+                                v-for="role in scope.row.roles"
+                                :key="role"
+                                :type="getRoleTagType(role)"
+                                size="small"
+                            >
+                                {{ getRoleLabel(role) }}
+                            </el-tag>
+                            <span v-if="!scope.row.roles || scope.row.roles.length === 0" class="text-gray-400">无角色</span>
+                        </div>
+                    </template>
+                </el-table-column>
                 <el-table-column label="状态" width="100" align="center">
                     <template #default="scope">
                         <el-tag v-if="scope.row.state === 0" type="success" size="small">正常</el-tag>
@@ -97,7 +112,7 @@
                     <el-input :value="assignRoleForm.username" disabled/>
                 </el-form-item>
                 <el-form-item label="角色">
-                    <el-select v-model="assignRoleForm.roleId" placeholder="请选择角色" class="w-full">
+                    <el-select v-model="assignRoleForm.roleKey" placeholder="请选择角色" class="w-full">
                         <el-option v-for="item in roleOptions" :key="item.value" :label="item.label" :value="item.value"/>
                     </el-select>
                 </el-form-item>
@@ -154,12 +169,32 @@ const rules = {
     ]
 }
 
+// 角色标签类型映射
+const getRoleTagType = (role) => {
+    const typeMap = {
+        'ADMIN': 'danger',
+        'CREATOR': 'warning',
+        'READER': 'info'
+    }
+    return typeMap[role] || 'info'
+}
+
+// 角色标签文本映射
+const getRoleLabel = (role) => {
+    const labelMap = {
+        'ADMIN': '管理员',
+        'CREATOR': '创作者',
+        'READER': '阅读者'
+    }
+    return labelMap[role] || role
+}
+
 // 分配角色相关
 const assignRoleDialogRef = ref(null)
 const assignRoleForm = reactive({
     userUuid: null,
     username: '',
-    roleId: null
+    roleKey: null
 })
 const roleOptions = ref([])
 
@@ -267,7 +302,7 @@ function loadRoleList() {
     getRolePageList({ current: 1, size: 100 }).then((res) => {
         if (res.success) {
             roleOptions.value = res.data.map(item => ({
-                value: item.id,
+                value: item.roleKey,
                 label: item.roleName
             }))
         }
@@ -279,7 +314,7 @@ const showAssignRoleDialog = (row) => {
     Object.assign(assignRoleForm, {
         userUuid: row.uuid,
         username: row.username,
-        roleId: row.roleId || null
+        roleKey: row.roleKey || null
     })
     loadRoleList()
     assignRoleDialogRef.value.open()
@@ -287,13 +322,13 @@ const showAssignRoleDialog = (row) => {
 
 // 提交分配角色
 const handleAssignRole = () => {
-    if (!assignRoleForm.roleId) {
+    if (!assignRoleForm.roleKey) {
         showMessage('请选择角色', 'warning')
         return
     }
 
     assignRoleDialogRef.value.showBtnLoading()
-    assignUserRole(assignRoleForm.userUuid, assignRoleForm.roleId).then((res) => {
+    assignUserRole(assignRoleForm.userUuid, assignRoleForm.roleKey).then((res) => {
         if (res.success) {
             showMessage('分配角色成功')
             assignRoleDialogRef.value.close()

@@ -32,7 +32,7 @@ import javax.annotation.Resource;
 @RestController
 @RequestMapping("/admin")
 @Api(tags = "Admin 标签模块")
-@SaCheckRole("admin")
+@SaCheckRole("ADMIN")
 public class AdminTagController {
 
     @Resource

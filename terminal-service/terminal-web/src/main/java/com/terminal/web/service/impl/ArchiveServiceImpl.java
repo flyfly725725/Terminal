@@ -1,5 +1,6 @@
 package com.terminal.web.service.impl;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.google.common.collect.Lists;
 import com.terminal.common.domain.entity.ArticleDO;
 import com.terminal.common.domain.mapper.ArticleMapper;
@@ -48,7 +49,13 @@ public class ArchiveServiceImpl implements ArchiveService {
         //查询文章
         //Page<ArticleDO> page = articleMapper.selectPageList(current, size, null, null, null, null);
         //List<ArticleDO> articleList = page.getRecords();
-        List<ArticleDO> articleList = articleMapper.selectAllArticleList();
+
+        List<ArticleDO> articleList = List.of();
+        if (StpUtil.isLogin()) {
+            articleList = articleMapper.selectAllArticleListByUserId(StpUtil.getLoginIdAsString());
+        } else {
+            articleList = articleMapper.selectAllArticleList();
+        }
 
         //
         ArrayList<FindArchiveArticlePageListRspVO> vos = Lists.newArrayList();

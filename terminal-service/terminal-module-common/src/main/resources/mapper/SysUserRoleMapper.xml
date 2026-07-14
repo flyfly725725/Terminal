@@ -7,7 +7,7 @@
         SELECT r.id, r.role_key, r.role_name, r.description, r.sort_order,
                r.create_time, r.update_time, r.is_deleted
         FROM sys_user_role ur
-        JOIN sys_role r ON ur.role_id = r.id
+        JOIN sys_role r ON ur.role_key = r.role_key
         WHERE ur.user_uuid = #{userUuid}
           AND ur.is_deleted = 0
           AND r.is_deleted = 0
@@ -16,12 +16,21 @@
 
     <!-- 根据用户UUID查询角色标识列表 -->
     <select id="selectRoleKeysByUserUuid" resultType="java.lang.String">
-        SELECT r.role_key
-        FROM sys_user_role ur
-        JOIN sys_role r ON ur.role_id = r.id
-        WHERE ur.user_uuid = #{userUuid}
-          AND ur.is_deleted = 0
-          AND r.is_deleted = 0
+        SELECT role_key
+        FROM sys_user_role
+        WHERE user_uuid = #{userUuid}
+          AND is_deleted = 0
+    </select>
+
+    <!-- 批量查询用户角色关联关系 -->
+    <select id="selectByUserUuids" resultType="com.terminal.common.domain.entity.SysUserRoleDO">
+        SELECT id, user_uuid, role_key, create_time, is_deleted
+        FROM sys_user_role
+        WHERE user_uuid IN
+        <foreach collection="userUuids" item="uuid" open="(" separator="," close=")">
+            #{uuid}
+        </foreach>
+          AND is_deleted = 0
     </select>
 
 </mapper>

@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/admin/Link")
 @Api(tags = "Admin友链模块")
-@SaCheckRole("admin")
+@SaCheckRole("ADMIN")
 public class AdminFriendLinkController {
 
     @Autowired

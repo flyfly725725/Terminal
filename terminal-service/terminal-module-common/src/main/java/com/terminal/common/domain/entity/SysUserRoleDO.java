@@ -35,9 +35,9 @@ public class SysUserRoleDO {
     private String userUuid;
 
     /**
-     * 角色ID
+     * 角色标识
      */
-    private String roleId;
+    private String roleKey;
 
     /**
      * 创建时间

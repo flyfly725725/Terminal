@@ -43,7 +43,7 @@ public class CreatorWikiController {
     @PostMapping("/add")
     @ApiOperation(value = "新增知识库")
     @ApiOperationLog(description = "新增知识库")
-    @SaCheckRole("originator")
+    @SaCheckRole("CREATOR")
     public Result addWiki(@RequestBody @Validated AddWikiReqVO reqVO) {
         return adminWikiService.addWiki(reqVO);
     }
@@ -54,7 +54,7 @@ public class CreatorWikiController {
     @PostMapping("/update")
     @ApiOperation(value = "更新知识库")
     @ApiOperationLog(description = "更新知识库")
-    @SaCheckRole("originator")
+    @SaCheckRole("CREATOR")
     public Result updateWiki(@RequestBody @Validated UpdateWikiReqVO reqVO) {
         return adminWikiService.updateWiki(reqVO);
     }
@@ -65,7 +65,7 @@ public class CreatorWikiController {
     @PostMapping("/delete")
     @ApiOperation(value = "删除知识库")
     @ApiOperationLog(description = "删除知识库")
-    @SaCheckRole("originator")
+    @SaCheckRole("CREATOR")
     public Result deleteWiki(@RequestBody @Validated DeleteWikiReqVO reqVO) {
         return adminWikiService.deleteWiki(reqVO);
     }
@@ -76,7 +76,7 @@ public class CreatorWikiController {
     @PostMapping("/isPublish/update")
     @ApiOperation(value = "更新知识库发布状态")
     @ApiOperationLog(description = "更新知识库发布状态")
-    @SaCheckRole("originator")
+    @SaCheckRole("CREATOR")
     public Result updateIsPublish(@RequestBody @Validated UpdateWikiIsPublishReqVO reqVO) {
         return adminWikiService.updateIsPublish(reqVO);
     }
@@ -97,7 +97,7 @@ public class CreatorWikiController {
     @PostMapping("/catalog/update")
     @ApiOperation(value = "更新知识库目录")
     @ApiOperationLog(description = "更新知识库目录")
-    @SaCheckRole("originator")
+    @SaCheckRole("CREATOR")
     public Result updateWikiCatalogs(@RequestBody @Validated UpdateWikiCatalogReqVO reqVO) {
         return adminWikiService.updateWikiCatalogs(reqVO);
     }

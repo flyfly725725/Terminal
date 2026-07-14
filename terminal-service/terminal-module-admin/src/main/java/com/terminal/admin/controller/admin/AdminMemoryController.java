@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Api(tags = "人间碎记")
 @RestController
 @RequestMapping("/admin/memory")
-@SaCheckRole("admin")
+@SaCheckRole("ADMIN")
 public class AdminMemoryController {
 
     @Autowired

@@ -52,6 +52,13 @@ instance.interceptors.response.use(function (response) {
         return Promise.reject(data)
     }
 
+    // 检测权限不足状态
+    if (data.errorCode === '10007') {
+        showMessage(data.message || '暂无权限，请联系管理员授权', 'warning')
+        router.push('/')
+        return Promise.reject(data)
+    }
+
     // 当 success 为 false 时，显示错误信息
     if (data.success === false && data.message) {
         showMessage(data.message, 'error')

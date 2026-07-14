@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/admin/article")
 @Api(tags = "Admin 文章模块")
-@SaCheckRole("admin")
+@SaCheckRole("ADMIN")
 public class AdminArticleController {
 
     @Autowired
@@ -49,7 +49,7 @@ public class AdminArticleController {
     @PostMapping("/delete")
     @ApiOperation(value = "文章删除")
     @ApiOperationLog(description = "文章删除")
-    @SaCheckRole("ROLE_ADMIN")
+    @SaCheckRole("ADMIN")
     public Result deleteArticle(@RequestBody @Validated DeleteArticleReqVO deleteArticleReqVO) {
         return adminArticleService.deleteArticle(deleteArticleReqVO);
     }

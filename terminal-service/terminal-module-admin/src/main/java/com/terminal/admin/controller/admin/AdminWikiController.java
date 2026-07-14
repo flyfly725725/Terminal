@@ -31,7 +31,7 @@ import javax.annotation.Resource;
 @RequestMapping("/admin/wiki")
 @Api(tags = "后台知识库模块")
 @Slf4j
-@SaCheckRole("admin")
+@SaCheckRole("ADMIN")
 public class AdminWikiController {
 
     @Resource
@@ -46,7 +46,7 @@ public class AdminWikiController {
     @PostMapping("/add")
     @ApiOperation(value = "新增知识库")
     @ApiOperationLog(description = "新增知识库")
-    @SaCheckRole("ROLE_ADMIN")
+    @SaCheckRole("ADMIN")
     public Result addWiki(@RequestBody @Validated AddWikiReqVO addWikiReqVO) {
         return adminWikiService.addWiki(addWikiReqVO);
     }
