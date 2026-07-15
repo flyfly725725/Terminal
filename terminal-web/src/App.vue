@@ -3,6 +3,8 @@
   <!-- 设置语言为中文 -->
   <el-config-provider :locale="locale">
     <div class="flex flex-col min-h-screen">
+      <!-- 自定义丝滑进度条 -->
+      <div class="page-loading-bar"></div>
       <router-view></router-view>
     </div>
   </el-config-provider>
@@ -10,13 +12,39 @@
 
 <script setup>
 import zhCn from 'element-plus/dist/locale/zh-cn.mjs'
+
 const locale = zhCn
 </script>
 
 <style>
-/* 自定义顶部加载 Loading 颜色 */
-#nprogress .bar {
-   background: #409eff!important;
+/* 自定义丝滑进度条 */
+.page-loading-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 10000;
+  pointer-events: none;
+  background: #409eff;
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 0.2s ease;
+}
+
+.page-loading-bar.active {
+  opacity: 1;
+  transform: scaleX(0.7);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.page-loading-bar.done {
+  opacity: 0;
+  transform: scaleX(1);
+  transition: transform 0.15s ease-out,
+              opacity 0.15s ease-out 0.1s;
 }
 
 /* 暗黑模式 body 背景色 */

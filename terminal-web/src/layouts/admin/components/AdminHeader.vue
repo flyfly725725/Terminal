@@ -92,11 +92,11 @@
 </template>
 
 <script setup>
-import {onMounted, reactive, ref, watch} from 'vue'
+import {reactive, ref, watch} from 'vue'
 import {useMenuStore} from '@/stores/menu'
 import {useUserStore} from '@/stores/user'
 import {useBlogSettingsStore} from '@/stores/blogsettings'
-import {useFullscreen} from '@vueuse/core'
+import {useDark, useToggle, useFullscreen} from '@vueuse/core'
 import {updateAdminPassword} from '@/api/admin/user'
 import {showMessage, showModel} from '@/composables/util'
 import {useRouter} from 'vue-router'
@@ -107,6 +107,14 @@ const userStore = useUserStore()
 const blogSettingsStore = useBlogSettingsStore()
 
 const {isFullscreen, toggle} = useFullscreen()
+
+// 暗色模式，使用 useDark 与 login.vue 保持一致
+const isDark = useDark({
+  onChanged(dark) {
+    document.documentElement.classList.toggle('dark', dark)
+  }
+})
+const toggleDark = useToggle(isDark)
 
 const handleMenuWidth = () => {
   menuStore.handleMenuWidth()
@@ -167,26 +175,4 @@ const onSubmit = () => {
     })
   })
 }
-
-const isDark = ref(false)
-
-const initDarkMode = () => {
-  const savedTheme = localStorage.getItem('isDark')
-  if (savedTheme !== null) {
-    isDark.value = savedTheme === 'true'
-  } else {
-    isDark.value = false
-  }
-  document.documentElement.classList.toggle('dark', isDark.value)
-}
-
-const toggleDark = () => {
-  isDark.value = !isDark.value
-  document.documentElement.classList.toggle('dark', isDark.value)
-  localStorage.setItem('isDark', isDark.value.toString())
-}
-
-onMounted(() => {
-  initDarkMode()
-})
 </script>

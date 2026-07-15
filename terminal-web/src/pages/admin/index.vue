@@ -238,7 +238,7 @@
               <path d="M704 896h128V320H704v576z" fill="#FCC625" p-id="74260"></path>
               <path d="M896 896h128V448H896v448z" fill="#FF5FB7" p-id="74261"></path>
             </svg>
-            标签统计图
+            标签统计图TOP-5
           </h2>
           <TagDistributionBarChart :value="tagDistributionInfo"></TagDistributionBarChart>
         </div>

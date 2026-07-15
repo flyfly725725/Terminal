@@ -1,6 +1,6 @@
 <template>
     <el-container class="h-screen">
-        <el-aside :width="menuStore.menuWidth" class="transition-all duration-300 border-r border-gray-200 dark:border-gray-700">
+        <el-aside :width="menuStore.menuWidth" class="transition-[width] duration-300 border-r border-gray-200 dark:border-gray-700 will-change-[width]">
             <AdminMenu></AdminMenu>
         </el-aside>
 
@@ -10,9 +10,9 @@
             </el-header>
 
             <el-main class="!p-5 bg-gray-50 dark:bg-gray-900">
-                <router-view v-slot="{ Component, route }">
+                <router-view v-slot="{ Component }">
                     <keep-alive include="AdminIndex">
-                        <component :is="Component" :key="route.path"></component>
+                        <component :is="Component"></component>
                     </keep-alive>
                 </router-view>
             </el-main>

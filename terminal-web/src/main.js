@@ -1,6 +1,5 @@
 import '@/assets/main.css'
 import 'animate.css';
-import 'nprogress/nprogress.css'
 
 import { createApp } from 'vue'
 // 引入全局状态管理 Pinia

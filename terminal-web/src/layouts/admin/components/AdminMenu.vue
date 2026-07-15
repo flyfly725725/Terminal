@@ -1,24 +1,49 @@
 <template>
     <div class="flex flex-col h-full bg-white dark:bg-gray-800">
         <div class="h-[60px] flex items-center justify-center border-b border-gray-100 dark:border-gray-700">
-            <span :class="isCollapse ? 'text-sm' : 'text-3xl'" class="font-bold text-blue-600 italic dark:text-blue-400 transition-all duration-300 whitespace-nowrap">Terminal</span>
+            <span :class="isCollapse ? 'text-sm' : 'text-3xl'" class="font-bold text-blue-600 italic dark:text-blue-400 transition-[font-size] duration-200 whitespace-nowrap">Terminal</span>
         </div>
 
         <el-menu
             :default-active="activeMenu"
             :collapse="isCollapse"
             :collapse-transition="false"
-            class="flex-1 !border-0 dark:bg-gray-800"
+            class="flex-1 !border-0 dark:bg-gray-800 pb-4"
             @select="handleSelect"
         >
-            <el-menu-item v-for="item in menus" :key="item.path" :index="item.path">
-                <el-icon>
-                    <component :is="item.icon"></component>
-                </el-icon>
+            <!-- 仪表盘 -->
+            <el-menu-item index="/admin/index">
+                <el-icon><Monitor /></el-icon>
                 <template #title>
-                    <span class="dark:text-gray-200">{{ item.name }}</span>
+                    <span class="dark:text-gray-200">仪表盘</span>
                 </template>
             </el-menu-item>
+
+            <!-- 博客管理 -->
+            <el-sub-menu index="/admin/blog">
+                <template #title>
+                    <el-icon><Notebook /></el-icon>
+                    <span class="dark:text-gray-200">博客管理</span>
+                </template>
+                <el-menu-item v-for="item in blogMenus" :key="item.path" :index="item.path">
+                    <el-icon>
+                        <component :is="item.icon"></component>
+                    </el-icon>
+                    <template #title>
+                        <span class="dark:text-gray-200">{{ item.name }}</span>
+                    </template>
+                </el-menu-item>
+            </el-sub-menu>
+
+            <!-- 博客设置 -->
+            <el-menu-item index="/admin/blog/setting">
+                <el-icon><Setting /></el-icon>
+                <template #title>
+                    <span class="dark:text-gray-200">博客设置</span>
+                </template>
+            </el-menu-item>
+
+            <!-- 系统管理 -->
             <el-sub-menu index="/admin/system">
                 <template #title>
                     <el-icon><Setting /></el-icon>
@@ -53,15 +78,13 @@ watch(() => route.path, (path) => {
     activeMenu.value = path
 })
 
-const menus = [
-    { name: '仪表盘', icon: 'Monitor', path: '/admin/index' },
+const blogMenus = [
     { name: '文章管理', icon: 'Document', path: '/admin/article/list' },
     { name: '分类管理', icon: 'FolderOpened', path: '/admin/category/list' },
     { name: '标签管理', icon: 'PriceTag', path: '/admin/tag/list' },
     { name: '知识库', icon: 'Collection', path: '/admin/wiki/list' },
+    { name: '碎记管理', icon: 'DocumentCopy', path: '/admin/memory/list' },
     { name: '友链管理', icon: 'Link', path: '/admin/friend-link/list' },
-    { name: '碎记管理', icon: 'Document', path: '/admin/memory/list' },
-    { name: '博客设置', icon: 'Setting', path: '/admin/blog/setting' },
 ]
 
 const systemMenus = [
@@ -79,8 +102,11 @@ const handleSelect = (path) => {
 <style scoped>
 .el-menu {
     border-right: none;
+    /* 菜单容器可以滚动 */
+    overflow-y: auto !important;
 }
 
+/* 菜单项基础样式 */
 .el-menu-item,
 :deep(.el-sub-menu .el-menu-item) {
     @apply my-1 mx-2 rounded-lg;
@@ -102,5 +128,19 @@ const handleSelect = (path) => {
 
 :deep(.el-sub-menu__title:hover) {
     @apply bg-gray-50 dark:bg-gray-700;
+}
+
+/* 子菜单容器 - 直接显示，不使用动画避免卡顿 */
+:deep(.el-sub-menu .el-menu--inline) {
+    overflow: hidden !important;
+}
+
+/* 箭头动画 */
+:deep(.el-sub-menu__icon-arrow) {
+    transition: transform 0.15s ease !important;
+}
+
+:deep(.el-sub-menu.is-opened .el-sub-menu__icon-arrow) {
+    transform: rotateZ(180deg);
 }
 </style>
