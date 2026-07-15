@@ -66,10 +66,9 @@ const toggleDark = useToggle(isDark)
 
 // 退出登录
 const handleLogout = () => {
-  creatorStore.logout().then(() => {
-    showMessage('退出登录成功')
-    router.push('/')
-  })
+  creatorStore.logout()
+  showMessage('退出登录成功')
+  router.push('/')
 }
 
 defineEmits(['toggle-mobile-menu'])

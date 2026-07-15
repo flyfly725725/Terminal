@@ -24,14 +24,12 @@ export const useCreatorStore = defineStore('creator', () => {
 
   // 退出登录
   function logout() {
-    // 调用后端退出登录接口
-    return creatorLogout().catch(() => {}).then(() => {
-      // 删除 cookie 中的 token 令牌
-      removeToken()
-      // 删除创作者信息
-      creatorInfo.value = {}
-      isLogined.value = false
-    })
+    // 立即清除本地状态
+    removeToken()
+    creatorInfo.value = {}
+    isLogined.value = false
+    // 调用后端退出登录接口（无需等待结果）
+    creatorLogout().catch(() => {})
   }
 
   return { creatorInfo, isLogined, setCreatorInfo, logout }

@@ -38,6 +38,11 @@ instance.interceptors.response.use(function (response) {
 
     // 检测未登录状态
     if (data.errorCode === '10004') {
+        // 如果已经在登录页或首页，不再弹窗和跳转
+        const currentPath = router.currentRoute.value.path
+        if (currentPath === '/login' || currentPath === '/') {
+            return Promise.reject(data)
+        }
         if (!isRedirectingToLogin) {
             isRedirectingToLogin = true
             showMessage(data.message || '无访问权限，请先登录', 'warning')
@@ -45,7 +50,12 @@ instance.interceptors.response.use(function (response) {
             removeToken()
             let userStore = useUserStore()
             userStore.userInfo = {}
-            router.push('/login')
+            // 创作者后台跳转到首页，管理员后台跳转到登录页
+            if (currentPath.startsWith('/creator')) {
+                router.push('/')
+            } else {
+                router.push('/login')
+            }
             // 跳转后重置标志位
             setTimeout(() => { isRedirectingToLogin = false }, 1000)
         }

@@ -215,11 +215,10 @@ const openLoginDialog = () => {
 
 // 退出登录
 const logout = () => {
-  creatorStore.logout().then(() => {
-    showMessage('退出登录成功')
-    // 跳转到首页
-    router.push('/')
-  })
+  creatorStore.logout()
+  showMessage('退出登录成功')
+  // 跳转到首页
+  router.push('/')
 }
 
 // 搜索文章

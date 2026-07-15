@@ -1,5 +1,5 @@
 import router from '@/router/index'
-import {getToken} from '@/composables/cookie'
+import {getToken, removeToken} from '@/composables/cookie'
 import {showMessage} from '@/composables/util'
 import {showPageLoading, hidePageLoading} from '@/composables/util'
 import { useBlogSettingsStore } from '@/stores/blogsettings'
@@ -44,10 +44,11 @@ router.beforeEach((to, from, next) => {
                 creatorStore.isLogined = true
                 next()
             } else {
-                // token 无效，清除登录状态
+                // token 无效，清除登录状态和 token
                 const creatorStore = useCreatorStore()
                 creatorStore.creatorInfo = {}
                 creatorStore.isLogined = false
+                removeToken()
                 showMessage('登录已过期，请重新登录', 'warning')
                 // 创作者后台跳转到首页，管理员后台跳转到登录页
                 if (to.path.startsWith('/creator')) {
@@ -57,10 +58,11 @@ router.beforeEach((to, from, next) => {
                 }
             }
         }).catch(() => {
-            // 请求失败，清除登录状态
+            // 请求失败，清除登录状态和 token
             const creatorStore = useCreatorStore()
             creatorStore.creatorInfo = {}
             creatorStore.isLogined = false
+            removeToken()
             showMessage('登录已过期，请重新登录', 'warning')
             // 创作者后台跳转到首页，管理员后台跳转到登录页
             if (to.path.startsWith('/creator')) {
