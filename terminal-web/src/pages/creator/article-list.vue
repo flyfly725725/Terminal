@@ -59,8 +59,8 @@
     <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
       <el-table :data="tableData" v-loading="tableLoading" stripe>
         <el-table-column prop="id" label="ID" width="80"/>
-        <el-table-column prop="title" label="标题" min-width="160" show-overflow-tooltip/>
-        <el-table-column label="封面" width="80">
+        <el-table-column prop="title" label="标题" max-width="140" show-overflow-tooltip/>
+        <el-table-column label="封面" width="120">
           <template #default="scope">
             <el-image
               v-if="scope.row.cover"
@@ -72,14 +72,14 @@
             <span v-else class="text-gray-400">无</span>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="100" align="center">
+        <el-table-column label="状态" width="140" align="center">
           <template #default="scope">
             <el-tag v-if="scope.row.isPublish" type="success" size="small">已发布</el-tag>
             <el-tag v-else type="warning" size="small">草稿</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="发布时间" width="160"/>
-        <el-table-column label="操作" width="200" fixed="right">
+        <el-table-column prop="createTime" label="发布时间" width="200"/>
+        <el-table-column label="操作" width="220" fixed="right">
           <template #default="scope">
             <el-button type="primary" link size="small" @click="showUpdateDialog(scope.row)">编辑</el-button>
             <el-button type="primary" link size="small" @click="goArticleDetail(scope.row.id)">预览</el-button>
