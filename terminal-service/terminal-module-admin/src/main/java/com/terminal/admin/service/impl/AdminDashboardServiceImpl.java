@@ -218,6 +218,8 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
                 .count(counts)
                 .build();
 
+        //只取前五
+        vo.setName(vo.getName().subList(0, Math.min(vo.getName().size(), 5)));
         return Result.success(vo);
     }
 }

@@ -9,8 +9,11 @@ import { GridComponent, TooltipComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import { init, use } from 'echarts/core'
 import { watch, onMounted, ref, onBeforeUnmount } from 'vue'
+import { useDark } from '@vueuse/core'
 
 use([GridComponent, TooltipComponent, LineChart, CanvasRenderer])
+
+const isDark = useDark()
 
 // 对外暴露的属性值
 const props = defineProps({
@@ -23,6 +26,90 @@ const props = defineProps({
 const chartRef = ref(null)
 let myChart = null
 
+function getOption() {
+  const pvDates = props.value?.pvDates || []
+  const pvCounts = props.value?.pvCounts || []
+
+  return {
+    tooltip: {
+      trigger: 'axis',
+      backgroundColor: isDark.value ? '#333' : '#fff',
+      borderColor: isDark.value ? '#555' : '#e5e7eb',
+      textStyle: {
+        color: isDark.value ? '#eee' : '#333',
+        fontSize: 12
+      },
+      formatter: '{b}<br/>PV: {c}'
+    },
+    grid: {
+      left: '3%',
+      right: '4%',
+      bottom: '3%',
+      top: '10%',
+      containLabel: true
+    },
+    xAxis: {
+      type: 'category',
+      data: pvDates,
+      axisLine: {
+        lineStyle: {
+          color: isDark.value ? '#4b5563' : '#d1d5db'
+        }
+      },
+      axisLabel: {
+        color: isDark.value ? '#9ca3af' : '#6b7280',
+        fontSize: 11,
+        rotate: 30
+      },
+      axisTick: { show: false }
+    },
+    yAxis: {
+      type: 'value',
+      axisLine: { show: false },
+      axisLabel: {
+        color: isDark.value ? '#9ca3af' : '#6b7280',
+        fontSize: 11
+      },
+      splitLine: {
+        lineStyle: {
+          color: isDark.value ? '#374151' : '#f3f4f6',
+          type: 'dashed'
+        }
+      }
+    },
+    series: [
+      {
+        data: pvCounts,
+        type: 'line',
+        smooth: true,
+        symbol: 'circle',
+        symbolSize: 6,
+        lineStyle: {
+          width: 2,
+          color: '#767BFA'
+        },
+        itemStyle: {
+          color: '#767BFA',
+          borderWidth: 2,
+          borderColor: '#fff'
+        },
+        areaStyle: {
+          color: {
+            type: 'linear',
+            x: 0, y: 0, x2: 0, y2: 1,
+            colorStops: [
+              { offset: 0, color: 'rgba(118, 123, 250, 0.3)' },
+              { offset: 1, color: 'rgba(118, 123, 250, 0.02)' }
+            ]
+          }
+        }
+      }
+    ],
+    animationDuration: 800,
+    animationEasing: 'cubicOut'
+  }
+}
+
 function initLineChat() {
   if (!chartRef.value) return
 
@@ -30,27 +117,7 @@ function initLineChat() {
     myChart = init(chartRef.value)
   }
 
-  const pvDates = props.value?.pvDates || []
-  const pvCounts = props.value?.pvCounts || []
-
-  const option = {
-    tooltip: { trigger: 'axis' },
-    xAxis: {
-      type: 'category',
-      data: pvDates
-    },
-    yAxis: {
-      type: 'value'
-    },
-    series: [
-      {
-        data: pvCounts,
-        type: 'line'
-      }
-    ]
-  }
-
-  myChart.setOption(option)
+  myChart.setOption(getOption(), true)
 }
 
 onMounted(() => {
@@ -64,6 +131,10 @@ watch(
   },
   { immediate: true }
 )
+
+watch(isDark, () => {
+  initLineChat()
+})
 
 onBeforeUnmount(() => {
   if (myChart) {

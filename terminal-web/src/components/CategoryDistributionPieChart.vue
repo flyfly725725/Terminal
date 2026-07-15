@@ -8,8 +8,11 @@ import { LegendComponent, TooltipComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import { init, use } from 'echarts/core'
 import { watch, onMounted, ref, onBeforeUnmount } from 'vue'
+import { useDark } from '@vueuse/core'
 
 use([LegendComponent, TooltipComponent, PieChart, CanvasRenderer])
+
+const isDark = useDark()
 
 const props = defineProps({
   value: {
@@ -21,6 +24,61 @@ const props = defineProps({
 const chartRef = ref(null)
 let myChart = null
 
+// 项目主题色系
+const colors = ['#FF7744', '#767BFA', '#40c463', '#FCC625', '#FF5FB7', '#27C18F', '#ABAFD1', '#FFB89A']
+
+function getOption() {
+  return {
+    tooltip: {
+      trigger: 'item',
+      backgroundColor: isDark.value ? '#333' : '#fff',
+      borderColor: isDark.value ? '#555' : '#e5e7eb',
+      textStyle: {
+        color: isDark.value ? '#eee' : '#333',
+        fontSize: 12
+      },
+      formatter: '{b}: {c} ({d}%)'
+    },
+    legend: {
+      orient: 'vertical',
+      right: '5%',
+      top: 'center',
+      textStyle: {
+        color: isDark.value ? '#d1d5db' : '#4b5563',
+        fontSize: 11
+      },
+      itemWidth: 10,
+      itemHeight: 10,
+      itemGap: 8
+    },
+    color: colors,
+    series: [
+      {
+        type: 'pie',
+        radius: ['40%', '65%'],
+        center: ['35%', '50%'],
+        data: props.value,
+        label: { show: false },
+        emphasis: {
+          itemStyle: {
+            shadowBlur: 10,
+            shadowOffsetX: 0,
+            shadowColor: 'rgba(0, 0, 0, 0.2)'
+          },
+          scaleSize: 8
+        },
+        itemStyle: {
+          borderRadius: 4,
+          borderColor: isDark.value ? '#1f2937' : '#fff',
+          borderWidth: 2
+        }
+      }
+    ],
+    animationDuration: 800,
+    animationEasing: 'cubicOut'
+  }
+}
+
 function initPieChart() {
   if (!chartRef.value) return
 
@@ -28,32 +86,7 @@ function initPieChart() {
     myChart = init(chartRef.value)
   }
 
-  const option = {
-    tooltip: {
-      trigger: 'item',
-      formatter: '{b}: {c} ({d}%)'
-    },
-    legend: {
-      orient: 'vertical',
-      left: 'left'
-    },
-    series: [
-      {
-        type: 'pie',
-        radius: '50%',
-        data: props.value,
-        emphasis: {
-          itemStyle: {
-            shadowBlur: 10,
-            shadowOffsetX: 0,
-            shadowColor: 'rgba(0, 0, 0, 0.5)'
-          }
-        }
-      }
-    ]
-  }
-
-  myChart.setOption(option)
+  myChart.setOption(getOption(), true)
 }
 
 onMounted(() => {
@@ -67,6 +100,10 @@ watch(
   },
   { immediate: true }
 )
+
+watch(isDark, () => {
+  initPieChart()
+})
 
 onBeforeUnmount(() => {
   if (myChart) {

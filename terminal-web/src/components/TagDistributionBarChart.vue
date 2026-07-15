@@ -8,8 +8,11 @@ import { GridComponent, TooltipComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import { init, use } from 'echarts/core'
 import { watch, onMounted, ref, onBeforeUnmount } from 'vue'
+import { useDark } from '@vueuse/core'
 
 use([GridComponent, TooltipComponent, BarChart, CanvasRenderer])
+
+const isDark = useDark()
 
 const props = defineProps({
   value: {
@@ -21,6 +24,99 @@ const props = defineProps({
 const chartRef = ref(null)
 let myChart = null
 
+function getOption() {
+  const names = props.value?.name || []
+  const counts = props.value?.count || []
+
+  return {
+    tooltip: {
+      trigger: 'axis',
+      backgroundColor: isDark.value ? '#333' : '#fff',
+      borderColor: isDark.value ? '#555' : '#e5e7eb',
+      textStyle: {
+        color: isDark.value ? '#eee' : '#333',
+        fontSize: 12
+      },
+      formatter: '{b}<br/>文章数: {c}',
+      axisPointer: {
+        type: 'shadow',
+        shadowStyle: {
+          color: isDark.value ? 'rgba(118, 123, 250, 0.1)' : 'rgba(118, 123, 250, 0.08)'
+        }
+      }
+    },
+    grid: {
+      left: '3%',
+      right: '4%',
+      bottom: '15%',
+      top: '10%',
+      containLabel: true
+    },
+    xAxis: {
+      type: 'category',
+      data: names,
+      axisLine: {
+        lineStyle: {
+          color: isDark.value ? '#4b5563' : '#d1d5db'
+        }
+      },
+      axisLabel: {
+        color: isDark.value ? '#9ca3af' : '#6b7280',
+        fontSize: 10,
+        rotate: 45,
+        interval: 0
+      },
+      axisTick: { show: false }
+    },
+    yAxis: {
+      type: 'value',
+      axisLine: { show: false },
+      axisLabel: {
+        color: isDark.value ? '#9ca3af' : '#6b7280',
+        fontSize: 11
+      },
+      splitLine: {
+        lineStyle: {
+          color: isDark.value ? '#374151' : '#f3f4f6',
+          type: 'dashed'
+        }
+      }
+    },
+    series: [
+      {
+        data: counts,
+        type: 'bar',
+        barWidth: '50%',
+        itemStyle: {
+          borderRadius: [4, 4, 0, 0],
+          color: {
+            type: 'linear',
+            x: 0, y: 0, x2: 0, y2: 1,
+            colorStops: [
+              { offset: 0, color: '#767BFA' },
+              { offset: 1, color: '#ABAFD1' }
+            ]
+          }
+        },
+        emphasis: {
+          itemStyle: {
+            color: {
+              type: 'linear',
+              x: 0, y: 0, x2: 0, y2: 1,
+              colorStops: [
+                { offset: 0, color: '#6366f1' },
+                { offset: 1, color: '#818cf8' }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    animationDuration: 800,
+    animationEasing: 'cubicOut'
+  }
+}
+
 function initBarChart() {
   if (!chartRef.value) return
 
@@ -28,33 +124,7 @@ function initBarChart() {
     myChart = init(chartRef.value)
   }
 
-  const names = props.value?.name || []
-  const counts = props.value?.count || []
-
-  const option = {
-    tooltip: {
-      trigger: 'axis'
-    },
-    xAxis: {
-      type: 'category',
-      data: names,
-      axisLabel: {
-        rotate: 45,
-        fontSize: 10
-      }
-    },
-    yAxis: {
-      type: 'value'
-    },
-    series: [
-      {
-        data: counts,
-        type: 'bar'
-      }
-    ]
-  }
-
-  myChart.setOption(option)
+  myChart.setOption(getOption(), true)
 }
 
 onMounted(() => {
@@ -68,6 +138,10 @@ watch(
   },
   { immediate: true }
 )
+
+watch(isDark, () => {
+  initBarChart()
+})
 
 onBeforeUnmount(() => {
   if (myChart) {
