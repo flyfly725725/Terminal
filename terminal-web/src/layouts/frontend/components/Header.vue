@@ -143,6 +143,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { showMessage } from '@/composables/util'
 import { getArticleSearchPageList } from "@/api/frontend/search"
 import { useDark, useToggle } from '@vueuse/core'
+import { getToken } from '@/composables/cookie'
 import defaultImage from '@/assets/no-image.png'
 import LoginDialog from '@/components/LoginDialog.vue'
 
@@ -186,6 +187,12 @@ const handleKeyDown = (event) => {
 // 初始化
 onMounted(() => {
   window.addEventListener('keydown', handleKeyDown)
+
+  // 检查创作者登录状态：如果有 token 且 creatorInfo 已持久化但 isLogined 为 false，则重新验证
+  const token = getToken()
+  if (token && creatorStore.creatorInfo && creatorStore.creatorInfo.id && !creatorStore.isLogined) {
+    creatorStore.setCreatorInfo()
+  }
 })
 
 onBeforeUnmount(() => {
