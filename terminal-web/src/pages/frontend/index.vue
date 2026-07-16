@@ -16,6 +16,11 @@
             </div>
             <div v-if="article.summary" class="article-summary">{{ article.summary }}</div>
             <div class="article-meta">
+              <span v-if="article.author" class="inline-flex items-center gap-0.5">
+                <el-icon><User /></el-icon>
+                {{ article.author }}
+              </span>
+              <span v-if="article.author" class="dot"></span>
               <span v-for="(tag, tagIndex) in article.tags" :key="tagIndex" class="mini-tag">{{ tag.name }}</span>
               <span class="dot"></span>
               <span>{{ article.category?.name || '未分类' }}</span>
@@ -67,6 +72,7 @@
 import Header from '@/layouts/frontend/components/Header.vue'
 import ScrollToTopButton from '@/layouts/frontend/components/ScrollToTopButton.vue'
 import { onMounted, onUnmounted, ref } from 'vue'
+import { User } from '@element-plus/icons-vue'
 import { getArticlePageList } from '@/api/frontend/article'
 import UserInfoCard from '@/layouts/frontend/components/UserInfoCard.vue'
 import CategoryListCard from "@/layouts/frontend/components/CategoryListCard.vue"
