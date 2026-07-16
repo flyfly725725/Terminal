@@ -65,6 +65,9 @@ public class ArticleServiceImpl implements ArticleService {
     private ArticleTagRelMapper articleTagRelMapper;
 
     @Autowired
+    private SysUserMapper sysUserMapper;
+
+    @Autowired
     private ApplicationEventPublisher eventPublisher;
 
     @Autowired
@@ -160,6 +163,24 @@ public class ArticleServiceImpl implements ArticleService {
                 });
                 item.setTags(findTagListRspList);
             });
+
+            //4.设置作者昵称
+            List<String> authorIds = records.stream()
+                    .map(ArticleDO::getAuthorId)
+                    .filter(Objects::nonNull)
+                    .distinct()
+                    .collect(Collectors.toList());
+            if (!CollectionUtils.isEmpty(authorIds)) {
+                List<SysUserDO> userList = sysUserMapper.selectBatchIds(authorIds);
+                Map<String, String> userIdNicknameMap = userList.stream()
+                        .collect(Collectors.toMap(SysUserDO::getUuid, SysUserDO::getNickName, (a, b) -> a));
+                for (int i = 0; i < records.size(); i++) {
+                    String authorId = records.get(i).getAuthorId();
+                    if (authorId != null) {
+                        vos.get(i).setAuthor(userIdNicknameMap.get(authorId));
+                    }
+                }
+            }
         }
 
         //返回数据
