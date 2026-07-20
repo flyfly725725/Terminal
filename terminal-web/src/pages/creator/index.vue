@@ -131,7 +131,7 @@
           <span class="text-sm text-gray-600 dark:text-gray-400">新建知识库</span>
         </button>
         <button
-          @click="router.push('/creator/memory/list')"
+          @click="router.push('/creator/memory/list?action=write')"
           class="flex flex-col items-center gap-2 p-4 rounded-lg border border-gray-200 dark:border-gray-600 hover:border-emerald-500 dark:hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-all"
         >
           <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

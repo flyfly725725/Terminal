@@ -11,7 +11,7 @@
       />
 
       <!-- 主内容区 -->
-      <main class="flex-1 p-6 overflow-x-hidden">
+      <main class="flex-1 overflow-x-hidden px-4 py-4 pb-24 sm:p-6 sm:pb-6">
         <router-view></router-view>
       </main>
     </div>

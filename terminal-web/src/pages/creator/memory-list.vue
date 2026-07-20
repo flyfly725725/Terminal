@@ -8,7 +8,7 @@
       </div>
       <button
         @click="showAddDialog"
-        class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-sm font-medium transition-colors"
+        class="inline-flex w-full sm:w-auto justify-center items-center gap-2 px-4 py-3 sm:py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-sm font-medium transition-colors"
       >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
@@ -18,35 +18,37 @@
     </div>
 
     <!-- 搜索栏 -->
-    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-4">
+    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-3 sm:p-4">
       <div class="flex flex-col md:flex-row gap-3">
         <el-input
           v-model="searchTitle"
           placeholder="搜索碎记标题"
           clearable
           class="flex-1"
-          @clear="loadMemories"
-          @keyup.enter="loadMemories"
+          @clear="searchMemories"
+          @keyup.enter="searchMemories"
         >
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
         </el-input>
-        <el-select v-model="memoryType" placeholder="碎记类型" clearable class="w-full md:w-32" @change="loadMemories">
+        <el-select v-model="memoryType" placeholder="碎记类型" clearable class="w-full md:w-32" @change="searchMemories">
           <el-option label="人间碎记" :value="1"/>
           <el-option label="厨神记" :value="2"/>
         </el-select>
-        <button @click="loadMemories" class="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
-          查询
-        </button>
-        <button @click="resetSearch" class="px-4 py-2 text-gray-500 dark:text-gray-400 text-sm hover:text-gray-700 dark:hover:text-gray-300 transition-colors">
-          重置
-        </button>
+        <div class="grid grid-cols-2 gap-3 md:flex md:gap-3">
+          <button @click="searchMemories" class="px-4 py-2.5 md:py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+            查询
+          </button>
+          <button @click="resetSearch" class="px-4 py-2.5 md:py-2 text-gray-500 dark:text-gray-400 text-sm hover:text-gray-700 dark:hover:text-gray-300 transition-colors rounded-lg border border-gray-100 dark:border-gray-700 md:border-0">
+            重置
+          </button>
+        </div>
       </div>
     </div>
 
-    <!-- 碎记列表 -->
-    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
+    <!-- 桌面端碎记列表 -->
+    <div class="hidden md:block bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
       <el-table :data="tableData" v-loading="tableLoading" stripe>
         <el-table-column prop="id" label="ID" width="120" show-overflow-tooltip/>
         <el-table-column prop="title" label="标题" min-width="150" show-overflow-tooltip/>
@@ -67,7 +69,7 @@
         </el-table-column>
       </el-table>
 
-      <!-- 分页 -->
+      <!-- 桌面端分页 -->
       <div class="p-4 flex justify-end">
         <el-pagination
           v-model:current-page="current"
@@ -81,19 +83,83 @@
       </div>
     </div>
 
+    <!-- 手机端碎记卡片列表 -->
+    <div v-loading="tableLoading" class="md:hidden space-y-3 min-h-[160px]">
+      <div
+        v-for="item in tableData"
+        :key="item.id"
+        class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-4 space-y-3"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <h3 class="memory-card-title text-base font-semibold text-gray-900 dark:text-white">
+              {{ item.title }}
+            </h3>
+            <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+              <el-tag :type="getMemoryTypeTagType(item.type)" size="small">
+                {{ getMemoryTypeText(item.type) }}
+              </el-tag>
+              <span>{{ item.recordTime || '未记录日期' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="memory-card-content text-sm text-gray-600 dark:text-gray-300 whitespace-pre-wrap">
+          {{ item.content || '暂无内容' }}
+        </p>
+
+        <div class="flex items-center justify-between gap-3 pt-2 border-t border-gray-100 dark:border-gray-700">
+          <span class="text-xs text-gray-400 truncate">{{ item.createTime }}</span>
+          <div class="flex items-center gap-4 flex-shrink-0">
+            <button class="text-sm text-emerald-600 dark:text-emerald-400" @click="showUpdateDialog(item)">
+              编辑
+            </button>
+            <button class="text-sm text-red-500" @click="handleDelete(item)">
+              删除
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <el-empty v-if="!tableLoading && tableData.length === 0" description="暂无碎记，随手写一条吧" />
+    </div>
+
+    <!-- 手机端分页 -->
+    <div v-if="total > 0" class="md:hidden flex justify-center">
+      <el-pagination
+        v-model:current-page="current"
+        v-model:page-size="size"
+        :total="total"
+        small
+        layout="prev, pager, next"
+        @current-change="loadMemories"
+      />
+    </div>
+
+    <!-- 手机端悬浮写作按钮 -->
+    <button
+      @click="showAddDialog"
+      class="sm:hidden fixed right-4 bottom-5 z-30 inline-flex items-center gap-2 px-5 py-3 rounded-full bg-emerald-500 text-white text-sm font-medium shadow-lg shadow-emerald-500/30 active:scale-95 transition"
+    >
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+      </svg>
+      写碎记
+    </button>
+
     <!-- 新增碎记弹窗 -->
-    <el-dialog v-model="isAddEditorShow" :fullscreen="true" :show-close="false" :close-on-press-escape="false">
+    <el-dialog v-model="isAddEditorShow" class="memory-editor-dialog" :fullscreen="true" :show-close="false" :close-on-press-escape="false">
       <template #header>
         <div class="flex items-center justify-between">
-          <h4 class="font-medium">写碎记</h4>
-          <div class="flex gap-2">
+          <h4 class="font-medium text-gray-900 dark:text-white">写碎记</h4>
+          <div class="hidden sm:flex gap-2">
             <el-button @click="closeAddDialog">取消</el-button>
-            <el-button type="primary" @click="onAddSubmit">保存</el-button>
+            <el-button type="primary" :loading="addSubmitting" @click="onAddSubmit">保存</el-button>
           </div>
         </div>
       </template>
       <el-form :model="addForm" ref="addFormRef" label-position="top" :rules="formRules">
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           <el-form-item label="标题" prop="title">
             <el-input v-model="addForm.title" placeholder="请输入标题" maxlength="100" show-word-limit clearable/>
           </el-form-item>
@@ -108,24 +174,30 @@
           <el-date-picker v-model="addForm.recordTime" type="date" value-format="YYYY-MM-DD" placeholder="请选择记录时间" class="!w-full"/>
         </el-form-item>
         <el-form-item label="内容" prop="content">
-          <MdEditor v-if="isAddEditorShow" v-model="addForm.content" @onUploadImg="onUploadImg" editorId="memoryAddEditor" style="height: 60vh"/>
+          <MdEditor v-if="isAddEditorShow" v-model="addForm.content" @onUploadImg="onUploadImg" editorId="memoryAddEditor" class="memory-editor"/>
         </el-form-item>
       </el-form>
+      <div class="sm:hidden fixed left-0 right-0 bottom-0 z-20 bg-white dark:bg-gray-800 border-t border-gray-100 dark:border-gray-700 p-3">
+        <div class="grid grid-cols-2 gap-3">
+          <el-button class="!h-11" @click="closeAddDialog">取消</el-button>
+          <el-button class="!h-11" type="primary" :loading="addSubmitting" @click="onAddSubmit">保存</el-button>
+        </div>
+      </div>
     </el-dialog>
 
     <!-- 编辑碎记弹窗 -->
-    <el-dialog v-model="isUpdateEditorShow" :fullscreen="true" :show-close="false" :close-on-press-escape="false">
+    <el-dialog v-model="isUpdateEditorShow" class="memory-editor-dialog" :fullscreen="true" :show-close="false" :close-on-press-escape="false">
       <template #header>
         <div class="flex items-center justify-between">
-          <h4 class="font-medium">编辑碎记</h4>
-          <div class="flex gap-2">
+          <h4 class="font-medium text-gray-900 dark:text-white">编辑碎记</h4>
+          <div class="hidden sm:flex gap-2">
             <el-button @click="closeUpdateDialog">取消</el-button>
-            <el-button type="primary" @click="onUpdateSubmit">保存</el-button>
+            <el-button type="primary" :loading="updateSubmitting" @click="onUpdateSubmit">保存</el-button>
           </div>
         </div>
       </template>
       <el-form :model="updateForm" ref="updateFormRef" label-position="top" :rules="formRules">
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           <el-form-item label="标题" prop="title">
             <el-input v-model="updateForm.title" placeholder="请输入标题" maxlength="100" show-word-limit clearable/>
           </el-form-item>
@@ -140,15 +212,22 @@
           <el-date-picker v-model="updateForm.recordTime" type="date" value-format="YYYY-MM-DD" placeholder="请选择记录时间" class="!w-full"/>
         </el-form-item>
         <el-form-item label="内容" prop="content">
-          <MdEditor v-if="isUpdateEditorShow" v-model="updateForm.content" @onUploadImg="onUploadImg" editorId="memoryUpdateEditor" style="height: 60vh"/>
+          <MdEditor v-if="isUpdateEditorShow" v-model="updateForm.content" @onUploadImg="onUploadImg" editorId="memoryUpdateEditor" class="memory-editor"/>
         </el-form-item>
       </el-form>
+      <div class="sm:hidden fixed left-0 right-0 bottom-0 z-20 bg-white dark:bg-gray-800 border-t border-gray-100 dark:border-gray-700 p-3">
+        <div class="grid grid-cols-2 gap-3">
+          <el-button class="!h-11" @click="closeUpdateDialog">取消</el-button>
+          <el-button class="!h-11" type="primary" :loading="updateSubmitting" @click="onUpdateSubmit">保存</el-button>
+        </div>
+      </div>
     </el-dialog>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, defineAsyncComponent } from 'vue'
+import { useRoute } from 'vue-router'
 import { Search } from '@element-plus/icons-vue'
 import 'md-editor-v3/lib/style.css'
 const MdEditor = defineAsyncComponent(() => import('md-editor-v3').then((module) => module.MdEditor))
@@ -161,6 +240,8 @@ import {
   updateCreatorMemory,
   deleteCreatorMemory
 } from '@/api/creator/memory'
+
+const route = useRoute()
 
 // 搜索相关
 const searchTitle = ref('')
@@ -193,10 +274,17 @@ function loadMemories() {
   })
 }
 
+// 查询碎记
+const searchMemories = () => {
+  current.value = 1
+  loadMemories()
+}
+
 // 重置搜索
 const resetSearch = () => {
   searchTitle.value = ''
   memoryType.value = null
+  current.value = 1
   loadMemories()
 }
 
@@ -205,6 +293,28 @@ const handleSizeChange = (chooseSize) => {
   size.value = chooseSize
   current.value = 1
   loadMemories()
+}
+
+// 获取碎记类型文案
+const getMemoryTypeText = (type) => {
+  if (type === 1) return '人间碎记'
+  if (type === 2) return '厨神记'
+  return '未知类型'
+}
+
+// 获取碎记类型标签样式
+const getMemoryTypeTagType = (type) => {
+  if (type === 1) return 'info'
+  if (type === 2) return 'warning'
+  return ''
+}
+
+// 获取今天日期
+const getToday = () => {
+  const date = new Date()
+  const month = `${date.getMonth() + 1}`.padStart(2, '0')
+  const day = `${date.getDate()}`.padStart(2, '0')
+  return `${date.getFullYear()}-${month}-${day}`
 }
 
 // 表单验证规则
@@ -217,6 +327,7 @@ const formRules = {
 
 // 新增相关
 const isAddEditorShow = ref(false)
+const addSubmitting = ref(false)
 const addFormRef = ref(null)
 const addForm = reactive({
   title: '',
@@ -227,6 +338,7 @@ const addForm = reactive({
 
 // 编辑相关
 const isUpdateEditorShow = ref(false)
+const updateSubmitting = ref(false)
 const updateFormRef = ref(null)
 const updateForm = reactive({
   id: '',
@@ -256,7 +368,7 @@ const onUploadImg = async (files, callback) => {
 const showAddDialog = () => {
   addForm.title = ''
   addForm.type = memoryType.value || 1
-  addForm.recordTime = ''
+  addForm.recordTime = getToday()
   addForm.content = ''
   isAddEditorShow.value = true
 }
@@ -277,28 +389,40 @@ const showUpdateDialog = (row) => {
 
 // 提交新增
 const onAddSubmit = () => {
+  if (addSubmitting.value) return
+
   addFormRef.value?.validate((valid) => {
     if (!valid) return
+
+    addSubmitting.value = true
     addCreatorMemory(addForm).then((res) => {
       if (res.success) {
         showMessage('新增成功')
         isAddEditorShow.value = false
         loadMemories()
       }
+    }).finally(() => {
+      addSubmitting.value = false
     })
   })
 }
 
 // 提交编辑
 const onUpdateSubmit = () => {
+  if (updateSubmitting.value) return
+
   updateFormRef.value?.validate((valid) => {
     if (!valid) return
+
+    updateSubmitting.value = true
     updateCreatorMemory(updateForm).then((res) => {
       if (res.success) {
         showMessage('更新成功')
         isUpdateEditorShow.value = false
         loadMemories()
       }
+    }).finally(() => {
+      updateSubmitting.value = false
     })
   })
 }
@@ -336,9 +460,52 @@ const handleDelete = (row) => {
 
 // 初始加载
 loadMemories()
+
+// 从创作者首页快捷入口进入时，直接打开写作弹窗
+if (route.query.action === 'write') {
+  showAddDialog()
+}
 </script>
 
 <style scoped>
 :deep(.el-form-item__content) { line-height: normal; }
-:deep(.el-dialog__body) { padding-top: 20px; }
+
+:deep(.memory-editor-dialog .el-dialog__header) {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 12px 16px;
+  background: var(--el-bg-color);
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+:deep(.memory-editor-dialog .el-dialog__body) {
+  padding: 12px 16px 88px;
+}
+
+.memory-editor {
+  height: 58vh;
+}
+
+.memory-card-title,
+.memory-card-content {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.memory-card-title {
+  -webkit-line-clamp: 2;
+}
+
+.memory-card-content {
+  -webkit-line-clamp: 3;
+}
+
+@media (max-width: 640px) {
+  .memory-editor {
+    height: calc(100vh - 330px);
+    min-height: 320px;
+  }
+}
 </style>
