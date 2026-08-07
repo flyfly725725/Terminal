@@ -9,11 +9,12 @@
                 <AdminHeader></AdminHeader>
             </el-header>
 
-            <el-main class="!p-5 bg-gray-50 dark:bg-gray-900">
-                <router-view v-slot="{ Component }">
-                    <keep-alive include="AdminIndex">
-                        <component :is="Component"></component>
-                    </keep-alive>
+            <el-main class="admin-main !p-5 bg-gray-50 dark:bg-gray-900">
+                <AdminTagList></AdminTagList>
+                <router-view v-slot="{ Component, route }">
+                    <KeepAlive include="AdminIndex">
+                        <component :is="Component" :key="route.fullPath"></component>
+                    </KeepAlive>
                 </router-view>
             </el-main>
         </el-container>
@@ -23,7 +24,14 @@
 <script setup>
 import AdminHeader from './components/AdminHeader.vue'
 import AdminMenu from './components/AdminMenu.vue'
+import AdminTagList from './components/AdminTagList.vue'
 import { useMenuStore } from '@/stores/menu'
 
 const menuStore = useMenuStore()
 </script>
+
+<style>
+.admin-main {
+    position: relative;
+}
+</style>

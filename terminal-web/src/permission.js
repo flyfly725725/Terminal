@@ -71,11 +71,16 @@ router.beforeEach((to, from, next) => {
 })
 
 // 全局路由后置守卫
-router.afterEach((to, from) => {
+router.afterEach((to) => {
     // 动态设置页面 Title
     let title = (to.meta.title ? to.meta.title : '') + ' - 终端旁的碎语'
     document.title = title
 
     // 隐藏页面加载 Loading
+    hidePageLoading()
+})
+
+// 路由组件懒加载或守卫异常时，确保加载条不会一直显示
+router.onError(() => {
     hidePageLoading()
 })

@@ -101,72 +101,102 @@ const routes = [
         children: [
             {
                 path: "/admin/index",
+                name: 'AdminIndex',
                 component: () => import('@/pages/admin/index.vue'),
                 meta: {
-                    title: '仪表盘'
+                    title: '仪表盘',
+                    keepAlive: true,
+                    transition: 'admin-fade'
                 }
             },
             {
                 path: "/admin/article/list",
+                name: 'AdminArticleList',
                 component: () => import('@/pages/admin/article-list.vue'),
                 meta: {
-                    title: '文章管理'
+                    title: '文章管理',
+                    keepAlive: false,
+                    transition: 'admin-fade'
                 }
             },
             {
                 path: "/admin/category/list",
+                name: 'AdminCategoryList',
                 component: () => import('@/pages/admin/category-list.vue'),
                 meta: {
-                    title: '分类管理'
+                    title: '分类管理',
+                    keepAlive: false,
+                    transition: 'admin-fade'
                 }
             },
             {
                 path: "/admin/tag/list",
+                name: 'AdminTagList',
                 component: () => import('@/pages/admin/tag-list.vue'),
                 meta: {
-                    title: '标签管理'
+                    title: '标签管理',
+                    keepAlive: false,
+                    transition: 'admin-fade'
                 }
             },
             {
                 path: "/admin/blog/setting",
+                name: 'AdminBlogSetting',
                 component: () => import('@/pages/admin/blog-setting.vue'),
                 meta: {
-                    title: '博客设置'
+                    title: '博客设置',
+                    keepAlive: false,
+                    transition: 'admin-fade'
                 }
             },
             {
                 path: "/admin/wiki/list",
+                name: 'AdminWikiList',
                 component: () => import('@/pages/admin/wiki-list.vue'),
                 meta: {
-                    title: '知识库管理'
+                    title: '知识库管理',
+                    keepAlive: false,
+                    transition: 'admin-fade'
                 }
             },
             {
                 path: "/admin/friend-link/list",
+                name: 'AdminFriendLinkList',
                 component: () => import('@/pages/admin/friend-link-list.vue'),
                 meta: {
-                    title: '友链管理'
+                    title: '友链管理',
+                    keepAlive: false,
+                    transition: 'admin-fade'
                 }
             },
             {
                 path: "/admin/memory/list",
+                name: 'AdminMemoryList',
                 component: () => import('@/pages/admin/memory-list.vue'),
                 meta: {
-                    title: '碎记管理'
+                    title: '碎记管理',
+                    keepAlive: false,
+                    transition: 'admin-fade'
                 }
             },
             {
                 path: "/admin/user/list",
+                name: 'AdminUserList',
                 component: () => import('@/pages/admin/user-list.vue'),
                 meta: {
-                    title: '用户管理'
+                    title: '用户管理',
+                    keepAlive: false,
+                    transition: 'admin-fade'
                 }
             },
             {
                 path: "/admin/role/list",
+                name: 'AdminRoleList',
                 component: () => import('@/pages/admin/role-list.vue'),
                 meta: {
-                    title: '角色管理'
+                    title: '角色管理',
+                    keepAlive: false,
+                    transition: 'admin-fade'
                 }
             },
         ]
