@@ -6,6 +6,7 @@ import lombok.Data;
 
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
 /**
@@ -23,6 +24,11 @@ public class CreatorUpdateUserReqVO {
     @Email(message = "邮箱格式不正确")
     @ApiModelProperty(value = "邮箱", required = true)
     private String email;
+
+    @Size(min = 6, max = 6, message = "验证码长度为6个字符")
+    @Pattern(regexp = "\\d{6}", message = "验证码格式不正确")
+    @ApiModelProperty(value = "新邮箱验证码")
+    private String emailCode;
 
     @ApiModelProperty(value = "头像")
     private String avatar;

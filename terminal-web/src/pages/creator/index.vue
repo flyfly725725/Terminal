@@ -179,6 +179,19 @@
       <el-form-item label="邮箱" prop="email">
         <el-input v-model.trim="form.email" placeholder="请输入邮箱" />
       </el-form-item>
+      <el-form-item v-if="emailChanged" label="验证码" prop="emailCode">
+        <div class="flex gap-2 w-full">
+          <el-input v-model.trim="form.emailCode" placeholder="请输入验证码" maxlength="6" />
+          <el-button
+            :disabled="emailCodeCountingDown"
+            :loading="emailCodeSending"
+            class="whitespace-nowrap"
+            @click="handleSendEmailCode"
+          >
+            {{ emailCodeCountingDown ? `${emailCodeCountdown}s 后重发` : '发送验证码' }}
+          </el-button>
+        </div>
+      </el-form-item>
       <el-form-item label="头像" prop="avatar">
         <div class="flex items-start gap-4">
           <!-- 头像预览 -->
@@ -293,13 +306,13 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCreatorStore } from '@/stores/creator'
 import { getCreatorArticlePageList } from '@/api/creator/article'
 import { getCreatorWikiPageList } from '@/api/creator/wiki'
 import { getCreatorMemoryPageList } from '@/api/creator/memory'
-import { updateCreatorInfo, updateCreatorPassword } from '@/api/creator/auth'
+import { sendCreatorEmailChangeCode, updateCreatorInfo, updateCreatorPassword } from '@/api/creator/auth'
 import { uploadFile } from '@/api/admin/file'
 import { showMessage } from '@/composables/util'
 
@@ -317,6 +330,11 @@ const stats = ref({
 const dialogVisible = ref(false)
 const submitLoading = ref(false)
 const formRef = ref(null)
+const originalEmail = ref('')
+const emailCodeSending = ref(false)
+const emailCodeCountdown = ref(0)
+const verificationEmail = ref('')
+let emailCodeTimer = null
 
 // 修改密码对话框相关
 const passwordDialogVisible = ref(false)
@@ -358,11 +376,29 @@ const uploading = ref(false)
 const form = reactive({
   nickName: '',
   email: '',
+  emailCode: '',
   avatar: '',
   gender: '未知',
   occupation: '',
   remark: ''
 })
+
+const emailChanged = computed(() => form.email !== originalEmail.value)
+const emailCodeCountingDown = computed(() => {
+  return verificationEmail.value === form.email && emailCodeCountdown.value > 0
+})
+
+const validateEmailCode = (rule, value, callback) => {
+  if (!emailChanged.value) {
+    callback()
+    return
+  }
+  if (!/^\d{6}$/.test(value || '')) {
+    callback(new Error('请输入6位邮箱验证码'))
+    return
+  }
+  callback()
+}
 
 // 表单验证规则
 const rules = {
@@ -373,7 +409,37 @@ const rules = {
   email: [
     { required: true, message: '请输入邮箱', trigger: 'blur' },
     { type: 'email', message: '请输入正确的邮箱格式', trigger: 'blur' }
+  ],
+  emailCode: [
+    { validator: validateEmailCode, trigger: 'blur' }
   ]
+}
+
+async function handleSendEmailCode() {
+  if (!formRef.value || !emailChanged.value) return
+
+  try {
+    await formRef.value.validateField('email')
+    emailCodeSending.value = true
+    const res = await sendCreatorEmailChangeCode(form.email)
+    if (res.success) {
+      showMessage('验证码已发送到新邮箱')
+      verificationEmail.value = form.email
+      emailCodeCountdown.value = 60
+      if (emailCodeTimer) clearInterval(emailCodeTimer)
+      emailCodeTimer = setInterval(() => {
+        emailCodeCountdown.value--
+        if (emailCodeCountdown.value <= 0) {
+          clearInterval(emailCodeTimer)
+          emailCodeTimer = null
+        }
+      }, 1000)
+    }
+  } catch (error) {
+    console.error('发送邮箱验证码失败:', error)
+  } finally {
+    emailCodeSending.value = false
+  }
 }
 
 function openPasswordDialog() {
@@ -397,8 +463,10 @@ async function handlePasswordSubmit() {
     passwordSubmitLoading.value = true
     const res = await updateCreatorPassword(passwordForm)
     if (res.success) {
-      showMessage('密码修改成功')
+      creatorStore.clearSession()
       passwordDialogVisible.value = false
+      showMessage('密码修改成功，请重新登录')
+      await router.replace('/')
     }
   } catch (error) {
     console.error('密码修改失败:', error)
@@ -455,8 +523,10 @@ async function handleFileChange(event) {
 // 打开编辑对话框
 function openEditDialog() {
   // 用当前用户信息填充表单
+  originalEmail.value = creatorStore.creatorInfo.email || ''
   form.nickName = creatorStore.creatorInfo.nickName || ''
-  form.email = creatorStore.creatorInfo.email || ''
+  form.email = originalEmail.value
+  form.emailCode = ''
   form.avatar = creatorStore.creatorInfo.avatar || ''
   form.gender = creatorStore.creatorInfo.gender || '未知'
   form.occupation = creatorStore.creatorInfo.occupation || ''
@@ -475,6 +545,7 @@ async function handleSubmit() {
     const res = await updateCreatorInfo({
       nickName: form.nickName,
       email: form.email,
+      emailCode: emailChanged.value ? form.emailCode : null,
       avatar: form.avatar,
       gender: form.gender,
       occupation: form.occupation,
@@ -517,5 +588,9 @@ onMounted(() => {
       stats.value.memoryCount = res.total || 0
     }
   })
+})
+
+onBeforeUnmount(() => {
+  if (emailCodeTimer) clearInterval(emailCodeTimer)
 })
 </script>

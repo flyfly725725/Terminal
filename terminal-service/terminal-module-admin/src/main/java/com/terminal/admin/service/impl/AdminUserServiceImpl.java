@@ -2,11 +2,13 @@ package com.terminal.admin.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.terminal.admin.model.vo.user.*;
 import com.terminal.admin.service.AdminUserService;
+import com.terminal.common.constant.RedisKeyConstants;
 import com.terminal.common.domain.entity.SysUserAuthDO;
 import com.terminal.common.domain.entity.SysUserDO;
 import com.terminal.common.domain.entity.SysUserRoleDO;
@@ -18,7 +20,9 @@ import com.terminal.common.enums.RoleEnum;
 import com.terminal.common.enums.auth.AuthType;
 import com.terminal.common.enums.auth.StateEnum;
 import com.terminal.common.exception.BizException;
+import com.terminal.common.utils.MailUtil;
 import com.terminal.common.utils.PageResult;
+import com.terminal.common.utils.RedisUtil;
 import com.terminal.common.utils.Result;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -30,6 +34,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
@@ -55,6 +60,12 @@ public class AdminUserServiceImpl implements AdminUserService {
 
     @Resource
     private PasswordEncoder encoder;
+
+    @Resource
+    private RedisUtil redisUtil;
+
+    @Resource
+    private MailUtil mailUtil;
 
     /**
      * 获取当前登录用户信息
@@ -343,6 +354,49 @@ public class AdminUserServiceImpl implements AdminUserService {
     }
 
     /**
+     * 发送创作者邮箱换绑验证码
+     *
+     * @param reqVO 新邮箱参数
+     * @return Result
+     */
+    @Override
+    public Result sendCreatorEmailChangeCode(SendCreatorEmailCodeReqVO reqVO) {
+        String loginId = StpUtil.getLoginIdAsString();
+        SysUserDO userDO = sysUserMapper.selectById(loginId);
+        if (userDO == null) {
+            throw new BizException(ResultCodeEnum.USER_NOT_FOUND);
+        }
+
+        String email = reqVO.getEmail();
+        if (email.equals(userDO.getEmail())) {
+            throw new BizException(ResultCodeEnum.EMAIL_UNCHANGED);
+        }
+
+        SysUserAuthDO existEmail = sysUserAuthMapper.findByEmail(email);
+        if (existEmail != null && !loginId.equals(existEmail.getUserUuid())) {
+            throw new BizException(ResultCodeEnum.EMAIL_ALREADY_EXISTS);
+        }
+
+        String codeKey = RedisKeyConstants.buildEmailChangeCodeKey(loginId, email);
+        String sendLockKey = RedisKeyConstants.buildEmailChangeSendLockKey(loginId, email);
+        if (redisUtil.hasKey(sendLockKey)) {
+            throw new BizException(ResultCodeEnum.EMAIL_CODE_SEND_TOO_FREQUENTLY);
+        }
+
+        String code = RandomUtil.randomNumbers(6);
+        redisUtil.set(codeKey, code, 5, TimeUnit.MINUTES);
+        redisUtil.set(sendLockKey, true, 60, TimeUnit.SECONDS);
+        String content = "【终端旁的碎语】邮箱换绑验证码为：" + code + "，五分钟内有效，请勿泄露给其他人。";
+        if (!mailUtil.sendHtml(email, "邮箱换绑验证码—终端旁的碎语", content)) {
+            redisUtil.delete(codeKey);
+            redisUtil.delete(sendLockKey);
+            throw new BizException(ResultCodeEnum.EMAIL_SEND_FAILED);
+        }
+
+        return Result.success();
+    }
+
+    /**
      * 创作者修改用户信息
      *
      * @param reqVO 修改用户参数
@@ -358,13 +412,23 @@ public class AdminUserServiceImpl implements AdminUserService {
         }
 
         String email = reqVO.getEmail();
-        SysUserAuthDO existEmail = sysUserAuthMapper.findByEmail(email);
-        if (existEmail != null && !loginId.equals(existEmail.getUserUuid())) {
-            throw new BizException(ResultCodeEnum.EMAIL_ALREADY_EXISTS);
-        }
+        String emailCodeKey = null;
+        if (!email.equals(userDO.getEmail())) {
+            SysUserAuthDO existEmail = sysUserAuthMapper.findByEmail(email);
+            if (existEmail != null && !loginId.equals(existEmail.getUserUuid())) {
+                throw new BizException(ResultCodeEnum.EMAIL_ALREADY_EXISTS);
+            }
 
-        SysUserAuthDO emailAuth = sysUserAuthMapper.findByUserUuidAndAuthType(loginId, AuthType.EMAIL.name());
-        if (emailAuth != null && !email.equals(emailAuth.getAuthId())) {
+            emailCodeKey = RedisKeyConstants.buildEmailChangeCodeKey(loginId, email);
+            String emailCode = (String) redisUtil.get(emailCodeKey);
+            if (StrUtil.isBlank(emailCode) || !emailCode.equals(reqVO.getEmailCode())) {
+                throw new BizException(ResultCodeEnum.CODE_EXPIRE);
+            }
+
+            SysUserAuthDO emailAuth = sysUserAuthMapper.findByUserUuidAndAuthType(loginId, AuthType.EMAIL.name());
+            if (emailAuth == null || !Integer.valueOf(0).equals(emailAuth.getIsDeleted())) {
+                throw new BizException(ResultCodeEnum.PASSWORD_AUTH_NOT_FOUND);
+            }
             emailAuth.setAuthId(email);
             sysUserAuthMapper.updateById(emailAuth);
         }
@@ -388,6 +452,10 @@ public class AdminUserServiceImpl implements AdminUserService {
         userDO.setUpdateTime(LocalDateTime.now());
 
         sysUserMapper.updateById(userDO);
+        if (emailCodeKey != null) {
+            redisUtil.delete(emailCodeKey);
+            redisUtil.delete(RedisKeyConstants.buildEmailChangeSendLockKey(loginId, email));
+        }
 
         return Result.success();
     }
@@ -415,6 +483,7 @@ public class AdminUserServiceImpl implements AdminUserService {
 
         emailAuth.setCredential(encoder.encode(reqVO.getNewPassword()));
         sysUserAuthMapper.updateById(emailAuth);
+        StpUtil.logout();
 
         return Result.success();
     }

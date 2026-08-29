@@ -51,6 +51,11 @@ public interface AdminUserService {
     Result updateUserState(UpdateUserStateReqVO reqVO);
 
     /**
+     * 发送创作者邮箱换绑验证码
+     */
+    Result sendCreatorEmailChangeCode(SendCreatorEmailCodeReqVO reqVO);
+
+    /**
      * 创作者修改用户信息
      */
     Result updateCreatorUser(CreatorUpdateUserReqVO reqVO);

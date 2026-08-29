@@ -35,6 +35,11 @@ export function updateCreatorInfo(data) {
     return axios.post("/creator/user/update", data)
 }
 
+// 发送邮箱换绑验证码
+export function sendCreatorEmailChangeCode(email) {
+    return axios.post("/creator/user/email/code/send", { email })
+}
+
 // 修改创作者密码
 export function updateCreatorPassword(data) {
     return axios.post("/creator/user/password/update", data)

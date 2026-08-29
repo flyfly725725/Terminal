@@ -22,17 +22,21 @@ export const useCreatorStore = defineStore('creator', () => {
     })
   }
 
-  // 退出登录
-  function logout() {
-    // 立即清除本地状态
+  function clearSession() {
     removeToken()
     creatorInfo.value = {}
     isLogined.value = false
+  }
+
+  // 退出登录
+  function logout() {
+    // 立即清除本地状态
+    clearSession()
     // 调用后端退出登录接口（无需等待结果）
     creatorLogout().catch(() => {})
   }
 
-  return { creatorInfo, isLogined, setCreatorInfo, logout }
+  return { creatorInfo, isLogined, setCreatorInfo, clearSession, logout }
 },
 {
   // 持久化配置：只持久化 creatorInfo，不持久化 isLogined

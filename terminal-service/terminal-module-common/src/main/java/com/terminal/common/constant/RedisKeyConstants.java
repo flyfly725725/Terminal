@@ -19,6 +19,11 @@ public class RedisKeyConstants {
     private static final String TERMINAL_EMAIL_CODE_PRE_KEY = "terminal:email:";
 
     /**
+     * 邮箱换绑验证码前缀
+     */
+    private static final String TERMINAL_EMAIL_CHANGE_CODE_PRE_KEY = "terminal:email:change:";
+
+    /**
      * 构建文章浏览记录的 key（基于 IP）
      *
      * @param articleId 文章ID
@@ -48,5 +53,27 @@ public class RedisKeyConstants {
      */
     public static String buildEmailCodeKey(String email) {
         return TERMINAL_EMAIL_CODE_PRE_KEY + email + "code";
+    }
+
+    /**
+     * 构建邮箱换绑验证码的 key
+     *
+     * @param userUuid 用户 UUID
+     * @param email    新邮箱
+     * @return Redis key
+     */
+    public static String buildEmailChangeCodeKey(String userUuid, String email) {
+        return TERMINAL_EMAIL_CHANGE_CODE_PRE_KEY + userUuid + ":" + email;
+    }
+
+    /**
+     * 构建邮箱换绑验证码发送锁的 key
+     *
+     * @param userUuid 用户 UUID
+     * @param email    新邮箱
+     * @return Redis key
+     */
+    public static String buildEmailChangeSendLockKey(String userUuid, String email) {
+        return buildEmailChangeCodeKey(userUuid, email) + ":send-lock";
     }
 }

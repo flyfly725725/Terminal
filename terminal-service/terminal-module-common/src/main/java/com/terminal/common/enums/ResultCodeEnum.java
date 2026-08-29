@@ -71,6 +71,9 @@ public enum ResultCodeEnum implements BaseExceptionInterface {
     OLD_PASSWORD_ERROR("20044", "原密码错误"),
     PASSWORD_CONFIRM_ERROR("20045", "两次输入的新密码不一致"),
     PASSWORD_AUTH_NOT_FOUND("20046", "当前账号未配置邮箱密码认证"),
+    EMAIL_UNCHANGED("20047", "新邮箱不能与当前邮箱相同"),
+    EMAIL_SEND_FAILED("20048", "验证码邮件发送失败，请稍后重试"),
+    EMAIL_CODE_SEND_TOO_FREQUENTLY("20049", "验证码发送频繁，请稍后重试"),
 
     // ----------- 角色相关状态码 -----------
     ROLE_NOT_FOUND("20050", "角色不存在"),

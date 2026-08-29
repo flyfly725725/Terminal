@@ -1,6 +1,7 @@
 package com.terminal.admin.controller.creator;
 
 import com.terminal.admin.model.vo.user.CreatorUpdateUserReqVO;
+import com.terminal.admin.model.vo.user.SendCreatorEmailCodeReqVO;
 import com.terminal.admin.model.vo.user.UpdateCreatorUserPasswordReqVO;
 import com.terminal.admin.service.AdminUserService;
 import com.terminal.common.aspect.ApiOperationLog;
@@ -36,6 +37,16 @@ public class CreatorUserController {
     @ApiOperationLog(description = "获取用户信息")
     public Result getUserInfo() {
         return userService.findUserInfo();
+    }
+
+    /**
+     * 发送邮箱换绑验证码
+     */
+    @PostMapping("/email/code/send")
+    @ApiOperation(value = "发送邮箱换绑验证码")
+    @ApiOperationLog(description = "发送邮箱换绑验证码")
+    public Result sendEmailChangeCode(@Validated @RequestBody SendCreatorEmailCodeReqVO reqVO) {
+        return userService.sendCreatorEmailChangeCode(reqVO);
     }
 
     /**
