@@ -1,6 +1,7 @@
 package com.terminal.admin.controller.creator;
 
 import com.terminal.admin.model.vo.user.CreatorUpdateUserReqVO;
+import com.terminal.admin.model.vo.user.UpdateCreatorUserPasswordReqVO;
 import com.terminal.admin.service.AdminUserService;
 import com.terminal.common.aspect.ApiOperationLog;
 import com.terminal.common.utils.Result;
@@ -45,5 +46,15 @@ public class CreatorUserController {
     @ApiOperationLog(description = "修改用户信息")
     public Result updateUser(@Validated @RequestBody CreatorUpdateUserReqVO reqVO) {
         return userService.updateCreatorUser(reqVO);
+    }
+
+    /**
+     * 修改密码
+     */
+    @PostMapping("/password/update")
+    @ApiOperation(value = "修改密码")
+    @ApiOperationLog(description = "修改创作者密码")
+    public Result updatePassword(@Validated @RequestBody UpdateCreatorUserPasswordReqVO reqVO) {
+        return userService.updateCreatorUserPassword(reqVO);
     }
 }

@@ -123,6 +123,7 @@ const handleMenuWidth = () => {
 const handleRefresh = () => location.reload()
 
 const dialogVisible = ref(false)
+const isLoggingOut = ref(false)
 
 const handleCommand = (command) => {
   if (command === 'updatePassword') {
@@ -133,10 +134,16 @@ const handleCommand = (command) => {
 }
 
 const logout = () => {
-  showModel('确定要退出登录吗？').then(() => {
-    userStore.logout()
-    showMessage('已退出登录')
-    router.push('/login')
+  showModel('确定要退出登录吗？').then(async () => {
+    if (isLoggingOut.value) return
+    isLoggingOut.value = true
+    try {
+      await userStore.logout()
+      showMessage('已退出登录')
+      await router.replace('/login')
+    } finally {
+      isLoggingOut.value = false
+    }
   })
 }
 
@@ -165,12 +172,12 @@ const onSubmit = () => {
       return
     }
 
-    updateAdminPassword(form).then((res) => {
+    updateAdminPassword(form).then(async (res) => {
       if (res.success) {
         showMessage('密码修改成功，请重新登录')
-        userStore.logout()
+        await userStore.logout()
         dialogVisible.value = false
-        router.push('/login')
+        await router.replace('/login')
       }
     })
   })

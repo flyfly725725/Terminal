@@ -1,5 +1,5 @@
 import axios from "axios";
-import {getToken, removeToken} from "@/composables/cookie"
+import {getToken} from "@/composables/cookie"
 import { useUserStore } from '@/stores/user'
 import { showMessage} from '@/composables/util'
 import router from '@/router'
@@ -38,6 +38,9 @@ instance.interceptors.response.use(function (response) {
 
     // 检测未登录状态
     if (data.errorCode === '10004') {
+        if (response.config.skipAuthRedirect) {
+            return Promise.reject(data)
+        }
         // 如果已经在登录页或首页，不再弹窗和跳转
         const currentPath = router.currentRoute.value.path
         if (currentPath === '/login' || currentPath === '/') {
@@ -47,14 +50,13 @@ instance.interceptors.response.use(function (response) {
             isRedirectingToLogin = true
             showMessage(data.message || '无访问权限，请先登录', 'warning')
             // 已无权限，无需调后端 logout，直接清除本地状态
-            removeToken()
             let userStore = useUserStore()
-            userStore.userInfo = {}
+            userStore.clearSession()
             // 创作者后台跳转到首页，管理员后台跳转到登录页
             if (currentPath.startsWith('/creator')) {
-                router.push('/')
+                router.replace('/')
             } else {
-                router.push('/login')
+                router.replace('/login')
             }
             // 跳转后重置标志位
             setTimeout(() => { isRedirectingToLogin = false }, 1000)
@@ -78,18 +80,27 @@ instance.interceptors.response.use(function (response) {
     return data
 }, function (error) {
     // 超出 2xx 范围的状态码都会触发该函数。
-    let status = error.response.status
+    if (error.config?.skipAuthRedirect) {
+        return Promise.reject(error)
+    }
+    let status = error.response?.status
 
     // 状态码 401
     if (status === 401) {
-        let userStore = useUserStore()
-        userStore.logout()
-        // 刷新页面
-        location.reload()
+        const currentPath = router.currentRoute.value.path
+        if (!isRedirectingToLogin) {
+            isRedirectingToLogin = true
+            let userStore = useUserStore()
+            userStore.clearSession()
+            showMessage('登录已过期，请重新登录', 'warning')
+            router.replace(currentPath.startsWith('/creator') ? '/' : '/login')
+            setTimeout(() => { isRedirectingToLogin = false }, 1000)
+        }
+        return Promise.reject(error)
     }
 
     // 若后台有错误提示就用提示文字，默认提示为 '请求失败'
-    let errorMsg = error.response.data.message || '请求失败'
+    let errorMsg = error.response?.data?.message || error.message || '请求失败'
     // 弹错误提示
     showMessage(errorMsg, 'error')
 

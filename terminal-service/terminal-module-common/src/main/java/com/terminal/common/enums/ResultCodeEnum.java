@@ -68,6 +68,9 @@ public enum ResultCodeEnum implements BaseExceptionInterface {
     USER_NAME_ALREADY_EXISTS("20041", "用户名已存在"),
     EMAIL_ALREADY_EXISTS("20042", "邮箱已存在"),
     PARAM_ERROR("20043", "参数错误"),
+    OLD_PASSWORD_ERROR("20044", "原密码错误"),
+    PASSWORD_CONFIRM_ERROR("20045", "两次输入的新密码不一致"),
+    PASSWORD_AUTH_NOT_FOUND("20046", "当前账号未配置邮箱密码认证"),
 
     // ----------- 角色相关状态码 -----------
     ROLE_NOT_FOUND("20050", "角色不存在"),

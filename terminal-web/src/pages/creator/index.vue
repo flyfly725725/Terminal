@@ -12,12 +12,18 @@
 
     <!-- 个人信息卡片 -->
     <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-6">
-      <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center justify-between gap-3 flex-wrap mb-4">
         <h2 class="text-lg font-semibold text-gray-900 dark:text-white">个人信息</h2>
-        <el-button type="primary" link @click="openEditDialog">
-          <el-icon class="mr-1"><Edit /></el-icon>
-          编辑资料
-        </el-button>
+        <div class="flex items-center gap-2 flex-wrap">
+          <el-button type="primary" link @click="openPasswordDialog">
+            <el-icon class="mr-1"><Lock /></el-icon>
+            修改密码
+          </el-button>
+          <el-button type="primary" link @click="openEditDialog">
+            <el-icon class="mr-1"><Edit /></el-icon>
+            编辑资料
+          </el-button>
+        </div>
       </div>
       <div class="flex items-center gap-6">
         <!-- 头像 -->
@@ -170,6 +176,9 @@
       <el-form-item label="昵称" prop="nickName">
         <el-input v-model="form.nickName" placeholder="请输入昵称" maxlength="20" show-word-limit />
       </el-form-item>
+      <el-form-item label="邮箱" prop="email">
+        <el-input v-model.trim="form.email" placeholder="请输入邮箱" />
+      </el-form-item>
       <el-form-item label="头像" prop="avatar">
         <div class="flex items-start gap-4">
           <!-- 头像预览 -->
@@ -243,6 +252,44 @@
       </div>
     </template>
   </el-dialog>
+
+  <!-- 修改密码对话框 -->
+  <el-dialog
+    v-model="passwordDialogVisible"
+    title="修改密码"
+    width="min(420px, 90vw)"
+    :close-on-click-modal="false"
+    @closed="resetPasswordForm"
+  >
+    <el-form
+      ref="passwordFormRef"
+      :model="passwordForm"
+      :rules="passwordRules"
+      label-width="100px"
+      label-position="right"
+    >
+      <el-form-item label="原密码" prop="oldPassword">
+        <el-input v-model="passwordForm.oldPassword" type="password" placeholder="请输入原密码" show-password />
+      </el-form-item>
+      <el-form-item label="新密码" prop="newPassword">
+        <el-input v-model="passwordForm.newPassword" type="password" placeholder="请输入新密码" show-password />
+      </el-form-item>
+      <el-form-item label="确认新密码" prop="confirmPassword">
+        <el-input
+          v-model="passwordForm.confirmPassword"
+          type="password"
+          placeholder="请再次输入新密码"
+          show-password
+        />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button @click="passwordDialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="passwordSubmitLoading" @click="handlePasswordSubmit">保存</el-button>
+      </div>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup>
@@ -252,7 +299,7 @@ import { useCreatorStore } from '@/stores/creator'
 import { getCreatorArticlePageList } from '@/api/creator/article'
 import { getCreatorWikiPageList } from '@/api/creator/wiki'
 import { getCreatorMemoryPageList } from '@/api/creator/memory'
-import { updateCreatorInfo } from '@/api/creator/auth'
+import { updateCreatorInfo, updateCreatorPassword } from '@/api/creator/auth'
 import { uploadFile } from '@/api/admin/file'
 import { showMessage } from '@/composables/util'
 
@@ -271,6 +318,38 @@ const dialogVisible = ref(false)
 const submitLoading = ref(false)
 const formRef = ref(null)
 
+// 修改密码对话框相关
+const passwordDialogVisible = ref(false)
+const passwordSubmitLoading = ref(false)
+const passwordFormRef = ref(null)
+const passwordForm = reactive({
+  oldPassword: '',
+  newPassword: '',
+  confirmPassword: ''
+})
+
+const validateConfirmPassword = (rule, value, callback) => {
+  if (value !== passwordForm.newPassword) {
+    callback(new Error('两次输入的新密码不一致'))
+    return
+  }
+  callback()
+}
+
+const passwordRules = {
+  oldPassword: [
+    { required: true, message: '请输入原密码', trigger: 'blur' }
+  ],
+  newPassword: [
+    { required: true, message: '请输入新密码', trigger: 'blur' },
+    { min: 6, max: 20, message: '新密码长度在 6 到 20 个字符', trigger: 'blur' }
+  ],
+  confirmPassword: [
+    { required: true, message: '请再次输入新密码', trigger: 'blur' },
+    { validator: validateConfirmPassword, trigger: 'blur' }
+  ]
+}
+
 // 头像上传相关
 const fileInputRef = ref(null)
 const uploading = ref(false)
@@ -278,6 +357,7 @@ const uploading = ref(false)
 // 表单数据
 const form = reactive({
   nickName: '',
+  email: '',
   avatar: '',
   gender: '未知',
   occupation: '',
@@ -289,7 +369,42 @@ const rules = {
   nickName: [
     { required: true, message: '请输入昵称', trigger: 'blur' },
     { min: 2, max: 20, message: '昵称长度在 2 到 20 个字符', trigger: 'blur' }
+  ],
+  email: [
+    { required: true, message: '请输入邮箱', trigger: 'blur' },
+    { type: 'email', message: '请输入正确的邮箱格式', trigger: 'blur' }
   ]
+}
+
+function openPasswordDialog() {
+  passwordDialogVisible.value = true
+}
+
+function resetPasswordForm() {
+  passwordFormRef.value?.resetFields()
+  Object.assign(passwordForm, {
+    oldPassword: '',
+    newPassword: '',
+    confirmPassword: ''
+  })
+}
+
+async function handlePasswordSubmit() {
+  if (!passwordFormRef.value) return
+
+  try {
+    await passwordFormRef.value.validate()
+    passwordSubmitLoading.value = true
+    const res = await updateCreatorPassword(passwordForm)
+    if (res.success) {
+      showMessage('密码修改成功')
+      passwordDialogVisible.value = false
+    }
+  } catch (error) {
+    console.error('密码修改失败:', error)
+  } finally {
+    passwordSubmitLoading.value = false
+  }
 }
 
 // 触发文件选择
@@ -341,6 +456,7 @@ async function handleFileChange(event) {
 function openEditDialog() {
   // 用当前用户信息填充表单
   form.nickName = creatorStore.creatorInfo.nickName || ''
+  form.email = creatorStore.creatorInfo.email || ''
   form.avatar = creatorStore.creatorInfo.avatar || ''
   form.gender = creatorStore.creatorInfo.gender || '未知'
   form.occupation = creatorStore.creatorInfo.occupation || ''
@@ -358,6 +474,7 @@ async function handleSubmit() {
 
     const res = await updateCreatorInfo({
       nickName: form.nickName,
+      email: form.email,
       avatar: form.avatar,
       gender: form.gender,
       occupation: form.occupation,

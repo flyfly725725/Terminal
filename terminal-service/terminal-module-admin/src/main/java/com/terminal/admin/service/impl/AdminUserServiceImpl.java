@@ -15,6 +15,7 @@ import com.terminal.common.domain.mapper.SysUserMapper;
 import com.terminal.common.domain.mapper.SysUserRoleMapper;
 import com.terminal.common.enums.ResultCodeEnum;
 import com.terminal.common.enums.RoleEnum;
+import com.terminal.common.enums.auth.AuthType;
 import com.terminal.common.enums.auth.StateEnum;
 import com.terminal.common.exception.BizException;
 import com.terminal.common.utils.PageResult;
@@ -348,6 +349,7 @@ public class AdminUserServiceImpl implements AdminUserService {
      * @return Result
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public Result updateCreatorUser(CreatorUpdateUserReqVO reqVO) {
         String loginId = StpUtil.getLoginIdAsString();
         SysUserDO userDO = sysUserMapper.selectById(loginId);
@@ -355,6 +357,19 @@ public class AdminUserServiceImpl implements AdminUserService {
             throw new BizException(ResultCodeEnum.USER_NOT_FOUND);
         }
 
+        String email = reqVO.getEmail();
+        SysUserAuthDO existEmail = sysUserAuthMapper.findByEmail(email);
+        if (existEmail != null && !loginId.equals(existEmail.getUserUuid())) {
+            throw new BizException(ResultCodeEnum.EMAIL_ALREADY_EXISTS);
+        }
+
+        SysUserAuthDO emailAuth = sysUserAuthMapper.findByUserUuidAndAuthType(loginId, AuthType.EMAIL.name());
+        if (emailAuth != null && !email.equals(emailAuth.getAuthId())) {
+            emailAuth.setAuthId(email);
+            sysUserAuthMapper.updateById(emailAuth);
+        }
+
+        userDO.setEmail(email);
         if (StrUtil.isNotBlank(reqVO.getNickName())) {
             userDO.setNickName(reqVO.getNickName());
         }
@@ -373,6 +388,33 @@ public class AdminUserServiceImpl implements AdminUserService {
         userDO.setUpdateTime(LocalDateTime.now());
 
         sysUserMapper.updateById(userDO);
+
+        return Result.success();
+    }
+
+    /**
+     * 创作者修改密码
+     *
+     * @param reqVO 修改密码参数
+     * @return Result
+     */
+    @Override
+    public Result updateCreatorUserPassword(UpdateCreatorUserPasswordReqVO reqVO) {
+        String loginId = StpUtil.getLoginIdAsString();
+        SysUserAuthDO emailAuth = sysUserAuthMapper.findByUserUuidAndAuthType(loginId, AuthType.EMAIL.name());
+        if (emailAuth == null || !Integer.valueOf(0).equals(emailAuth.getIsDeleted())) {
+            throw new BizException(ResultCodeEnum.PASSWORD_AUTH_NOT_FOUND);
+        }
+
+        if (!encoder.matches(reqVO.getOldPassword(), emailAuth.getCredential())) {
+            throw new BizException(ResultCodeEnum.OLD_PASSWORD_ERROR);
+        }
+        if (!reqVO.getNewPassword().equals(reqVO.getConfirmPassword())) {
+            throw new BizException(ResultCodeEnum.PASSWORD_CONFIRM_ERROR);
+        }
+
+        emailAuth.setCredential(encoder.encode(reqVO.getNewPassword()));
+        sysUserAuthMapper.updateById(emailAuth);
 
         return Result.success();
     }

@@ -34,3 +34,8 @@ export function getUserInfo() {
 export function updateCreatorInfo(data) {
     return axios.post("/creator/user/update", data)
 }
+
+// 修改创作者密码
+export function updateCreatorPassword(data) {
+    return axios.post("/creator/user/password/update", data)
+}

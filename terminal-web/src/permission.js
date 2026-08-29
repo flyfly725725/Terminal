@@ -1,5 +1,5 @@
 import router from '@/router/index'
-import {getToken, removeToken} from '@/composables/cookie'
+import {getToken} from '@/composables/cookie'
 import {showMessage} from '@/composables/util'
 import {showPageLoading, hidePageLoading} from '@/composables/util'
 import { useBlogSettingsStore } from '@/stores/blogsettings'
@@ -43,12 +43,12 @@ router.beforeEach((to, from, next) => {
                 next()
             } else {
                 // token 无效
-                userStore.logout()
+                userStore.clearSession()
                 showMessage('登录已过期，请重新登录', 'warning')
                 next({path: '/login'})
             }
         }).catch(() => {
-            userStore.logout()
+            userStore.clearSession()
             showMessage('登录已过期，请重新登录', 'warning')
             next({path: '/login'})
         })

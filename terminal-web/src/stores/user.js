@@ -1,11 +1,12 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { getUserInfo, logout as logoutApi } from '@/api/admin/user'
-import { removeToken } from '@/composables/cookie'
+import { getToken, removeToken } from '@/composables/cookie'
 
 export const useUserStore = defineStore('user', () => {
   // 用户信息
   const userInfo = ref({})
+  let logoutPromise = null
 
   // 设置用户信息
   function setUserInfo() {
@@ -17,16 +18,29 @@ export const useUserStore = defineStore('user', () => {
     })
   }
 
-  // 退出登录
-  function logout() {
-    // 立即清除本地状态
+  function clearSession() {
     removeToken()
     userInfo.value = {}
-    // 调用后端退出登录接口（无需等待结果）
-    logoutApi().catch(() => {})
   }
 
-  return { userInfo, setUserInfo, logout }
+  // 退出登录
+  function logout() {
+    if (logoutPromise) return logoutPromise
+    if (!getToken()) {
+      clearSession()
+      return Promise.resolve()
+    }
+
+    logoutPromise = logoutApi()
+      .catch(() => {})
+      .finally(() => {
+        clearSession()
+        logoutPromise = null
+      })
+    return logoutPromise
+  }
+
+  return { userInfo, setUserInfo, clearSession, logout }
 }, 
 {
   // 开启持久化

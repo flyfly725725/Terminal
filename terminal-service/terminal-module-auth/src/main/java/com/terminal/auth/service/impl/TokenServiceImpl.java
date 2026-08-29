@@ -24,7 +24,11 @@ public class TokenServiceImpl implements TokenService {
 
     @Override
     public void logout() {
-        log.info("用户退出登录: {}", StpUtil.getLoginId());
+        if (!StpUtil.isLogin()) {
+            log.info("用户退出登录: 当前会话已失效");
+            return;
+        }
         StpUtil.logout();
+        log.info("用户退出登录成功");
     }
 }

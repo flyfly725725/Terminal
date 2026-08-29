@@ -17,7 +17,7 @@ export function updateAdminPassword(data) {
 
 // 退出登录
 export function logout() {
-    return axios.post("/admin/auth/logout")
+    return axios.post("/admin/auth/logout", null, { skipAuthRedirect: true })
 }
 
 // 获取用户分页列表

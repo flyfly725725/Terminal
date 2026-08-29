@@ -54,4 +54,9 @@ public interface AdminUserService {
      * 创作者修改用户信息
      */
     Result updateCreatorUser(CreatorUpdateUserReqVO reqVO);
+
+    /**
+     * 创作者修改密码
+     */
+    Result updateCreatorUserPassword(UpdateCreatorUserPasswordReqVO reqVO);
 }
