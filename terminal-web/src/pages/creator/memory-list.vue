@@ -18,13 +18,13 @@
     </div>
 
     <!-- 搜索栏 -->
-    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-3 sm:p-4">
-      <div class="flex flex-col md:flex-row gap-3">
+    <div class="memory-filter-bar">
+      <div class="memory-filter-field memory-filter-search">
+        <span class="memory-filter-label">关键词</span>
         <el-input
           v-model="searchTitle"
-          placeholder="搜索碎记标题"
+          placeholder="搜索碎记标题或内容"
           clearable
-          class="flex-1"
           @clear="searchMemories"
           @keyup.enter="searchMemories"
         >
@@ -32,18 +32,16 @@
             <el-icon><Search /></el-icon>
           </template>
         </el-input>
-        <el-select v-model="memoryType" placeholder="碎记类型" clearable class="w-full md:w-32" @change="searchMemories">
-          <el-option label="人间碎记" :value="1"/>
-          <el-option label="厨神记" :value="2"/>
-        </el-select>
-        <div class="grid grid-cols-2 gap-3 md:flex md:gap-3">
-          <button @click="searchMemories" class="px-4 py-2.5 md:py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
-            查询
-          </button>
-          <button @click="resetSearch" class="px-4 py-2.5 md:py-2 text-gray-500 dark:text-gray-400 text-sm hover:text-gray-700 dark:hover:text-gray-300 transition-colors rounded-lg border border-gray-100 dark:border-gray-700 md:border-0">
-            重置
-          </button>
-        </div>
+      </div>
+      <div class="memory-filter-field memory-filter-type">
+        <span class="memory-filter-label">类型</span>
+        <el-segmented v-model="memoryType" :options="memoryTypeOptions" @change="searchMemories"/>
+      </div>
+      <div class="memory-filter-actions">
+        <el-button type="primary" :icon="Search" :loading="tableLoading" @click="searchMemories">
+          查询
+        </el-button>
+        <el-button :icon="RefreshRight" @click="resetSearch">重置</el-button>
       </div>
     </div>
 
@@ -232,7 +230,7 @@
 <script setup>
 import { ref, reactive, defineAsyncComponent } from 'vue'
 import { useRoute } from 'vue-router'
-import { Search } from '@element-plus/icons-vue'
+import { RefreshRight, Search } from '@element-plus/icons-vue'
 import 'md-editor-v3/lib/style.css'
 const MdEditor = defineAsyncComponent(() => import('md-editor-v3').then((module) => module.MdEditor))
 import { showMessage, showModel } from '@/composables/util'
@@ -249,7 +247,12 @@ const route = useRoute()
 
 // 搜索相关
 const searchTitle = ref('')
-const memoryType = ref(null)
+const memoryType = ref(0)
+const memoryTypeOptions = [
+  { label: '全部', value: 0 },
+  { label: '人间碎记', value: 1 },
+  { label: '厨神记', value: 2 }
+]
 
 // 表格相关
 const tableLoading = ref(false)
@@ -265,7 +268,7 @@ function loadMemories() {
     current: current.value,
     size: size.value,
     title: searchTitle.value,
-    type: memoryType.value
+    type: memoryType.value || null
   }).then((res) => {
     if (res.success) {
       tableData.value = res.data
@@ -287,7 +290,7 @@ const searchMemories = () => {
 // 重置搜索
 const resetSearch = () => {
   searchTitle.value = ''
-  memoryType.value = null
+  memoryType.value = 0
   current.value = 1
   loadMemories()
 }
@@ -474,6 +477,60 @@ if (route.query.action === 'write') {
 <style scoped>
 :deep(.el-form-item__content) { line-height: normal; }
 
+.memory-filter-bar {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) auto auto;
+  gap: 16px;
+  align-items: end;
+  padding: 16px;
+  background: var(--el-bg-color);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 8px;
+}
+
+.memory-filter-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.memory-filter-label {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.memory-filter-type {
+  min-width: 320px;
+}
+
+.memory-filter-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.memory-filter-actions :deep(.el-button) {
+  min-width: 88px;
+  height: 40px;
+  margin-left: 0;
+}
+
+.memory-filter-search :deep(.el-input__wrapper) {
+  min-height: 40px;
+}
+
+.memory-filter-type :deep(.el-segmented) {
+  width: 100%;
+  min-height: 40px;
+  padding: 4px;
+}
+
+.memory-filter-type :deep(.el-segmented__item) {
+  min-width: 96px;
+}
+
 :deep(.memory-editor-dialog .el-dialog__header) {
   position: sticky;
   top: 0;
@@ -507,9 +564,43 @@ if (route.query.action === 'write') {
 }
 
 @media (max-width: 640px) {
+  .memory-filter-bar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .memory-filter-type {
+    min-width: 0;
+  }
+
+  .memory-filter-type :deep(.el-segmented__item) {
+    min-width: 0;
+  }
+
+  .memory-filter-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .memory-filter-actions :deep(.el-button) {
+    width: 100%;
+  }
+
   .memory-editor {
     height: calc(100vh - 330px);
     min-height: 320px;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1100px) {
+  .memory-filter-bar {
+    grid-template-columns: minmax(240px, 1fr) auto;
+  }
+
+  .memory-filter-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
   }
 }
 </style>
