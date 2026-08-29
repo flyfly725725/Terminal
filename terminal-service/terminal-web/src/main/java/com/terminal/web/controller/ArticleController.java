@@ -1,6 +1,7 @@
 package com.terminal.web.controller;
 
 import com.terminal.common.aspect.ApiOperationLog;
+import com.terminal.common.aspect.RateLimiter;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.article.FindArticleDetailReqVO;
 import com.terminal.web.model.vo.article.FindIndexArticlePageListReqVO;
@@ -42,6 +43,7 @@ public class ArticleController {
     @PostMapping("/list")
     @ApiOperation(value = "获取首页文章分页数据")
     @ApiOperationLog(description = "获取首页文章分页数据")
+    @RateLimiter(key = "article:list", time = 60, count = 20, failOpen = false)
     public Result findArticlePageList(@RequestBody FindIndexArticlePageListReqVO findIndexArticlePageListReqVO) {
         return articleService.findArticlePageList(findIndexArticlePageListReqVO);
     }
@@ -55,7 +57,9 @@ public class ArticleController {
     @PostMapping("/detail")
     @ApiOperation(value = "获取文章详情")
     @ApiOperationLog(description = "获取文章详情")
-    public Result findArticleDetail(@RequestBody FindArticleDetailReqVO findArticleDetailReqVO, HttpServletRequest request) {
+    @RateLimiter(key = "article:detail", time = 60, count = 60)
+    public Result findArticleDetail(@RequestBody FindArticleDetailReqVO findArticleDetailReqVO,
+            HttpServletRequest request) {
         return articleService.findArticleDetail(findArticleDetailReqVO, request);
     }
 

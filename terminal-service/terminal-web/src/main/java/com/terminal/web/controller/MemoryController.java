@@ -1,6 +1,7 @@
 package com.terminal.web.controller;
 
 import com.terminal.common.aspect.ApiOperationLog;
+import com.terminal.common.aspect.RateLimiter;
 import com.terminal.common.enums.memory.MemoryTypeEnum;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.memory.FindMemoryDetailReqVO;
@@ -41,6 +42,7 @@ public class MemoryController {
     @PostMapping("/list")
     @ApiOperation(value = "获取碎记分页列表")
     @ApiOperationLog(description = "获取碎记分页列表")
+    @RateLimiter(key = "memory:list", time = 60, count = 60)
     public Result findMemoryPageList(@RequestBody @Validated FindMemoryPageListReqVO findMemoryPageListReqVO) {
         return memoryService.findMemoryPageList(findMemoryPageListReqVO);
     }
@@ -54,6 +56,7 @@ public class MemoryController {
     @PostMapping("/detail")
     @ApiOperation(value = "获取碎记详情")
     @ApiOperationLog(description = "获取碎记详情")
+    @RateLimiter(key = "memory:detail", time = 60, count = 60)
     public Result findMemoryDetail(@RequestBody @Validated FindMemoryDetailReqVO findMemoryDetailReqVO) {
         return memoryService.findMemoryDetail(findMemoryDetailReqVO);
     }
@@ -66,6 +69,7 @@ public class MemoryController {
     @PostMapping("/type")
     @ApiOperation(value = "获取碎记类型")
     @ApiOperationLog(description = "获取碎记类型")
+    @RateLimiter(key = "memory:type", time = 60, count = 120)
     public Result findMemoryType() {
         return Result.success(MemoryTypeEnum.getAllMemoryType());
     }

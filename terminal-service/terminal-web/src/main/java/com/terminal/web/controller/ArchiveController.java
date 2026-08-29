@@ -1,6 +1,7 @@
 package com.terminal.web.controller;
 
 import com.terminal.common.aspect.ApiOperationLog;
+import com.terminal.common.aspect.RateLimiter;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.archive.FindArchiveArticlePageListReqVO;
 import com.terminal.web.service.ArchiveService;
@@ -34,7 +35,9 @@ public class ArchiveController {
     @PostMapping("/list")
     @ApiOperation(value = "获取文章归档分页数据")
     @ApiOperationLog(description = "获取文章归档分页数据")
-    public Result findArchivePageList(@RequestBody FindArchiveArticlePageListReqVO findArchiveArticlePageListReqVO) {
+    @RateLimiter(key = "archive:list", time = 60, count = 60)
+    public Result findArchivePageList(
+            @RequestBody FindArchiveArticlePageListReqVO findArchiveArticlePageListReqVO) {
         return archiveService.findArchivePageList(findArchiveArticlePageListReqVO);
     }
 }

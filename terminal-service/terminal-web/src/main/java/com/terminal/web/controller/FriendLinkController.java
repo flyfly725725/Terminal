@@ -1,6 +1,7 @@
 package com.terminal.web.controller;
 
 import com.terminal.common.aspect.ApiOperationLog;
+import com.terminal.common.aspect.RateLimiter;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.FriendLink.AddFriendLinkReqVO;
 import com.terminal.web.service.FriendLinkService;
@@ -39,6 +40,7 @@ public class FriendLinkController {
     @PostMapping("/list")
     @ApiOperation(value = "获取友链列表")
     @ApiOperationLog(description = "获取友链列表")
+    @RateLimiter(key = "friend-link:list", time = 60, count = 120)
     public Result findFriendLinkList() {
         return friendLinkService.findFriendLinkList();
     }
@@ -52,6 +54,7 @@ public class FriendLinkController {
     @PostMapping("/addLink")
     @ApiOperation(value = "添加友链")
     @ApiOperationLog(description = "添加友链")
+    @RateLimiter(key = "friend-link:add", time = 3600, count = 3, failOpen = false)
     public Result addLink(@RequestBody @Validated AddFriendLinkReqVO addFriendLinkReqVO) {
         return friendLinkService.addLink(addFriendLinkReqVO);
     }

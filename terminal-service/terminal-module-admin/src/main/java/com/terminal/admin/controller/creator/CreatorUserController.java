@@ -5,6 +5,7 @@ import com.terminal.admin.model.vo.user.SendCreatorEmailCodeReqVO;
 import com.terminal.admin.model.vo.user.UpdateCreatorUserPasswordReqVO;
 import com.terminal.admin.service.AdminUserService;
 import com.terminal.common.aspect.ApiOperationLog;
+import com.terminal.common.aspect.RateLimiter;
 import com.terminal.common.utils.Result;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -45,6 +46,7 @@ public class CreatorUserController {
     @PostMapping("/email/code/send")
     @ApiOperation(value = "发送邮箱换绑验证码")
     @ApiOperationLog(description = "发送邮箱换绑验证码")
+    @RateLimiter(key = "creator:email:code:send", time = 600, count = 5, failOpen = false)
     public Result sendEmailChangeCode(@Validated @RequestBody SendCreatorEmailCodeReqVO reqVO) {
         return userService.sendCreatorEmailChangeCode(reqVO);
     }
@@ -65,6 +67,7 @@ public class CreatorUserController {
     @PostMapping("/password/update")
     @ApiOperation(value = "修改密码")
     @ApiOperationLog(description = "修改创作者密码")
+    @RateLimiter(key = "creator:password:update", time = 600, count = 5, failOpen = false)
     public Result updatePassword(@Validated @RequestBody UpdateCreatorUserPasswordReqVO reqVO) {
         return userService.updateCreatorUserPassword(reqVO);
     }

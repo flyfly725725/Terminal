@@ -1,6 +1,7 @@
 package com.terminal.web.controller;
 
 import com.terminal.common.aspect.ApiOperationLog;
+import com.terminal.common.aspect.RateLimiter;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.category.FindCategoryArticlePageListReqVO;
 import com.terminal.web.service.CategoryService;
@@ -34,6 +35,7 @@ public class CategoryController {
     @PostMapping("/list")
     @ApiOperation(value = "前台获取分类列表")
     @ApiOperationLog(description = "前台获取分类列表")
+    @RateLimiter(key = "category:list", time = 60, count = 120)
     public Result findCategoryList() {
         return categoryService.findCategoryList();
     }
@@ -41,7 +43,9 @@ public class CategoryController {
     @PostMapping("/article/list")
     @ApiOperation(value = "前台获取分类下文章分页列表")
     @ApiOperationLog(description = "前台获取分类下文章分页列表")
-    public Result findCategoryArticlePageList(@RequestBody @Validated FindCategoryArticlePageListReqVO findCategoryArticlePageListReqVO) {
+    @RateLimiter(key = "category:article:list", time = 60, count = 60)
+    public Result findCategoryArticlePageList(
+            @RequestBody @Validated FindCategoryArticlePageListReqVO findCategoryArticlePageListReqVO) {
         return categoryService.findCategoryArticlePageList(findCategoryArticlePageListReqVO);
     }
 

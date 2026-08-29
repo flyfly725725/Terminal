@@ -1,5 +1,6 @@
 package com.terminal.web.controller;
 
+import com.terminal.common.aspect.RateLimiter;
 import com.terminal.common.utils.HttpUtil;
 import com.terminal.common.utils.IpUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +25,7 @@ public class HttpController {
     private HttpUtil httpUtil;
 
     @GetMapping("/kfc/vivo")
+    @RateLimiter(key = "http:kfc:vivo", time = 60, count = 10, failOpen = false)
     public String kfcVivo(HttpServletRequest request) throws IOException {
         String ip = IpUtil.getIpAddress(request);
         log.info("kfc-vivo========>>>");
@@ -35,6 +37,7 @@ public class HttpController {
     }
 
     @GetMapping("/dog")
+    @RateLimiter(key = "http:dog", time = 60, count = 10, failOpen = false)
     public String dog(HttpServletRequest request) throws IOException {
         String ip = IpUtil.getIpAddress(request);
         System.out.println("IP:" + ip);
@@ -47,6 +50,7 @@ public class HttpController {
     }
 
     @GetMapping("/black/stocking")
+    @RateLimiter(key = "http:black:stocking", time = 60, count = 10, failOpen = false)
     public ResponseEntity<byte[]> blackStocking(HttpServletRequest request) {
         String ip = IpUtil.getIpAddress(request);
         log.info(ip);

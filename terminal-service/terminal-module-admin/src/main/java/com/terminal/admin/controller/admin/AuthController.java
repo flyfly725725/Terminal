@@ -11,6 +11,7 @@ import com.terminal.auth.model.dto.SendCodeDTO;
 import com.terminal.auth.model.dto.UpdatePasswordDTO;
 import com.terminal.auth.service.AuthService;
 import com.terminal.common.aspect.ApiOperationLog;
+import com.terminal.common.aspect.RateLimiter;
 import com.terminal.common.enums.auth.AuthType;
 import com.terminal.common.utils.Result;
 import io.swagger.annotations.Api;
@@ -50,6 +51,7 @@ public class AuthController {
     @PostMapping("/login")
     @ApiOperation(value = "登录")
     @ApiOperationLog(description = "登录")
+    @RateLimiter(key = "auth:login", time = 60, count = 10, failOpen = false)
     public Result<LoginRspVO> login(@RequestBody @Validated LoginReqVO reqVO, HttpServletRequest request) {
 
         LoginRequest loginRequest = LoginRequest.builder()
@@ -87,6 +89,7 @@ public class AuthController {
     @PostMapping("/password/update")
     @ApiOperation("修改用户密码")
     @ApiOperationLog(description = "修改用户密码")
+    @RateLimiter(key = "auth:password:update", time = 600, count = 5, failOpen = false)
     public Result updatePassword(@RequestBody @Validated UpdateAdminUserPasswordReqVO adminUserPasswordReqVO) {
 
         UpdatePasswordDTO updatePasswordDTO = UpdatePasswordDTO.builder()
@@ -108,6 +111,7 @@ public class AuthController {
     @PostMapping("/register")
     @ApiOperation("注册")
     @ApiOperationLog(description = "注册")
+    @RateLimiter(key = "auth:register", time = 600, count = 5, failOpen = false)
     public Result register(@RequestBody @Validated RegisterReqVO registerReqVO, HttpServletRequest request) {
 
         RegisterDTO registerDTO = RegisterDTO.builder()
@@ -123,6 +127,7 @@ public class AuthController {
     @PostMapping("/sendCode")
     @ApiOperation("发送验证码")
     @ApiOperationLog(description = "发送验证码")
+    @RateLimiter(key = "auth:code:send", time = 600, count = 5, failOpen = false)
     public Result sendCode(@RequestBody @Validated SendCodeReqVO sendCodeReqVO) {
 
         SendCodeDTO codeDTO = SendCodeDTO.builder()

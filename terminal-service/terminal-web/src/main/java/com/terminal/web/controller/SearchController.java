@@ -1,6 +1,7 @@
 package com.terminal.web.controller;
 
 import com.terminal.common.aspect.ApiOperationLog;
+import com.terminal.common.aspect.RateLimiter;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.search.SearchArticlePageListReqVO;
 import com.terminal.web.service.SearchService;
@@ -33,6 +34,7 @@ public class SearchController {
     @PostMapping("/article/search")
     @ApiOperation(value = "文章搜索")
     @ApiOperationLog(description = "文章搜索")
+    @RateLimiter(key = "article:search", time = 60, count = 30)
     public Result searchArticlePageList(@RequestBody @Validated SearchArticlePageListReqVO searchArticlePageListReqVO) {
         return searchService.searchArticlePageList(searchArticlePageListReqVO);
     }

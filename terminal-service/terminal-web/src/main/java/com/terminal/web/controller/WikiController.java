@@ -1,6 +1,7 @@
 package com.terminal.web.controller;
 
 import com.terminal.common.aspect.ApiOperationLog;
+import com.terminal.common.aspect.RateLimiter;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.wiki.FindWikiArticlePreNextReqVO;
 import com.terminal.web.model.vo.wiki.FindWikiArticlePreNextRspVO;
@@ -34,36 +35,44 @@ public class WikiController {
 
     /**
      * 获取知识库列表
+     *
      * @return R
      */
     @PostMapping("/list")
     @ApiOperation("获取知识库列表")
     @ApiOperationLog(description = "获取知识库列表")
-    public Result findWikiList(){
+    @RateLimiter(key = "wiki:list", time = 60, count = 60)
+    public Result findWikiList() {
         return wikiService.findWikiList();
     }
 
     /**
      * 获取知识库目录列表
+     *
      * @param findWikiCatalogListReqVO
      * @return R
      */
     @PostMapping("/catalog/list")
     @ApiOperation("获取知识库目录列表")
     @ApiOperationLog(description = "获取知识库目录列表")
-    public Result findWikiCatalogList(@RequestBody @Validated FindWikiCatalogListReqVO findWikiCatalogListReqVO){
+    @RateLimiter(key = "wiki:catalog:list", time = 60, count = 60)
+    public Result findWikiCatalogList(
+            @RequestBody @Validated FindWikiCatalogListReqVO findWikiCatalogListReqVO) {
         return wikiService.findWikiCatalogList(findWikiCatalogListReqVO);
     }
 
     /**
      * 获取知识库文章上下篇
+     *
      * @param findWikiArticlePreNextReqVO
      * @return R
      */
     @PostMapping("/article/preNext")
     @ApiOperation("获取知识库文章上下篇")
     @ApiOperationLog(description = "获取知识库文章上下篇")
-    public Result findArticlePreNext(@RequestBody @Validated FindWikiArticlePreNextReqVO findWikiArticlePreNextReqVO){
+    @RateLimiter(key = "wiki:article:pre-next", time = 60, count = 60)
+    public Result findArticlePreNext(
+            @RequestBody @Validated FindWikiArticlePreNextReqVO findWikiArticlePreNextReqVO) {
         return wikiService.findWikiArticlePreNext(findWikiArticlePreNextReqVO);
     }
 

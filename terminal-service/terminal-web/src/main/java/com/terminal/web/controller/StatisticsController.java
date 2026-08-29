@@ -1,6 +1,7 @@
 package com.terminal.web.controller;
 
 import com.terminal.common.aspect.ApiOperationLog;
+import com.terminal.common.aspect.RateLimiter;
 import com.terminal.common.utils.Result;
 import com.terminal.web.service.StatisticsService;
 import io.swagger.annotations.Api;
@@ -35,6 +36,7 @@ public class StatisticsController {
     @PostMapping("/info")
     @ApiOperation(value = "前台获取统计信息")
     @ApiOperationLog(description = "前台获取统计信息")
+    @RateLimiter(key = "statistics:info", time = 60, count = 120)
     public Result findInfo() {
         return statisticsService.findInfo();
     }

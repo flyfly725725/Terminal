@@ -4,6 +4,7 @@ import cn.dev33.satoken.annotation.SaCheckRole;
 import cn.dev33.satoken.annotation.SaMode;
 import com.terminal.admin.service.AdminFileService;
 import com.terminal.common.aspect.ApiOperationLog;
+import com.terminal.common.aspect.RateLimiter;
 import com.terminal.common.utils.Result;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -36,6 +37,7 @@ public class AdminFileController {
     @PostMapping("/file/upload")
     @ApiOperation(value = "上传文件")
     @ApiOperationLog(description = "上传文件")
+    @RateLimiter(key = "file:upload", time = 60, count = 20, failOpen = false)
     public Result uploadFile(@RequestParam MultipartFile file) {
         return adminFileService.uploadFile(file);
     }

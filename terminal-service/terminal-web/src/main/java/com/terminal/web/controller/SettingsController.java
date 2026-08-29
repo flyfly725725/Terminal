@@ -1,6 +1,7 @@
 package com.terminal.web.controller;
 
 import com.terminal.common.aspect.ApiOperationLog;
+import com.terminal.common.aspect.RateLimiter;
 import com.terminal.common.utils.Result;
 import com.terminal.web.service.BlogSettingsService;
 import io.swagger.annotations.Api;
@@ -36,6 +37,7 @@ public class SettingsController {
     @PostMapping("/detail")
     @ApiOperation(value = "前台获取博客详情")
     @ApiOperationLog(description = "前台获取博客详情")
+    @RateLimiter(key = "blog:settings:detail", time = 60, count = 120)
     public Result findDetail() {
         return blogSettingsService.findDetail();
     }

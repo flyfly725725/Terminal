@@ -1,6 +1,7 @@
 package com.terminal.web.controller;
 
 import com.terminal.common.aspect.ApiOperationLog;
+import com.terminal.common.aspect.RateLimiter;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.tag.FindTagArticlePageListReqVO;
 import com.terminal.web.service.TagService;
@@ -34,6 +35,7 @@ public class TagController {
     @PostMapping("/list")
     @ApiOperation(value = "前台获取标签列表")
     @ApiOperationLog(description = "前台获取标签列表")
+    @RateLimiter(key = "tag:list", time = 60, count = 120)
     public Result findTagList() {
         return tagService.findTagList();
     }
@@ -41,7 +43,9 @@ public class TagController {
     @PostMapping("/article/list")
     @ApiOperation(value = "前台获取标签下文章分页列表")
     @ApiOperationLog(description = "前台获取标签下文章分页列表")
-    public Result findTagPageList(@RequestBody @Validated FindTagArticlePageListReqVO findTagArticlePageListReqVO) {
+    @RateLimiter(key = "tag:article:list", time = 60, count = 60)
+    public Result findTagPageList(
+            @RequestBody @Validated FindTagArticlePageListReqVO findTagArticlePageListReqVO) {
         return tagService.findTagPageList(findTagArticlePageListReqVO);
     }
 }
