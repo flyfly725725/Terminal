@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
 
 import javax.servlet.http.HttpServletRequest;
+import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 
@@ -21,6 +22,7 @@ public class IpUtil {
     private static final String UNKNOWN = "unknown";
     private static final String LOCALHOST_IP = "0:0:0:0:0:0:0:1";
     private static final String LOCALHOST_IP1 = "127.0.0.1";
+    private static final String LOCALHOST_IP2 = "::1";
 
     /**
      * 获取客户端真实 IP 地址
@@ -77,7 +79,7 @@ public class IpUtil {
             ip = request.getRemoteAddr();
 
             // 处理本地访问的情况
-            if (LOCALHOST_IP.equals(ip) || LOCALHOST_IP1.equals(ip)) {
+            if (LOCALHOST_IP.equals(ip) || LOCALHOST_IP1.equals(ip) || LOCALHOST_IP2.equals(ip)) {
                 try {
                     InetAddress inetAddress = InetAddress.getLocalHost();
                     ip = inetAddress.getHostAddress();
@@ -127,6 +129,16 @@ public class IpUtil {
                 + "(1\\d{2}|2[0-4]\\d|25[0-5]|[1-9]\\d|\\d)\\."
                 + "(1\\d{2}|2[0-4]\\d|25[0-5]|[1-9]\\d|\\d)$";
 
-        return ip.matches(regex);
+        if (ip.matches(regex)) {
+            return true;
+        }
+        if (!ip.contains(":")) {
+            return false;
+        }
+        try {
+            return InetAddress.getByName(ip) instanceof Inet6Address;
+        } catch (UnknownHostException e) {
+            return false;
+        }
     }
 }

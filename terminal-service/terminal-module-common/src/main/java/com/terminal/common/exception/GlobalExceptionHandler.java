@@ -3,6 +3,8 @@ package com.terminal.common.exception;
 import com.terminal.common.utils.Result;
 import com.terminal.common.enums.ResultCodeEnum;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -31,9 +33,17 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler({ BizException.class })
     @ResponseBody
-    public Result<Object> handleBizException(HttpServletRequest request, BizException e) {
-        log.warn("{} request fail, errorCode: {}, errorMessage: {}", request.getRequestURI(), e.getErrorCode(), e.getErrorMessage());
-        return Result.error(e);
+    public ResponseEntity<Result<Object>> handleBizException(HttpServletRequest request,
+            BizException e) {
+        log.warn("{} request fail, errorCode: {}, errorMessage: {}", request.getRequestURI(), e.getErrorCode(),
+                e.getErrorMessage());
+        HttpStatus status = HttpStatus.OK;
+        if (ResultCodeEnum.RATE_LIMITED.getErrorCode().equals(e.getErrorCode())) {
+            status = HttpStatus.TOO_MANY_REQUESTS;
+        } else if (ResultCodeEnum.RATE_LIMITER_ERROR.getErrorCode().equals(e.getErrorCode())) {
+            status = HttpStatus.SERVICE_UNAVAILABLE;
+        }
+        return ResponseEntity.status(status).body(Result.error(e));
     }
 
     /**
@@ -42,7 +52,8 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler({ MethodArgumentNotValidException.class })
     @ResponseBody
-    public Result<Object> handleMethodArgumentNotValidException(HttpServletRequest request, MethodArgumentNotValidException e) {
+    public Result<Object> handleMethodArgumentNotValidException(HttpServletRequest request,
+            MethodArgumentNotValidException e) {
         // 参数错误异常码
         String errorCode = ResultCodeEnum.PARAM_NOT_VALID.getErrorCode();
 

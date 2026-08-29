@@ -24,6 +24,11 @@ public class RedisKeyConstants {
     private static final String TERMINAL_EMAIL_CHANGE_CODE_PRE_KEY = "terminal:email:change:";
 
     /**
+     * 接口限流前缀
+     */
+    private static final String TERMINAL_RATE_LIMIT_PRE_KEY = "terminal:rate-limit:";
+
+    /**
      * 构建文章浏览记录的 key（基于 IP）
      *
      * @param articleId 文章ID
@@ -75,5 +80,17 @@ public class RedisKeyConstants {
      */
     public static String buildEmailChangeSendLockKey(String userUuid, String email) {
         return buildEmailChangeCodeKey(userUuid, email) + ":send-lock";
+    }
+
+    /**
+     * 构建接口限流 key
+     *
+     * @param businessKey 业务标识
+     * @param target      限流目标
+     * @param methodKey   接口方法标识
+     * @return Redis key
+     */
+    public static String buildRateLimitKey(String businessKey, String target, String methodKey) {
+        return TERMINAL_RATE_LIMIT_PRE_KEY + businessKey + ":" + target + ":" + methodKey;
     }
 }
