@@ -18,7 +18,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -209,25 +213,46 @@ public class AdminRoleServiceImpl implements AdminRoleService {
      * @return Result
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public Result assignRoleToUser(AssignRoleReqVO reqVO) {
-        // 检查是否已分配
-        LambdaQueryWrapper<SysUserRoleDO> wrapper = new LambdaQueryWrapper<SysUserRoleDO>()
-                .eq(SysUserRoleDO::getUserUuid, reqVO.getUserUuid())
-                .eq(SysUserRoleDO::getRoleKey, reqVO.getRoleKey())
-                .eq(SysUserRoleDO::getIsDeleted, 0);
-        SysUserRoleDO existUserRole = sysUserRoleMapper.selectOne(wrapper);
-        if (existUserRole != null) {
-            throw new BizException(ResultCodeEnum.ROLE_ALREADY_ASSIGNED);
+        Set<String> roleKeys = new HashSet<>(reqVO.getRoleKeys());
+        LambdaQueryWrapper<SysRoleDO> roleWrapper = new LambdaQueryWrapper<SysRoleDO>()
+                .in(SysRoleDO::getRoleKey, roleKeys)
+                .eq(SysRoleDO::getIsDeleted, 0);
+        List<SysRoleDO> roles = sysRoleMapper.selectList(roleWrapper);
+        if (roles.size() != roleKeys.size()) {
+            throw new BizException(ResultCodeEnum.ROLE_NOT_FOUND);
         }
 
-        SysUserRoleDO userRoleDO = SysUserRoleDO.builder()
-                .userUuid(reqVO.getUserUuid())
-                .roleKey(reqVO.getRoleKey())
-                .createTime(LocalDateTime.now())
-                .isDeleted(0)
-                .build();
+        LambdaQueryWrapper<SysUserRoleDO> userRoleWrapper = new LambdaQueryWrapper<SysUserRoleDO>()
+                .eq(SysUserRoleDO::getUserUuid, reqVO.getUserUuid());
+        List<SysUserRoleDO> userRoles = sysUserRoleMapper.selectList(userRoleWrapper);
+        Map<String, SysUserRoleDO> userRoleMap = userRoles.stream().collect(Collectors.toMap(
+                SysUserRoleDO::getRoleKey, Function.identity(),
+                (first, second) -> Integer.valueOf(0).equals(first.getIsDeleted()) ? first : second));
 
-        sysUserRoleMapper.insert(userRoleDO);
+        for (SysUserRoleDO userRole : userRoles) {
+            if (!roleKeys.contains(userRole.getRoleKey()) && Integer.valueOf(0).equals(userRole.getIsDeleted())) {
+                userRole.setIsDeleted(1);
+                sysUserRoleMapper.updateById(userRole);
+            }
+        }
+
+        for (String roleKey : roleKeys) {
+            SysUserRoleDO userRole = userRoleMap.get(roleKey);
+            if (userRole == null) {
+                userRole = SysUserRoleDO.builder()
+                        .userUuid(reqVO.getUserUuid())
+                        .roleKey(roleKey)
+                        .createTime(LocalDateTime.now())
+                        .isDeleted(0)
+                        .build();
+                sysUserRoleMapper.insert(userRole);
+            } else if (Integer.valueOf(1).equals(userRole.getIsDeleted())) {
+                userRole.setIsDeleted(0);
+                sysUserRoleMapper.updateById(userRole);
+            }
+        }
 
         return Result.success();
     }

@@ -97,8 +97,8 @@
         </el-form-item>
         <el-form-item label="状态" prop="state">
           <el-radio-group v-model="form.state">
-            <el-radio :value="0">正常</el-radio>
-            <el-radio :value="1">冻结</el-radio>
+            <el-radio :label="0">正常</el-radio>
+            <el-radio :label="1">冻结</el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>
@@ -111,7 +111,7 @@
           <el-input :value="assignRoleForm.username" disabled/>
         </el-form-item>
         <el-form-item label="角色">
-          <el-select v-model="assignRoleForm.roleKey" placeholder="请选择角色" class="w-full">
+          <el-select v-model="assignRoleForm.roleKeys" multiple placeholder="请选择角色" class="w-full">
             <el-option v-for="item in roleOptions" :key="item.value" :label="item.label" :value="item.value"/>
           </el-select>
         </el-form-item>
@@ -182,7 +182,7 @@ const assignRoleDialogRef = ref(null)
 const assignRoleForm = reactive({
   userUuid: null,
   username: '',
-  roleKey: null
+  roleKeys: []
 })
 const roleOptions = ref([])
 
@@ -275,7 +275,7 @@ const showAssignRoleDialog = (row) => {
   Object.assign(assignRoleForm, {
     userUuid: row.uuid,
     username: row.username,
-    roleKey: row.roleKey || null
+    roleKeys: [...(row.roles || [])]
   })
   loadRoleList()
   assignRoleDialogRef.value.open()
@@ -283,12 +283,12 @@ const showAssignRoleDialog = (row) => {
 
 // 提交分配角色
 const handleAssignRole = () => {
-  if (!assignRoleForm.roleKey) {
+  if (assignRoleForm.roleKeys.length === 0) {
     showMessage('请选择角色', 'warning')
     return
   }
   assignRoleDialogRef.value.showBtnLoading()
-  assignUserRole(assignRoleForm.userUuid, assignRoleForm.roleKey).then((res) => {
+  assignUserRole(assignRoleForm.userUuid, assignRoleForm.roleKeys).then((res) => {
     if (res.success) {
       showMessage('分配角色成功')
       assignRoleDialogRef.value.close()

@@ -51,6 +51,6 @@ export function updateUserState(uuid, state) {
 }
 
 // 分配用户角色
-export function assignUserRole(userUuid, roleKey) {
-    return axios.post("/admin/role/assign", { userUuid, roleKey })
+export function assignUserRole(userUuid, roleKeys) {
+    return axios.post("/admin/role/assign", { userUuid, roleKeys })
 }
