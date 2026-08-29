@@ -1,8 +1,8 @@
 <template>
   <!-- 桌面端侧边栏 -->
-  <aside class="hidden md:flex flex-col w-60 bg-white dark:bg-gray-800 border-r border-gray-100 dark:border-gray-700 h-screen sticky top-0 overflow-y-auto">
+  <aside class="hidden md:flex flex-col w-60 h-[calc(100vh-61px)] bg-white dark:bg-gray-800 border-r border-gray-100 dark:border-gray-700 sticky top-[61px] overflow-hidden">
     <!-- 导航菜单 -->
-    <nav class="flex-1 px-3 py-4 space-y-1">
+    <nav class="flex-1 min-h-0 overflow-y-auto px-3 py-4 space-y-1">
       <a
         v-for="item in menuItems"
         :key="item.path"
@@ -20,7 +20,7 @@
     </nav>
 
     <!-- 底部信息 -->
-    <div class="px-4 py-4 border-t border-gray-100 dark:border-gray-700">
+    <div class="flex-shrink-0 px-4 py-4 border-t border-gray-100 dark:border-gray-700">
       <div class="text-xs text-gray-400 text-center">
         创作者中心 v1.0
       </div>

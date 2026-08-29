@@ -52,7 +52,11 @@
       <el-table :data="tableData" v-loading="tableLoading" stripe>
         <el-table-column prop="id" label="ID" width="120" show-overflow-tooltip/>
         <el-table-column prop="title" label="标题" min-width="150" show-overflow-tooltip/>
-        <el-table-column prop="content" label="内容" min-width="250" show-overflow-tooltip/>
+        <el-table-column prop="content" label="内容" min-width="250">
+          <template #default="scope">
+            <div class="truncate">{{ scope.row.content }}</div>
+          </template>
+        </el-table-column>
         <el-table-column label="类型" width="100" align="center">
           <template #default="scope">
             <el-tag v-if="scope.row.type === 1" type="info" size="small">人间碎记</el-tag>
