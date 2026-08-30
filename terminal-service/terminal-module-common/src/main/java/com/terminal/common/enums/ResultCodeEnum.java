@@ -62,6 +62,12 @@ public enum ResultCodeEnum implements BaseExceptionInterface {
     // ----------- 文章相关状态码 -----------
     ARTICLE_NOT_EXIST("200010", "文章不存在"),
 
+    // ----------- 互动相关状态码 -----------
+    COMMENT_NOT_EXIST("20060", "评论不存在"),
+    COMMENT_CONTENT_EMPTY("20061", "评论内容不能为空"),
+    COMMENT_STATUS_NOT_VALID("20062", "评论状态不合法"),
+    ARTICLE_NOT_AVAILABLE("20063", "文章未发布或已删除"),
+
     // ----------- 碎记相关状态码 -----------
     MEMORY_NOT_EXIST("20030", "该碎记不存在"),
 

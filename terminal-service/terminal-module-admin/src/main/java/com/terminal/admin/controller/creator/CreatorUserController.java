@@ -1,5 +1,6 @@
 package com.terminal.admin.controller.creator;
 
+import cn.dev33.satoken.annotation.SaCheckRole;
 import com.terminal.admin.model.vo.user.CreatorUpdateUserReqVO;
 import com.terminal.admin.model.vo.user.SendCreatorEmailCodeReqVO;
 import com.terminal.admin.model.vo.user.UpdateCreatorUserPasswordReqVO;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/creator/user")
 @Api(tags = "用户模块")
+@SaCheckRole("CREATOR")
 public class CreatorUserController {
 
     @Autowired

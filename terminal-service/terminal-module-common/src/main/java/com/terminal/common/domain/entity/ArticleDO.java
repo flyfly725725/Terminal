@@ -43,6 +43,12 @@ public class ArticleDO {
 
     private Long readNum;
 
+    private Long commentNum;
+
+    private Long likeNum;
+
+    private Long favoriteNum;
+
     private Integer weight;
 
     private Integer type;

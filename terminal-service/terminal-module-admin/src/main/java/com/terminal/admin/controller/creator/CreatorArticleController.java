@@ -24,6 +24,7 @@ import javax.annotation.Resource;
 @RestController
 @RequestMapping("/creator/article")
 @Api(tags = "创作者文章模块")
+@SaCheckRole("CREATOR")
 public class CreatorArticleController {
 
     @Resource

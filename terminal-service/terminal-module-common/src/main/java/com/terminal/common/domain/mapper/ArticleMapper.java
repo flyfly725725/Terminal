@@ -115,6 +115,42 @@ public interface ArticleMapper extends BaseMapper<ArticleDO> {
                 .eq(ArticleDO::getId, articleId));
     }
 
+    default int increaseCommentNum(Long articleId, long count) {
+        return update(null, Wrappers.<ArticleDO>lambdaUpdate()
+                .setSql("comment_num = comment_num + " + count)
+                .eq(ArticleDO::getId, articleId));
+    }
+
+    default int decreaseCommentNum(Long articleId, long count) {
+        return update(null, Wrappers.<ArticleDO>lambdaUpdate()
+                .setSql("comment_num = GREATEST(comment_num - " + count + ", 0)")
+                .eq(ArticleDO::getId, articleId));
+    }
+
+    default int increaseLikeNum(Long articleId) {
+        return update(null, Wrappers.<ArticleDO>lambdaUpdate()
+                .setSql("like_num = like_num + 1")
+                .eq(ArticleDO::getId, articleId));
+    }
+
+    default int decreaseLikeNum(Long articleId) {
+        return update(null, Wrappers.<ArticleDO>lambdaUpdate()
+                .setSql("like_num = GREATEST(like_num - 1, 0)")
+                .eq(ArticleDO::getId, articleId));
+    }
+
+    default int increaseFavoriteNum(Long articleId) {
+        return update(null, Wrappers.<ArticleDO>lambdaUpdate()
+                .setSql("favorite_num = favorite_num + 1")
+                .eq(ArticleDO::getId, articleId));
+    }
+
+    default int decreaseFavoriteNum(Long articleId) {
+        return update(null, Wrappers.<ArticleDO>lambdaUpdate()
+                .setSql("favorite_num = GREATEST(favorite_num - 1, 0)")
+                .eq(ArticleDO::getId, articleId));
+    }
+
     /**
      * 查询所有记录的阅读�?
      *

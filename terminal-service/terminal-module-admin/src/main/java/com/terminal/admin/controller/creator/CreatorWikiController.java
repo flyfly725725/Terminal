@@ -22,6 +22,7 @@ import javax.annotation.Resource;
 @RestController
 @RequestMapping("/creator/wiki")
 @Api(tags = "创作者知识库模块")
+@SaCheckRole("CREATOR")
 public class CreatorWikiController {
 
     @Resource

@@ -1,5 +1,6 @@
 package com.terminal.web.service.impl;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.google.common.collect.Lists;
@@ -66,6 +67,12 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Autowired
     private SysUserMapper sysUserMapper;
+
+    @Autowired
+    private ArticleLikeMapper articleLikeMapper;
+
+    @Autowired
+    private ArticleFavoriteMapper articleFavoriteMapper;
 
     @Autowired
     private ApplicationEventPublisher eventPublisher;
@@ -201,7 +208,8 @@ public class ArticleServiceImpl implements ArticleService {
         ArticleDO articleDO = articleMapper.selectById(articleId);
 
         // 判断文章是否存在
-        if (Objects.isNull(articleDO)) {
+        if (Objects.isNull(articleDO) || Boolean.TRUE.equals(articleDO.getIsDeleted())
+                || !Objects.equals(articleDO.getStatus(), ArticleStatusEnum.ARTICLE_STATUS_PUBLISHED.getCode())) {
             log.warn("==> 该文章不存在, articleId: {}", articleId);
             throw new BizException(ResultCodeEnum.ARTICLE_NOT_EXIST);
         }
@@ -219,9 +227,21 @@ public class ArticleServiceImpl implements ArticleService {
                 .createTime(articleDO.getCreateTime())
                 .content(MarkdownHelper.convertMarkdown2Html(articleContentDO.getContent()))
                 .readNum(articleDO.getReadNum())
+                .commentNum(defaultCount(articleDO.getCommentNum()))
+                .likeNum(defaultCount(articleDO.getLikeNum()))
+                .favoriteNum(defaultCount(articleDO.getFavoriteNum()))
+                .isLiked(false)
+                .isFavorited(false)
+                .isLoggedIn(StpUtil.isLogin())
                 .totalWords(totalWords)
                 .readTime(MarkdownStatsUtil.calculateReadingTime(totalWords))
                 .build();
+
+        if (StpUtil.isLogin()) {
+            String userUuid = StpUtil.getLoginIdAsString();
+            vo.setIsLiked(articleLikeMapper.isLiked(articleId, userUuid));
+            vo.setIsFavorited(articleFavoriteMapper.isFavorited(articleId, userUuid));
+        }
 
         // 查询公开作者信息
         if (Objects.nonNull(articleDO.getAuthorId())) {
@@ -285,5 +305,9 @@ public class ArticleServiceImpl implements ArticleService {
         //不存在时将key添加到redis 设置过期时间
         redisUtil.set(key, System.currentTimeMillis(), 1, TimeUnit.HOURS);
         return Result.success(vo);
+    }
+
+    private Long defaultCount(Long count) {
+        return count == null ? 0L : count;
     }
 }

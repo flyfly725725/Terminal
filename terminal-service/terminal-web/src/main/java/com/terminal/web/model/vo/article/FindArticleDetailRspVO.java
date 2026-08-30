@@ -69,6 +69,36 @@ public class FindArticleDetailRspVO {
      * 阅读量
      */
     private Long readNum;
+
+    /**
+     * 评论数
+     */
+    private Long commentNum;
+
+    /**
+     * 点赞数
+     */
+    private Long likeNum;
+
+    /**
+     * 收藏数
+     */
+    private Long favoriteNum;
+
+    /**
+     * 当前用户是否已点赞
+     */
+    private Boolean isLiked;
+
+    /**
+     * 当前用户是否已收藏
+     */
+    private Boolean isFavorited;
+
+    /**
+     * 当前请求是否已登录
+     */
+    private Boolean isLoggedIn;
     /**
      * 标签集合
      */
