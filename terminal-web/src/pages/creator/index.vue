@@ -504,9 +504,11 @@ async function handleFileChange(event) {
     formData.append('file', file)
 
     const res = await uploadFile(formData)
-    if (res.success) {
-      form.avatar = res.data
+    if (res.success && res.data?.url) {
+      form.avatar = res.data.url
       showMessage('头像上传成功')
+    } else if (res.success) {
+      showMessage('未获取到头像地址，请重试', 'error')
     }
   } catch (error) {
     console.error('上传失败:', error)

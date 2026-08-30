@@ -19,39 +19,39 @@
 
     <!-- 搜索和筛选栏 -->
     <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-4">
-      <div class="flex flex-col md:flex-row gap-3">
+      <div class="article-filter-grid">
         <el-input
           v-model="searchTitle"
           placeholder="搜索文章标题"
           clearable
-          class="flex-1"
-          @clear="loadArticles"
-          @keyup.enter="loadArticles"
+          class="filter-control"
+          @clear="searchArticles"
+          @keyup.enter="searchArticles"
         >
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
         </el-input>
-        <el-select v-model="articleStatus" placeholder="文章状态" clearable class="w-full md:w-32" @change="loadArticles">
+        <el-select v-model="articleStatus" placeholder="全部文章状态" clearable class="filter-control"
+          @change="searchArticles">
           <el-option label="已发布" :value="1"/>
           <el-option label="草稿" :value="0"/>
         </el-select>
         <el-date-picker
           v-model="pickDate"
           type="daterange"
+          value-format="YYYY-MM-DD"
           range-separator="至"
           start-placeholder="开始时间"
           end-placeholder="结束时间"
           :shortcuts="shortcuts"
-          @change="datepickerChange"
-          class="w-full md:w-72"
+          @change="handleDateChange"
+          class="filter-control"
         />
-        <button @click="loadArticles" class="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
-          查询
-        </button>
-        <button @click="resetSearch" class="px-4 py-2 text-gray-500 dark:text-gray-400 text-sm hover:text-gray-700 dark:hover:text-gray-300 transition-colors">
-          重置
-        </button>
+        <div class="filter-actions">
+          <el-button type="primary" :icon="Search" :loading="tableLoading" @click="searchArticles">查询</el-button>
+          <el-button :icon="RefreshLeft" @click="resetSearch">重置</el-button>
+        </div>
       </div>
     </div>
 
@@ -186,7 +186,7 @@ import { useRouter } from 'vue-router'
 import { defineAsyncComponent } from 'vue'
 const MdEditor = defineAsyncComponent(() => import('md-editor-v3').then((module) => module.MdEditor))
 import 'md-editor-v3/lib/style.css'
-import { format } from 'date-fns'
+import { RefreshLeft, Search } from '@element-plus/icons-vue'
 import { showMessage, showModel } from '@/composables/util'
 import { uploadFile } from '@/api/admin/file'
 import { getCategorySelectList } from '@/api/creator/article'
@@ -204,7 +204,7 @@ const router = useRouter()
 // 搜索相关
 const searchTitle = ref('')
 const articleStatus = ref(null)
-const pickDate = ref('')
+const pickDate = ref([])
 const startDate = ref(null)
 const endDate = ref(null)
 
@@ -214,9 +214,10 @@ const shortcuts = [
   { text: '最近三个月', value: () => { const end = new Date(); const start = new Date(); start.setTime(start.getTime() - 3600 * 1000 * 24 * 90); return [start, end] } },
 ]
 
-const datepickerChange = (e) => {
-  startDate.value = e ? format(e[0], 'yyyy-MM-dd') : null
-  endDate.value = e ? format(e[1], 'yyyy-MM-dd') : null
+const handleDateChange = (range) => {
+  startDate.value = range?.[0] || null
+  endDate.value = range?.[1] || null
+  searchArticles()
 }
 
 // 表格相关
@@ -248,19 +249,26 @@ function loadArticles() {
   })
 }
 
+function searchArticles() {
+  current.value = 1
+  loadArticles()
+}
+
 // 重置搜索
 const resetSearch = () => {
   searchTitle.value = ''
   articleStatus.value = null
-  pickDate.value = ''
+  pickDate.value = []
   startDate.value = null
   endDate.value = null
+  current.value = 1
   loadArticles()
 }
 
 // 分页大小变化
 const handleSizeChange = (chooseSize) => {
   size.value = chooseSize
+  current.value = 1
   loadArticles()
 }
 
@@ -398,4 +406,17 @@ loadArticles()
 <style scoped>
 :deep(.el-form-item__content) { line-height: normal; }
 :deep(.el-dialog__body) { padding-top: 20px; }
+.article-filter-grid { display: grid; grid-template-columns: minmax(180px, 1fr) 150px minmax(260px, 320px) auto; gap: 12px; }
+.filter-control { width: 100% !important; }
+.filter-actions { display: flex; white-space: nowrap; }
+
+@media (max-width: 1100px) {
+  .article-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filter-actions { justify-content: flex-end; }
+}
+
+@media (max-width: 640px) {
+  .article-filter-grid { grid-template-columns: 1fr; gap: 10px; }
+  .filter-actions :deep(.el-button) { flex: 1; }
+}
 </style>
