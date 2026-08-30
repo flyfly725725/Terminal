@@ -78,9 +78,20 @@ router.afterEach((to) => {
 
     // 隐藏页面加载 Loading
     hidePageLoading()
+
+    sessionStorage.removeItem('route-chunk-reload')
 })
 
-// 路由组件懒加载或守卫异常时，确保加载条不会一直显示
-router.onError(() => {
+// 部署后旧页面可能仍引用已失效的哈希资源，只自动刷新一次以获取最新入口文件
+router.onError((error) => {
     hidePageLoading()
+
+    const isChunkLoadError = /dynamically imported module|module script failed|Loading chunk/i.test(error?.message || '')
+    if (isChunkLoadError && !sessionStorage.getItem('route-chunk-reload')) {
+        sessionStorage.setItem('route-chunk-reload', '1')
+        window.location.reload()
+        return
+    }
+
+    showMessage('页面资源加载失败，请刷新后重试', 'error')
 })

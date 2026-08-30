@@ -251,6 +251,53 @@ const router = createRouter({
     }
 })
 
+const routePreloadCache = new Map()
+
+/**
+ * 提前加载菜单对应的异步路由组件，避免首次点击时才开始下载页面资源。
+ */
+export function preloadRoute(path) {
+    if (!path || routePreloadCache.has(path)) {
+        return routePreloadCache.get(path) || Promise.resolve()
+    }
+
+    const matchedRoute = router.resolve(path).matched.at(-1)
+    const componentLoader = matchedRoute?.components?.default
+    if (typeof componentLoader !== 'function') {
+        return Promise.resolve()
+    }
+
+    const preloadPromise = Promise.resolve()
+        .then(() => componentLoader())
+        .catch(() => {
+            routePreloadCache.delete(path)
+        })
+    routePreloadCache.set(path, preloadPromise)
+    return preloadPromise
+}
+
+/**
+ * 浏览器空闲时顺序预加载后台菜单，避免并发下载占满网络。
+ */
+export function preloadRoutes(paths) {
+    if (typeof window === 'undefined' || navigator.connection?.saveData) {
+        return
+    }
+
+    const pendingPaths = [...new Set(paths)].filter(path => path !== router.currentRoute.value.path)
+    const schedule = window.requestIdleCallback
+        ? callback => window.requestIdleCallback(callback, {timeout: 1500})
+        : callback => window.setTimeout(callback, 200)
+
+    const preloadNext = () => {
+        const path = pendingPaths.shift()
+        if (!path) return
+        preloadRoute(path).finally(() => schedule(preloadNext))
+    }
+
+    schedule(preloadNext)
+}
+
 // 暴露出去
 export default router
 

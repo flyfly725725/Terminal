@@ -1,6 +1,27 @@
-import { useCookies } from '@vueuse/integrations/useCookies'
+const COOKIE_PATH = import.meta.env.BASE_URL.replace(/\/$/, '') || '/'
 
-const cookie = useCookies()
+function getCookie(key) {
+    const encodedKey = `${encodeURIComponent(key)}=`
+    const item = document.cookie.split('; ').find((cookieItem) => cookieItem.startsWith(encodedKey))
+    if (!item) return undefined
+
+    const value = decodeURIComponent(item.slice(encodedKey.length))
+    try {
+        return JSON.parse(value)
+    } catch {
+        return value
+    }
+}
+
+function setCookie(key, value) {
+    const serializedValue = typeof value === 'string' ? value : JSON.stringify(value)
+    document.cookie = `${encodeURIComponent(key)}=${encodeURIComponent(serializedValue)}; Path=${COOKIE_PATH}; SameSite=Lax`
+    return value
+}
+
+function removeCookie(key) {
+    document.cookie = `${encodeURIComponent(key)}=; Max-Age=0; Path=${COOKIE_PATH}; SameSite=Lax`
+}
 
 // ============================== Token 令牌 ==============================
 
@@ -9,17 +30,17 @@ const TOKEN_KEY = 'Authorization'
 
 // 获取 Token 值
 export function getToken() {
-    return cookie.get(TOKEN_KEY)
+    return getCookie(TOKEN_KEY)
 }
 
 // 设置 Token 到 Cookie 中
 export function setToken(token) {
-    return cookie.set(TOKEN_KEY, token)
+    return setCookie(TOKEN_KEY, token)
 }
 
 // 删除 Token
 export function removeToken() {
-    return cookie.remove(TOKEN_KEY)
+    return removeCookie(TOKEN_KEY)
 }
 
 // ============================== 标签页 ==============================
@@ -29,10 +50,10 @@ const TAB_LIST_KEY = 'tabList'
 
 // 获取 TabList
 export function getTabList() {
-    return cookie.get(TAB_LIST_KEY)
+    return getCookie(TAB_LIST_KEY)
 }
 
 // 存储 TabList 到 Cookie 中
 export function setTabList(tabList) {
-    return cookie.set(TAB_LIST_KEY, tabList)
+    return setCookie(TAB_LIST_KEY, tabList)
 }

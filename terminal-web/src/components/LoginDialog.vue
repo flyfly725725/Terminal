@@ -165,7 +165,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onBeforeUnmount } from 'vue'
+import { ref, reactive, onBeforeUnmount, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { showMessage } from '@/composables/util'
 import { setToken } from '@/composables/cookie'
@@ -331,21 +331,22 @@ const handleRegister = () => {
   })
 }
 
-// 清理定时器
+const updateDialogWidth = () => {
+  dialogWidth.value = window.innerWidth < 640 ? '90%' : '420px'
+}
+
+onMounted(() => {
+  updateDialogWidth()
+  window.addEventListener('resize', updateDialogWidth)
+})
+
+// 清理定时器和事件监听
 onBeforeUnmount(() => {
   if (countdownTimer) {
     clearInterval(countdownTimer)
   }
+  window.removeEventListener('resize', updateDialogWidth)
 })
-
-// 响应式宽度
-if (typeof window !== 'undefined') {
-  const updateWidth = () => {
-    dialogWidth.value = window.innerWidth < 640 ? '90%' : '420px'
-  }
-  updateWidth()
-  window.addEventListener('resize', updateWidth)
-}
 
 // 暴露方法
 defineExpose({ open })

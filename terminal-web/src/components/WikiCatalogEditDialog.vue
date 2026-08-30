@@ -391,6 +391,7 @@ import FormDialog from "@/components/FormDialog.vue";
 import { getArticlePageList } from "@/api/admin/article";
 import { getWikiCatalogs, updateWikiCatalogs } from '@/api/admin/wiki'
 import { Search, RefreshRight, Check, Close } from "@element-plus/icons-vue";
+import { format } from "date-fns";
 
 // 添加目录对话框引用
 const addCatalogDialogRef = ref(null);
@@ -447,7 +448,6 @@ const props = defineProps({
 // 打开
 const open = (wikiId) => {
     dialogVisible.value = true
-    console.log("知识库 ID: " + wikiId)
     currWikiId.value = wikiId
     getCatalogs()
 };
@@ -527,13 +527,10 @@ const removeCatalog = (catalogId) => {
   showModel("是否确定移除该目录？")
     .then(() => {
       deleteCatalog(catalogs.value, catalogId);
-      // console.log(catalogs.value);
       // 更新目录数据
       updateWikiCatalogsData();
     })
-    .catch((e) => {
-      console.log("取消了");
-    });
+    .catch(() => {});
 };
 
 // 删除 catalogs 数组中对应的目录对象
@@ -562,13 +559,10 @@ const removeArticleFromCatalog = (catalogId) => {
   showModel("是否确定移除该篇文章？")
     .then(() => {
       deleteCatalog(catalogs.value, catalogId);
-      console.log(catalogs.value);
       // 删除目录数据
       updateWikiCatalogsData();
     })
-    .catch((e) => {
-      console.log("取消了");
-    });
+    .catch(() => {});
 };
 
 // 菜单上移
@@ -589,7 +583,6 @@ function catalogMove(catalogId, sort, action) {
   targetCatalog.sort = sourceSort;
   // 重新排序
   sortCatalogs();
-  console.log(catalogs.value);
   // 更新知识库目录
   updateWikiCatalogsData();
 }
@@ -624,7 +617,6 @@ const onAddCatalogSubmit = () => {
   // 先验证 form 表单字段
   addCatalogFormRef.value.validate((valid) => {
     if (!valid) {
-      console.log("表单验证不通过");
       return false;
     }
 
@@ -648,7 +640,6 @@ const onAddCatalogSubmit = () => {
     addCatalogDialogRef.value.close();
     // 将表单中的 title 置空
     addCatalogForm.title = "";
-    console.log(catalogs.value);
 
     // 更新知识库目录
     updateWikiCatalogsData()
@@ -713,8 +704,7 @@ const onAddArticle2CatalogSubmit = () => {
 }
 
 // 拖拽结束事件
-const onDragEnd = (event) => {
-    console.log('拖拽结束')
+const onDragEnd = () => {
     updateWikiCatalogsData()
 }
 
@@ -724,15 +714,13 @@ const searchArticleTitle = ref("");
 const pickDate = ref("");
 
 // 查询条件：开始结束时间
-const startDate = reactive({});
-const endDate = reactive({});
+const startDate = ref(null);
+const endDate = ref(null);
 
 // 监听日期组件改变事件，并将开始结束时间设置到变量中
 const datepickerChange = (e) => {
-  startDate.value = moment(e[0]).format("YYYY-MM-DD");
-  endDate.value = moment(e[1]).format("YYYY-MM-DD");
-
-  console.log("开始时间：" + startDate.value + ", 结束时间：" + endDate.value);
+  startDate.value = e ? format(e[0], "yyyy-MM-dd") : null;
+  endDate.value = e ? format(e[1], "yyyy-MM-dd") : null;
 };
 
 const shortcuts = [
@@ -812,7 +800,6 @@ function getTableData() {
 const selectionArticles = ref([])
 // 表格选择事件
 const handleSelectionChange = (articles) => {
-    console.log(articles)
     selectionArticles.value = articles
 }
 

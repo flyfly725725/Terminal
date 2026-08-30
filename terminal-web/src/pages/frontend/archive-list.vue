@@ -8,7 +8,7 @@
       <!-- 左侧：归档时间线 -->
       <div class="lg:col-span-2">
         <div class="timeline">
-          <div v-for="(archive, index) in archives" :key="index" class="fade-in">
+          <div v-for="archive in archives" :key="archive.month" class="fade-in">
             <!-- 月份标题 -->
             <div class="tl-month">
               <div class="flex items-center gap-3">
@@ -18,7 +18,7 @@
             </div>
 
             <!-- 文章列表 -->
-            <div v-for="(article, index2) in archive.articles" :key="index2">
+            <div v-for="article in archive.articles" :key="article.id">
               <a @click="goArticleDetailPage(article.id)" class="tl-article cursor-pointer">
                 <span class="tl-article-date">{{ formatDay(article.createDate) }}</span>
                 <span class="tl-article-dot"></span>

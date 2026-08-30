@@ -2,7 +2,7 @@
   <div v-if="categories && categories.length > 0" class="card p-5">
     <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">分类</h3>
     <div class="space-y-1">
-      <a @click="goCategoryArticleListPage(category.id, category.name)" v-for="(category, index) in categories" :key="index" class="cat-item">
+      <a @click="goCategoryArticleListPage(category.id, category.name)" v-for="category in categories" :key="category.id" class="cat-item">
         <span class="cat-name">{{ category.name }}</span>
         <span class="cat-count">{{ category.count }}</span>
       </a>

@@ -102,7 +102,7 @@
         <!-- 搜索结果 -->
         <div v-if="searchArticles && searchArticles.length > 0">
           <p class="px-4 py-2 text-sm text-gray-500">共搜索到 {{ total }} 篇相关文章</p>
-          <div v-for="(article, index) in searchArticles" :key="index" @click="jumpToArticleDetailPage(article.id)" class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors">
+          <div v-for="article in searchArticles" :key="article.id" @click="jumpToArticleDetailPage(article.id)" class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors">
             <img class="w-20 h-12 rounded object-cover flex-shrink-0" :src="article.cover || defaultImage">
             <div class="flex-1 min-w-0">
               <h2 class="text-sm font-medium text-gray-900 dark:text-white truncate" v-html="article.title"></h2>

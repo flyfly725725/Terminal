@@ -8,7 +8,7 @@
       <!-- 左侧：知识库列表 -->
       <div class="lg:col-span-2">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div v-for="(wiki, index) in wikis" :key="index" class="fade-in">
+          <div v-for="wiki in wikis" :key="wiki.id" class="fade-in">
             <div @click="goWikiArticleDetailPage(wiki.id, wiki.firstArticleId)" class="wiki-card cursor-pointer">
               <img :src="wiki.cover || defaultImage" class="wiki-card-cover" alt="">
               <div class="p-4">

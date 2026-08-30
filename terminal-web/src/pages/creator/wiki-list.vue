@@ -164,7 +164,7 @@
 
 <script setup>
 import { ref, reactive } from 'vue'
-import moment from 'moment'
+import { format } from 'date-fns'
 import { showMessage, showModel } from '@/composables/util'
 import { uploadFile } from '@/api/admin/file'
 import FormDialog from '@/components/FormDialog.vue'
@@ -191,8 +191,8 @@ const shortcuts = [
 ]
 
 const datepickerChange = (e) => {
-  startDate.value = e ? moment(e[0]).format('YYYY-MM-DD') : null
-  endDate.value = e ? moment(e[1]).format('YYYY-MM-DD') : null
+  startDate.value = e ? format(e[0], 'yyyy-MM-dd') : null
+  endDate.value = e ? format(e[1], 'yyyy-MM-dd') : null
 }
 
 // 表格相关

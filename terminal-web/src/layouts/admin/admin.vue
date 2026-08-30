@@ -13,8 +13,13 @@
                 <AdminTagList></AdminTagList>
                 <router-view v-slot="{ Component, route }">
                     <KeepAlive include="AdminIndex">
-                        <component :is="Component" :key="route.fullPath"></component>
+                        <component v-if="Component" :is="Component" :key="route.path"></component>
                     </KeepAlive>
+                    <div v-if="!Component" class="animate-pulse space-y-4" aria-busy="true">
+                        <div class="h-9 w-1/3 rounded bg-gray-200 dark:bg-gray-700"></div>
+                        <div class="h-12 rounded bg-gray-200 dark:bg-gray-700"></div>
+                        <div class="h-64 rounded bg-gray-200 dark:bg-gray-700"></div>
+                    </div>
                 </router-view>
             </el-main>
         </el-container>

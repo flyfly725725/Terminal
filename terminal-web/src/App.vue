@@ -5,7 +5,16 @@
     <div class="flex flex-col min-h-screen">
       <!-- 自定义丝滑进度条 -->
       <div class="page-loading-bar"></div>
-      <router-view></router-view>
+      <router-view v-slot="{ Component }">
+        <component :is="Component" v-if="Component"></component>
+        <div v-else class="min-h-screen bg-gray-50 dark:bg-gray-900 p-6" aria-busy="true">
+          <div class="mx-auto max-w-7xl animate-pulse space-y-5">
+            <div class="h-14 rounded bg-gray-200 dark:bg-gray-800"></div>
+            <div class="h-8 w-1/3 rounded bg-gray-200 dark:bg-gray-800"></div>
+            <div class="h-56 rounded bg-gray-200 dark:bg-gray-800"></div>
+          </div>
+        </div>
+      </router-view>
     </div>
   </el-config-provider>
 </template>

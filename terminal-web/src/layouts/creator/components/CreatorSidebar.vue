@@ -7,6 +7,8 @@
         v-for="item in menuItems"
         :key="item.path"
         @click="router.push(item.path)"
+        @mouseenter="preloadRoute(item.path)"
+        @focus="preloadRoute(item.path)"
         :class="[
           currPath === item.path
             ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400'
@@ -54,6 +56,7 @@
           v-for="item in menuItems"
           :key="item.path"
           @click="router.push(item.path); $emit('close-mobile-menu')"
+          @focus="preloadRoute(item.path)"
           :class="[
             currPath === item.path
               ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400'
@@ -70,8 +73,9 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { preloadRoute, preloadRoutes } from '@/router'
 
 const route = useRoute()
 const router = useRouter()
@@ -102,6 +106,10 @@ const menuItems = [
     icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>'
   }
 ]
+
+onMounted(() => {
+  preloadRoutes(menuItems.map(item => item.path))
+})
 
 defineProps({
   mobileMenuOpen: {

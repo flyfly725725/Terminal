@@ -11,7 +11,7 @@
         <div class="mb-8">
           <!-- 标签 -->
           <div v-if="article.tags && article.tags.length > 0" class="mb-3">
-            <span v-for="(tag, index) in article.tags" :key="index" @click="goTagArticleListPage(tag.id, tag.name)"
+            <span v-for="tag in article.tags" :key="tag.id" @click="goTagArticleListPage(tag.id, tag.name)"
                   class="mini-tag mr-2 cursor-pointer"># {{ tag.name }}</span>
           </div>
 
@@ -60,7 +60,7 @@
 
           <!-- 标签 -->
           <div v-if="article.tags && article.tags.length > 0" class="mt-8 pt-6 border-t border-gray-100 dark:border-gray-800">
-            <span v-for="(tag, index) in article.tags" :key="index" @click="goTagArticleListPage(tag.id, tag.name)"
+            <span v-for="tag in article.tags" :key="tag.id" @click="goTagArticleListPage(tag.id, tag.name)"
                   class="mini-tag mr-2 cursor-pointer"># {{ tag.name }}</span>
           </div>
 
@@ -101,7 +101,7 @@ import Toc from '@/layouts/frontend/components/Toc.vue'
 import { getArticleDetail } from '@/api/frontend/article'
 import { nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import hljs from 'highlight.js'
+import hljs from 'highlight.js/lib/common'
 import 'highlight.js/styles/atom-one-dark.css'
 
 const route = useRoute()

@@ -16,7 +16,7 @@
         <template v-else>
           <!-- 友链卡片网格 -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div v-for="(friend, index) in friendLinkList" :key="index" class="fade-in">
+            <div v-for="friend in friendLinkList" :key="friend.id" class="fade-in">
               <div @click="openLink(friend.url)" class="friend-card cursor-pointer">
                 <div class="flex items-start gap-3">
                   <img :src="friend.logo || defaultLogo" class="friend-avatar" alt="">

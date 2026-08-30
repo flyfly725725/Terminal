@@ -23,6 +23,7 @@ const props = defineProps({
 
 const chartRef = ref(null)
 let myChart = null
+let resizeObserver = null
 
 function getOption() {
   const names = props.value?.name || []
@@ -129,6 +130,8 @@ function initBarChart() {
 
 onMounted(() => {
   initBarChart()
+  resizeObserver = new ResizeObserver(() => myChart?.resize())
+  resizeObserver.observe(chartRef.value)
 })
 
 watch(
@@ -144,6 +147,7 @@ watch(isDark, () => {
 })
 
 onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
   if (myChart) {
     myChart.dispose()
     myChart = null

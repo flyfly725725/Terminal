@@ -12,7 +12,7 @@
             @select="handleSelect"
         >
             <!-- 仪表盘 -->
-            <el-menu-item index="/admin/index">
+            <el-menu-item index="/admin/index" @mouseenter="preloadRoute('/admin/index')">
                 <el-icon><Monitor /></el-icon>
                 <template #title>
                     <span class="dark:text-gray-200">仪表盘</span>
@@ -25,7 +25,12 @@
                     <el-icon><Notebook /></el-icon>
                     <span class="dark:text-gray-200">博客管理</span>
                 </template>
-                <el-menu-item v-for="item in blogMenus" :key="item.path" :index="item.path">
+                <el-menu-item
+                    v-for="item in blogMenus"
+                    :key="item.path"
+                    :index="item.path"
+                    @mouseenter="preloadRoute(item.path)"
+                >
                     <el-icon>
                         <component :is="item.icon"></component>
                     </el-icon>
@@ -36,7 +41,7 @@
             </el-sub-menu>
 
             <!-- 博客设置 -->
-            <el-menu-item index="/admin/blog/setting">
+            <el-menu-item index="/admin/blog/setting" @mouseenter="preloadRoute('/admin/blog/setting')">
                 <el-icon><Setting /></el-icon>
                 <template #title>
                     <span class="dark:text-gray-200">博客设置</span>
@@ -49,7 +54,12 @@
                     <el-icon><Setting /></el-icon>
                     <span class="dark:text-gray-200">系统管理</span>
                 </template>
-                <el-menu-item v-for="item in systemMenus" :key="item.path" :index="item.path">
+                <el-menu-item
+                    v-for="item in systemMenus"
+                    :key="item.path"
+                    :index="item.path"
+                    @mouseenter="preloadRoute(item.path)"
+                >
                     <el-icon>
                         <component :is="item.icon"></component>
                     </el-icon>
@@ -63,9 +73,10 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useMenuStore } from '@/stores/menu'
+import { preloadRoute, preloadRoutes } from '@/router'
 
 const menuStore = useMenuStore()
 const route = useRoute()
@@ -91,6 +102,15 @@ const systemMenus = [
     { name: '用户管理', icon: 'User', path: '/admin/user/list' },
     { name: '角色管理', icon: 'UserFilled', path: '/admin/role/list' },
 ]
+
+onMounted(() => {
+    preloadRoutes([
+        '/admin/index',
+        '/admin/blog/setting',
+        ...blogMenus.map(item => item.path),
+        ...systemMenus.map(item => item.path)
+    ])
+})
 
 const handleSelect = (path) => {
     if (route.path !== path) {

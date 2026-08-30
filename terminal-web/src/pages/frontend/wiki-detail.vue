@@ -15,7 +15,7 @@
           data-inactive-classes=""
           class="last:pb-[170px]"
         >
-          <div v-for="(catalog, index) in catalogs" :key="index">
+          <div v-for="catalog in catalogs" :key="catalog.id">
             <h2 :id="'accordion-flush-heading-' + catalog.id">
               <button
                 type="button"
@@ -60,8 +60,8 @@
             >
               <!-- 二级目录标题 -->
               <li
-                v-for="(childCatalog, index2) in catalog.children"
-                :key="index2"
+                v-for="childCatalog in catalog.children"
+                :key="childCatalog.id || childCatalog.articleId"
                 class="flex items-center ps-10 py-2 pe-3 rounded-lg cursor-pointer dark:text-gray-400"
                 :class="[
                   childCatalog.articleId == route.query.articleId

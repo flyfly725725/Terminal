@@ -7,7 +7,7 @@
 
       <!-- 左侧：文章列表 -->
       <div class="lg:col-span-2">
-        <div v-for="(article, index) in articles" :key="index" class="fade-in">
+        <div v-for="article in articles" :key="article.id" class="fade-in">
           <a @click="goArticleDetailPage(article.id)" class="article-item cursor-pointer">
             <div class="article-date">{{ formatDate(article.createTime) }}</div>
             <div class="article-title">
@@ -21,7 +21,7 @@
                 {{ article.author }}
               </span>
               <span v-if="article.author" class="dot"></span>
-              <span v-for="(tag, tagIndex) in article.tags" :key="tagIndex" class="mini-tag">{{ tag.name }}</span>
+              <span v-for="tag in article.tags" :key="tag.id" class="mini-tag">{{ tag.name }}</span>
               <span class="dot"></span>
               <span>{{ article.category?.name || '未分类' }}</span>
               <span v-if="article.wordCount" class="dot"></span>

@@ -23,6 +23,7 @@ const props = defineProps({
 
 const chartRef = ref(null)
 let myChart = null
+let resizeObserver = null
 
 // 项目主题色系
 const colors = ['#FF7744', '#767BFA', '#40c463', '#FCC625', '#FF5FB7', '#27C18F', '#ABAFD1', '#FFB89A']
@@ -91,6 +92,8 @@ function initPieChart() {
 
 onMounted(() => {
   initPieChart()
+  resizeObserver = new ResizeObserver(() => myChart?.resize())
+  resizeObserver.observe(chartRef.value)
 })
 
 watch(
@@ -106,6 +109,7 @@ watch(isDark, () => {
 })
 
 onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
   if (myChart) {
     myChart.dispose()
     myChart = null

@@ -25,6 +25,7 @@ const props = defineProps({
 
 const chartRef = ref(null)
 let myChart = null
+let resizeObserver = null
 
 function getOption() {
   const pvDates = props.value?.pvDates || []
@@ -122,6 +123,8 @@ function initLineChat() {
 
 onMounted(() => {
   initLineChat()
+  resizeObserver = new ResizeObserver(() => myChart?.resize())
+  resizeObserver.observe(chartRef.value)
 })
 
 watch(
@@ -137,6 +140,7 @@ watch(isDark, () => {
 })
 
 onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
   if (myChart) {
     myChart.dispose()
     myChart = null

@@ -186,7 +186,7 @@ import { useRouter } from 'vue-router'
 import { defineAsyncComponent } from 'vue'
 const MdEditor = defineAsyncComponent(() => import('md-editor-v3').then((module) => module.MdEditor))
 import 'md-editor-v3/lib/style.css'
-import moment from 'moment'
+import { format } from 'date-fns'
 import { showMessage, showModel } from '@/composables/util'
 import { uploadFile } from '@/api/admin/file'
 import { getCategorySelectList } from '@/api/creator/article'
@@ -215,8 +215,8 @@ const shortcuts = [
 ]
 
 const datepickerChange = (e) => {
-  startDate.value = e ? moment(e[0]).format('YYYY-MM-DD') : null
-  endDate.value = e ? moment(e[1]).format('YYYY-MM-DD') : null
+  startDate.value = e ? format(e[0], 'yyyy-MM-dd') : null
+  endDate.value = e ? format(e[1], 'yyyy-MM-dd') : null
 }
 
 // 表格相关

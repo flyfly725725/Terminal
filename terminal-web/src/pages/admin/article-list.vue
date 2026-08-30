@@ -156,7 +156,7 @@ import { defineAsyncComponent } from 'vue'
 const MdEditor = defineAsyncComponent(() => import('md-editor-v3').then((module) => module.MdEditor))
 import 'md-editor-v3/lib/style.css'
 import {reactive, ref} from 'vue'
-import moment from 'moment'
+import { format } from 'date-fns'
 import { deleteArticle, getArticleDetail, getArticlePageList, publishArticle, updateArticle, updateArticleIsTop } from "@/api/admin/article"
 import {showMessage, showModel} from '@/composables/util'
 import {uploadFile} from '@/api/admin/file'
@@ -175,8 +175,8 @@ const startDate = ref(null)
 const endDate = ref(null)
 
 const datepickerChange = (e) => {
-  startDate.value = e ? moment(e[0]).format('YYYY-MM-DD') : null
-  endDate.value = e ? moment(e[1]).format('YYYY-MM-DD') : null
+  startDate.value = e ? format(e[0], 'yyyy-MM-dd') : null
+  endDate.value = e ? format(e[1], 'yyyy-MM-dd') : null
 }
 
 const shortcuts = [

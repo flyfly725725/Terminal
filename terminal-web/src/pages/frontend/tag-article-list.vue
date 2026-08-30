@@ -11,7 +11,7 @@
         <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-6"># {{ tagName }}</h2>
 
         <!-- 文章列表 -->
-        <div v-for="(article, index) in articles" :key="index" class="fade-in">
+        <div v-for="article in articles" :key="article.id" class="fade-in">
           <a @click="goArticleDetailPage(article.id)" class="article-item cursor-pointer">
             <div class="article-date">{{ formatDate(article.createDate) }}</div>
             <div class="article-title">

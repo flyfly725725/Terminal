@@ -9,8 +9,37 @@ import App from '@/App.vue'
 import router from '@/router'
 // 导入全局路由守卫
 import '@/permission'
-// 导入 Element Plus 图标
-import * as ElementPlusIconsVue from '@element-plus/icons-vue'
+// 导入项目实际使用的 Element Plus 图标
+import {
+    ArrowDown,
+    Bottom,
+    Collection,
+    Crop,
+    Document,
+    DocumentCopy,
+    DocumentRemove,
+    Edit,
+    EditPen,
+    Expand,
+    Fold,
+    FolderOpened,
+    FullScreen,
+    Link,
+    Lock,
+    Monitor,
+    Moon,
+    Notebook,
+    Plus,
+    PriceTag,
+    Refresh,
+    Search,
+    Setting,
+    Sunny,
+    Top,
+    User,
+    UserFilled,
+    View,
+} from '@element-plus/icons-vue'
 // 导入 element-plus 暗黑 css
 import 'element-plus/theme-chalk/dark/css-vars.css'
 
@@ -20,15 +49,45 @@ import VueViewer from 'v-viewer'
 
 const app = createApp(App)
 
-// 应用路由
-app.use(router)
 // 应用 Pinia
 app.use(pinia)
+// 应用路由（路由守卫会读取 Pinia，必须在 Pinia 安装后执行）
+app.use(router)
 
 app.use(VueViewer)
 
-// 引入图标
-for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+const elementPlusIcons = {
+    ArrowDown,
+    Bottom,
+    Collection,
+    Crop,
+    Document,
+    DocumentCopy,
+    DocumentRemove,
+    Edit,
+    EditPen,
+    Expand,
+    Fold,
+    FolderOpened,
+    FullScreen,
+    Link,
+    Lock,
+    Monitor,
+    Moon,
+    Notebook,
+    Plus,
+    PriceTag,
+    Refresh,
+    Search,
+    Setting,
+    Sunny,
+    Top,
+    User,
+    UserFilled,
+    View,
+}
+
+for (const [key, component] of Object.entries(elementPlusIcons)) {
     app.component(key, component)
 }
 

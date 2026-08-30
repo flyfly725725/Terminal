@@ -1,5 +1,6 @@
 // 自定义进度条控制
-let loadingTimer = null
+let loadingStartTimer = null
+let loadingDoneTimer = null
 
 function getLoadingBar() {
     return document.querySelector('.page-loading-bar')
@@ -32,17 +33,19 @@ export function showPageLoading() {
     const bar = getLoadingBar()
     if (!bar) return
 
-    // 清除之前的定时器
-    if (loadingTimer) {
-        clearTimeout(loadingTimer)
-        loadingTimer = null
+    if (loadingStartTimer) {
+        clearTimeout(loadingStartTimer)
+    }
+    if (loadingDoneTimer) {
+        clearTimeout(loadingDoneTimer)
+        loadingDoneTimer = null
     }
 
-    // 重置状态并开始加载
     bar.classList.remove('done')
-    // 强制重绘以重置动画
-    void bar.offsetWidth
-    bar.classList.add('active')
+    loadingStartTimer = setTimeout(() => {
+        bar.classList.add('active')
+        loadingStartTimer = null
+    }, 120)
 }
 
 // 隐藏页面加载 Loading
@@ -50,14 +53,17 @@ export function hidePageLoading() {
     const bar = getLoadingBar()
     if (!bar) return
 
-    // 移除 active，添加 done
+    if (loadingStartTimer) {
+        clearTimeout(loadingStartTimer)
+        loadingStartTimer = null
+    }
+    if (!bar.classList.contains('active')) return
+
     bar.classList.remove('active')
     bar.classList.add('done')
 
-    // 延迟后移除所有状态
-    loadingTimer = setTimeout(() => {
+    loadingDoneTimer = setTimeout(() => {
         bar.classList.remove('done')
-        bar.style.transform = ''
-        bar.style.opacity = ''
+        loadingDoneTimer = null
     }, 300)
 }

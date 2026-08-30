@@ -8,7 +8,7 @@
       <!-- 左侧：分类列表 -->
       <div class="lg:col-span-2">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div v-for="(category, index) in categories" :key="index" class="fade-in">
+          <div v-for="category in categories" :key="category.id" class="fade-in">
             <div @click="goCategoryArticleListPage(category.id, category.name)" class="cat-card cursor-pointer">
               <div class="cat-card-icon">{{ category.icon || '📁' }}</div>
               <div class="cat-card-name">{{ category.name }}</div>

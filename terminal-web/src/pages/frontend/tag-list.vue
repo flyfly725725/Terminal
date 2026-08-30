@@ -8,7 +8,7 @@
       <!-- 左侧：标签列表 -->
       <div class="lg:col-span-2">
         <div class="flex flex-wrap gap-3">
-          <div v-for="(tag, index) in tags" :key="index" class="fade-in" :style="{ animationDelay: `${index * 0.03}s` }">
+          <div v-for="(tag, index) in tags" :key="tag.id" class="fade-in" :style="{ animationDelay: `${index * 0.03}s` }">
             <div @click="goTagArticleListPage(tag.id, tag.name)" class="tag-pill flex items-center gap-2">
               <span>{{ tag.name }}</span>
               <span class="text-xs opacity-60">{{ tag.count }}</span>
