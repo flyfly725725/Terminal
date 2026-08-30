@@ -5,6 +5,8 @@ import {showPageLoading, hidePageLoading} from '@/composables/util'
 import { useBlogSettingsStore } from '@/stores/blogsettings'
 import { useUserStore } from '@/stores/user'
 import { getUserInfo } from '@/api/admin/user'
+import { getUserInfo as getCreatorInfo } from '@/api/creator/auth'
+import { useCreatorStore } from '@/stores/creator'
 
 // 全局路由前置守卫
 router.beforeEach((to, from, next) => {
@@ -51,6 +53,28 @@ router.beforeEach((to, from, next) => {
             userStore.clearSession()
             showMessage('登录已过期，请重新登录', 'warning')
             next({path: '/login'})
+        })
+        return
+    }
+
+    if (token && to.path.startsWith('/creator')) {
+        const creatorStore = useCreatorStore()
+        if (creatorStore.isLogined && creatorStore.creatorInfo?.nickName) {
+            next()
+            return
+        }
+        getCreatorInfo().then(res => {
+            if (res.success) {
+                creatorStore.creatorInfo = res.data
+                creatorStore.isLogined = true
+                next()
+            } else {
+                creatorStore.clearSession()
+                next({path: '/'})
+            }
+        }).catch(() => {
+            creatorStore.clearSession()
+            next({path: '/'})
         })
         return
     }

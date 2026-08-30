@@ -15,7 +15,7 @@
           {{ isLoginMode ? '登录' : '注册' }}
         </h3>
         <p class="text-sm text-gray-500 mt-1">
-          {{ isLoginMode ? '登录后即可管理您的内容' : '注册成为创作者' }}
+          {{ isLoginMode ? '登录后参与评论与互动' : '注册读者账号' }}
         </p>
       </div>
     </template>
@@ -166,13 +166,12 @@
 
 <script setup>
 import { ref, reactive, onBeforeUnmount, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
 import { showMessage } from '@/composables/util'
-import { setToken } from '@/composables/cookie'
+import { useFrontendUserStore } from '@/stores/frontend-user'
 import { useCreatorStore } from '@/stores/creator'
-import { creatorLogin, creatorRegister, sendVerificationCode } from '@/api/creator/auth'
+import { webRegister, sendWebVerificationCode } from '@/api/frontend/auth'
 
-const router = useRouter()
+const frontendUserStore = useFrontendUserStore()
 const creatorStore = useCreatorStore()
 
 // 弹窗控制
@@ -261,15 +260,12 @@ const handleLogin = () => {
     if (!valid) return
 
     loginLoading.value = true
-    creatorLogin(loginForm.username, loginForm.password).then((res) => {
+    frontendUserStore.login(loginForm.username, loginForm.password).then(async (res) => {
       if (res.success) {
-        // 存储 Token
-        setToken(res.data.token)
-        // 获取用户信息，获取完后再关闭弹窗
-        creatorStore.setCreatorInfo().then(() => {
-          showMessage('登录成功')
-          dialogVisible.value = false
-        })
+        if (frontendUserStore.isCreator) await creatorStore.setCreatorInfo()
+        showMessage('登录成功')
+        dialogVisible.value = false
+        window.dispatchEvent(new CustomEvent('frontend-auth-changed'))
       }
     }).catch(() => {
       // 错误已经在 axios 拦截器中处理，这里只需恢复 loading 状态
@@ -286,7 +282,7 @@ const handleSendCode = () => {
     if (!valid) return
 
     sendCodeLoading.value = true
-    sendVerificationCode(registerForm.email).then((res) => {
+    sendWebVerificationCode(registerForm.email).then((res) => {
       if (res.success) {
         showMessage('验证码已发送到您的邮箱')
         // 开始倒计时
@@ -313,7 +309,7 @@ const handleRegister = () => {
     if (!valid) return
 
     registerLoading.value = true
-    creatorRegister(registerForm.email, registerForm.code, registerForm.password).then((res) => {
+    webRegister(registerForm.email, registerForm.code, registerForm.password).then((res) => {
       if (res.success) {
         showMessage('注册成功，请登录')
         // 切换到登录模式

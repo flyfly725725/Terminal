@@ -130,9 +130,13 @@
               </div>
 
               <div class="article-actions">
-                <button class="action-button" :class="{ saved }" type="button" @click="saved = !saved">
+                <button class="action-button" :class="{ active: liked }" type="button" :disabled="interactionLoading" @click="toggleLike">
+                  <el-icon><Top /></el-icon>
+                  <span>{{ liked ? '已点赞' : '点赞' }} {{ formatNumber(article.likeNum || 0) }}</span>
+                </button>
+                <button class="action-button" :class="{ active: saved }" type="button" :disabled="interactionLoading" @click="toggleFavorite">
                   <el-icon><Star /></el-icon>
-                  <span>{{ saved ? '已收藏' : '收藏文章' }}</span>
+                  <span>{{ saved ? '已收藏' : '收藏' }} {{ formatNumber(article.favoriteNum || 0) }}</span>
                 </button>
                 <button class="action-button" type="button" @click="shareArticle">
                   <el-icon><Share /></el-icon>
@@ -164,6 +168,8 @@
               </button>
             </div>
           </footer>
+
+          <CommentSection :article-id="route.params.articleId" :comment-count="Number(article.commentNum || 0)" @count-change="changeCommentCount" />
         </article>
 
         <aside class="article-sidebar fade-in" aria-label="文章辅助信息">
@@ -292,6 +298,7 @@ import {
   Share,
   Star,
   Timer,
+  Top,
   View,
 } from '@element-plus/icons-vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -299,10 +306,14 @@ import hljs from 'highlight.js/lib/common'
 import 'highlight.js/styles/atom-one-dark.css'
 import Header from '@/layouts/frontend/components/Header.vue'
 import Footer from '@/layouts/frontend/components/Footer.vue'
+import CommentSection from '@/components/article/CommentSection.vue'
 import { getArticleDetail } from '@/api/frontend/article'
+import { updateArticleFavorite, updateArticleLike } from '@/api/frontend/interaction'
+import { useFrontendUserStore } from '@/stores/frontend-user'
 
 const route = useRoute()
 const router = useRouter()
+const frontendUserStore = useFrontendUserStore()
 
 const article = ref({})
 const articleRef = ref(null)
@@ -315,6 +326,8 @@ const tocItems = ref([])
 const activeHeadingId = ref('')
 const tocDrawerOpen = ref(false)
 const saved = ref(false)
+const liked = ref(false)
+const interactionLoading = ref(false)
 const shareLabel = ref('分享')
 const authorAvatarBroken = ref(false)
 const summaryExpanded = ref(true)
@@ -346,6 +359,7 @@ function resetArticleState() {
   activeHeadingId.value = ''
   tocDrawerOpen.value = false
   saved.value = false
+  liked.value = false
   shareLabel.value = '分享'
   authorAvatarBroken.value = false
   summaryExpanded.value = true
@@ -374,6 +388,8 @@ async function refreshArticleDetail(articleId) {
     if (!res.data) throw new Error('文章内容为空')
 
     article.value = res.data
+    saved.value = Boolean(res.data.isFavorited)
+    liked.value = Boolean(res.data.isLiked)
     loading.value = false
     await nextTick()
 
@@ -566,6 +582,38 @@ async function shareArticle() {
   }, 1500)
 }
 
+function requireLogin() {
+  if (frontendUserStore.isLoggedIn) return false
+  window.dispatchEvent(new CustomEvent('open-login-dialog'))
+  return true
+}
+
+async function toggleLike() {
+  if (requireLogin() || interactionLoading.value) return
+  interactionLoading.value = true
+  try {
+    const res = await updateArticleLike(Number(route.params.articleId), !liked.value)
+    liked.value = Boolean(res.data.active)
+    article.value.likeNum = res.data.count
+  } finally { interactionLoading.value = false }
+}
+
+async function toggleFavorite() {
+  if (requireLogin() || interactionLoading.value) return
+  interactionLoading.value = true
+  try {
+    const res = await updateArticleFavorite(Number(route.params.articleId), !saved.value)
+    saved.value = Boolean(res.data.active)
+    article.value.favoriteNum = res.data.count
+  } finally { interactionLoading.value = false }
+}
+
+function changeCommentCount(delta) {
+  article.value.commentNum = Math.max(0, Number(article.value.commentNum || 0) + delta)
+}
+
+function handleAuthChanged() { refreshArticleDetail(route.params.articleId) }
+
 function formatArticleDate(dateValue) {
   const match = String(dateValue).match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/)
   if (!match) return dateValue
@@ -603,6 +651,7 @@ watch(tocDrawerOpen, (open) => {
 onMounted(() => {
   window.addEventListener('scroll', updateReadingProgress, { passive: true })
   window.addEventListener('resize', handleResize)
+  window.addEventListener('frontend-auth-changed', handleAuthChanged)
   updateReadingProgress()
 })
 
@@ -610,6 +659,7 @@ onBeforeUnmount(() => {
   requestSequence += 1
   window.removeEventListener('scroll', updateReadingProgress)
   window.removeEventListener('resize', handleResize)
+  window.removeEventListener('frontend-auth-changed', handleAuthChanged)
   document.body.style.overflow = ''
   disconnectHeadingObserver()
   if (shareTimer) window.clearTimeout(shareTimer)
@@ -1244,7 +1294,7 @@ refreshArticleDetail(route.params.articleId)
 }
 
 .action-button:hover,
-.action-button.saved {
+.action-button.active {
   color: var(--detail-accent);
   background: var(--detail-accent-soft);
   border-color: var(--detail-accent);

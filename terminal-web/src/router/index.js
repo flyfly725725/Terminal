@@ -72,6 +72,13 @@ const routes = [
             title: 'blog 详情页'
         }
     },
+    {
+        path: '/user/interaction',
+        component: () => import('@/pages/frontend/user-interaction.vue'),
+        meta: {
+            title: '我的互动'
+        }
+    },
      {
         path: '/wiki/list', // 知识库
          component: () => import('@/pages/frontend/wiki-list.vue'),
@@ -199,6 +206,16 @@ const routes = [
                     transition: 'admin-fade'
                 }
             },
+            {
+                path: "/admin/interaction/list",
+                name: 'AdminInteractionList',
+                component: () => import('@/pages/admin/interaction-list.vue'),
+                meta: {
+                    title: '互动管理',
+                    keepAlive: false,
+                    transition: 'admin-fade'
+                }
+            },
         ]
 
     },
@@ -233,6 +250,13 @@ const routes = [
                 component: () => import('@/pages/creator/memory-list.vue'),
                 meta: {
                     title: '碎记管理'
+                }
+            },
+            {
+                path: "/creator/interaction/list",
+                component: () => import('@/pages/creator/interaction-list.vue'),
+                meta: {
+                    title: '互动管理'
                 }
             },
         ]

@@ -42,16 +42,19 @@
         </button>
 
         <!-- 登录/进入后台 -->
-        <div v-if="!isCreatorLogined" class="theme-btn cursor-pointer" @click="openLoginDialog" title="登录">
+        <div v-if="!isFrontendLogined" class="theme-btn cursor-pointer" @click="openLoginDialog" title="登录">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
         </div>
         <div v-else class="relative group">
-          <button @click="router.push('/creator/index')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-emerald-500 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors text-sm font-medium" title="进入创作者后台">
-            <img v-if="creatorStore.creatorInfo.avatar" class="w-5 h-5 rounded-full object-cover" :src="creatorStore.creatorInfo.avatar" alt="头像">
-            <span>进入后台</span>
+          <button @click="router.push('/user/interaction')" class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-emerald-500 transition-colors text-sm font-medium" title="我的互动">
+            <img v-if="frontendUserStore.userInfo.avatar" class="w-6 h-6 rounded-full object-cover" :src="frontendUserStore.userInfo.avatar" alt="头像">
+            <span class="max-w-20 truncate">{{ frontendUserStore.userInfo.nickname }}</span>
           </button>
           <div class="absolute right-0 top-full pt-2 hidden group-hover:block z-50">
             <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-lg shadow-lg py-1 min-w-[140px]">
+              <a @click="router.push('/user/interaction')" class="block px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover:text-accent hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">我的互动</a>
+              <a v-if="frontendUserStore.isCreator" @click="router.push('/creator/index')" class="block px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover:text-accent hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">创作者中心</a>
+              <a v-if="frontendUserStore.isAdmin" @click="router.push('/admin/index')" class="block px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover:text-accent hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">管理后台</a>
               <a @click="logout" class="block px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover:text-accent hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">退出登录</a>
             </div>
           </div>
@@ -74,14 +77,16 @@
       <a @click="router.push('/friend/list'); mobileMenuOpen = false" :class="[currPath == '/friend/list' ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white']" class="block py-2 text-sm transition-colors cursor-pointer">友链</a>
       <a @click="router.push('/memory/list'); mobileMenuOpen = false" :class="[currPath == '/memory/list' ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white']" class="block py-2 text-sm transition-colors cursor-pointer">碎记</a>
       <!-- 移动端登录/用户信息 -->
-      <div v-if="!isCreatorLogined" class="pt-2 border-t border-gray-100 dark:border-gray-800">
+      <div v-if="!isFrontendLogined" class="pt-2 border-t border-gray-100 dark:border-gray-800">
         <a @click="openLoginDialog; mobileMenuOpen = false" class="block py-2 text-sm text-emerald-500 font-medium cursor-pointer">登录 / 注册</a>
       </div>
       <div v-else class="pt-2 border-t border-gray-100 dark:border-gray-800 space-y-2">
-        <a @click="router.push('/creator/index'); mobileMenuOpen = false" class="flex items-center gap-2 py-2 text-sm text-emerald-600 dark:text-emerald-400 font-medium cursor-pointer">
-          <img v-if="creatorStore.creatorInfo.avatar" class="w-5 h-5 rounded-full object-cover" :src="creatorStore.creatorInfo.avatar" alt="头像">
-          进入后台
+        <a @click="router.push('/user/interaction'); mobileMenuOpen = false" class="flex items-center gap-2 py-2 text-sm text-emerald-600 dark:text-emerald-400 font-medium cursor-pointer">
+          <img v-if="frontendUserStore.userInfo.avatar" class="w-5 h-5 rounded-full object-cover" :src="frontendUserStore.userInfo.avatar" alt="头像">
+          我的互动
         </a>
+        <a v-if="frontendUserStore.isCreator" @click="router.push('/creator/index'); mobileMenuOpen = false" class="block py-2 text-sm text-gray-500 cursor-pointer">创作者中心</a>
+        <a v-if="frontendUserStore.isAdmin" @click="router.push('/admin/index'); mobileMenuOpen = false" class="block py-2 text-sm text-gray-500 cursor-pointer">管理后台</a>
         <a @click="logout; mobileMenuOpen = false" class="block py-2 text-sm text-gray-500 hover:text-gray-900 dark:hover:text-white cursor-pointer">退出登录</a>
       </div>
     </div>
@@ -139,6 +144,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch, toRef } from 'vue'
 import { useBlogSettingsStore } from '@/stores/blogsettings'
 import { useUserStore } from '@/stores/user'
 import { useCreatorStore } from '@/stores/creator'
+import { useFrontendUserStore } from '@/stores/frontend-user'
 import { useRoute, useRouter } from 'vue-router'
 import { showMessage } from '@/composables/util'
 import { getArticleSearchPageList } from "@/api/frontend/search"
@@ -187,16 +193,18 @@ const handleKeyDown = (event) => {
 // 初始化
 onMounted(() => {
   window.addEventListener('keydown', handleKeyDown)
+  window.addEventListener('open-login-dialog', openLoginDialog)
 
   // 检查创作者登录状态：如果有 token 且 creatorInfo 已持久化但 isLogined 为 false，则重新验证
   const token = getToken()
-  if (token && creatorStore.creatorInfo && creatorStore.creatorInfo.id && !creatorStore.isLogined) {
-    creatorStore.setCreatorInfo()
+  if (token) {
+    frontendUserStore.fetchUserInfo({ skipAuthRedirect: true })
   }
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', handleKeyDown)
+  window.removeEventListener('open-login-dialog', openLoginDialog)
   if (searchTimer) {
     clearTimeout(searchTimer)
     searchTimer = null
@@ -212,7 +220,8 @@ const blogSettingsStore = useBlogSettingsStore()
 
 // 创作者登录状态（使用 computed 自动响应 store 变化）
 const creatorStore = useCreatorStore()
-const isCreatorLogined = computed(() => creatorStore.isLogined)
+const frontendUserStore = useFrontendUserStore()
+const isFrontendLogined = computed(() => frontendUserStore.isLoggedIn)
 
 // 登录弹窗
 const loginDialogRef = ref(null)
@@ -221,8 +230,9 @@ const openLoginDialog = () => {
 }
 
 // 退出登录
-const logout = () => {
-  creatorStore.logout()
+const logout = async () => {
+  await frontendUserStore.logout()
+  creatorStore.clearSession()
   showMessage('退出登录成功')
   // 跳转到首页
   router.push('/')

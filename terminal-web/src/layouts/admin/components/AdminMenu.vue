@@ -96,6 +96,7 @@ const blogMenus = [
     { name: '知识库', icon: 'Collection', path: '/admin/wiki/list' },
     { name: '碎记管理', icon: 'DocumentCopy', path: '/admin/memory/list' },
     { name: '友链管理', icon: 'Link', path: '/admin/friend-link/list' },
+    { name: '互动管理', icon: 'ChatDotRound', path: '/admin/interaction/list' },
 ]
 
 const systemMenus = [
