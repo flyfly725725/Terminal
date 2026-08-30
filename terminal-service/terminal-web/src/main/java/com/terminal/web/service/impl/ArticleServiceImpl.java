@@ -223,6 +223,16 @@ public class ArticleServiceImpl implements ArticleService {
                 .readTime(MarkdownStatsUtil.calculateReadingTime(totalWords))
                 .build();
 
+        // 查询公开作者信息
+        if (Objects.nonNull(articleDO.getAuthorId())) {
+            SysUserDO authorDO = sysUserMapper.selectById(articleDO.getAuthorId());
+            if (Objects.nonNull(authorDO)) {
+                vo.setAuthor(authorDO.getNickName());
+                vo.setAuthorAvatar(authorDO.getAvatar());
+                vo.setAuthorRemark(authorDO.getRemark());
+            }
+        }
+
         // 查询所属分类
         ArticleCategoryRelDO articleCategoryRelDO = articleCategoryRelMapper.selectByArticleId(articleId);
         CategoryDO categoryDO = categoryMapper.selectById(articleCategoryRelDO.getCategoryId());

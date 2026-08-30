@@ -31,6 +31,21 @@ public class FindArticleDetailRspVO {
     private String title;
 
     /**
+     * 作者昵称
+     */
+    private String author;
+
+    /**
+     * 作者头像
+     */
+    private String authorAvatar;
+
+    /**
+     * 作者简介
+     */
+    private String authorRemark;
+
+    /**
      * 概要
      */
     private String summary;
