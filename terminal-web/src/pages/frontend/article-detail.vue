@@ -28,6 +28,39 @@
       </nav>
 
       <div class="article-content-grid">
+        <aside class="article-action-rail fade-in" aria-label="文章操作">
+          <div class="article-action-rail-inner">
+            <button
+              class="rail-action"
+              :class="{ active: liked }"
+              type="button"
+              :disabled="interactionLoading"
+              :aria-label="liked ? '取消点赞' : '点赞'"
+              :title="liked ? '取消点赞' : '点赞'"
+              @click="toggleLike"
+            >
+              <span class="rail-action-icon"><el-icon><ThumbsUp /></el-icon></span>
+              <span class="rail-action-label">{{ formatNumber(article.likeNum || 0) }}</span>
+            </button>
+            <button
+              class="rail-action"
+              :class="{ active: saved }"
+              type="button"
+              :disabled="interactionLoading"
+              :aria-label="saved ? '取消收藏' : '收藏'"
+              :title="saved ? '取消收藏' : '收藏'"
+              @click="toggleFavorite"
+            >
+              <span class="rail-action-icon"><el-icon><Star /></el-icon></span>
+              <span class="rail-action-label">{{ formatNumber(article.favoriteNum || 0) }}</span>
+            </button>
+            <button class="rail-action" type="button" aria-label="分享文章" title="复制文章链接" @click="shareArticle">
+              <span class="rail-action-icon"><el-icon><Share /></el-icon></span>
+              <span class="rail-action-label">{{ shareLabel }}</span>
+            </button>
+          </div>
+        </aside>
+
         <article ref="articleRef" class="article-main fade-in">
           <header class="article-hero">
             <div class="article-kicker">
@@ -131,7 +164,7 @@
 
               <div class="article-actions">
                 <button class="action-button" :class="{ active: liked }" type="button" :disabled="interactionLoading" @click="toggleLike">
-                  <el-icon><Top /></el-icon>
+                  <el-icon><ThumbsUp /></el-icon>
                   <span>{{ liked ? '已点赞' : '点赞' }} {{ formatNumber(article.likeNum || 0) }}</span>
                 </button>
                 <button class="action-button" :class="{ active: saved }" type="button" :disabled="interactionLoading" @click="toggleFavorite">
@@ -298,10 +331,10 @@ import {
   Share,
   Star,
   Timer,
-  Top,
   View,
 } from '@element-plus/icons-vue'
 import { useRoute, useRouter } from 'vue-router'
+import { ThumbsUp } from 'lucide-vue-next'
 import hljs from 'highlight.js/lib/common'
 import 'highlight.js/styles/atom-one-dark.css'
 import Header from '@/layouts/frontend/components/Header.vue'
@@ -682,7 +715,7 @@ refreshArticleDetail(route.params.articleId)
   --detail-warm: #d97706;
   --detail-code: #1e1e1e;
   --detail-code-ink: #d4d4d4;
-  width: min(1180px, calc(100% - 48px));
+  width: min(1248px, calc(100% - 48px));
   min-height: calc(100vh - 150px);
   margin: 0 auto;
   padding: 28px 0 92px;
@@ -755,9 +788,11 @@ refreshArticleDetail(route.params.articleId)
 
 .breadcrumb {
   display: flex;
+  width: 840px;
   min-width: 0;
   align-items: center;
   gap: 10px;
+  margin-left: 114px;
   margin-bottom: 34px;
   color: var(--detail-subtle);
   font-size: 12px;
@@ -789,14 +824,91 @@ refreshArticleDetail(route.params.articleId)
 
 .article-content-grid {
   display: grid;
-  grid-template-columns: minmax(0, 840px) minmax(220px, 250px);
-  gap: 54px;
+  grid-template-columns: 70px minmax(0, 840px) minmax(220px, 250px);
+  gap: 44px;
   align-items: start;
-  justify-content: center;
 }
 
 .article-main {
+  grid-column: 2;
   min-width: 0;
+}
+
+.article-action-rail {
+  position: fixed;
+  top: 96px;
+  left: max(24px, calc((100vw - 1248px) / 2));
+  z-index: 10;
+  width: 70px;
+}
+
+.article-action-rail-inner {
+  display: grid;
+  gap: 4px;
+  padding: 9px;
+  background: var(--detail-surface);
+  border: 1px solid var(--detail-line);
+  border-radius: 7px;
+}
+
+.rail-action {
+  display: grid;
+  width: 50px;
+  height: 64px;
+  padding: 5px 0;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  color: var(--detail-subtle);
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.rail-action:hover,
+.rail-action.active {
+  color: var(--detail-accent);
+  background: var(--detail-accent-soft);
+}
+
+.rail-action:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.rail-action-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  color: var(--detail-muted);
+  background: var(--detail-surface-muted);
+  border: 1px solid transparent;
+  border-radius: 50%;
+  font-size: 17px;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+.rail-action:hover .rail-action-icon {
+  color: var(--detail-accent);
+  border-color: var(--detail-accent);
+}
+
+.rail-action.active .rail-action-icon {
+  color: #ffffff;
+  background: var(--detail-accent);
+  border-color: var(--detail-accent);
+}
+
+.rail-action-label {
+  max-width: 50px;
+  overflow: hidden;
+  font-size: 10px;
+  line-height: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .article-hero {
@@ -1273,7 +1385,7 @@ refreshArticleDetail(route.params.articleId)
 }
 
 .article-actions {
-  display: flex;
+  display: none;
   gap: 6px;
 }
 
@@ -1359,8 +1471,9 @@ refreshArticleDetail(route.params.articleId)
 .article-sidebar {
   position: fixed;
   top: 96px;
-  right: max(24px, calc((100vw - 1180px) / 2));
+  right: max(24px, calc((100vw - 1248px) / 2));
   z-index: 10;
+  grid-column: 3;
   width: 250px;
   max-height: calc(100vh - 120px);
   overflow-y: auto;
@@ -1567,6 +1680,40 @@ refreshArticleDetail(route.params.articleId)
   color: #ffffff;
   background: #10b981;
   border-color: #10b981;
+}
+
+@media (max-width: 1300px) {
+  .article-page {
+    width: min(1180px, calc(100% - 48px));
+  }
+
+  .breadcrumb {
+    width: auto;
+    margin-left: 0;
+  }
+
+  .article-content-grid {
+    grid-template-columns: minmax(0, 840px) minmax(220px, 250px);
+    gap: 54px;
+    justify-content: center;
+  }
+
+  .article-main {
+    grid-column: 1;
+  }
+
+  .article-action-rail {
+    display: none;
+  }
+
+  .article-actions {
+    display: flex;
+  }
+
+  .article-sidebar {
+    right: max(24px, calc((100vw - 1180px) / 2));
+    grid-column: 2;
+  }
 }
 
 @media (max-width: 1050px) {
@@ -1791,6 +1938,7 @@ refreshArticleDetail(route.params.articleId)
   .local-progress span,
   .toc-drawer,
   .action-button,
+  .rail-action,
   .article-tags button,
   .ai-summary-content {
     transition-duration: 0.01ms;

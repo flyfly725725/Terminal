@@ -20,6 +20,20 @@
     <!-- 搜索和筛选栏 -->
     <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-4">
       <div class="article-filter-grid">
+        <el-date-picker
+          v-model="pickDate"
+          type="daterange"
+          value-format="YYYY-MM-DD"
+          range-separator="至"
+          start-placeholder="开始时间"
+          end-placeholder="结束时间"
+          :shortcuts="shortcuts"
+          placement="bottom-start"
+          :fallback-placements="['bottom-start']"
+          popper-class="creator-article-date-popper"
+          class="filter-control"
+          @change="handleDateChange"
+        />
         <el-input
           v-model="searchTitle"
           placeholder="搜索文章标题"
@@ -37,17 +51,6 @@
           <el-option label="已发布" :value="1"/>
           <el-option label="草稿" :value="0"/>
         </el-select>
-        <el-date-picker
-          v-model="pickDate"
-          type="daterange"
-          value-format="YYYY-MM-DD"
-          range-separator="至"
-          start-placeholder="开始时间"
-          end-placeholder="结束时间"
-          :shortcuts="shortcuts"
-          @change="handleDateChange"
-          class="filter-control"
-        />
         <div class="filter-actions">
           <el-button type="primary" :icon="Search" :loading="tableLoading" @click="searchArticles">查询</el-button>
           <el-button :icon="RefreshLeft" @click="resetSearch">重置</el-button>
@@ -406,17 +409,32 @@ loadArticles()
 <style scoped>
 :deep(.el-form-item__content) { line-height: normal; }
 :deep(.el-dialog__body) { padding-top: 20px; }
-.article-filter-grid { display: grid; grid-template-columns: minmax(180px, 1fr) 150px minmax(260px, 320px) auto; gap: 12px; }
-.filter-control { width: 100% !important; }
-.filter-actions { display: flex; white-space: nowrap; }
+.article-filter-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(180px, 1fr) 150px minmax(168px, max-content);
+  gap: 12px;
+  align-items: center;
+}
+.filter-control { width: 100% !important; min-width: 0; }
+.filter-actions {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 12px;
+  min-width: 168px;
+  white-space: nowrap;
+}
+.filter-actions :deep(.el-button + .el-button) { margin-left: 0; }
 
 @media (max-width: 1100px) {
   .article-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .filter-actions { justify-content: flex-end; }
+  .filter-actions { justify-content: end; }
 }
 
 @media (max-width: 640px) {
   .article-filter-grid { grid-template-columns: 1fr; gap: 10px; }
+  .filter-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .filter-actions :deep(.el-button) { flex: 1; }
 }
 </style>
