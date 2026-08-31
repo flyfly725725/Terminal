@@ -1,12 +1,12 @@
 <template>
-  <Header></Header>
+  <Header wide></Header>
 
   <!-- 主内容区域 -->
-  <main class="flex-1 max-w-4xl mx-auto w-full px-5 py-10">
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+  <main class="flex-1 max-w-5xl mx-auto w-full px-5 py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_17rem] gap-10">
 
       <!-- 左侧：文章列表 -->
-      <div class="lg:col-span-2">
+      <div>
         <div v-for="article in articles" :key="article.id" class="fade-in">
           <a @click="goArticleDetailPage(article.id)" class="article-item cursor-pointer">
             <div class="article-date">{{ formatDate(article.createTime) }}</div>
