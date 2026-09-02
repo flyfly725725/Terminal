@@ -4,6 +4,7 @@ import 'animate.css';
 import { createApp } from 'vue'
 // 引入全局状态管理 Pinia
 import pinia from '@/stores'
+import { useFrontendUserStore } from '@/stores/frontend-user'
 import App from '@/App.vue'
 // 导入路由
 import router from '@/router'
@@ -93,5 +94,8 @@ for (const [key, component] of Object.entries(elementPlusIcons)) {
     app.component(key, component)
 }
 
-// 应用初始化
-app.mount('#app')
+// 等待首屏路由和登录态恢复完成后再挂载，避免已登录用户首屏显示为未登录
+router.isReady()
+    .then(() => useFrontendUserStore().restoreSession())
+    .catch(() => {})
+    .finally(() => app.mount('#app'))

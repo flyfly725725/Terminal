@@ -10,25 +10,39 @@ export const useFrontendUserStore = defineStore('frontend-user', () => {
   const roles = computed(() => userInfo.value?.roles || [])
   const isCreator = computed(() => roles.value.includes('CREATOR'))
   const isAdmin = computed(() => roles.value.includes('ADMIN'))
+  let fetchUserInfoPromise = null
 
   async function fetchUserInfo(options = {}) {
     if (!getToken()) {
       userInfo.value = {}
       return null
     }
+    if (fetchUserInfoPromise) return fetchUserInfoPromise
+
     loading.value = true
-    try {
-      const res = await getWebUserInfo(options)
-      if (res?.success) {
-        userInfo.value = res.data || {}
-        return userInfo.value
-      }
-    } catch {
-      clearSession()
-    } finally {
-      loading.value = false
-    }
-    return null
+    fetchUserInfoPromise = getWebUserInfo(options)
+      .then((res) => {
+        if (res?.success) {
+          userInfo.value = res.data || {}
+          return userInfo.value
+        }
+        return null
+      })
+      .catch(() => {
+        clearSession()
+        return null
+      })
+      .finally(() => {
+        loading.value = false
+        fetchUserInfoPromise = null
+      })
+
+    return fetchUserInfoPromise
+  }
+
+  // 应用启动时恢复 Cookie 中对应的前台用户信息
+  function restoreSession() {
+    return fetchUserInfo({ skipAuthRedirect: true })
   }
 
   async function login(email, password) {
@@ -52,5 +66,17 @@ export const useFrontendUserStore = defineStore('frontend-user', () => {
     }
   }
 
-  return { userInfo, loading, isLoggedIn, roles, isCreator, isAdmin, fetchUserInfo, login, logout, clearSession }
+  return {
+    userInfo,
+    loading,
+    isLoggedIn,
+    roles,
+    isCreator,
+    isAdmin,
+    fetchUserInfo,
+    restoreSession,
+    login,
+    logout,
+    clearSession,
+  }
 })
