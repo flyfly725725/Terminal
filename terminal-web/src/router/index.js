@@ -266,7 +266,7 @@ const routes = [
 // 创建路由
 const router = createRouter({
     // 指定路由的历史管理方式，使用 HTML5 History 模式
-    history: createWebHistory('/blog/'),
+    history: createWebHistory(import.meta.env.BASE_URL),
     // routes: routes 的缩写
     routes,
     // 每次切换路由后，页面滚动到顶部

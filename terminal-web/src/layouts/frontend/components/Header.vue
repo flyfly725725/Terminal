@@ -2,7 +2,7 @@
   <header class="site-header">
     <div :class="wide ? 'max-w-5xl' : 'max-w-4xl'" class="mx-auto flex items-center justify-between px-5 py-3">
       <!-- 博客 LOGO、博客名称 -->
-      <a href="/blog/" class="text-lg font-bold tracking-tight text-gray-900 dark:text-white hover:text-accent transition-colors">
+      <a href="/" class="text-lg font-bold tracking-tight text-gray-900 dark:text-white hover:text-accent transition-colors">
         {{ blogSettingsStore.blogSettings.name }}
       </a>
 

@@ -162,6 +162,7 @@
   <!-- 编辑个人信息对话框 -->
   <el-dialog
     v-model="dialogVisible"
+    class="creator-account-dialog"
     title="编辑个人信息"
     width="500px"
     :close-on-click-modal="false"
@@ -269,6 +270,7 @@
   <!-- 修改密码对话框 -->
   <el-dialog
     v-model="passwordDialogVisible"
+    class="creator-account-dialog"
     title="修改密码"
     width="min(420px, 90vw)"
     :close-on-click-modal="false"
@@ -596,3 +598,10 @@ onBeforeUnmount(() => {
   if (emailCodeTimer) clearInterval(emailCodeTimer)
 })
 </script>
+
+<style scoped>
+.creator-account-dialog :deep(.el-input__wrapper),
+.creator-account-dialog :deep(.el-textarea__inner) {
+  padding-left: 0;
+}
+</style>

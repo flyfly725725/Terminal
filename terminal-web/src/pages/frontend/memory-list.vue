@@ -337,7 +337,7 @@ function formatFullDate(dateStr) {
 // 分享链接：复制当前记录的链接到剪贴板
 function shareMemory() {
   if (!selectedMemory.value) return
-  const url = `${window.location.origin}/blog/memory/list?id=${selectedMemory.value.id}`
+  const url = `${window.location.origin}/memory/list?id=${selectedMemory.value.id}`
   navigator.clipboard.writeText(url).then(() => {
     showMessage('链接已复制，快去分享吧~')
   }).catch(() => {
