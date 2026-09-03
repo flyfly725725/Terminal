@@ -1,13 +1,13 @@
 <template>
   <header class="site-header">
-    <div :class="wide ? 'max-w-5xl' : 'max-w-4xl'" class="mx-auto flex items-center justify-between px-5 py-3">
+    <div class="site-header-inner mx-auto flex h-[60px] max-w-5xl items-center justify-between px-5">
       <!-- 博客 LOGO、博客名称 -->
-      <a href="/" class="text-lg font-bold tracking-tight text-gray-900 dark:text-white hover:text-accent transition-colors">
+      <a href="/" class="site-header-logo text-lg font-bold tracking-normal text-gray-900 dark:text-white hover:text-accent transition-colors">
         {{ blogSettingsStore.blogSettings.name }}
       </a>
 
       <!-- 桌面端导航 -->
-      <div class="hidden md:flex items-center gap-6">
+      <div class="site-header-nav hidden items-center gap-6 md:flex">
         <a @click="router.push('/')" :class="[currPath == '/' ? 'nav-link active' : 'nav-link']" class="cursor-pointer">首页</a>
         <a @click="router.push('/category/list')" :class="[currPath.startsWith('/category') ? 'nav-link active' : 'nav-link']" class="cursor-pointer">分类</a>
         <a @click="router.push('/tag/list')" :class="[currPath.startsWith('/tag') ? 'nav-link active' : 'nav-link']" class="cursor-pointer">标签</a>
@@ -151,13 +151,6 @@ import { getArticleSearchPageList } from "@/api/frontend/search"
 import { useDark, useToggle } from '@vueuse/core'
 import defaultImage from '@/assets/no-image.png'
 import LoginDialog from '@/components/LoginDialog.vue'
-
-defineProps({
-  wide: {
-    type: Boolean,
-    default: false,
-  },
-})
 
 const router = useRouter()
 const route = useRoute()

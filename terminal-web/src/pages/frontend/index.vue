@@ -1,5 +1,5 @@
 <template>
-  <Header wide></Header>
+  <Header />
 
   <!-- 主内容区域 -->
   <main class="flex-1 max-w-5xl mx-auto w-full px-5 py-10">

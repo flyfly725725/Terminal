@@ -1,8 +1,8 @@
 <template>
   <header class="site-header">
-    <div class="max-w-7xl mx-auto flex items-center justify-between px-5 py-3">
+    <div class="site-header-inner max-w-5xl mx-auto flex h-[60px] items-center justify-between px-5">
       <!-- 博客 LOGO、博客名称 -->
-      <a @click="router.push('/creator/index')" class="text-lg font-bold tracking-tight text-gray-900 dark:text-white hover:text-accent transition-colors cursor-pointer">
+      <a @click="router.push('/creator/index')" class="site-header-logo text-lg font-bold tracking-normal text-gray-900 dark:text-white hover:text-accent transition-colors cursor-pointer">
         创作者中心
       </a>
 
@@ -73,13 +73,3 @@ const handleLogout = () => {
 
 defineEmits(['toggle-mobile-menu'])
 </script>
-
-<style scoped>
-.site-header {
-  @apply bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700 sticky top-0 z-40 backdrop-blur-sm bg-opacity-90 dark:bg-opacity-90;
-}
-
-.theme-btn {
-  @apply flex items-center justify-center w-9 h-9 rounded-lg text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors;
-}
-</style>
