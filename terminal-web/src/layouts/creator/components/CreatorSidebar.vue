@@ -76,6 +76,7 @@
 import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { preloadRoute, preloadRoutes } from '@/router'
+import { useFrontendUserStore } from '@/stores/frontend-user'
 
 const route = useRoute()
 const router = useRouter()
@@ -83,8 +84,8 @@ const router = useRouter()
 // 当前路由
 const currPath = computed(() => route.path)
 
-// 菜单项
-const menuItems = [
+// 创作者菜单项
+const creatorMenuItems = [
   {
     path: '/creator/index',
     title: '首页',
@@ -112,8 +113,14 @@ const menuItems = [
   }
 ]
 
+const readerMenuPaths = ['/creator/index', '/creator/interaction/list']
+const frontendUserStore = useFrontendUserStore()
+const menuItems = computed(() => frontendUserStore.isCreator
+  ? creatorMenuItems
+  : creatorMenuItems.filter(item => readerMenuPaths.includes(item.path)))
+
 onMounted(() => {
-  preloadRoutes(menuItems.map(item => item.path))
+  preloadRoutes(menuItems.value.map(item => item.path))
 })
 
 defineProps({

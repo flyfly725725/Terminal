@@ -9,7 +9,9 @@ export const useFrontendUserStore = defineStore('frontend-user', () => {
   const isLoggedIn = computed(() => Boolean(userInfo.value?.uuid && getToken()))
   const roles = computed(() => userInfo.value?.roles || [])
   const isCreator = computed(() => roles.value.includes('CREATOR'))
+  const isReader = computed(() => roles.value.includes('READER'))
   const isAdmin = computed(() => roles.value.includes('ADMIN'))
+  const canEnterCreator = computed(() => isCreator.value || isReader.value)
   let fetchUserInfoPromise = null
 
   async function fetchUserInfo(options = {}) {
@@ -72,7 +74,9 @@ export const useFrontendUserStore = defineStore('frontend-user', () => {
     isLoggedIn,
     roles,
     isCreator,
+    isReader,
     isAdmin,
+    canEnterCreator,
     fetchUserInfo,
     restoreSession,
     login,

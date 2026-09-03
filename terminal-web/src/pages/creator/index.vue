@@ -6,7 +6,7 @@
         欢迎回来，{{ creatorStore.creatorInfo.nickName || '创作者' }}
       </h1>
       <p class="text-gray-500 dark:text-gray-400">
-        在这里管理您的文章、知识库和碎记
+        {{ isCreatorUser ? '在这里管理您的文章、知识库和碎记' : '在这里管理您的个人资料和互动' }}
       </p>
     </div>
 
@@ -70,7 +70,7 @@
     </div>
 
     <!-- 统计卡片 -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div v-if="isCreatorUser" class="grid grid-cols-1 md:grid-cols-3 gap-6">
       <!-- 文章统计 -->
       <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-6 hover:shadow-lg transition-shadow cursor-pointer" @click="router.push('/creator/article/list')">
         <div class="flex items-center justify-between mb-4">
@@ -115,7 +115,7 @@
     </div>
 
     <!-- 快捷操作 -->
-    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-6">
+    <div v-if="isCreatorUser" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-6">
       <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">快捷操作</h2>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <button
@@ -311,15 +311,17 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCreatorStore } from '@/stores/creator'
+import { useFrontendUserStore } from '@/stores/frontend-user'
 import { getCreatorArticlePageList } from '@/api/creator/article'
 import { getCreatorWikiPageList } from '@/api/creator/wiki'
 import { getCreatorMemoryPageList } from '@/api/creator/memory'
-import { sendCreatorEmailChangeCode, updateCreatorInfo, updateCreatorPassword } from '@/api/creator/auth'
-import { uploadFile } from '@/api/admin/file'
+import { sendCreatorEmailChangeCode, updateCreatorInfo, updateCreatorPassword, uploadCreatorAvatar } from '@/api/creator/auth'
 import { showMessage } from '@/composables/util'
 
 const router = useRouter()
 const creatorStore = useCreatorStore()
+const frontendUserStore = useFrontendUserStore()
+const isCreatorUser = computed(() => frontendUserStore.isCreator)
 
 // 统计数据
 const stats = ref({
@@ -466,6 +468,7 @@ async function handlePasswordSubmit() {
     const res = await updateCreatorPassword(passwordForm)
     if (res.success) {
       creatorStore.clearSession()
+      frontendUserStore.clearSession()
       passwordDialogVisible.value = false
       showMessage('密码修改成功，请重新登录')
       await router.replace('/')
@@ -505,7 +508,7 @@ async function handleFileChange(event) {
     const formData = new FormData()
     formData.append('file', file)
 
-    const res = await uploadFile(formData)
+    const res = await uploadCreatorAvatar(formData)
     if (res.success && res.data?.url) {
       form.avatar = res.data.url
       showMessage('头像上传成功')
@@ -560,7 +563,10 @@ async function handleSubmit() {
       showMessage('个人信息更新成功')
       dialogVisible.value = false
       // 刷新用户信息
-      creatorStore.setCreatorInfo()
+      await Promise.all([
+        creatorStore.setCreatorInfo(),
+        frontendUserStore.fetchUserInfo({ skipAuthRedirect: true })
+      ])
     }
   } catch (error) {
     // 验证失败或请求失败
@@ -572,6 +578,8 @@ async function handleSubmit() {
 
 // 获取统计数据
 onMounted(() => {
+  if (!isCreatorUser.value) return
+
   // 获取文章数量
   getCreatorArticlePageList({ current: 1, size: 1 }).then(res => {
     if (res.success) {

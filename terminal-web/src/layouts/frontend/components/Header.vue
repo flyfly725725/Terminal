@@ -53,7 +53,7 @@
           <div class="absolute right-0 top-full pt-2 hidden group-hover:block z-50">
             <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-lg shadow-lg py-1 min-w-[140px]">
               <a @click="router.push('/user/interaction')" class="block px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover:text-accent hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">我的互动</a>
-              <a v-if="frontendUserStore.isCreator" @click="router.push('/creator/index')" class="block px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover:text-accent hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">创作者中心</a>
+              <a v-if="frontendUserStore.canEnterCreator" @click="router.push('/creator/index')" class="block px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover:text-accent hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">创作者中心</a>
               <a v-if="frontendUserStore.isAdmin" @click="router.push('/admin/index')" class="block px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover:text-accent hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">管理后台</a>
               <a @click="logout" class="block px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover:text-accent hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">退出登录</a>
             </div>
@@ -85,7 +85,7 @@
           <img v-if="frontendUserStore.userInfo.avatar" class="w-5 h-5 rounded-full object-cover" :src="frontendUserStore.userInfo.avatar" alt="头像">
           我的互动
         </a>
-        <a v-if="frontendUserStore.isCreator" @click="router.push('/creator/index'); mobileMenuOpen = false" class="block py-2 text-sm text-gray-500 cursor-pointer">创作者中心</a>
+        <a v-if="frontendUserStore.canEnterCreator" @click="router.push('/creator/index'); mobileMenuOpen = false" class="block py-2 text-sm text-gray-500 cursor-pointer">创作者中心</a>
         <a v-if="frontendUserStore.isAdmin" @click="router.push('/admin/index'); mobileMenuOpen = false" class="block py-2 text-sm text-gray-500 cursor-pointer">管理后台</a>
         <a @click="logout; mobileMenuOpen = false" class="block py-2 text-sm text-gray-500 hover:text-gray-900 dark:hover:text-white cursor-pointer">退出登录</a>
       </div>
@@ -102,6 +102,15 @@
         <svg class="w-5 h-5 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
         <input ref="searchInputRef" type="text" v-model="searchWord" placeholder="搜索文章、标签、分类..." class="flex-1 bg-transparent text-gray-900 dark:text-white placeholder-gray-400 outline-none text-base" autocomplete="off">
         <kbd class="hidden sm:inline-block px-2 py-0.5 text-xs text-gray-400 bg-gray-100 dark:bg-gray-800 rounded">ESC</kbd>
+        <button
+          type="button"
+          class="search-close-btn flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-gray-800 dark:hover:text-white"
+          aria-label="关闭搜索"
+          title="关闭搜索"
+          @click="closeSearchModal"
+        >
+          <X class="h-4 w-4" />
+        </button>
       </div>
       <div class="max-h-80 overflow-y-auto p-2">
         <!-- 搜索结果 -->
@@ -149,6 +158,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { showMessage } from '@/composables/util'
 import { getArticleSearchPageList } from "@/api/frontend/search"
 import { useDark, useToggle } from '@vueuse/core'
+import { X } from 'lucide-vue-next'
 import defaultImage from '@/assets/no-image.png'
 import LoginDialog from '@/components/LoginDialog.vue'
 
@@ -175,6 +185,11 @@ const clickSearchBtn = () => {
   setTimeout(() => searchInputRef.value?.focus(), 100)
 }
 
+const closeSearchModal = () => {
+  searchModalOpen.value = false
+  searchInputRef.value?.blur()
+}
+
 // 键盘监听
 const handleKeyDown = (event) => {
   if (event.ctrlKey && event.key === 'k') {
@@ -185,7 +200,7 @@ const handleKeyDown = (event) => {
     }
   }
   if (event.key === 'Escape') {
-    searchModalOpen.value = false
+    closeSearchModal()
   }
 }
 

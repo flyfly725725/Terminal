@@ -1,6 +1,8 @@
 package com.terminal.admin.controller.creator;
 
 import cn.dev33.satoken.annotation.SaCheckRole;
+import cn.dev33.satoken.annotation.SaMode;
+import com.terminal.admin.service.AdminFileService;
 import com.terminal.admin.model.vo.user.CreatorUpdateUserReqVO;
 import com.terminal.admin.model.vo.user.SendCreatorEmailCodeReqVO;
 import com.terminal.admin.model.vo.user.UpdateCreatorUserPasswordReqVO;
@@ -15,7 +17,9 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * @author smile
@@ -26,11 +30,14 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/creator/user")
 @Api(tags = "用户模块")
-@SaCheckRole("CREATOR")
+@SaCheckRole(value = {"CREATOR", "READER"}, mode = SaMode.OR)
 public class CreatorUserController {
 
     @Autowired
     private AdminUserService userService;
+
+    @Autowired
+    private AdminFileService fileService;
 
     /**
      * 获取当前登录用户信息
@@ -61,6 +68,17 @@ public class CreatorUserController {
     @ApiOperationLog(description = "修改用户信息")
     public Result updateUser(@Validated @RequestBody CreatorUpdateUserReqVO reqVO) {
         return userService.updateCreatorUser(reqVO);
+    }
+
+    /**
+     * 上传个人头像
+     */
+    @PostMapping("/avatar/upload")
+    @ApiOperation(value = "上传个人头像")
+    @ApiOperationLog(description = "上传个人头像")
+    @RateLimiter(key = "creator:avatar:upload", time = 60, count = 10, failOpen = false)
+    public Result uploadAvatar(@RequestParam MultipartFile file) {
+        return fileService.uploadFile(file);
     }
 
     /**

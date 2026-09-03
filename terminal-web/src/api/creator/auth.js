@@ -35,6 +35,11 @@ export function updateCreatorInfo(data) {
     return axios.post("/creator/user/update", data)
 }
 
+// 上传个人头像
+export function uploadCreatorAvatar(form) {
+    return axios.post("/creator/user/avatar/upload", form, { timeout: 30000 })
+}
+
 // 发送邮箱换绑验证码
 export function sendCreatorEmailChangeCode(email) {
     return axios.post("/creator/user/email/code/send", { email })

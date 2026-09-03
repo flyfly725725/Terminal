@@ -30,7 +30,7 @@
       <el-table :data="tableData" stripe v-loading="tableLoading">
         <el-table-column label="头像" width="80">
           <template #default="scope">
-            <el-image v-if="scope.row.avatar" :src="scope.row.avatar" class="w-10 h-10 rounded-full object-cover" :preview-src-list="[scope.row.avatar]" fit="cover"/>
+            <el-image v-if="scope.row.avatar" :src="scope.row.avatar" class="w-10 h-10 rounded-full object-cover" :preview-src-list="[scope.row.avatar]" preview-teleported fit="cover"/>
             <span v-else class="text-gray-400">无</span>
           </template>
         </el-table-column>

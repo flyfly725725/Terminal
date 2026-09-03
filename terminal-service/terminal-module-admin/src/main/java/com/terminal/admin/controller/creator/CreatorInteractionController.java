@@ -1,6 +1,7 @@
 package com.terminal.admin.controller.creator;
 
 import cn.dev33.satoken.annotation.SaCheckRole;
+import cn.dev33.satoken.annotation.SaMode;
 import com.terminal.admin.model.vo.interaction.FindCommentPageListReqVO;
 import com.terminal.admin.model.vo.interaction.FindCommentPageListRspVO;
 import com.terminal.admin.model.vo.interaction.FindInteractionPageListReqVO;
@@ -27,7 +28,7 @@ import javax.annotation.Resource;
 @RestController
 @RequestMapping("/creator/interaction")
 @Api(tags = "创作者互动管理")
-@SaCheckRole("CREATOR")
+@SaCheckRole(value = {"CREATOR", "READER"}, mode = SaMode.OR)
 public class CreatorInteractionController {
 
     @Resource

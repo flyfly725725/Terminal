@@ -262,7 +262,7 @@ const handleLogin = () => {
     loginLoading.value = true
     frontendUserStore.login(loginForm.username, loginForm.password).then(async (res) => {
       if (res.success) {
-        if (frontendUserStore.isCreator) await creatorStore.setCreatorInfo()
+        if (frontendUserStore.canEnterCreator) await creatorStore.setCreatorInfo()
         showMessage('登录成功')
         dialogVisible.value = false
         window.dispatchEvent(new CustomEvent('frontend-auth-changed'))

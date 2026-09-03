@@ -7,6 +7,7 @@ import { useUserStore } from '@/stores/user'
 import { getUserInfo } from '@/api/admin/user'
 import { getUserInfo as getCreatorInfo } from '@/api/creator/auth'
 import { useCreatorStore } from '@/stores/creator'
+import { useFrontendUserStore } from '@/stores/frontend-user'
 
 // 全局路由前置守卫
 router.beforeEach((to, from, next) => {
@@ -59,19 +60,52 @@ router.beforeEach((to, from, next) => {
 
     if (token && to.path.startsWith('/creator')) {
         const creatorStore = useCreatorStore()
-        if (creatorStore.isLogined && creatorStore.creatorInfo?.nickName) {
-            next()
-            return
-        }
-        getCreatorInfo().then(res => {
-            if (res.success) {
-                creatorStore.creatorInfo = res.data
-                creatorStore.isLogined = true
+        const frontendUserStore = useFrontendUserStore()
+        const allowedReaderPaths = ['/creator/index', '/creator/interaction/list']
+        const userInfoPromise = frontendUserStore.userInfo?.uuid
+            ? Promise.resolve(frontendUserStore.userInfo)
+            : frontendUserStore.fetchUserInfo({ skipAuthRedirect: true })
+
+        userInfoPromise.then(userInfo => {
+            const roles = userInfo?.roles || []
+            const isCreator = roles.includes('CREATOR')
+            const isReader = roles.includes('READER')
+
+            if (!isCreator && !isReader) {
+                creatorStore.creatorInfo = {}
+                creatorStore.isLogined = false
+                next({path: '/'})
+                return
+            }
+
+            if (!isCreator && !allowedReaderPaths.includes(to.path)) {
+                next({path: '/creator/index'})
+                return
+            }
+
+            if (to.path === '/creator') {
+                next({path: '/creator/index'})
+                return
+            }
+
+            if (creatorStore.isLogined && creatorStore.creatorInfo?.nickName) {
                 next()
-            } else {
+                return
+            }
+
+            getCreatorInfo().then(res => {
+                if (res.success) {
+                    creatorStore.creatorInfo = res.data
+                    creatorStore.isLogined = true
+                    next()
+                } else {
+                    creatorStore.clearSession()
+                    next({path: '/'})
+                }
+            }).catch(() => {
                 creatorStore.clearSession()
                 next({path: '/'})
-            }
+            })
         }).catch(() => {
             creatorStore.clearSession()
             next({path: '/'})
