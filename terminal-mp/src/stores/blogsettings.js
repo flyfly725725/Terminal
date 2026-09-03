@@ -24,8 +24,12 @@ export const useBlogSettingsStore = defineStore('blogsettings', () => {
 
     try {
       const res = await getBlogSettingsDetail()
-      if (res.success) {
-        settings.value = res.data || settings.value
+      if (res.success && res.data) {
+        settings.value = {
+          ...settings.value,
+          ...res.data,
+          description: res.data.description || res.data.introduction || settings.value.description
+        }
         loaded.value = true
       }
     } catch (error) {

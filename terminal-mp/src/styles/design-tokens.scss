@@ -1,60 +1,47 @@
 /**
- * 设计规范变量 - 对齐 terminal-web 风格
- * 主色调: #10b981 (emerald-500)
+ * 小程序端设计令牌
  */
 
-// ==================== 颜色 ====================
+$primary: #0b9b6d;
+$primary-light: #e6f6ef;
+$primary-dark: #087451;
 
-// 主色调
-$primary: #10b981;
-$primary-light: #f0fdf4;
-$primary-dark: #059669;
+$bg: #f7f8f6;
+$bg-secondary: #eef2ee;
+$card-bg: #ffffff;
+$card-border: #dfe4e0;
 
-// 页面背景
-$bg: #fafafa;
-$bg-secondary: #f5f5f5;
+$text: #17201c;
+$text-secondary: #4f5b55;
+$text-muted: #7f8984;
+$text-placeholder: #a5ada8;
+$border: #dfe4e0;
 
-// 卡片
-$card-bg: #fff;
-$card-border: #f0f0f0;
+$coral: #d7674f;
+$coral-light: #f9e9e5;
+$blue: #4276a6;
+$blue-light: #e8f0f7;
+$amber: #b97a1b;
+$amber-light: #f8efd9;
 
-// 文字颜色
-$text: #1a1a1a;
-$text-secondary: #555;
-$text-muted: #888;
-$text-placeholder: #bbb;
-
-// 分割线
-$border: #f0f0f0;
-
-// 标签
-$tag-bg: #f0fdf4;
-$tag-text: #16a34a;
-
-// 代码块
-$code-bg: #1e1e1e;
-$code-text: #d4d4d4;
-
-// 行内代码
-$inline-code-text: #10b981;
-$inline-code-bg: #f5f5f5;
-
-// ==================== 字体 ====================
+$tag-bg: #e6f6ef;
+$tag-text: #087451;
+$code-bg: #17201c;
+$code-text: #d5e2dc;
+$inline-code-text: #087451;
+$inline-code-bg: #e6f6ef;
 
 $font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
-$font-mono: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+$font-mono: "SF Mono", "Fira Code", Consolas, monospace;
 
-// 字号
-$font-xs: 22rpx;    // 11px
-$font-sm: 24rpx;    // 12px
-$font-base: 28rpx;  // 14px
-$font-md: 30rpx;    // 15px
-$font-lg: 32rpx;    // 16px
-$font-xl: 34rpx;    // 17px
-$font-2xl: 36rpx;   // 18px
-$font-3xl: 40rpx;   // 20px
-
-// ==================== 间距 ====================
+$font-xs: 20rpx;
+$font-sm: 22rpx;
+$font-base: 28rpx;
+$font-md: 30rpx;
+$font-lg: 32rpx;
+$font-xl: 34rpx;
+$font-2xl: 38rpx;
+$font-3xl: 48rpx;
 
 $spacing-xs: 8rpx;
 $spacing-sm: 12rpx;
@@ -62,25 +49,17 @@ $spacing-md: 16rpx;
 $spacing-lg: 24rpx;
 $spacing-xl: 32rpx;
 $spacing-2xl: 40rpx;
+$page-padding: 40rpx;
 
-// 页面水平内边距
-$page-padding: 32rpx;
-
-// ==================== 圆角 ====================
-
-$radius-sm: 8rpx;
-$radius-md: 12rpx;
-$radius-lg: 16rpx;
-$radius-xl: 20rpx;
+$radius-sm: 6rpx;
+$radius-md: 10rpx;
+$radius-lg: 14rpx;
+$radius-xl: 16rpx;
 $radius-full: 9999rpx;
 
-// ==================== 阴影 ====================
+$shadow-sm: 0 2rpx 8rpx rgba(23, 32, 28, 0.04);
+$shadow-md: 0 8rpx 24rpx rgba(23, 32, 28, 0.07);
+$shadow-lg: 0 18rpx 50rpx rgba(23, 32, 28, 0.1);
 
-$shadow-sm: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
-$shadow-md: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
-$shadow-lg: 0 8rpx 24rpx rgba(0, 0, 0, 0.08);
-
-// ==================== 动画 ====================
-
-$transition-fast: 0.2s ease;
-$transition-normal: 0.3s ease;
+$transition-fast: 0.18s ease;
+$transition-normal: 0.28s ease;

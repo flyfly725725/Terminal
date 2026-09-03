@@ -1,34 +1,32 @@
 <template>
   <view class="category-card" @click="goToArticles">
-    <view class="card-content">
-      <view class="category-icon">📁</view>
-      <view class="category-info">
-        <text class="category-name">{{ category.name }}</text>
-        <text class="category-count">{{ category.count || 0 }} 篇文章</text>
-      </view>
+    <view class="category-icon" :class="toneClass">
+      <text>{{ iconMark }}</text>
     </view>
-    <text class="arrow">›</text>
+    <text class="category-count">{{ category.count || 0 }} ARTICLES</text>
+    <text class="category-name">{{ category.name }}</text>
+    <text class="category-desc">查看该主题下的全部文章与笔记</text>
+    <text class="category-arrow">↗</text>
   </view>
 </template>
 
 <script setup>
+import { computed } from 'vue'
+
 const props = defineProps({
-  category: {
-    type: Object,
-    required: true
-  }
+  category: { type: Object, required: true },
+  index: { type: Number, default: 0 }
 })
+
+const toneClass = computed(() => `tone-${props.index % 4}`)
+const iconMark = computed(() => ['{ }', '</>', '//', '[ ]'][props.index % 4])
 
 function goToArticles() {
   const categoryId = props.category.id ?? props.category.categoryId ?? props.category.category_id
   const categoryName = props.category.name ?? props.category.categoryName ?? ''
 
   if (categoryId === undefined || categoryId === null || categoryId === '') {
-    console.error('分类 ID 为空:', props.category)
-    uni.showToast({
-      title: '分类 ID 为空',
-      icon: 'none'
-    })
+    uni.showToast({ title: '分类 ID 为空', icon: 'none' })
     return
   }
 
@@ -38,50 +36,82 @@ function goToArticles() {
 }
 </script>
 
-<style  scoped>
-
+<style scoped>
 .category-card {
+  position: relative;
+  min-height: 330rpx;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 24rpx 0;
-  border-bottom: 1rpx solid #f0f0f0;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 30rpx;
+  overflow: hidden;
+  border: 1rpx solid #dfe4e0;
+  border-radius: 14rpx;
+  background: #ffffff;
 }
 
 .category-card:active {
-  background: #f5f5f5;
-}
-
-.card-content {
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
+  border-color: #0b9b6d;
+  background: #f5f8f5;
 }
 
 .category-icon {
-  font-size: 40rpx;
-}
-
-.category-info {
+  width: 68rpx;
+  height: 68rpx;
   display: flex;
-  flex-direction: column;
-  gap: 4rpx;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12rpx;
+  background: #e6f6ef;
+  color: #087451;
+  font-family: "SF Mono", "Fira Code", Consolas, monospace;
+  font-size: 24rpx;
+  font-weight: 700;
 }
 
-.category-name {
-  font-size: 32rpx;
-  font-weight: 500;
-  color: #1a1a1a;
+.category-icon.tone-1 {
+  background: #f9e9e5;
+  color: #9d4938;
+}
+
+.category-icon.tone-2 {
+  background: #e8f0f7;
+  color: #315f86;
+}
+
+.category-icon.tone-3 {
+  background: #f8efd9;
+  color: #8a5a13;
 }
 
 .category-count {
-  font-size: 24rpx;
+  margin-top: 36rpx;
+  color: #7f8984;
   font-family: "SF Mono", "Fira Code", Consolas, monospace;
-  color: #888;
+  font-size: 18rpx;
+  font-weight: 600;
 }
 
-.arrow {
-  font-size: 36rpx;
-  color: #bbb;
+.category-name {
+  margin-top: 10rpx;
+  color: #17201c;
+  font-size: 32rpx;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.category-desc {
+  margin-top: 8rpx;
+  color: #4f5b55;
+  font-size: 21rpx;
+  line-height: 1.55;
+}
+
+.category-arrow {
+  position: absolute;
+  top: 30rpx;
+  right: 28rpx;
+  color: #7f8984;
+  font-size: 28rpx;
 }
 </style>

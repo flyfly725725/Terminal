@@ -1,59 +1,53 @@
 <template>
-  <view class="page-memory-list">
-    <!-- 类型切换 -->
-    <view class="type-tabs">
-      <view
-        class="tab-item"
-        :class="{ active: currentType === null }"
-        @click="switchType(null)"
-      >
-        <text class="tab-text">全部</text>
-      </view>
-      <view
-        v-for="type in typeList"
-        :key="type.value"
-        class="tab-item"
-        :class="{ active: currentType === type.value }"
-        @click="switchType(type.value)"
-      >
-        <text class="tab-text">{{ type.label }}</text>
-      </view>
+  <view class="page-shell page-memory-list">
+    <AppHeader variant="page" title="碎碎念" />
+
+    <view class="page-intro compact">
+      <text class="eyebrow">LIFE FRAGMENTS</text>
+      <text class="page-title">碎碎念</text>
+      <text class="page-subtitle">不够长，但值得记下的日常片段。</text>
     </view>
 
-    <!-- 碎记列表 -->
-    <view class="memory-container">
-      <view class="memory-list" v-for="group in memoryGroups" :key="group.recordTime">
-        <!-- 月份标题 -->
-        <view class="month-header">
-          <view class="month-dot"></view>
-          <text class="month-text">{{ group.recordTime }}</text>
+    <scroll-view class="type-tabs" scroll-x :show-scrollbar="false">
+      <view class="tabs-inner">
+        <view class="tab-item" :class="{ active: currentType === null }" @click="switchType(null)">
+          <text>全部</text>
         </view>
-        <!-- 该月的碎记 -->
+        <view
+          v-for="type in typeList"
+          :key="type.value"
+          class="tab-item"
+          :class="{ active: currentType === type.value }"
+          @click="switchType(type.value)"
+        >
+          <text>{{ type.label }}</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="memory-container">
+      <view v-for="group in memoryGroups" :key="group.recordTime" class="memory-group">
+        <view class="month-header">
+          <text class="month-mark">{{ formatMonthMark(group.recordTime) }}</text>
+          <text class="month-text">{{ group.recordTime }}</text>
+          <text class="month-count">{{ group.list?.length || 0 }} NOTES</text>
+        </view>
         <view class="month-memories">
-          <view
-            v-for="memory in group.list"
-            :key="getMemoryId(memory)"
-            @click="goToDetail(memory)"
-          >
+          <view v-for="memory in group.list" :key="getMemoryId(memory)" @click="goToDetail(memory)">
             <MemoryCard :memory="memory" />
           </view>
         </view>
       </view>
+
+      <EmptyState v-if="!loading && memoryGroups.length === 0" text="暂无碎记" />
+      <LoadMore
+        v-else
+        :loading="loading"
+        :finished="finished"
+        finished-text="没有更多碎记了"
+        @load="loadMore"
+      />
     </view>
-
-    <!-- 加载更多 -->
-    <LoadMore
-      :loading="loading"
-      :finished="finished"
-      finished-text="没有更多碎记了"
-      @load="loadMore"
-    />
-
-    <!-- 空状态 -->
-    <EmptyState
-      v-if="!loading && memoryGroups.length === 0"
-      text="暂无碎记"
-    />
   </view>
 </template>
 
@@ -64,10 +58,10 @@ import { getMemoryPageList, getMemoryTypeList } from '@/api/memory'
 import MemoryCard from '@/components/MemoryCard.vue'
 import LoadMore from '@/components/LoadMore.vue'
 import EmptyState from '@/components/EmptyState.vue'
+import AppHeader from '@/components/AppHeader.vue'
 
 const typeList = ref([])
 const currentType = ref(null)
-
 const memoryGroups = ref([])
 const current = ref(1)
 const loading = ref(false)
@@ -77,16 +71,18 @@ function getMemoryId(memory) {
   return memory?.id ?? memory?.memoryId ?? memory?.recordId ?? ''
 }
 
+function formatMonthMark(value) {
+  const parts = String(value || '').match(/\d+/g) || []
+  return parts.length ? String(parts[parts.length - 1]).padStart(2, '0') : '·'
+}
+
 async function loadTypes() {
   try {
     const res = await getMemoryTypeList()
     if (res.success && res.data) {
       typeList.value = res.data.map(item => {
         const key = Object.keys(item)[0]
-        return {
-          value: parseInt(key),
-          label: item[key]
-        }
+        return { value: parseInt(key), label: item[key] }
       })
     }
   } catch (error) {
@@ -95,60 +91,43 @@ async function loadTypes() {
 }
 
 function switchType(type) {
+  if (currentType.value === type) return
   currentType.value = type
   loadMemories(true)
 }
 
 async function loadMemories(isRefresh = false) {
   if (loading.value) return
-
   if (isRefresh) {
     current.value = 1
     finished.value = false
     memoryGroups.value = []
   }
-
   if (finished.value) return
 
   loading.value = true
-
   try {
-    const params = {
-      current: current.value,
-      size: 10
-    }
-    if (currentType.value !== null) {
-      params.type = currentType.value
-    }
-
+    const params = { current: current.value, size: 10 }
+    if (currentType.value !== null) params.type = currentType.value
     const res = await getMemoryPageList(params)
-
     if (res.success) {
       const newList = res.data || []
-
       if (isRefresh) {
         memoryGroups.value = newList
       } else {
         const merged = [...memoryGroups.value]
         newList.forEach(newGroup => {
-          const existingGroup = merged.find(g => g.recordTime === newGroup.recordTime)
-          if (existingGroup) {
-            existingGroup.list = [...existingGroup.list, ...newGroup.list]
-          } else {
-            merged.push(newGroup)
-          }
+          const existing = merged.find(group => group.recordTime === newGroup.recordTime)
+          if (existing) existing.list = [...existing.list, ...newGroup.list]
+          else merged.push(newGroup)
         })
         memoryGroups.value = merged
       }
-
-      if (newList.length < 10) {
-        finished.value = true
-      }
-
+      finished.value = newList.length < 10
       current.value++
     }
   } catch (error) {
-    // ignore memory load failure
+    console.error('加载碎记失败:', error)
   } finally {
     loading.value = false
   }
@@ -156,14 +135,8 @@ async function loadMemories(isRefresh = false) {
 
 function goToDetail(memory) {
   const id = getMemoryId(memory)
-  if (id === '' || id === null || id === undefined) {
-    return
-  }
-
-  const url = `/pages/memory/detail?id=${encodeURIComponent(String(id))}`
-  uni.navigateTo({
-    url
-  })
+  if (id === '' || id === null || id === undefined) return
+  uni.navigateTo({ url: `/pages/memory/detail?id=${encodeURIComponent(String(id))}` })
 }
 
 function loadMore() {
@@ -174,90 +147,79 @@ onLoad(() => {
   loadTypes()
   loadMemories()
 })
-
 onPullDownRefresh(async () => {
   await loadMemories(true)
   uni.stopPullDownRefresh()
 })
-
-onReachBottom(() => {
-  loadMore()
-})
+onReachBottom(loadMore)
 </script>
 
-<style  scoped>
-
-
-.page-memory-list {
-  min-height: 100vh;
-  background: #fafafa;
+<style scoped>
+.type-tabs {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  width: 100%;
+  border-bottom: 1rpx solid #dfe4e0;
+  background: rgba(247, 248, 246, 0.96);
+  white-space: nowrap;
 }
 
-.type-tabs {
-  display: flex;
-  background: #fff;
-  padding: 16rpx 24rpx;
+.tabs-inner {
+  display: inline-flex;
   gap: 12rpx;
-  overflow-x: auto;
-  white-space: nowrap;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  border-bottom: 1rpx solid #f0f0f0;
+  padding: 22rpx 40rpx;
 }
 
 .tab-item {
-  padding: 8rpx 24rpx;
-  border-radius: 9999rpx;
-  background: #f5f5f5;
   flex-shrink: 0;
+  padding: 12rpx 22rpx;
+  border: 1rpx solid #dfe4e0;
+  border-radius: 10rpx;
+  background: #ffffff;
+  color: #4f5b55;
+  font-size: 23rpx;
 }
 
 .tab-item.active {
-  background: #10b981;
-}
-
-.tab-item.active .tab-text {
-  color: #fff;
-}
-
-.tab-text {
-  font-size: 24rpx;
-  color: #555;
+  border-color: #17201c;
+  background: #17201c;
+  color: #ffffff;
 }
 
 .memory-container {
-  padding: 24rpx;
+  padding: 44rpx 40rpx 0;
 }
 
-.memory-list {
-  margin-bottom: 32rpx;
+.memory-group {
+  margin-bottom: 54rpx;
 }
 
 .month-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: 46rpx 1fr auto;
   align-items: center;
   gap: 16rpx;
-  margin-bottom: 24rpx;
-  padding-left: 8rpx;
+  padding-bottom: 18rpx;
+  border-bottom: 2rpx solid #17201c;
 }
 
-.month-dot {
-  width: 16rpx;
-  height: 16rpx;
-  background: #10b981;
-  border-radius: 50%;
+.month-mark {
+  color: #087451;
+  font-family: "SF Mono", "Fira Code", Consolas, monospace;
+  font-size: 19rpx;
+  font-weight: 700;
 }
 
 .month-text {
-  font-size: 32rpx;
+  color: #17201c;
+  font-size: 30rpx;
   font-weight: 700;
-  color: #1a1a1a;
 }
 
-.month-memories {
-  padding-left: 12rpx;
-  border-left: 2rpx solid #f0f0f0;
-  margin-left: 7rpx;
+.month-count {
+  color: #7f8984;
+  font-family: "SF Mono", "Fira Code", Consolas, monospace;
+  font-size: 16rpx;
 }
 </style>

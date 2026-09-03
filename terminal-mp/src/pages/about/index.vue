@@ -1,254 +1,322 @@
 <template>
-  <view class="page-about">
-    <!-- 博主信息 -->
+  <view class="page-shell page-about">
+    <AppHeader />
+
     <view class="profile-section">
-      <view class="profile-card">
-        <image
-          :src="blogSettings.avatar || '/static/images/default-avatar.png'"
-          class="avatar"
-          mode="aspectFill"
-        />
-        <text class="blog-name">{{ blogSettings.name }}</text>
-        <text class="blog-desc">{{ blogSettings.description }}</text>
+      <image v-if="blogSettings.avatar" :src="blogSettings.avatar" class="avatar" mode="aspectFill" />
+      <view v-else class="terminal-avatar"><text decode>></text><text>_</text></view>
+      <text class="eyebrow">ABOUT THIS BLOG</text>
+      <text class="profile-name">{{ blogSettings.name || '终端旁的碎语' }}</text>
+      <text class="profile-desc">{{ profileDescription }}</text>
+      <button class="share-button" open-type="share">
+        <text class="share-symbol">↗</text>
+        <text>分享博客</text>
+      </button>
+    </view>
+
+    <view class="statistics-line">
+      <view class="stat-item">
+        <text class="stat-value">{{ statistics.articleTotalCount || 0 }}</text>
+        <text class="stat-label">文章</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{ statistics.categoryTotalCount || 0 }}</text>
+        <text class="stat-label">分类</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{ statistics.tagTotalCount || 0 }}</text>
+        <text class="stat-label">标签</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{ formatCount(statistics.pvTotalCount) }}</text>
+        <text class="stat-label">访问</text>
       </view>
     </view>
 
-    <!-- 统计信息 -->
-    <view class="statistics-section">
-      <view class="statistics-card">
-        <view class="stat-item">
-          <text class="stat-value">{{ statistics.articleTotalCount || 0 }}</text>
-          <text class="stat-label">文章</text>
-        </view>
-        <view class="stat-item">
-          <text class="stat-value">{{ statistics.categoryTotalCount || 0 }}</text>
-          <text class="stat-label">分类</text>
-        </view>
-        <view class="stat-item">
-          <text class="stat-value">{{ statistics.tagTotalCount || 0 }}</text>
-          <text class="stat-label">标签</text>
-        </view>
-        <view class="stat-item">
-          <text class="stat-value">{{ statistics.pvTotalCount || 0 }}</text>
-          <text class="stat-label">访问</text>
-        </view>
-      </view>
-    </view>
-
-    <!-- 功能菜单 -->
     <view class="menu-section">
-      <view class="menu-card">
-        <view class="menu-item" @click="goToArchive">
-          <text class="menu-icon">📅</text>
-          <text class="menu-text">文章归档</text>
-          <text class="menu-arrow">›</text>
+      <view v-for="item in menuItems" :key="item.code" class="menu-item" @click="navigate(item.url)">
+        <view class="menu-index" :class="item.tone">{{ item.code }}</view>
+        <view class="menu-copy">
+          <text class="menu-title">{{ item.title }}</text>
+          <text class="menu-desc">{{ item.description }}</text>
         </view>
-        <view class="menu-item" @click="goToWiki">
-          <text class="menu-icon">📚</text>
-          <text class="menu-text">知识库</text>
-          <text class="menu-arrow">›</text>
-        </view>
-        <view class="menu-item" @click="goToMemory">
-          <text class="menu-icon">💭</text>
-          <text class="menu-text">碎碎念</text>
-          <text class="menu-arrow">›</text>
-        </view>
-        <view class="menu-item" @click="goToFriendLink">
-          <text class="menu-icon">🔗</text>
-          <text class="menu-text">友情链接</text>
-          <text class="menu-arrow">›</text>
-        </view>
+        <text class="menu-arrow">→</text>
       </view>
     </view>
 
-    <!-- 页脚 -->
-    <view class="footer-section">
-      <text class="footer-text">{{ blogSettings.footer || '终端旁的碎语' }}</text>
-      <text class="footer-version">v1.0.0</text>
+    <view class="about-footer">
+      <view class="footer-mark"><text decode>></text><text>_</text></view>
+      <text class="footer-text">{{ blogSettings.footer || '持续写作，持续思考' }}</text>
+      <text class="footer-version">TERMINAL NOTES · 2026</text>
     </view>
   </view>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
+import { onPullDownRefresh, onShareAppMessage } from '@dcloudio/uni-app'
 import { useBlogSettingsStore } from '@/stores/blogsettings'
 import { getStatisticsInfo } from '@/api/statistics'
+import AppHeader from '@/components/AppHeader.vue'
 
 const blogSettingsStore = useBlogSettingsStore()
 const blogSettings = computed(() => blogSettingsStore.settings)
-
+const profileDescription = computed(() => {
+  return blogSettings.value.description || blogSettings.value.introduction || '写清楚问题，也保留一点不确定。'
+})
 const statistics = ref({
   articleTotalCount: 0,
   categoryTotalCount: 0,
   tagTotalCount: 0,
   pvTotalCount: 0
 })
+const menuItems = [
+  { code: 'AR', title: '文章归档', description: '按月份回看全部记录', url: '/pages/archive/list', tone: '' },
+  { code: 'KB', title: '知识库', description: '持续维护的技术专题', url: '/pages/wiki/list', tone: 'blue' },
+  { code: 'MM', title: '碎碎念', description: '不够长，但值得记下的片段', url: '/pages/memory/list', tone: 'coral' },
+  { code: 'LK', title: '友情链接', description: '互联网上值得常去的地方', url: '/pages/friendlink/list', tone: 'amber' }
+]
 
 async function loadStatistics() {
   try {
     const res = await getStatisticsInfo()
-    if (res.success && res.data) {
-      statistics.value = {
-        ...statistics.value,
-        ...res.data
-      }
-    }
+    if (res.success && res.data) statistics.value = { ...statistics.value, ...res.data }
   } catch (error) {
     console.error('加载统计信息失败:', error)
   }
 }
 
-function goToArchive() {
-  uni.navigateTo({ url: '/pages/archive/list' })
+function formatCount(value) {
+  const count = Number(value || 0)
+  return count >= 10000 ? `${(count / 10000).toFixed(1)}w` : count
 }
 
-function goToWiki() {
-  uni.navigateTo({ url: '/pages/wiki/list' })
+function navigate(url) {
+  uni.navigateTo({ url })
 }
 
-function goToMemory() {
-  uni.navigateTo({ url: '/pages/memory/list' })
-}
-
-function goToFriendLink() {
-  uni.navigateTo({ url: '/pages/friendlink/list' })
-}
-
-onMounted(() => {
-  loadStatistics()
+onPullDownRefresh(async () => {
+  await Promise.all([loadStatistics(), blogSettingsStore.getBlogSettings()])
+  uni.stopPullDownRefresh()
 })
+
+onShareAppMessage(() => ({
+  title: blogSettings.value.name || '终端旁的碎语',
+  path: '/pages/index/index'
+}))
+
+onMounted(loadStatistics)
 </script>
 
-<style  scoped>
-
-
-.page-about {
-  min-height: 100vh;
-  background: #fafafa;
-}
-
+<style scoped>
 .profile-section {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  padding: 80rpx 32rpx 60rpx;
-}
-
-.profile-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-}
-
-.avatar {
-  width: 160rpx;
-  height: 160rpx;
-  border-radius: 50%;
-  border: 6rpx solid rgba(255, 255, 255, 0.3);
-  margin-bottom: 24rpx;
-}
-
-.blog-name {
-  font-size: 36rpx;
-  font-weight: 600;
-  color: #fff;
-  margin-bottom: 8rpx;
-}
-
-.blog-desc {
-  font-size: 24rpx;
-  color: rgba(255, 255, 255, 0.8);
+  padding: 68rpx 40rpx 54rpx;
   text-align: center;
 }
 
-.statistics-section {
-  padding: 0 32rpx;
-  margin-top: -40rpx;
+.avatar,
+.terminal-avatar {
+  width: 148rpx;
+  height: 148rpx;
+  margin-bottom: 30rpx;
+  border: 8rpx solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1rpx #dfe4e0;
 }
 
-.statistics-card {
+.terminal-avatar {
   display: flex;
-  justify-content: space-around;
-  background: #fff;
-  border-radius: 12rpx;
-  padding: 32rpx 0;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+  align-items: center;
+  justify-content: center;
+  gap: 3rpx;
+  background: #17201c;
+  color: #74e0b7;
+  font-family: "SF Mono", "Fira Code", Consolas, monospace;
+  font-size: 44rpx;
+  font-weight: 700;
+}
+
+.profile-name {
+  margin-top: 18rpx;
+  color: #17201c;
+  font-size: 44rpx;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.profile-desc {
+  max-width: 570rpx;
+  margin-top: 14rpx;
+  color: #4f5b55;
+  font-size: 24rpx;
+  line-height: 1.75;
+}
+
+.share-button {
+  min-width: 206rpx;
+  height: 74rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  margin-top: 30rpx;
+  padding: 0 28rpx;
+  border-radius: 10rpx;
+  background: #17201c;
+  color: #ffffff;
+  font-size: 23rpx;
+  line-height: 74rpx;
+}
+
+.share-symbol {
+  color: #74e0b7;
+  font-family: "SF Mono", "Fira Code", Consolas, monospace;
+  font-size: 27rpx;
+}
+
+.statistics-line {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 34rpx 40rpx;
+  border-top: 1rpx solid #dfe4e0;
+  border-bottom: 1rpx solid #dfe4e0;
+  background: #ffffff;
 }
 
 .stat-item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8rpx;
+  gap: 7rpx;
+  border-right: 1rpx solid #dfe4e0;
+}
+
+.stat-item:last-child {
+  border-right: none;
 }
 
 .stat-value {
-  font-size: 36rpx;
-  font-weight: 700;
-  color: #1a1a1a;
+  color: #17201c;
   font-family: "SF Mono", "Fira Code", Consolas, monospace;
+  font-size: 30rpx;
+  font-weight: 700;
 }
 
 .stat-label {
-  font-size: 22rpx;
-  color: #888;
+  color: #7f8984;
+  font-size: 20rpx;
 }
 
 .menu-section {
-  padding: 32rpx 32rpx;
-}
-
-.menu-card {
-  background: #fff;
-  border-radius: 12rpx;
-  overflow: hidden;
+  padding: 48rpx 40rpx 0;
 }
 
 .menu-item {
-  display: flex;
+  min-height: 128rpx;
+  display: grid;
+  grid-template-columns: 70rpx minmax(0, 1fr) auto;
   align-items: center;
-  padding: 32rpx 24rpx;
-  border-bottom: 1rpx solid #f0f0f0;
+  gap: 24rpx;
+  border-bottom: 1rpx solid #dfe4e0;
 }
 
-.menu-item:last-child {
-  border-bottom: none;
+.menu-item:first-child {
+  border-top: 2rpx solid #17201c;
 }
 
 .menu-item:active {
-  background: #f5f5f5;
+  background: #eef2ee;
 }
 
-.menu-icon {
-  font-size: 40rpx;
-  margin-right: 24rpx;
+.menu-index {
+  width: 66rpx;
+  height: 66rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12rpx;
+  background: #e6f6ef;
+  color: #087451;
+  font-family: "SF Mono", "Fira Code", Consolas, monospace;
+  font-size: 19rpx;
+  font-weight: 700;
 }
 
-.menu-text {
-  flex: 1;
-  font-size: 30rpx;
-  color: #1a1a1a;
+.menu-index.blue {
+  background: #e8f0f7;
+  color: #315f86;
+}
+
+.menu-index.coral {
+  background: #f9e9e5;
+  color: #9d4938;
+}
+
+.menu-index.amber {
+  background: #f8efd9;
+  color: #8a5a13;
+}
+
+.menu-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7rpx;
+}
+
+.menu-title {
+  color: #17201c;
+  font-size: 27rpx;
+  font-weight: 650;
+}
+
+.menu-desc {
+  overflow: hidden;
+  color: #7f8984;
+  font-size: 20rpx;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .menu-arrow {
-  font-size: 36rpx;
-  color: #bbb;
+  color: #7f8984;
+  font-size: 28rpx;
 }
 
-.footer-section {
+.about-footer {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 60rpx 32rpx;
-  gap: 12rpx;
+  padding: 80rpx 40rpx 64rpx;
+}
+
+.footer-mark {
+  width: 58rpx;
+  height: 58rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10rpx;
+  background: #17201c;
+  color: #74e0b7;
+  font-family: "SF Mono", "Fira Code", Consolas, monospace;
+  font-size: 20rpx;
+  font-weight: 700;
 }
 
 .footer-text {
-  font-size: 24rpx;
-  color: #888;
+  margin-top: 20rpx;
+  color: #4f5b55;
+  font-size: 21rpx;
 }
 
 .footer-version {
-  font-size: 22rpx;
+  margin-top: 7rpx;
+  color: #9ba49f;
   font-family: "SF Mono", "Fira Code", Consolas, monospace;
-  color: #bbb;
+  font-size: 16rpx;
 }
 </style>

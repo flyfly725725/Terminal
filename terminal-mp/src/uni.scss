@@ -3,7 +3,7 @@
  * 对齐 terminal-web 风格
  */
 
-@import './styles/design-tokens.scss';
+@use './styles/design-tokens.scss' as *;
 
 /* uni-app 默认样式变量覆盖 */
 $uni-color-primary: $primary;

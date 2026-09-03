@@ -1,7 +1,7 @@
 <template>
   <view class="search-bar">
     <view class="search-input-wrapper">
-      <text class="search-icon">🔍</text>
+      <image class="search-icon" src="/static/icons/search.png" mode="aspectFit" />
       <input
         class="search-input"
         type="text"
@@ -18,7 +18,7 @@
         class="clear-btn"
         @click="onClear"
       >
-        <text class="clear-icon">✕</text>
+        <image class="clear-icon" src="/static/icons/clear.png" mode="aspectFit" />
       </view>
     </view>
     <view
@@ -32,8 +32,6 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
-
 const props = defineProps({
   modelValue: {
     type: String,
@@ -51,8 +49,6 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'search', 'focus', 'blur', 'cancel'])
 
-const isFocused = ref(false)
-
 function onInput(e) {
   emit('update:modelValue', e.detail.value)
 }
@@ -62,12 +58,10 @@ function onSearch() {
 }
 
 function onFocus() {
-  isFocused.value = true
   emit('focus')
 }
 
 function onBlur() {
-  isFocused.value = false
   emit('blur')
 }
 
@@ -82,46 +76,50 @@ function onCancel() {
 }
 </script>
 
-<style  scoped>
-
+<style scoped>
 .search-bar {
   display: flex;
   align-items: center;
   gap: 16rpx;
-  padding: 16rpx 24rpx;
-  background: #fff;
+  padding: 16rpx 0;
 }
 
 .search-input-wrapper {
   flex: 1;
   display: flex;
   align-items: center;
-  background: #f5f5f5;
-  border-radius: 9999rpx;
+  height: 76rpx;
   padding: 0 24rpx;
-  height: 72rpx;
+  border: 1rpx solid #cdd4cf;
+  border-radius: 10rpx;
+  background: #ffffff;
 }
 
 .search-icon {
-  font-size: 28rpx;
+  width: 28rpx;
+  height: 28rpx;
   margin-right: 12rpx;
 }
 
 .search-input {
   flex: 1;
   font-size: 28rpx;
-  color: #1a1a1a;
-  height: 72rpx;
-  line-height: 72rpx;
+  height: 74rpx;
+  color: #17201c;
+  line-height: 74rpx;
 }
 
 .clear-btn {
-  padding: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48rpx;
+  height: 48rpx;
 }
 
 .clear-icon {
-  font-size: 28rpx;
-  color: #888;
+  width: 28rpx;
+  height: 28rpx;
 }
 
 .cancel-btn {
@@ -130,6 +128,6 @@ function onCancel() {
 
 .cancel-text {
   font-size: 28rpx;
-  color: #10b981;
+  color: #087451;
 }
 </style>

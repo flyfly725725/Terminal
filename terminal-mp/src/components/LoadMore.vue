@@ -1,93 +1,83 @@
 <template>
-  <view class="load-more" v-if="visible">
-    <view v-if="loading" class="loading">
+  <view v-if="visible" class="load-more">
+    <view v-if="loading" class="load-state">
       <view class="loading-icon"></view>
-      <text class="loading-text">加载中...</text>
+      <text>加载中</text>
     </view>
-    <view v-else-if="finished" class="finished">
-      <text class="finished-text">{{ finishedText }}</text>
+    <view v-else-if="finished" class="finished-state">
+      <view class="end-line"></view>
+      <text>{{ finishedText }}</text>
+      <view class="end-line"></view>
     </view>
-    <view v-else class="load-more-btn" @click="$emit('load')">
-      <text class="load-more-text">加载更多</text>
+    <view v-else class="load-button" @click="$emit('load')">
+      <text>加载更多</text>
+      <text class="load-arrow">↓</text>
     </view>
   </view>
 </template>
 
 <script setup>
 defineProps({
-  loading: {
-    type: Boolean,
-    default: false
-  },
-  finished: {
-    type: Boolean,
-    default: false
-  },
-  finishedText: {
-    type: String,
-    default: '没有更多了'
-  },
-  visible: {
-    type: Boolean,
-    default: true
-  }
+  loading: { type: Boolean, default: false },
+  finished: { type: Boolean, default: false },
+  finishedText: { type: String, default: '没有更多了' },
+  visible: { type: Boolean, default: true }
 })
 
 defineEmits(['load'])
 </script>
 
-<style  scoped>
-
+<style scoped>
 .load-more {
-  padding: 32rpx 0;
+  min-height: 112rpx;
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
+  padding: 28rpx 0;
 }
 
-.loading {
+.load-state,
+.finished-state,
+.load-button {
   display: flex;
   align-items: center;
-  gap: 12rpx;
+  justify-content: center;
+  gap: 14rpx;
+  color: #7f8984;
+  font-size: 22rpx;
 }
 
 .loading-icon {
-  width: 32rpx;
-  height: 32rpx;
-  border: 4rpx solid #f0f0f0;
-  border-top-color: #10b981;
+  width: 26rpx;
+  height: 26rpx;
+  border: 3rpx solid #dfe4e0;
+  border-top-color: #0b9b6d;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
+}
+
+.end-line {
+  width: 46rpx;
+  height: 1rpx;
+  background: #dfe4e0;
+}
+
+.load-button {
+  min-width: 190rpx;
+  padding: 13rpx 24rpx;
+  border: 1rpx solid #dfe4e0;
+  border-radius: 10rpx;
+  background: #ffffff;
+}
+
+.load-arrow {
+  color: #087451;
+  font-family: "SF Mono", "Fira Code", Consolas, monospace;
 }
 
 @keyframes spin {
   to {
     transform: rotate(360deg);
   }
-}
-
-.loading-text,
-.finished-text {
-  font-size: 24rpx;
-  color: #888;
-}
-
-.load-more-btn {
-  padding: 12rpx 32rpx;
-  border: 1rpx solid #f0f0f0;
-  border-radius: 8rpx;
-}
-
-.load-more-btn:active {
-  border-color: #10b981;
-}
-
-.load-more-btn:active .load-more-text {
-  color: #10b981;
-}
-
-.load-more-text {
-  font-size: 24rpx;
-  color: #888;
 }
 </style>

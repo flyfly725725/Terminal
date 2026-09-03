@@ -24,7 +24,7 @@
     {
       "path": "pages/category/list",
       "style": {
-        "navigationBarTitleText": "文章分类"
+        "navigationBarTitleText": "分类"
       }
     },
     {
@@ -37,7 +37,7 @@
     {
       "path": "pages/tag/list",
       "style": {
-        "navigationBarTitleText": "文章标签"
+        "navigationBarTitleText": "标签索引"
       }
     },
     {
@@ -96,20 +96,21 @@
     {
       "path": "pages/about/index",
       "style": {
-        "navigationBarTitleText": "关于"
+        "navigationBarTitleText": "关于博客"
       }
     }
   ],
   "globalStyle": {
+    "navigationStyle": "custom",
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "终端旁的碎语",
-    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarBackgroundColor": "#f7f8f6",
     "navigationBarIconPath": "static/images/logo.png",
-    "backgroundColor": "#fafafa"
+    "backgroundColor": "#f7f8f6"
   },
   "tabBar": {
-    "color": "#888",
-    "selectedColor": "#10b981",
+    "color": "#7f8984",
+    "selectedColor": "#0b9b6d",
     "backgroundColor": "#ffffff",
     "borderStyle": "black",
     "list": [

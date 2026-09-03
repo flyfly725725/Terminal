@@ -1,29 +1,30 @@
 <template>
-  <view class="page-category-articles">
-    <!-- 文章列表 -->
-    <view class="article-list-container">
+  <view class="page-shell page-category-articles">
+    <AppHeader variant="page" :title="categoryName" />
+
+    <view class="page-intro compact">
+      <text class="eyebrow">TOPIC ARCHIVE</text>
+      <text class="page-title">{{ categoryName }}</text>
+      <text class="page-subtitle">{{ total || articles.length }} 篇文章收录在此主题下。</text>
+    </view>
+    <view class="article-section">
       <view class="article-list">
         <ArticleCard
-          v-for="article in articles"
+          v-for="(article, index) in articles"
           :key="article.id"
           :article="article"
+          :index="index"
         />
       </view>
+      <EmptyState v-if="!loading && articles.length === 0" text="该分类下暂无文章" />
+      <LoadMore
+        v-else
+        :loading="loading"
+        :finished="finished"
+        finished-text="没有更多文章了"
+        @load="loadMore"
+      />
     </view>
-
-    <!-- 加载更多 -->
-    <LoadMore
-      :loading="loading"
-      :finished="finished"
-      finished-text="没有更多文章了"
-      @load="loadMore"
-    />
-
-    <!-- 空状态 -->
-    <EmptyState
-      v-if="!loading && articles.length === 0"
-      text="该分类下暂无文章"
-    />
   </view>
 </template>
 
@@ -34,10 +35,10 @@ import { getCategoryArticlePageList } from '@/api/category'
 import ArticleCard from '@/components/ArticleCard.vue'
 import LoadMore from '@/components/LoadMore.vue'
 import EmptyState from '@/components/EmptyState.vue'
+import AppHeader from '@/components/AppHeader.vue'
 
 const categoryId = ref('')
-const categoryName = ref('')
-
+const categoryName = ref('分类文章')
 const articles = ref([])
 const current = ref(1)
 const total = ref(0)
@@ -45,38 +46,25 @@ const loading = ref(false)
 const finished = ref(false)
 
 async function loadArticles(isRefresh = false) {
-  if (loading.value) return
-
+  if (loading.value || !categoryId.value) return
   if (isRefresh) {
     current.value = 1
     finished.value = false
   }
-
   if (finished.value) return
 
   loading.value = true
-
   try {
     const res = await getCategoryArticlePageList({
       current: current.value,
       size: 10,
       id: categoryId.value
     })
-
     if (res.success) {
       const newList = res.data || []
       total.value = res.total || 0
-
-      if (isRefresh) {
-        articles.value = newList
-      } else {
-        articles.value = [...articles.value, ...newList]
-      }
-
-      if (articles.value.length >= total.value || newList.length < 10) {
-        finished.value = true
-      }
-
+      articles.value = isRefresh ? newList : [...articles.value, ...newList]
+      finished.value = articles.value.length >= total.value || newList.length < 10
       current.value++
     }
   } catch (error) {
@@ -93,20 +81,10 @@ function loadMore() {
 onLoad((options) => {
   categoryId.value = options.id || options.categoryId || options.category_id || ''
   categoryName.value = options.name ? decodeURIComponent(options.name) : '分类文章'
-
-  uni.setNavigationBarTitle({
-    title: categoryName.value
-  })
-
   if (!categoryId.value) {
-    console.error('分类文章页缺少分类 ID:', options)
-    uni.showToast({
-      title: '分类 ID 为空',
-      icon: 'none'
-    })
+    uni.showToast({ title: '分类 ID 为空', icon: 'none' })
     return
   }
-
   loadArticles()
 })
 
@@ -115,23 +93,15 @@ onPullDownRefresh(async () => {
   uni.stopPullDownRefresh()
 })
 
-onReachBottom(() => {
-  loadMore()
-})
+onReachBottom(loadMore)
 </script>
 
-<style  scoped>
-
-
-.page-category-articles {
-  min-height: 100vh;
-  background: #fafafa;
+<style scoped>
+.article-section {
+  padding: 18rpx 40rpx 0;
 }
 
-.article-list-container {
-  background: #fff;
-  padding: 0 32rpx;
-  margin: 24rpx;
-  border-radius: 12rpx;
+.article-list {
+  border-top: 2rpx solid #17201c;
 }
 </style>

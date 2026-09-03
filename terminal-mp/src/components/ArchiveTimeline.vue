@@ -1,12 +1,8 @@
 <template>
   <view class="archive-timeline">
-    <view
-      v-for="(group, index) in archiveList"
-      :key="index"
-      class="timeline-group"
-    >
+    <view v-for="(group, groupIndex) in archiveList" :key="`${group.date}-${groupIndex}`" class="timeline-group">
       <view class="group-header">
-        <view class="timeline-dot"></view>
+        <text class="group-index">{{ String(groupIndex + 1).padStart(2, '0') }}</text>
         <text class="group-date">{{ group.date }}</text>
         <text class="article-count">{{ group.articles.length }} 篇</text>
       </view>
@@ -17,11 +13,9 @@
           class="article-item"
           @click="goToDetail(article.id)"
         >
-          <view class="article-dot"></view>
-          <view class="article-info">
-            <text class="article-title">{{ article.title }}</text>
-            <text class="article-date">{{ article.createTime }}</text>
-          </view>
+          <text class="article-date">{{ article.createTime }}</text>
+          <text class="article-title">{{ article.title }}</text>
+          <text class="article-arrow">→</text>
         </view>
       </view>
     </view>
@@ -30,112 +24,75 @@
 
 <script setup>
 defineProps({
-  archiveList: {
-    type: Array,
-    default: () => []
-  }
+  archiveList: { type: Array, default: () => [] }
 })
 
 function goToDetail(id) {
-  uni.navigateTo({
-    url: `/pages/article/detail?id=${Number(id)}`
-  })
+  uni.navigateTo({ url: `/pages/article/detail?id=${Number(id)}` })
 }
 </script>
 
-<style  scoped>
-
-.archive-timeline {
-  padding: 0 24rpx;
-}
-
+<style scoped>
 .timeline-group {
-  margin-bottom: 40rpx;
+  margin-bottom: 54rpx;
 }
 
 .group-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: 44rpx 1fr auto;
   align-items: center;
-  gap: 16rpx;
-  margin-bottom: 24rpx;
-  position: relative;
+  gap: 18rpx;
+  padding-bottom: 20rpx;
+  border-bottom: 2rpx solid #17201c;
 }
 
-.timeline-dot {
-  width: 20rpx;
-  height: 20rpx;
-  background: #10b981;
-  border-radius: 50%;
-  position: relative;
-  z-index: 1;
+.group-index {
+  color: #087451;
+  font-family: "SF Mono", "Fira Code", Consolas, monospace;
+  font-size: 19rpx;
+  font-weight: 700;
 }
 
 .group-date {
+  color: #17201c;
   font-size: 32rpx;
   font-weight: 700;
-  color: #1a1a1a;
 }
 
 .article-count {
-  font-size: 22rpx;
-  font-family: "SF Mono", "Fira Code", Consolas, monospace;
-  color: #888;
-  background: #f5f5f5;
-  padding: 4rpx 16rpx;
-  border-radius: 9999rpx;
-}
-
-.group-articles {
-  padding-left: 12rpx;
-  border-left: 2rpx solid #f0f0f0;
-  margin-left: 9rpx;
+  color: #7f8984;
+  font-size: 20rpx;
 }
 
 .article-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 24rpx;
-  padding: 16rpx 0;
-  padding-left: 24rpx;
-  position: relative;
+  min-height: 98rpx;
+  display: grid;
+  grid-template-columns: 132rpx minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18rpx;
+  border-bottom: 1rpx solid #dfe4e0;
 }
 
 .article-item:active {
-  background: #f5f5f5;
-}
-
-.article-dot {
-  width: 12rpx;
-  height: 12rpx;
-  background: #bbb;
-  border-radius: 50%;
-  position: absolute;
-  left: -6rpx;
-  top: 28rpx;
-}
-
-.article-info {
-  flex: 1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.article-title {
-  font-size: 28rpx;
-  color: #1a1a1a;
-  flex: 1;
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  background: #eef2ee;
 }
 
 .article-date {
-  font-size: 22rpx;
+  color: #7f8984;
   font-family: "SF Mono", "Fira Code", Consolas, monospace;
-  color: #888;
-  margin-left: 16rpx;
-  flex-shrink: 0;
+  font-size: 18rpx;
+}
+
+.article-title {
+  overflow: hidden;
+  color: #17201c;
+  font-size: 25rpx;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.article-arrow {
+  color: #7f8984;
+  font-size: 27rpx;
 }
 </style>

@@ -1,64 +1,54 @@
 <template>
   <view class="page-memory-detail">
-    <!-- 加载中 -->
-    <view v-if="loading" class="loading-container">
+    <AppHeader variant="page" title="碎记详情" />
+
+    <view v-if="loading" class="loading-state">
       <view class="loading-spinner"></view>
-      <text class="loading-text">加载中...</text>
+      <text class="loading-label">正在打开碎记</text>
     </view>
 
-    <!-- 碎记内容 -->
     <view v-else-if="memory" class="memory-content">
       <view class="memory-header">
-        <view class="type-badge" v-if="typeName">
-          <text class="type-text">{{ typeName }}</text>
+        <text class="eyebrow">LIFE FRAGMENT</text>
+        <view class="memory-meta">
+          <text class="type-name">{{ typeName || '碎记' }}</text>
+          <text class="memory-date">{{ memory.recordTime }}</text>
         </view>
-        <text class="memory-date">{{ memory.recordTime }}</text>
+        <text v-if="memory.title" class="memory-title">{{ memory.title }}</text>
       </view>
       <view class="memory-body">
-        <text v-if="memory.title" class="memory-title">{{ memory.title }}</text>
         <MarkdownRenderer :content="memory.content || ''" />
+      </view>
+      <view class="memory-end">
+        <text decode>>_</text>
+        <text>FRAGMENT SAVED</text>
       </view>
     </view>
 
-    <!-- 空状态 -->
-    <EmptyState
-      v-else
-      text="碎记不存在"
-      :show-button="true"
-      button-text="返回"
-      @action="goBack"
-    />
+    <EmptyState v-else text="碎记不存在" :show-button="true" button-text="返回" @action="goBack" />
   </view>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { getMemoryDetail } from '@/api/memory'
 import MarkdownRenderer from '@/components/MarkdownRenderer.vue'
 import EmptyState from '@/components/EmptyState.vue'
+import AppHeader from '@/components/AppHeader.vue'
 
 const memory = ref(null)
 const loading = ref(true)
-
-const typeMap = {
-  1: '时光小记',
-  2: '厨神记'
-}
-
-const typeName = computed(() => {
-  return typeMap[memory.value?.type] || ''
-})
+const typeMap = { 1: '人间碎记', 2: '厨神记' }
+const typeName = computed(() => typeMap[memory.value?.type] || '')
 
 async function loadMemory(id) {
   loading.value = true
   try {
     const res = await getMemoryDetail(id)
-    if (res.success) {
-      memory.value = res.data
-    }
+    if (res.success) memory.value = res.data
   } catch (error) {
-    // ignore memory load failure
+    console.error('加载碎记失败:', error)
   } finally {
     loading.value = false
   }
@@ -70,91 +60,71 @@ function goBack() {
 
 onLoad((options) => {
   const id = options.id
-  if (id && id !== 'undefined' && id !== 'null') {
-    loadMemory(id)
-  } else {
-    loading.value = false
-  }
+  if (id && id !== 'undefined' && id !== 'null') loadMemory(id)
+  else loading.value = false
 })
 </script>
 
-<style  scoped>
-
-
+<style scoped>
 .page-memory-detail {
   min-height: 100vh;
-  background: #fff;
-}
-
-.loading-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 200rpx 0;
-}
-
-.loading-spinner {
-  width: 48rpx;
-  height: 48rpx;
-  border: 4rpx solid #f0f0f0;
-  border-top-color: #10b981;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.loading-text {
-  font-size: 28rpx;
-  color: #888;
-  margin-top: 24rpx;
-}
-
-.memory-content {
-  padding: 32rpx 32rpx;
+  background: #f7f8f6;
 }
 
 .memory-header {
+  padding: 58rpx 40rpx 46rpx;
+  border-bottom: 1rpx solid #dfe4e0;
+}
+
+.memory-meta {
   display: flex;
   align-items: center;
-  gap: 16rpx;
-  margin-bottom: 32rpx;
-  padding-bottom: 24rpx;
-  border-bottom: 1rpx solid #f0f0f0;
+  gap: 18rpx;
+  margin-top: 20rpx;
 }
 
-.type-badge {
-  background: #f0fdf4;
-  padding: 8rpx 16rpx;
-  border-radius: 9999rpx;
-}
-
-.type-text {
-  font-size: 22rpx;
-  color: #16a34a;
+.type-name {
+  padding: 6rpx 12rpx;
+  border-radius: 6rpx;
+  background: #e6f6ef;
+  color: #087451;
+  font-size: 20rpx;
+  font-weight: 650;
 }
 
 .memory-date {
-  font-size: 24rpx;
+  color: #7f8984;
   font-family: "SF Mono", "Fira Code", Consolas, monospace;
-  color: #888;
-}
-
-.memory-body {
-  padding: 0;
+  font-size: 20rpx;
 }
 
 .memory-title {
-  font-size: 44rpx;
-  font-weight: 700;
-  color: #1a1a1a;
   display: block;
-  margin-bottom: 24rpx;
-  line-height: 1.4;
+  margin-top: 28rpx;
+  color: #17201c;
+  font-size: 48rpx;
+  font-weight: 750;
+  line-height: 1.45;
+}
+
+.memory-body {
+  padding: 52rpx 40rpx 0;
+}
+
+.memory-end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  padding: 72rpx 40rpx;
+  color: #7f8984;
+  font-family: "SF Mono", "Fira Code", Consolas, monospace;
+  font-size: 16rpx;
+}
+
+.memory-end text:first-child {
+  color: #087451;
+  font-size: 30rpx;
+  font-weight: 700;
 }
 </style>
