@@ -8,10 +8,48 @@
       <span v-else class="comment-avatar comment-avatar-fallback">{{ userInitial }}</span>
       <div class="composer-main">
         <div v-if="replyTarget" class="reply-target">回复 {{ replyTarget.nickname }}<button type="button" @click="cancelReply">取消</button></div>
-        <textarea v-model="draft" :readonly="!userStore.isLoggedIn" maxlength="1000" :placeholder="userStore.isLoggedIn ? '写下你的看法' : '登录后参与讨论'" @click="ensureLogin"></textarea>
+        <textarea
+          ref="textareaRef"
+          v-model="draft"
+          :readonly="!userStore.isLoggedIn"
+          :maxlength="MAX_COMMENT_LENGTH"
+          :placeholder="userStore.isLoggedIn ? '写下你的看法' : '登录后参与讨论'"
+          @click="handleTextareaClick"
+          @focus="rememberSelection"
+          @input="rememberSelection"
+          @select="rememberSelection"
+          @keyup="rememberSelection"
+        ></textarea>
         <div class="composer-actions">
-          <span>{{ draft.length }}/1000</span>
-          <button type="button" :disabled="submitting || !draft.trim()" @click="submitComment">{{ submitting ? '发表中' : replyTarget ? '回复' : '发表评论' }}</button>
+          <div class="composer-action-tools">
+            <span>{{ draft.length }}/{{ MAX_COMMENT_LENGTH }}</span>
+            <div ref="emojiControlRef" class="emoji-control">
+              <button
+                type="button"
+                class="emoji-trigger"
+                aria-label="添加表情"
+                title="添加表情"
+                :aria-expanded="emojiPickerOpen"
+                @mousedown.prevent="rememberSelection"
+                @click="toggleEmojiPicker"
+              >
+                <Smile :size="18" :stroke-width="1.8" aria-hidden="true" />
+              </button>
+              <div v-if="emojiPickerOpen" class="emoji-picker" role="dialog" aria-label="选择表情">
+                <button
+                  v-for="item in emojiOptions"
+                  :key="item.value"
+                  type="button"
+                  class="emoji-option"
+                  :aria-label="`插入${item.label}`"
+                  :title="item.label"
+                  @mousedown.prevent
+                  @click="insertEmoji(item.value)"
+                >{{ item.value }}</button>
+              </div>
+            </div>
+          </div>
+          <button class="composer-submit" type="button" :disabled="submitting || !draft.trim()" @click="submitComment">{{ submitting ? '发表中' : replyTarget ? '回复' : '发表评论' }}</button>
         </div>
       </div>
     </div>
@@ -59,20 +97,75 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { ElMessageBox } from 'element-plus'
+import { Smile } from 'lucide-vue-next'
 import { useFrontendUserStore } from '@/stores/frontend-user'
 import { addComment, deleteComment, getCommentPageList, getCommentReplyPageList } from '@/api/frontend/comment'
 import { showMessage } from '@/composables/util'
 
 const props = defineProps({ articleId: { type: [String, Number], required: true }, commentCount: { type: Number, default: 0 } })
 const emit = defineEmits(['count-change'])
+const MAX_COMMENT_LENGTH = 1000
+const emojiOptions = [
+  { value: '😀', label: '开心' },
+  { value: '😃', label: '微笑' },
+  { value: '😄', label: '大笑' },
+  { value: '😁', label: '露齿笑' },
+  { value: '😆', label: '眯眼笑' },
+  { value: '😂', label: '笑哭' },
+  { value: '🤣', label: '笑到打滚' },
+  { value: '😊', label: '害羞' },
+  { value: '🙂', label: '微微一笑' },
+  { value: '😉', label: '眨眼' },
+  { value: '😍', label: '喜欢' },
+  { value: '🥰', label: '爱心笑脸' },
+  { value: '😘', label: '飞吻' },
+  { value: '😎', label: '酷' },
+  { value: '🤩', label: '崇拜' },
+  { value: '🥳', label: '庆祝' },
+  { value: '😏', label: '得意' },
+  { value: '🤔', label: '思考' },
+  { value: '🧐', label: '观察' },
+  { value: '🤗', label: '拥抱' },
+  { value: '🤭', label: '捂嘴笑' },
+  { value: '🤫', label: '嘘' },
+  { value: '🙄', label: '白眼' },
+  { value: '😮', label: '惊讶' },
+  { value: '😢', label: '难过' },
+  { value: '😭', label: '大哭' },
+  { value: '😤', label: '生气' },
+  { value: '😡', label: '愤怒' },
+  { value: '😱', label: '害怕' },
+  { value: '🥺', label: '可怜' },
+  { value: '😴', label: '睡觉' },
+  { value: '🤓', label: '书呆子' },
+  { value: '👍', label: '点赞' },
+  { value: '👎', label: '踩' },
+  { value: '👏', label: '鼓掌' },
+  { value: '🙌', label: '欢呼' },
+  { value: '🤝', label: '握手' },
+  { value: '🙏', label: '感谢' },
+  { value: '💪', label: '加油' },
+  { value: '❤️', label: '红心' },
+  { value: '💔', label: '心碎' },
+  { value: '💯', label: '满分' },
+  { value: '✨', label: '闪耀' },
+  { value: '🔥', label: '火焰' },
+  { value: '🎉', label: '派对' },
+  { value: '🚀', label: '火箭' },
+  { value: '☕', label: '咖啡' }
+]
 const userStore = useFrontendUserStore()
 const comments = ref([])
 const loading = ref(false)
 const submitting = ref(false)
 const draft = ref('')
 const replyTarget = ref(null)
+const textareaRef = ref(null)
+const emojiControlRef = ref(null)
+const emojiPickerOpen = ref(false)
+const selection = reactive({ start: 0, end: 0 })
 const current = ref(1)
 const size = ref(10)
 const total = ref(0)
@@ -100,8 +193,61 @@ async function loadReplies(root, append = false) {
   replyState[root.id] = state
 }
 
+function rememberSelection() {
+  const textarea = textareaRef.value
+  if (!textarea) return
+  selection.start = textarea.selectionStart ?? draft.value.length
+  selection.end = textarea.selectionEnd ?? selection.start
+}
+
+function handleTextareaClick() {
+  ensureLogin()
+  rememberSelection()
+}
+
 function ensureLogin() {
   if (!userStore.isLoggedIn) window.dispatchEvent(new CustomEvent('open-login-dialog'))
+}
+
+function toggleEmojiPicker() {
+  if (!userStore.isLoggedIn) return ensureLogin()
+  rememberSelection()
+  emojiPickerOpen.value = !emojiPickerOpen.value
+}
+
+function insertEmoji(emoji) {
+  if (!userStore.isLoggedIn) {
+    emojiPickerOpen.value = false
+    return ensureLogin()
+  }
+
+  const content = draft.value
+  const start = Math.max(0, Math.min(selection.start, content.length))
+  const end = Math.max(start, Math.min(selection.end, content.length))
+  const availableLength = MAX_COMMENT_LENGTH - (content.length - (end - start))
+  if (emoji.length > availableLength) return
+
+  draft.value = content.slice(0, start) + emoji + content.slice(end)
+  emojiPickerOpen.value = false
+  nextTick(() => {
+    const textarea = textareaRef.value
+    if (!textarea) return
+    const cursorPosition = start + emoji.length
+    textarea.focus()
+    textarea.setSelectionRange(cursorPosition, cursorPosition)
+    selection.start = cursorPosition
+    selection.end = cursorPosition
+  })
+}
+
+function handleDocumentPointerDown(event) {
+  if (emojiPickerOpen.value && emojiControlRef.value && !emojiControlRef.value.contains(event.target)) {
+    emojiPickerOpen.value = false
+  }
+}
+
+function handleDocumentKeyDown(event) {
+  if (event.key === 'Escape') emojiPickerOpen.value = false
 }
 
 function startReply(comment) {
@@ -147,7 +293,15 @@ watch(() => props.articleId, () => {
   Object.keys(replyState).forEach(key => delete replyState[key])
   fetchComments()
 })
-onMounted(fetchComments)
+onMounted(() => {
+  fetchComments()
+  document.addEventListener('pointerdown', handleDocumentPointerDown)
+  document.addEventListener('keydown', handleDocumentKeyDown)
+})
+onUnmounted(() => {
+  document.removeEventListener('pointerdown', handleDocumentPointerDown)
+  document.removeEventListener('keydown', handleDocumentKeyDown)
+})
 </script>
 
 <style scoped>
@@ -161,13 +315,20 @@ onMounted(fetchComments)
 .comment-avatar.small { width: 30px; height: 30px; flex-basis: 30px; font-size: 12px; }
 .comment-avatar-fallback { display: inline-flex; align-items: center; justify-content: center; color: #047857; background: #d1fae5; font-weight: 700; }
 .composer-main, .comment-content { min-width: 0; flex: 1; }
-.composer-main { overflow: hidden; border: 1px solid var(--detail-line); border-radius: 8px; background: var(--detail-surface); }
+.composer-main { overflow: visible; border: 1px solid var(--detail-line); border-radius: 8px; background: var(--detail-surface); }
 .composer-main:focus-within { border-color: var(--detail-accent); }
 .composer-main textarea { display: block; width: 100%; min-height: 96px; resize: vertical; padding: 13px 14px; color: var(--detail-ink); background: transparent; border: 0; outline: 0; font-size: 14px; line-height: 1.7; }
-.composer-actions { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-top: 1px solid var(--detail-line); }
-.composer-actions span { color: var(--detail-subtle); font-size: 11px; }
-.composer-actions button { min-width: 82px; height: 32px; color: white; background: var(--detail-accent); border: 0; border-radius: 6px; font-size: 12px; cursor: pointer; }
-.composer-actions button:disabled { opacity: .45; cursor: not-allowed; }
+.composer-actions { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-top: 1px solid var(--detail-line); }
+.composer-action-tools { display: flex; align-items: center; gap: 8px; }
+.composer-action-tools > span { color: var(--detail-subtle); font-size: 11px; }
+.emoji-control { display: flex; align-items: center; }
+.emoji-trigger { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; color: var(--detail-subtle); background: transparent; border: 0; border-radius: 6px; cursor: pointer; }
+.emoji-trigger:hover, .emoji-trigger[aria-expanded='true'] { color: var(--detail-accent); background: var(--detail-line); }
+.emoji-picker { position: absolute; z-index: 20; bottom: calc(100% + 8px); left: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(32px, 1fr)); gap: 4px; width: min(300px, calc(100vw - 32px)); max-height: 224px; overflow-y: auto; padding: 8px; border: 1px solid var(--detail-line); border-radius: 8px; background: var(--detail-surface); box-shadow: 0 10px 28px rgba(15, 23, 42, .14); }
+.emoji-option { display: flex; align-items: center; justify-content: center; width: 100%; min-width: 32px; height: 32px; padding: 0; color: inherit; background: transparent; border: 0; border-radius: 6px; font-size: 20px; line-height: 1; cursor: pointer; }
+.emoji-option:hover, .emoji-option:focus-visible { background: var(--detail-line); }
+.composer-submit { min-width: 82px; height: 32px; color: white; background: var(--detail-accent); border: 0; border-radius: 6px; font-size: 12px; cursor: pointer; }
+.composer-submit:disabled { opacity: .45; cursor: not-allowed; }
 .reply-target { padding: 8px 13px 0; color: var(--detail-muted); font-size: 12px; }
 .reply-target button { margin-left: 8px; color: var(--detail-accent); background: none; border: 0; cursor: pointer; }
 .comment-item { padding: 22px 0; border-bottom: 1px solid var(--detail-line); }

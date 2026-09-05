@@ -1,7 +1,10 @@
 package com.terminal.web.service.impl;
 
+import cn.dev33.satoken.stp.StpUtil;
 import com.terminal.common.domain.entity.BlogSettingsDO;
+import com.terminal.common.domain.entity.SysUserDO;
 import com.terminal.common.domain.mapper.BlogSettingsMapper;
+import com.terminal.common.domain.mapper.SysUserMapper;
 import com.terminal.common.utils.Result;
 import com.terminal.web.service.BlogSettingsService;
 import com.terminal.web.model.vo.setting.FindBlogSettingsDetailRspVO;
@@ -25,6 +28,9 @@ public class BlogSettingsServiceImpl implements BlogSettingsService {
     @Autowired
     private BlogSettingsMapper blogSettingsMapper;
 
+    @Autowired
+    private SysUserMapper sysUserMapper;
+
     @Override
     public Result findDetail() {
         BlogSettingsDO blogSettingsDO = blogSettingsMapper.selectById(1L);
@@ -40,6 +46,15 @@ public class BlogSettingsServiceImpl implements BlogSettingsService {
                 .giteeHomepage(blogSettingsDO.getGiteeHomepage())
                 .zhihuHomepage(blogSettingsDO.getZhihuHomepage())
                 .build();
+
+        if (StpUtil.isLogin()) {
+            SysUserDO currentUser = sysUserMapper.selectById(StpUtil.getLoginIdAsString());
+            if (currentUser != null) {
+                built.setAvatar(currentUser.getAvatar());
+                built.setAuthor(currentUser.getNickName());
+                built.setIntroduction(currentUser.getRemark());
+            }
+        }
 
         return Result.success(built);
     }
