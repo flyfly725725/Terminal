@@ -3,7 +3,7 @@
     <div class="site-header-inner max-w-5xl mx-auto flex h-[60px] items-center justify-between px-5">
       <!-- 博客 LOGO、博客名称 -->
       <a @click="router.push('/creator/index')" class="site-header-logo text-lg font-bold tracking-normal text-gray-900 dark:text-white hover:text-accent transition-colors cursor-pointer">
-        创作者中心
+        <SiteBrand name="创作者中心" subtitle="CREATOR SPACE" />
       </a>
 
       <!-- 右侧按钮组 -->
@@ -48,6 +48,7 @@ import { useRouter } from 'vue-router'
 import { showMessage } from '@/composables/util'
 import { useCreatorStore } from '@/stores/creator'
 import { useDark, useToggle } from '@vueuse/core'
+import SiteBrand from '@/components/SiteBrand.vue'
 
 const router = useRouter()
 const creatorStore = useCreatorStore()

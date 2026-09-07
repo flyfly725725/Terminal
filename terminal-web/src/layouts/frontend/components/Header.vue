@@ -3,7 +3,7 @@
     <div class="site-header-inner mx-auto flex h-[60px] max-w-5xl items-center justify-between px-5">
       <!-- 博客 LOGO、博客名称 -->
       <a href="/" class="site-header-logo text-lg font-bold tracking-normal text-gray-900 dark:text-white hover:text-accent transition-colors">
-        {{ blogSettingsStore.blogSettings.name }}
+        <SiteBrand :name="blogSettingsStore.blogSettings.name || '终端旁的碎语'" />
       </a>
 
       <!-- 桌面端导航 -->
@@ -160,6 +160,7 @@ import { getArticleSearchPageList } from "@/api/frontend/search"
 import { useDark, useToggle } from '@vueuse/core'
 import { X } from 'lucide-vue-next'
 import defaultImage from '@/assets/no-image.png'
+import SiteBrand from '@/components/SiteBrand.vue'
 import LoginDialog from '@/components/LoginDialog.vue'
 
 const router = useRouter()

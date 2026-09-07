@@ -82,9 +82,7 @@
 
                     <!-- 移动端才显示的 Logo -->
                     <div class="md:hidden text-center mb-10">
-                        <div class="inline-flex items-center justify-center w-16 h-16 bg-gray-900 rounded-2xl mb-4 shadow-lg">
-                            <span class="text-green-400 text-2xl font-mono font-bold">&gt;_</span>
-                        </div>
+                        <BrandMark size="large" class="inline-flex mb-4 shadow-lg" />
                         <h2 class="text-2xl font-bold text-gray-800 dark:text-white">终端旁的碎语</h2>
                         <p class="text-gray-400 text-sm mt-1">fly-blog</p>
                     </div>
@@ -163,6 +161,7 @@ import { showMessage } from '@/composables/util'
 import { setToken } from '@/composables/cookie'
 import { useUserStore } from '@/stores/user'
 import { useDark, useToggle } from '@vueuse/core'
+import BrandMark from '@/components/BrandMark.vue'
 
 const userStore = useUserStore()
 
