@@ -1,319 +1,254 @@
 <template>
-  <header class="sticky top-0 z-50" :style="{ zIndex: 999 }">
-    <nav class="bg-white border-gray-200 border-b dark:bg-gray-900">
-      <div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4">
-        <a href="/" class="flex items-center">
-          <img :src="blogSettingsStore.blogSettings.logo || '/logo.png'" class="h-8 mr-3 rounded-full" alt="Logo"/>
-          <span class="self-center text-2xl font-semibold whitespace-nowrap dark:text-white">
-            {{ blogSettingsStore.blogSettings.name || 'Terminal' }}
-          </span>
-        </a>
-        <div class="flex items-center md:order-2 gap-2">
-          <div class="mr-2 hidden md:block">
-            <button type="button" @click="clickSearchBtn"
-                    class="flex items-center text-sm leading-6 text-slate-400 rounded-md ring-1 ring-slate-900/10 shadow-sm py-1.5 pl-2 pr-3 hover:ring-slate-300 dark:bg-slate-800 dark:highlight-white/5 dark:hover:bg-slate-700">
-              <svg class="w-3.5 h-3.5 mr-2 text-gray-500 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
-                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/>
-              </svg>
-              <span class="mr-3">搜索文章 ...</span>
-              <span class="px-2 py-[1px] flex-none text-xs border text-gray-400 rounded">Ctrl K</span>
-            </button>
-          </div>
+  <header class="site-header">
+    <div class="site-header-inner mx-auto flex h-[60px] max-w-5xl items-center justify-between px-5">
+      <NuxtLink to="/" class="site-header-logo text-lg font-bold tracking-normal text-gray-900 dark:text-white hover:text-accent">
+        <SiteBrand :name="blogSettingsStore.blogSettings.name || '终端旁的碎语'" />
+      </NuxtLink>
 
-          <el-icon class="cursor-pointer text-xl text-gray-600 dark:text-gray-300" @click="toggleDark">
-            <Moon v-if="!isDark" />
-            <Sunny v-else />
-          </el-icon>
-
-          <div v-if="!isLogined" class="text-gray-900 ml-1 mr-1 hover:text-blue-700 dark:text-white cursor-pointer" @click="router.push('/login')">
-            登录
-          </div>
-
-          <el-dropdown v-else @command="handleCommand">
-            <div class="cursor-pointer">
-              <img class="w-8 h-8 rounded-full" :src="blogSettingsStore.blogSettings.avatar || '/avatar.png'" alt="user photo">
-            </div>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="admin">进入后台</el-dropdown-item>
-                <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
-
-          <button data-collapse-toggle="navbar-search" type="button"
-                  class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 rounded-lg md:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 dark:focus:ring-gray-600"
-                  aria-controls="navbar-search" aria-expanded="false">
-            <span class="sr-only">Open main menu</span>
-            <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 17 14">
-              <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 1h15M1 7h15M1 13h15"/>
-            </svg>
+      <nav class="site-header-nav hidden items-center gap-6 md:flex" aria-label="主导航">
+        <NuxtLink
+          v-for="item in desktopNavItems"
+          :key="item.to"
+          :to="item.to"
+          class="nav-link"
+          :class="{ active: isActive(item.to) }"
+        >
+          {{ item.label }}
+        </NuxtLink>
+        <div class="relative group">
+          <button type="button" class="nav-link flex items-center gap-1" :class="{ active: isMoreActive }">
+            更多
+            <el-icon class="transition-transform group-hover:rotate-180"><ArrowDown /></el-icon>
           </button>
+          <div class="absolute left-0 top-full z-50 hidden pt-2 group-hover:block">
+            <div class="min-w-[96px] rounded-lg border border-gray-100 bg-white py-1 shadow-lg dark:border-gray-700 dark:bg-gray-800">
+              <NuxtLink to="/memory/list" class="block px-4 py-2 text-sm text-gray-600 transition-colors hover:bg-gray-50 hover:text-accent dark:text-gray-300 dark:hover:bg-gray-700">
+                碎记
+              </NuxtLink>
+            </div>
+          </div>
         </div>
-        <div class="items-center justify-between hidden w-full md:flex md:w-auto md:order-1" id="navbar-search">
-          <ul class="flex flex-col p-4 md:p-0 mt-4 font-medium border border-gray-100 rounded-lg bg-gray-50 md:flex-row md:space-x-8 md:mt-0 md:border-0 md:bg-white dark:bg-gray-800 md:dark:bg-gray-900 dark:border-gray-700">
-            <li>
-              <a @click="router.push('/')" :class="[currPath == '/' ? 'text-sky-600 md:border-b-2 md:border-sky-600 dark:text-sky-500 dark:md:border-sky-600' : 'text-gray-900 dark:text-white']"
-                 class="block py-2 pl-3 pr-4 rounded md:rounded-none hover:bg-gray-100 md:hover:bg-transparent md:hover:text-sky-600 md:p-0 md:dark:text-sky-500 dark:hover:bg-gray-700 dark:hover:text-white md:dark:hover:bg-transparent cursor-pointer"
-                 aria-current="page">首页</a>
-            </li>
-            <li>
-              <a @click="router.push('/category/list')"
-                 :class="[currPath.startsWith('/category') ? 'text-sky-600 md:border-b-2 md:border-sky-600 dark:text-sky-500 dark:md:border-sky-600' : 'text-gray-900 dark:text-white']"
-                 class="block py-2 pl-3 pr-4 rounded md:rounded-none hover:bg-gray-100 md:hover:bg-transparent md:hover:text-sky-600 md:p-0 md:dark:text-sky-500 dark:hover:bg-gray-700 dark:hover:text-white md:dark:hover:bg-transparent cursor-pointer">分类</a>
-            </li>
-            <li>
-              <a @click="router.push('/tag/list')"
-                 :class="[currPath.startsWith('/tag') ? 'text-sky-600 md:border-b-2 md:border-sky-600 dark:text-sky-500 dark:md:border-sky-600' : 'text-gray-900 dark:text-white']"
-                 class="block py-2 pl-3 pr-4 rounded md:rounded-none hover:bg-gray-100 md:hover:bg-transparent md:hover:text-sky-600 md:p-0 dark:text-white md:dark:hover:text-sky-500 dark:hover:bg-gray-700 dark:hover:text-white md:dark:hover:bg-transparent cursor-pointer">标签</a>
-            </li>
-            <li>
-              <a @click="router.push('/archive/list')"
-                 :class="[currPath == '/archive/list' ? 'text-sky-600 md:border-b-2 md:border-sky-600 dark:text-sky-500 dark:md:border-sky-600' : 'text-gray-900 dark:text-white']"
-                 class="block py-2 pl-3 pr-4 rounded md:rounded-none hover:bg-gray-100 md:hover:bg-transparent md:hover:text-sky-600 md:p-0 dark:text-white md:dark:hover:text-sky-500 dark:hover:bg-gray-700 dark:hover:text-white md:dark:hover:bg-transparent cursor-pointer">归档</a>
-            </li>
-            <li>
-              <a @click="router.push('/wiki/list')"
-                 :class="[currPath == '/wiki/list' ? 'text-sky-600 md:border-b-2 md:border-sky-600 dark:text-sky-500 dark:md:border-sky-600' : 'text-gray-900 dark:text-white']"
-                 class="block py-2 pl-3 pr-4 rounded md:rounded-none hover:bg-gray-100 md:hover:bg-transparent md:hover:text-sky-600 md:p-0 md:dark:hover:text-sky-500 dark:hover:bg-gray-700 dark:hover:text-white md:dark:hover:bg-transparent cursor-pointer">知识库</a>
-            </li>
-            <li>
-              <a @click="router.push('/friend/list')"
-                 :class="[currPath == '/friend/list' ? 'text-sky-600 md:border-b-2 md:border-sky-600 dark:text-sky-500 dark:md:border-sky-600' : 'text-gray-900 dark:text-white']"
-                 class="block py-2 pl-3 pr-4 rounded md:rounded-none hover:bg-gray-100 md:hover:bg-transparent md:hover:text-sky-600 md:p-0 md:dark:hover:text-sky-500 dark:hover:bg-gray-700 dark:hover:text-white md:dark:hover:bg-transparent cursor-pointer">友链</a>
-            </li>
-          </ul>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button type="button" class="search-btn" title="搜索文章（Ctrl K）" aria-label="搜索文章" @click="openSearch">
+          <el-icon><Search /></el-icon>
+        </button>
+        <button type="button" class="theme-btn" :title="isDark ? '切换浅色模式' : '切换深色模式'" :aria-label="isDark ? '切换浅色模式' : '切换深色模式'" @click="toggleDark">
+          <el-icon><Sunny v-if="isDark" /><Moon v-else /></el-icon>
+        </button>
+
+        <button v-if="!userStore.isLoggedIn" type="button" class="theme-btn" title="登录" aria-label="登录" @click="openLogin">
+          <el-icon><User /></el-icon>
+        </button>
+        <div v-else class="relative hidden md:block">
+          <button type="button" class="user-menu-trigger" title="打开用户菜单" @click="userMenuOpen = !userMenuOpen">
+            <img v-if="userStore.userInfo.avatar" :src="userStore.userInfo.avatar" :alt="`${userStore.userInfo.nickname || '用户'}头像`" class="h-6 w-6 rounded-full object-cover">
+            <span class="max-w-20 truncate">{{ userStore.userInfo.nickname || '用户' }}</span>
+            <el-icon><ArrowDown /></el-icon>
+          </button>
+          <div v-if="userMenuOpen" class="absolute right-0 top-full z-50 w-40 pt-2">
+            <div class="rounded-lg border border-gray-100 bg-white py-1 shadow-lg dark:border-gray-700 dark:bg-gray-800">
+              <NuxtLink to="/user/interaction" class="user-menu-item" @click="userMenuOpen = false">我的互动</NuxtLink>
+              <NuxtLink v-if="userStore.canEnterCreator" to="/creator" class="user-menu-item" @click="userMenuOpen = false">创作者中心</NuxtLink>
+              <NuxtLink v-if="userStore.isAdmin" to="/admin" class="user-menu-item" @click="userMenuOpen = false">管理后台</NuxtLink>
+              <button type="button" class="user-menu-item w-full text-left" @click="logout">退出登录</button>
+            </div>
+          </div>
         </div>
+        <button type="button" class="theme-btn md:hidden" :aria-expanded="mobileMenuOpen" aria-label="打开导航菜单" title="导航菜单" @click="mobileMenuOpen = !mobileMenuOpen">
+          <el-icon><Close v-if="mobileMenuOpen" /><Menu v-else /></el-icon>
+        </button>
+      </div>
+    </div>
+
+    <nav v-show="mobileMenuOpen" class="space-y-2 px-5 pb-4 md:hidden" aria-label="移动端导航">
+      <NuxtLink v-for="item in mobileNavItems" :key="item.to" :to="item.to" class="mobile-nav-link" :class="{ active: isActive(item.to) }" @click="mobileMenuOpen = false">
+        {{ item.label }}
+      </NuxtLink>
+      <div class="border-t border-gray-100 pt-2 dark:border-gray-800">
+        <button v-if="!userStore.isLoggedIn" type="button" class="mobile-nav-link text-accent" @click="openLogin">登录 / 注册</button>
+        <template v-else>
+          <NuxtLink to="/user/interaction" class="mobile-nav-link text-accent" @click="mobileMenuOpen = false">我的互动</NuxtLink>
+          <NuxtLink v-if="userStore.canEnterCreator" to="/creator" class="mobile-nav-link" @click="mobileMenuOpen = false">创作者中心</NuxtLink>
+          <NuxtLink v-if="userStore.isAdmin" to="/admin" class="mobile-nav-link" @click="mobileMenuOpen = false">管理后台</NuxtLink>
+          <button type="button" class="mobile-nav-link text-left" @click="logout">退出登录</button>
+        </template>
       </div>
     </nav>
-
-    <div id="popup-modal" tabindex="-1"
-         class="fixed top-0 left-0 right-0 z-50 hidden p-4 overflow-x-hidden overflow-y-auto md:inset-0 h-[calc(100%-1rem)] max-h-full">
-      <div class="relative w-full max-w-md max-h-full">
-        <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
-          <button type="button" class="absolute top-3 right-2.5 text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ml-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white"
-                  data-modal-hide="popup-modal">
-            <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
-              <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
-            </svg>
-          </button>
-          <div class="p-6 text-center">
-            <svg class="mx-auto mb-4 text-gray-400 w-12 h-12 dark:text-gray-200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
-              <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 11V6m0 8h.01M19 10a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
-            </svg>
-            <h3 class="mb-5 text-lg font-normal text-gray-500 dark:text-gray-400">是否确定退出登录?</h3>
-            <button @click="logout" data-modal-hide="popup-modal" type="button"
-                    class="text-white bg-red-600 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300 dark:focus:ring-red-800 font-medium rounded-lg text-sm inline-flex items-center px-5 py-2.5 text-center mr-2">
-              确定
-            </button>
-            <button data-modal-hide="popup-modal" type="button"
-                    class="text-gray-500 bg-white hover:bg-gray-100 focus:ring-4 focus:outline-none focus:ring-gray-200 rounded-lg border border-gray-200 text-sm font-medium px-5 py-2.5 hover:text-gray-900 focus:z-10 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-500 dark:hover:text-white dark:hover:bg-gray-600 dark:focus:ring-gray-600">
-              取消
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div id="search-modal" tabindex="-1" aria-hidden="true"
-         class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
-      <div class="relative p-4 w-full max-w-2xl max-h-full">
-        <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
-          <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
-            <div class="w-full mr-2">
-              <label for="search" class="mb-2 text-sm font-medium text-gray-900 sr-only dark:text-white">Search</label>
-              <div class="relative">
-                <div class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
-                  <svg class="w-4 h-4 text-gray-500 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"/>
-                  </svg>
-                </div>
-                <input type="search" id="search-input" v-model="searchWord"
-                       class="block w-full py-3 ps-10 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-                       placeholder="请输入关键词搜索..." required>
-              </div>
-            </div>
-            <button type="button" @click="closeSearchModal"
-                    class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white">
-              <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
-                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
-              </svg>
-            </button>
-          </div>
-          <div class="p-4 md:p-5 space-y-4">
-            <div v-if="searchArticles && searchArticles.length > 0">
-              <p class="text-base leading-relaxed text-gray-500 dark:text-gray-400">
-                共搜索到 {{ total }} 篇相关文章
-              </p>
-              <ol class="mt-3 divide-y divider-gray-200 dark:divide-gray-700">
-                <li v-for="(article, index) in searchArticles" :key="index">
-                  <a @click="jumpToArticleDetailPage(article.id)"
-                     class="items-center block p-3 sm:flex hover:bg-gray-100 hover:rounded-lg dark:hover:bg-gray-700 cursor-pointer">
-                    <img :src="article.cover || '/no-image.png'" class="w-24 h-12 mb-3 mr-3 rounded-lg sm:mb-0">
-                    <div class="text-gray-600 dark:text-gray-400">
-                      <h2 class="text-base font-normal text-gray-900 dark:text-white" v-html="article.title"></h2>
-                      <span class="inline-flex items-center text-xs font-normal text-gray-500 dark:text-gray-400">{{ article.createDate }}</span>
-                    </div>
-                  </a>
-                </li>
-              </ol>
-              <div class="flex mt-7">
-                <a v-if="current > 1" @click="prePage"
-                   class="flex items-center justify-center px-3 h-8 me-3 text-xs font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white cursor-pointer">
-                  <svg class="w-3 h-3 rtl:rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 10">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5H1m0 0 4 4M1 5l4-4"/>
-                  </svg>
-                </a>
-                <a v-if="current < pages" @click="nextPage"
-                   class="flex ml-auto items-center justify-center px-3 h-8 text-xs font-medium text-gray-500 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white cursor-pointer">
-                  <svg class="w-3 h-3 rtl:rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 10">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 5h12m0 0L9 1m4 4L9 9"/>
-                  </svg>
-                </a>
-              </div>
-            </div>
-            <div v-else-if="searchWord && searchLoading" class="flex items-center justify-center mb-10">
-              <div class="w-8 h-8 border-4 border-gray-300 border-t-blue-600 rounded-full animate-spin"></div>
-            </div>
-            <div v-else class="flex items-center justify-center flex-col mb-10">
-              <p class="text-gray-600 text-sm">未查询到结果, 换个姿势搜索吧~</p>
-            </div>
-          </div>
-          <div class="p-4 md:p-5 border-t text-xs flex items-center text-gray-400">
-            <span class="px-2 py-[1px] flex-none border rounded">Esc</span>
-            <span class="text-gray-400 ml-2">关闭</span>
-            <span class="ml-auto">基于 Apache Lucene 全文检索引擎开发</span>
-          </div>
-        </div>
-      </div>
-    </div>
   </header>
+
+  <LoginDialog ref="loginDialogRef" />
+
+  <div v-if="searchModalOpen" class="search-modal active" role="dialog" aria-modal="true" aria-label="搜索文章" @click.self="closeSearch">
+    <div class="search-box">
+      <div class="flex items-center gap-3 border-b border-gray-100 px-5 py-4 dark:border-gray-800">
+        <el-icon class="text-gray-400"><Search /></el-icon>
+        <input ref="searchInputRef" v-model="searchWord" type="search" class="flex-1 bg-transparent text-gray-900 outline-none placeholder:text-gray-400 dark:text-white" placeholder="搜索文章、标签、分类..." autocomplete="off">
+        <kbd class="hidden rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-400 sm:inline-block">ESC</kbd>
+        <button type="button" class="theme-btn !h-8 !w-8 !rounded-md" aria-label="关闭搜索" title="关闭搜索" @click="closeSearch">
+          <el-icon><Close /></el-icon>
+        </button>
+      </div>
+      <div class="max-h-80 overflow-y-auto p-2">
+        <p v-if="searchLoading" class="px-4 py-8 text-center text-sm text-gray-400">正在搜索...</p>
+        <template v-else-if="searchArticles.length">
+          <p class="px-4 py-2 text-sm text-gray-500">共搜索到 {{ total }} 篇相关文章</p>
+          <NuxtLink v-for="article in searchArticles" :key="article.id" :to="`/article/${article.id}`" class="flex items-center gap-3 rounded-lg p-3 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800" @click="closeSearch">
+            <img :src="article.cover || defaultImage" :alt="`${article.title}封面`" class="h-12 w-20 shrink-0 rounded object-cover" loading="lazy">
+            <span class="min-w-0">
+              <span class="block truncate text-sm font-medium text-gray-900 dark:text-white">{{ article.title }}</span>
+              <time class="text-xs text-gray-400">{{ article.createDate || article.createTime }}</time>
+            </span>
+          </NuxtLink>
+          <div class="flex justify-center gap-2 px-3 py-3">
+            <button v-if="current > 1" type="button" class="search-page-button" @click="searchPage(current - 1)">上一页</button>
+            <button v-if="current < pages" type="button" class="search-page-button" @click="searchPage(current + 1)">下一页</button>
+          </div>
+        </template>
+        <p v-else class="px-4 py-8 text-center text-sm text-gray-400">{{ searchWord ? '未查询到结果，换个关键词试试' : '输入关键词开始搜索' }}</p>
+      </div>
+      <div class="flex items-center border-t border-gray-100 px-5 py-3 text-xs text-gray-400 dark:border-gray-800">
+        <span class="rounded border px-2 py-0.5">Esc</span>
+        <span class="ml-2">关闭</span>
+        <span class="ml-auto hidden sm:inline">基于 Apache Lucene 全文检索</span>
+      </div>
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { Moon, Sunny } from '@element-plus/icons-vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { ArrowDown, Close, Menu, Moon, Search, Sunny, User } from '@element-plus/icons-vue'
 import { useBlogSettingsStore } from '~/stores/blogsettings'
-import { useUserStore } from '~/stores/user'
+import { useFrontendUserStore } from '~/stores/frontend-user'
 import { getArticleSearchPageList } from '~/composables/useSearch'
-import { showMessage } from '~/composables/useUtil'
 import { useDarkMode } from '~/composables/useDarkMode'
+import { showMessage } from '~/composables/useUtil'
+import defaultImage from '~/assets/no-image.png'
 
 const router = useRouter()
 const route = useRoute()
-const currPath = ref(route.path)
-
 const blogSettingsStore = useBlogSettingsStore()
-const userStore = useUserStore()
-
+const userStore = useFrontendUserStore()
 const { isDark, toggle: toggleDark } = useDarkMode()
 
-const isLogined = computed(() => {
-  return Object.keys(userStore.userInfo).length > 0
-})
+const desktopNavItems = [
+  { label: '首页', to: '/' },
+  { label: '分类', to: '/category/list' },
+  { label: '标签', to: '/tag/list' },
+  { label: '归档', to: '/archive/list' },
+  { label: '知识库', to: '/wiki/list' },
+  { label: '友链', to: '/friend/list' }
+]
+const mobileNavItems = [...desktopNavItems, { label: '碎记', to: '/memory/list' }]
+const mobileMenuOpen = ref(false)
+const userMenuOpen = ref(false)
+const loginDialogRef = ref<{ open: () => void } | null>(null)
 
+const isActive = (path: string) => path === '/' ? route.path === '/' : route.path.startsWith(path)
+const isMoreActive = computed(() => route.path.startsWith('/memory'))
+
+const searchInputRef = ref<HTMLInputElement | null>(null)
+const searchModalOpen = ref(false)
+const searchWord = ref('')
+const searchLoading = ref(false)
 const searchArticles = ref<any[]>([])
 const current = ref(1)
 const total = ref(0)
 const size = ref(10)
 const pages = ref(0)
-const searchWord = ref('')
-const searchLoading = ref(false)
-const searchModal = ref<HTMLDivElement | null>(null)
+let searchTimer: ReturnType<typeof setTimeout> | null = null
 
-let searchTimeout: ReturnType<typeof setTimeout> | null = null
-
-watch(searchWord, (newText) => {
-  if (searchTimeout) clearTimeout(searchTimeout)
-  if (newText && newText.length > 0) {
-    searchLoading.value = true
-    searchTimeout = setTimeout(() => {
-      renderSearchArticles({ current: 1, size: size.value, word: newText })
-    }, 300)
-  } else {
-    searchArticles.value = []
-    total.value = 0
-  }
-})
-
-onMounted(() => {
-  window.addEventListener('keydown', handleKeyDown)
-  searchModal.value = document.getElementById('search-modal') as HTMLDivElement
-})
-
-onUnmounted(() => {
-  window.removeEventListener('keydown', handleKeyDown)
-})
-
-const handleKeyDown = (event: KeyboardEvent) => {
-  if (event.ctrlKey && event.key === 'k') {
-    event.preventDefault()
-    showSearchModal()
-  }
-  if (event.key === 'Escape') {
-    closeSearchModal()
-  }
+const openLogin = () => {
+  mobileMenuOpen.value = false
+  loginDialogRef.value?.open()
 }
 
-const handleCommand = (command: string) => {
-  if (command === 'admin') {
-    router.push('/admin')
-  } else if (command === 'logout') {
-    logout()
-  }
-}
-
-const showSearchModal = () => {
-  if (searchModal.value) {
-    searchModal.value.classList.remove('hidden')
-    searchModal.value.classList.add('flex')
-  }
-}
-
-const closeSearchModal = () => {
-  if (searchModal.value) {
-    searchModal.value.classList.add('hidden')
-    searchModal.value.classList.remove('flex')
-  }
-  searchWord.value = ''
-}
-
-const clickSearchBtn = () => {
-  showSearchModal()
-  nextTick(() => {
-    const input = document.getElementById('search-input') as HTMLInputElement
-    input?.focus()
-  })
-}
-
-const logout = () => {
-  userStore.logout()
+const logout = async () => {
+  await userStore.logout()
+  userMenuOpen.value = false
+  mobileMenuOpen.value = false
   showMessage('退出登录成功')
+  await router.push('/')
 }
 
-const renderSearchArticles = (data: any) => {
-  getArticleSearchPageList(data).then((res: any) => {
-    if (res.success) {
-      searchArticles.value = res.data
-      current.value = res.current
-      size.value = res.size
-      total.value = res.total
-      pages.value = res.pages
+const openSearch = () => {
+  searchModalOpen.value = true
+  nextTick(() => searchInputRef.value?.focus())
+}
+
+const closeSearch = () => {
+  searchModalOpen.value = false
+  searchWord.value = ''
+  searchArticles.value = []
+}
+
+const searchPage = (page: number) => {
+  if (!searchWord.value) return
+  searchArticles.value = []
+  searchLoading.value = true
+  getArticleSearchPageList({ current: page, size: size.value, word: searchWord.value }).then((res: any) => {
+    if (res?.success) {
+      searchArticles.value = res.data || []
+      current.value = res.current || page
+      size.value = res.size || size.value
+      total.value = res.total || 0
+      pages.value = res.pages || 0
     }
   }).finally(() => {
     searchLoading.value = false
   })
 }
 
-const nextPage = () => {
-  renderSearchArticles({ current: current.value + 1, size: size.value, word: searchWord.value })
+watch(searchWord, (value) => {
+  if (searchTimer) clearTimeout(searchTimer)
+  if (!value.trim()) {
+    searchArticles.value = []
+    searchLoading.value = false
+    return
+  }
+  searchLoading.value = true
+  searchTimer = setTimeout(() => searchPage(1), 300)
+})
+
+const handleKeyDown = (event: KeyboardEvent) => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault()
+    searchModalOpen.value ? closeSearch() : openSearch()
+  }
+  if (event.key === 'Escape') {
+    if (searchModalOpen.value) closeSearch()
+    userMenuOpen.value = false
+  }
 }
 
-const prePage = () => {
-  renderSearchArticles({ current: current.value - 1, size: size.value, word: searchWord.value })
-}
+const handleOpenLogin = () => openLogin()
 
-const jumpToArticleDetailPage = (articleId: number) => {
-  closeSearchModal()
-  router.push('/article/' + articleId)
-}
+onMounted(() => {
+  window.addEventListener('keydown', handleKeyDown)
+  window.addEventListener('open-login-dialog', handleOpenLogin)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handleKeyDown)
+  window.removeEventListener('open-login-dialog', handleOpenLogin)
+  if (searchTimer) clearTimeout(searchTimer)
+})
 </script>
+
+<style scoped>
+.user-menu-trigger { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 9px; color: #555; background: #fff; border: 1px solid #eee; border-radius: 10px; cursor: pointer; font-size: 13px; }
+.dark .user-menu-trigger { color: #ddd; background: #141414; border-color: #222; }
+.user-menu-trigger:hover { border-color: #10b981; color: #10b981; }
+.user-menu-item { display: block; padding: 8px 14px; color: #666; font-size: 13px; transition: color .2s, background .2s; }
+.dark .user-menu-item { color: #bbb; }
+.user-menu-item:hover { color: #10b981; background: #f5f5f5; }
+.dark .user-menu-item:hover { background: #1a1a1a; }
+.mobile-nav-link { display: block; width: 100%; padding: 8px 0; color: #777; font-size: 14px; transition: color .2s; }
+.dark .mobile-nav-link { color: #aaa; }
+.mobile-nav-link:hover, .mobile-nav-link.active { color: #10b981; }
+.search-page-button { padding: 5px 12px; color: #666; background: #f5f5f5; border: 0; border-radius: 6px; cursor: pointer; font-size: 12px; }
+.dark .search-page-button { color: #bbb; background: #222; }
+.search-page-button:hover { color: #10b981; }
+</style>

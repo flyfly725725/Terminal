@@ -1,47 +1,84 @@
 <template>
-  <div class="h-full flex flex-col bg-white dark:bg-gray-800">
-    <div class="h-14 flex items-center justify-center border-b border-gray-200 dark:border-gray-700 overflow-hidden">
-      <span v-if="!isCollapse" class="text-2xl font-bold italic text-gray-700 dark:text-white truncate px-2">Terminal</span>
-      <span v-else class="text-lg font-bold text-gray-700 dark:text-white">T</span>
+  <div class="admin-menu">
+    <div class="admin-menu-logo">
+      <span v-if="!isCollapse" class="admin-menu-wordmark">Terminal</span>
+      <span v-else class="admin-menu-monogram">T</span>
     </div>
 
     <el-menu
       :default-active="activeMenu"
+      :default-openeds="openGroups"
       :collapse="isCollapse"
       :collapse-transition="false"
-      class="flex-1 border-r-0"
+      class="admin-navigation"
       @select="handleSelect"
     >
-      <el-menu-item v-for="item in menus" :key="item.path" :index="item.path">
-        <el-icon><component :is="item.icon" /></el-icon>
-        <template #title>{{ item.name }}</template>
+      <el-menu-item index="/admin">
+        <el-icon><Monitor /></el-icon>
+        <template #title>仪表盘</template>
       </el-menu-item>
+
+      <el-sub-menu index="/admin/blog">
+        <template #title>
+          <el-icon><Notebook /></el-icon>
+          <span>博客管理</span>
+        </template>
+        <el-menu-item v-for="item in blogMenus" :key="item.path" :index="item.path">
+          <el-icon><component :is="item.icon" /></el-icon>
+          <template #title>{{ item.name }}</template>
+        </el-menu-item>
+      </el-sub-menu>
+
+      <el-menu-item index="/admin/blog-setting">
+        <el-icon><Setting /></el-icon>
+        <template #title>博客设置</template>
+      </el-menu-item>
+
+      <el-sub-menu index="/admin/system">
+        <template #title>
+          <el-icon><Setting /></el-icon>
+          <span>系统管理</span>
+        </template>
+        <el-menu-item v-for="item in systemMenus" :key="item.path" :index="item.path">
+          <el-icon><component :is="item.icon" /></el-icon>
+          <template #title>{{ item.name }}</template>
+        </el-menu-item>
+      </el-sub-menu>
     </el-menu>
   </div>
 </template>
 
 <script setup lang="ts">
-import { Collection, Document, FolderOpened, Link, Monitor, PriceTag, Setting } from '@element-plus/icons-vue'
+import { ChatDotRound, Collection, Document, DocumentCopy, FolderOpened, Link, Monitor, Notebook, PriceTag, Setting, User, UserFilled } from '@element-plus/icons-vue'
 import { useMenuStore } from '~/stores/menu'
 
 const route = useRoute()
 const router = useRouter()
 const menuStore = useMenuStore()
 
-const isCollapse = computed(() => menuStore.menuWidth !== '250px')
+const isCollapse = computed(() => menuStore.menuWidth === '64px')
 const activeMenu = ref(route.path)
+const blogMenus = [
+  { name: '文章管理', icon: Document, path: '/admin/article/list' },
+  { name: '分类管理', icon: FolderOpened, path: '/admin/category/list' },
+  { name: '标签管理', icon: PriceTag, path: '/admin/tag/list' },
+  { name: '知识库', icon: Collection, path: '/admin/wiki/list' },
+  { name: '碎记管理', icon: DocumentCopy, path: '/admin/memory/list' },
+  { name: '友链管理', icon: Link, path: '/admin/friend-link/list' },
+  { name: '互动管理', icon: ChatDotRound, path: '/admin/interaction/list' }
+]
+const systemMenus = [
+  { name: '用户管理', icon: User, path: '/admin/user/list' },
+  { name: '角色管理', icon: UserFilled, path: '/admin/role/list' }
+]
+const openGroups = computed(() => {
+  const groups: string[] = []
+  if (blogMenus.some(item => route.path === item.path)) groups.push('/admin/blog')
+  if (systemMenus.some(item => route.path === item.path)) groups.push('/admin/system')
+  return groups
+})
 
 watch(() => route.path, (path) => { activeMenu.value = path })
-
-const menus = [
-  { name: '仪表盘', icon: Monitor, path: '/admin' },
-  { name: '文章', icon: Document, path: '/admin/article/list' },
-  { name: '分类', icon: FolderOpened, path: '/admin/category/list' },
-  { name: '标签', icon: PriceTag, path: '/admin/tag/list' },
-  { name: '知识库', icon: Collection, path: '/admin/wiki/list' },
-  { name: '友链', icon: Link, path: '/admin/friend-link/list' },
-  { name: '设置', icon: Setting, path: '/admin/blog-setting' }
-]
 
 const handleSelect = (path: string) => {
   if (route.path !== path) {
@@ -52,48 +89,113 @@ const handleSelect = (path: string) => {
 </script>
 
 <style scoped>
-:deep(.el-menu) {
-  background-color: transparent;
-  contain: layout style;
+.admin-menu {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
 }
-:deep(.el-menu-item) {
-  color: #666;
-  padding-left: 20px !important;
-  padding-right: 20px !important;
-  will-change: transform;
-}
-:deep(.el-menu-item:hover) {
-  background-color: #f5f7fa;
-  color: #409eff;
-}
-:deep(.el-menu-item.is-active) {
-  background-color: #ecf5ff;
-  color: #409eff;
-}
-:deep(.el-menu--collapse .el-menu-item) {
-  padding-left: 20px !important;
-  padding-right: 20px !important;
+
+.admin-menu-logo {
+  display: flex;
+  height: 60px;
+  flex: 0 0 60px;
+  align-items: center;
   justify-content: center;
+  overflow: hidden;
+  border-bottom: 1px solid #f3f4f6;
 }
-:deep(.el-menu--collapse .el-menu-item .el-icon) {
+
+.admin-menu-wordmark,
+.admin-menu-monogram {
+  color: #2563eb;
+  font-weight: 700;
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.admin-menu-wordmark { font-size: 30px; }
+.admin-menu-monogram { font-size: 18px; }
+
+:deep(.admin-navigation) {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  border-right: 0;
+  background: transparent;
+  padding: 8px 0 12px;
+}
+
+:deep(.admin-navigation .el-menu-item),
+:deep(.admin-navigation .el-sub-menu__title),
+:deep(.admin-navigation .el-sub-menu .el-menu-item) {
+  height: 40px;
+  margin: 4px 8px;
+  border-radius: 8px;
+  line-height: 40px;
+}
+
+:deep(.admin-navigation .el-menu-item),
+:deep(.admin-navigation .el-sub-menu__title) {
+  color: #4b5563;
+}
+
+:deep(.admin-navigation .el-menu-item:hover),
+:deep(.admin-navigation .el-sub-menu__title:hover) {
+  color: #111827;
+  background: #f9fafb;
+}
+
+:deep(.admin-navigation .el-menu-item.is-active),
+:deep(.admin-navigation .el-sub-menu .el-menu-item.is-active) {
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+:deep(.admin-navigation .el-sub-menu .el-menu-item) {
+  min-width: 0;
+  padding-left: 48px !important;
+}
+
+:deep(.admin-navigation .el-menu--collapse .el-menu-item),
+:deep(.admin-navigation .el-menu--collapse .el-sub-menu__title) {
+  justify-content: center;
+  padding: 0 !important;
+}
+
+:deep(.admin-navigation .el-menu--collapse .el-menu-item .el-icon),
+:deep(.admin-navigation .el-menu--collapse .el-sub-menu__title .el-icon) {
   margin: 0;
 }
-:deep(.el-menu-item__title) {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  will-change: opacity;
+
+:global(.dark) .admin-menu {
+  background: #1f2937;
 }
-:deep(.el-menu--collapse .el-menu-item__title) {
-  display: none;
+
+:global(.dark) .admin-menu-logo {
+  border-bottom-color: #374151;
 }
-:deep(.dark .el-menu-item) {
-  color: #999;
+
+:global(.dark) .admin-menu-wordmark,
+:global(.dark) .admin-menu-monogram {
+  color: #60a5fa;
 }
-:deep(.dark .el-menu-item:hover) {
-  background-color: #2d3748;
+
+:global(.dark) :deep(.admin-navigation .el-menu-item),
+:global(.dark) :deep(.admin-navigation .el-sub-menu__title) {
+  color: #d1d5db;
 }
-:deep(.dark .el-menu-item.is-active) {
-  background-color: #1e3a5f;
+
+:global(.dark) :deep(.admin-navigation .el-menu-item:hover),
+:global(.dark) :deep(.admin-navigation .el-sub-menu__title:hover) {
+  color: #f9fafb;
+  background: #374151;
+}
+
+:global(.dark) :deep(.admin-navigation .el-menu-item.is-active),
+:global(.dark) :deep(.admin-navigation .el-sub-menu .el-menu-item.is-active) {
+  color: #60a5fa;
+  background: rgba(30, 64, 175, .35);
 }
 </style>

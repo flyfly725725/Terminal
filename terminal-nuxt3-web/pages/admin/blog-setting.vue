@@ -62,17 +62,16 @@
 
 <script setup lang="ts">
 import { Check, Close, Plus } from '@element-plus/icons-vue'
-import { getBlogSettingsDetail, updateBlogSettings, uploadFile } from '~/composables/useBlogSettings'
+import { getAdminBlogSettingsDetail, updateBlogSettings, uploadFile } from '~/composables/useBlogSettings'
 import { showMessage } from '~/composables/useUtil'
 import { useBlogSettingsStore } from '~/stores/blogsettings'
 
 definePageMeta({
   layout: 'admin',
-  middleware: 'auth',
-  pageTransition: false
+  middleware: 'auth'
 })
 
-useSeoMeta({ title: '博客设置' })
+useSeoMeta({ title: '博客设置', robots: 'noindex, nofollow' })
 
 const blogSettingsStore = useBlogSettingsStore()
 const btnLoading = ref(false)
@@ -120,7 +119,7 @@ const csdnSwitchChange = (checked: boolean) => {
 }
 
 const initBlogSettings = () => {
-  getBlogSettingsDetail().then((res: any) => {
+  getAdminBlogSettingsDetail().then((res: any) => {
     if (!res.success) return
 
     form.name = res.data.name

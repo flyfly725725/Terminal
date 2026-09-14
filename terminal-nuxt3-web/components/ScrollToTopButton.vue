@@ -1,28 +1,30 @@
 <template>
-  <div v-if="showButton" @click="scrollToTop"
-       class="fixed bottom-4 right-4 w-12 h-12 bg-blue-600 hover:bg-blue-700 text-white rounded-full shadow-lg cursor-pointer flex items-center justify-center transition-opacity opacity-70 hover:opacity-100">
-    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"/>
-    </svg>
-  </div>
+  <button
+    v-if="showButton"
+    type="button"
+    class="fixed bottom-5 right-5 z-40 flex h-10 w-10 items-center justify-center rounded-full bg-accent text-white shadow-lg transition hover:bg-emerald-600"
+    aria-label="返回顶部"
+    title="返回顶部"
+    @click="scrollToTop"
+  >
+    <el-icon><ArrowUp /></el-icon>
+  </button>
 </template>
 
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ArrowUp } from '@element-plus/icons-vue'
+
 const showButton = ref(false)
 
-onMounted(() => {
-  window.addEventListener('scroll', handleScroll)
-})
-
-onUnmounted(() => {
-  window.removeEventListener('scroll', handleScroll)
-})
-
 const handleScroll = () => {
-  showButton.value = window.scrollY > 300
+  showButton.value = window.scrollY > 320
 }
 
 const scrollToTop = () => {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
+
+onMounted(() => window.addEventListener('scroll', handleScroll, { passive: true }))
+onBeforeUnmount(() => window.removeEventListener('scroll', handleScroll))
 </script>

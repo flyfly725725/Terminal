@@ -1,42 +1,49 @@
-const getBaseURL = () => '/api'
+import { getToken, removeToken } from '~/composables/useCookie'
+
+type RequestOptions = {
+  method?: string
+  body?: any
+  params?: Record<string, any>
+  headers?: Record<string, string>
+}
 
 export const useHttp = () => {
-  const getHeaders = (body?: BodyInit | FormData | null) => {
+  const getHeaders = (body?: any, extraHeaders: Record<string, string> = {}) => {
     const headers: Record<string, string> = {}
 
-    if (!(body instanceof FormData)) {
+    if (!(typeof FormData !== 'undefined' && body instanceof FormData)) {
       headers['Content-Type'] = 'application/json'
     }
 
-    if (import.meta.client) {
-      const cookies = document.cookie.split('; ')
-      const cookie = cookies.find(c => c.startsWith('Authorization='))
-      const token = cookie ? cookie.split('=')[1] : null
-      if (token) {
-        headers.Authorization = `Bearer ${token}`
-      }
+    Object.assign(headers, extraHeaders)
+
+    const token = getToken()
+    if (token && !headers.Authorization && !headers.authorization) {
+      headers.Authorization = `Bearer ${token}`
     }
 
     return headers
   }
 
-  const request = async (url: string, options: any = {}) => {
-    const baseURL = getBaseURL()
+  const request = async (url: string, options: RequestOptions = {}) => {
+    const config = useRuntimeConfig()
+    const baseURL = String(config.public.apiBase || '/api').replace(/\/$/, '')
     const fullUrl = url.startsWith('http') ? url : `${baseURL}${url}`
+    const fetcher = import.meta.server ? useRequestFetch() : $fetch
 
     try {
-      const response = await $fetch(fullUrl, {
+      const response = await fetcher(fullUrl, {
         method: options.method || 'GET',
         body: options.body,
-        params: options.params,
-        headers: getHeaders(options.body)
-      })
+        query: options.params,
+        headers: getHeaders(options.body, options.headers)
+      } as any)
       return response
     } catch (error: any) {
-      if (import.meta.client && error.status === 401) {
-        const userStore = useUserStore()
-        userStore.logout()
-        location.reload()
+      const status = error?.status || error?.response?.status
+      if (import.meta.client && status === 401) {
+        removeToken()
+        await navigateTo('/login')
       }
       throw error
     }

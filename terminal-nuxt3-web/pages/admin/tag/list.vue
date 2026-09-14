@@ -80,11 +80,10 @@ import { showMessage, showModel } from '~/composables/useUtil'
 
 definePageMeta({
   layout: 'admin',
-  middleware: 'auth',
-  pageTransition: false
+  middleware: 'auth'
 })
 
-useSeoMeta({ title: '标签管理' })
+useSeoMeta({ title: '标签管理', robots: 'noindex, nofollow' })
 
 const searchTagName = ref('')
 const pickDate = ref<any>('')

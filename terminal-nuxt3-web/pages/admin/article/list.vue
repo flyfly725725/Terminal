@@ -229,8 +229,8 @@ import 'md-editor-v3/lib/style.css'
 import defaultImage from '~/assets/no-image.png'
 import {
   deleteArticle,
-  getArticleDetail,
-  getArticlePageList,
+  getAdminArticleDetail,
+  getAdminArticlePageList,
   publishArticle,
   updateArticle,
   updateArticleIsTop,
@@ -242,11 +242,10 @@ import { showMessage, showModel } from '~/composables/useUtil'
 
 definePageMeta({
   layout: 'admin',
-  middleware: 'auth',
-  pageTransition: false
+  middleware: 'auth'
 })
 
-useSeoMeta({ title: '文章管理' })
+useSeoMeta({ title: '文章管理', robots: 'noindex, nofollow' })
 
 const MdEditor = defineAsyncComponent(() => import('md-editor-v3').then(module => module.MdEditor))
 const router = useRouter()
@@ -348,7 +347,7 @@ const size = ref(10)
 
 const getTableData = () => {
   tableLoading.value = true
-  getArticlePageList({
+  getAdminArticlePageList({
     current: current.value,
     size: size.value,
     startDate: startDate.value,
@@ -481,7 +480,7 @@ const publishArticleSubmit = async () => {
 
 const showArticleUpdateEditor = (row: any) => {
   isArticleUpdateEditorShow.value = true
-  getArticleDetail({ id: row.id }).then((res: any) => {
+  getAdminArticleDetail({ id: row.id }).then((res: any) => {
     if (!res.success) return
 
     updateArticleForm.id = res.data.id

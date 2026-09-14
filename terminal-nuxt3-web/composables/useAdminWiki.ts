@@ -24,7 +24,7 @@ export const updateWikiIsPublish = (data: any) => {
   return useHttp().post('/admin/wiki/isPublish/update', data)
 }
 
-export const getWikiCatalogs = (data: any) => {
+export const getAdminWikiCatalogs = (data: any) => {
   return useHttp().post('/admin/wiki/catalog/list', data)
 }
 

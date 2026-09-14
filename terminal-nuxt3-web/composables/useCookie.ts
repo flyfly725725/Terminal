@@ -1,43 +1,51 @@
-export const useCookies = (key: string) => {
-  return useState<Record<string, any>>('cookies', () => ({
-    get: (k: string) => {
-      if (import.meta.client) {
-        const cookies = document.cookie.split('; ')
-        const cookie = cookies.find(c => c.startsWith(`${k}=`))
-        return cookie ? cookie.split('=')[1] : null
-      }
-      return null
-    },
-    set: (k: string, value: string) => {
-      if (import.meta.client) {
-        document.cookie = `${k}=${value}; path=/`
-      }
-    },
-    remove: (k: string) => {
-      if (import.meta.client) {
-        document.cookie = `${k}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`
-      }
-    }
-  }))
+const TOKEN_KEY = 'Authorization'
+
+const readBrowserCookie = (key: string) => {
+  if (!import.meta.client) return null
+  const encodedKey = `${encodeURIComponent(key)}=`
+  const item = document.cookie.split('; ').find(cookie => cookie.startsWith(encodedKey))
+  if (!item) return null
+
+  return decodeURIComponent(item.slice(encodedKey.length))
 }
 
-export const getToken = () => {
-  if (import.meta.client) {
-    const cookies = document.cookie.split('; ')
-    const cookie = cookies.find(c => c.startsWith('Authorization='))
-    return cookie ? cookie.split('=')[1] : null
+export const useCookies = () => ({
+  get: (key: string) => readBrowserCookie(key),
+  set: (key: string, value: string) => {
+    if (import.meta.client) {
+      document.cookie = `${encodeURIComponent(key)}=${encodeURIComponent(value)}; Path=/; SameSite=Lax`
+    }
+  },
+  remove: (key: string) => {
+    if (import.meta.client) {
+      document.cookie = `${encodeURIComponent(key)}=; Max-Age=0; Path=/; SameSite=Lax`
+    }
   }
-  return null
+})
+
+export const getToken = () => {
+  if (import.meta.server) {
+    return useCookie<string | null>(TOKEN_KEY, { default: () => null }).value
+  }
+
+  return readBrowserCookie(TOKEN_KEY)
 }
 
 export const setToken = (token: string) => {
-  if (import.meta.client) {
-    document.cookie = `Authorization=${token}; path=/`
+  if (import.meta.server) {
+    useCookie<string | null>(TOKEN_KEY, { default: () => null }).value = token
+    return token
   }
+
+  document.cookie = `${encodeURIComponent(TOKEN_KEY)}=${encodeURIComponent(token)}; Path=/; SameSite=Lax`
+  return token
 }
 
 export const removeToken = () => {
-  if (import.meta.client) {
-    document.cookie = 'Authorization=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
+  if (import.meta.server) {
+    useCookie<string | null>(TOKEN_KEY, { default: () => null }).value = null
+    return
   }
+
+  document.cookie = `${encodeURIComponent(TOKEN_KEY)}=; Max-Age=0; Path=/; SameSite=Lax`
 }

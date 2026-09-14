@@ -1,69 +1,96 @@
 <template>
-  <div>
-    <Header></Header>
-    <main class="max-w-screen-xl mx-auto px-4 py-6">
-      <div class="flex flex-col lg:flex-row gap-6">
-        <div class="flex-1 min-w-0">
-          <div class="space-y-6">
-            <div v-for="(archive, index) in archives" :key="index"
-                 class="bg-white dark:bg-gray-800 rounded-lg p-5">
-              <h3 class="text-base font-medium text-gray-900 dark:text-white mb-4">{{ archive.month }}</h3>
-              <div class="space-y-3">
-                <div v-for="(article, index2) in archive.articles" :key="index2"
-                     @click="goArticleDetail(article.id)"
-                     class="flex gap-3 items-center p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer">
-                  <img v-if="article.cover" :src="article.cover" class="w-16 h-12 rounded object-cover" />
-                  <div class="flex-1 min-w-0">
-                    <h4 class="text-sm font-medium text-gray-900 dark:text-white line-clamp-1">{{ article.title }}</h4>
-                    <p class="text-xs text-gray-400 mt-1">{{ article.createDate }}</p>
-                  </div>
-                </div>
+  <div class="page-shell">
+  <Header />
+
+  <main class="mx-auto w-full max-w-4xl flex-1 px-5 py-10">
+    <h1 class="sr-only">文章归档</h1>
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-3">
+      <section class="lg:col-span-2" aria-label="文章归档">
+        <div v-if="pending" class="py-16 text-center text-sm text-gray-400">正在加载归档...</div>
+        <div v-else class="timeline">
+          <div v-for="archive in archives" :key="String(archive.month)" class="fade-in">
+            <div class="tl-month">
+              <div class="flex items-center gap-3">
+                <h2 class="tl-month-title">{{ archive.month }}</h2>
+                <span class="cat-count">{{ archive.articles?.length || 0 }} 篇</span>
               </div>
             </div>
-          </div>
-          <div v-if="loading" class="flex justify-center py-8">
-            <div class="w-6 h-6 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin"></div>
+
+            <NuxtLink
+              v-for="article in archive.articles || []"
+              :key="article.id"
+              :to="'/article/' + article.id"
+              class="tl-article"
+            >
+              <time class="tl-article-date" :datetime="String(article.createDate || '')">{{ formatDay(article.createDate) }}</time>
+              <span class="tl-article-dot" aria-hidden="true"></span>
+              <span class="tl-article-title">{{ article.title }}</span>
+              <img v-if="article.cover" :src="article.cover" :alt="String(article.title || '') + '封面'" width="56" height="34" class="tl-article-thumb" loading="lazy">
+            </NuxtLink>
           </div>
         </div>
-        <aside class="w-full lg:w-64 shrink-0 space-y-4">
-          <UserInfoCard></UserInfoCard>
-          <CategoryListCard></CategoryListCard>
-          <TagListCard></TagListCard>
-        </aside>
-      </div>
-    </main>
-    <Footer></Footer>
+
+        <div v-if="!pending && !archives.length" class="flex flex-col items-center justify-center py-20">
+          <svg class="mb-4 h-20 w-20 text-gray-300 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+          <p class="text-gray-400">暂无归档。</p>
+        </div>
+
+        <PagePagination path="/archive/list" :current="current" :pages="pages" />
+      </section>
+
+      <aside class="space-y-6">
+        <UserInfoCard />
+        <CategoryListCard />
+      </aside>
+    </div>
+  </main>
+
+  <Footer />
   </div>
 </template>
 
 <script setup lang="ts">
-import Header from '~/components/Header.vue'
-import Footer from '~/components/Footer.vue'
-import UserInfoCard from '~/components/UserInfoCard.vue'
+import { computed } from 'vue'
 import CategoryListCard from '~/components/CategoryListCard.vue'
-import TagListCard from '~/components/TagListCard.vue'
+import Footer from '~/components/Footer.vue'
+import Header from '~/components/Header.vue'
+import PagePagination from '~/components/PagePagination.vue'
+import UserInfoCard from '~/components/UserInfoCard.vue'
 import { getArchiveList } from '~/composables/useSearch'
+import { usePageSeo } from '~/composables/usePageSeo'
 
-useSeoMeta({
-  title: '归档 - Terminal 博客'
+type ArchivePage = { items: any[]; current: number; pages: number }
+const route = useRoute()
+const page = computed(() => Math.max(1, Number(route.query.page) || 1))
+const emptyPage = (): ArchivePage => ({ items: [], current: 1, pages: 1 })
+
+const { data: pageData, pending } = await useAsyncData<ArchivePage>('archive-page', async () => {
+  try {
+    const res: any = await getArchiveList({ current: page.value, size: 10 })
+    return res?.success
+      ? { items: res.data || [], current: Number(res.current || page.value), pages: Number(res.pages || 1) }
+      : emptyPage()
+  } catch {
+    return emptyPage()
+  }
+}, {
+  default: emptyPage,
+  watch: [page]
 })
 
-const router = useRouter()
-const archives = ref<any[]>([])
-const loading = ref(false)
+const archives = computed(() => pageData.value?.items || [])
+const current = computed(() => pageData.value?.current || page.value)
+const pages = computed(() => pageData.value?.pages || 1)
 
-onMounted(() => {
-  loading.value = true
-  getArchiveList({ current: 1, size: 100 }).then((res: any) => {
-    if (res.success && res.data) {
-      archives.value = res.data
-    }
-  }).finally(() => {
-    loading.value = false
-  })
-})
-
-const goArticleDetail = (id: number) => {
-  router.push('/article/' + id)
+const formatDay = (value: string) => {
+  if (!value) return ''
+  const parts = String(value).split(/[-/\s]/)
+  return parts.length >= 3 ? parts[2].padStart(2, '0') : String(value)
 }
+
+usePageSeo({
+  title: '文章归档',
+  description: '按时间浏览终端旁的碎语全部文章。',
+  canonicalPath: computed(() => route.fullPath)
+})
 </script>

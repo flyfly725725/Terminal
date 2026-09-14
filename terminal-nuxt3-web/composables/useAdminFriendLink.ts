@@ -8,12 +8,12 @@ export const deleteFriendLink = (data: any) => {
   return useHttp().post('/admin/Link/delete', data)
 }
 
-export const addFriendLink = (data: any) => {
+export const addAdminFriendLink = (data: any) => {
   return useHttp().post('/admin/Link/addLink', data)
 }
 
 export const updateFriendLink = (data: any) => {
-  return useHttp().post('/admin/Link/updateLink', data)
+  return useHttp().post('/admin/Link/update', data)
 }
 
 export const auditFriendLink = (data: any) => {

@@ -1,8 +1,11 @@
 import { useHttp } from '~/composables/useHttp'
 
 export const getBlogSettingsDetail = () => {
-  if (!import.meta.client) return Promise.resolve({ success: false })
   return useHttp().post('/blog/settings/detail')
+}
+
+export const getAdminBlogSettingsDetail = () => {
+  return useHttp().post('/admin/blog/settings/detail')
 }
 
 export const updateBlogSettings = (data: any) => {

@@ -148,7 +148,7 @@
 <script setup lang="ts">
 import { Check, Delete, Edit, Plus, RefreshRight, Search } from '@element-plus/icons-vue'
 import {
-  addFriendLink,
+  addAdminFriendLink,
   auditFriendLink,
   deleteFriendLink,
   getFriendLinkPageList,
@@ -158,11 +158,10 @@ import { showMessage, showModel } from '~/composables/useUtil'
 
 definePageMeta({
   layout: 'admin',
-  middleware: 'auth',
-  pageTransition: false
+  middleware: 'auth'
 })
 
-useSeoMeta({ title: '友链管理' })
+useSeoMeta({ title: '友链管理', robots: 'noindex, nofollow' })
 
 const searchName = ref('')
 const searchUrl = ref('')
@@ -273,7 +272,7 @@ const onAddSubmit = async () => {
   if (!valid) return
 
   addLoading.value = true
-  addFriendLink(addForm).then((res: any) => {
+  addAdminFriendLink(addForm).then((res: any) => {
     if (res.success) {
       showMessage('添加成功')
       addDialogVisible.value = false

@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { getUserInfo } from '~/composables/useArticle'
+import { adminLogout, getAdminUserInfo } from '~/composables/useAdminAuth'
 import { removeToken } from '~/composables/useCookie'
 
 export const useUserStore = defineStore('user', () => {
@@ -8,15 +8,17 @@ export const useUserStore = defineStore('user', () => {
   const setUserInfo = async () => {
     if (!import.meta.client) return
 
-    const res: any = await getUserInfo()
+    const res: any = await getAdminUserInfo()
     if (res.success) {
       userInfo.value = res.data
     }
   }
 
   const logout = () => {
-    removeToken()
-    userInfo.value = {}
+    return adminLogout().catch(() => {}).finally(() => {
+      removeToken()
+      userInfo.value = {}
+    })
   }
 
   return { userInfo, setUserInfo, logout }

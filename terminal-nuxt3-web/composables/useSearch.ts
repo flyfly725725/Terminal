@@ -1,7 +1,7 @@
 import { useHttp } from '~/composables/useHttp'
 
 export const getArticleSearchPageList = (data: any) => {
-  return useHttp().post('/article/search/list', data)
+  return useHttp().post('/article/search', data)
 }
 
 export const getStatisticsInfo = () => {

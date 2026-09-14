@@ -1,28 +1,38 @@
 <template>
-  <div>
-    <Header></Header>
-    <main class="max-w-screen-xl mx-auto px-4 py-6">
-      <div class="flex flex-col lg:flex-row gap-6">
-        <div class="flex-1 min-w-0">
-          <div class="flex flex-wrap gap-3">
-            <div v-for="tag in tagList" :key="tag.id"
-                 @click="goTagArticleList(tag.id, tag.name)"
-                 class="px-4 py-2 bg-white dark:bg-gray-800 rounded-lg cursor-pointer hover:shadow-md transition-shadow">
-              <span class="text-sm font-medium text-gray-700 dark:text-gray-200">{{ tag.name }}</span>
-              <span class="ml-2 text-xs text-gray-400">({{ tag.articleCount }})</span>
-            </div>
-          </div>
-          <div v-if="loading" class="flex justify-center py-8">
-            <div class="w-6 h-6 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin"></div>
-          </div>
+  <div class="page-shell">
+  <Header />
+
+  <main class="mx-auto w-full max-w-4xl flex-1 px-5 py-10">
+    <h1 class="sr-only">文章标签</h1>
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-3">
+      <section class="lg:col-span-2" aria-label="标签列表">
+        <div v-if="pending" class="py-16 text-center text-sm text-gray-400">正在加载标签...</div>
+        <div v-else class="flex flex-wrap gap-3">
+          <NuxtLink
+            v-for="tag in tags"
+            :key="tag.id"
+            :to="{ path: '/tag/article/list', query: { id: String(tag.id), name: tag.name } }"
+            class="tag-pill flex items-center gap-2"
+          >
+            <span>{{ tag.name }}</span>
+            <span class="text-xs opacity-60">{{ tag.count ?? tag.articleCount ?? 0 }}</span>
+          </NuxtLink>
         </div>
-        <aside class="w-full lg:w-64 shrink-0 space-y-4">
-          <UserInfoCard></UserInfoCard>
-          <CategoryListCard></CategoryListCard>
-        </aside>
-      </div>
-    </main>
-    <Footer></Footer>
+
+        <div v-if="!pending && !tags.length" class="flex flex-col items-center justify-center py-20">
+          <svg class="mb-4 h-20 w-20 text-gray-300 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+          <p class="text-gray-400">暂无标签</p>
+        </div>
+      </section>
+
+      <aside class="space-y-6">
+        <UserInfoCard />
+        <CategoryListCard />
+      </aside>
+    </div>
+  </main>
+
+  <Footer />
   </div>
 </template>
 
@@ -32,27 +42,22 @@ import Footer from '~/components/Footer.vue'
 import UserInfoCard from '~/components/UserInfoCard.vue'
 import CategoryListCard from '~/components/CategoryListCard.vue'
 import { getTagList } from '~/composables/useTag'
+import { usePageSeo } from '~/composables/usePageSeo'
 
-useSeoMeta({
-  title: '标签列表 - Terminal 博客'
+const { data: tags, pending } = await useAsyncData<any[]>('tag-list', async () => {
+  try {
+    const res: any = await getTagList()
+    return res?.success ? (res.data || []) : []
+  } catch {
+    return []
+  }
+}, {
+  default: () => []
 })
 
-const router = useRouter()
-const tagList = ref<any[]>([])
-const loading = ref(false)
-
-onMounted(() => {
-  loading.value = true
-  getTagList().then((res: any) => {
-    if (res.success && res.data) {
-      tagList.value = res.data
-    }
-  }).finally(() => {
-    loading.value = false
-  })
+usePageSeo({
+  title: '文章标签',
+  description: '浏览终端旁的碎语文章标签。',
+  canonicalPath: '/tag/list'
 })
-
-const goTagArticleList = (id: number, name: string) => {
-  router.push({ path: '/tag/article/list', query: { id: String(id), name } })
-}
 </script>

@@ -1,6 +1,6 @@
 import { useHttp } from '~/composables/useHttp'
 
-export const getArticlePageList = (data: any) => {
+export const getAdminArticlePageList = (data: any) => {
   return useHttp().post('/admin/article/list', data)
 }
 
@@ -12,7 +12,7 @@ export const publishArticle = (data: any) => {
   return useHttp().post('/admin/article/publish', data)
 }
 
-export const getArticleDetail = (data: any) => {
+export const getAdminArticleDetail = (data: any) => {
   return useHttp().post('/admin/article/detail', data)
 }
 

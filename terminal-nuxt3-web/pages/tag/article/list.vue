@@ -1,80 +1,85 @@
 <template>
-  <div>
-    <Header></Header>
-    <main class="max-w-screen-xl mx-auto px-4 py-6">
-      <div class="mb-6">
-        <h1 class="text-xl font-medium text-gray-900 dark:text-white">标签：{{ route.query.name }}</h1>
-      </div>
-      <div class="flex flex-col lg:flex-row gap-6">
-        <div class="flex-1 min-w-0">
-          <div class="space-y-4">
-            <div v-for="(article, index) in articles" :key="index"
-                 @click="goArticleDetail(article.id)"
-                 class="group flex gap-4 p-4 bg-white dark:bg-gray-800 rounded-lg cursor-pointer hover:shadow-md transition-shadow">
-              <div class="flex-1 min-w-0">
-                <h3 class="text-base font-medium text-gray-900 dark:text-white group-hover:text-blue-600 line-clamp-1">
-                  {{ article.title }}
-                </h3>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400 line-clamp-1">{{ article.summary }}</p>
-                <div class="flex items-center gap-3 text-xs text-gray-400 mt-2">
-                  <span class="flex items-center gap-1">
-                    <el-icon><Clock /></el-icon>
-                    {{ article.createTime }}
-                  </span>
-                </div>
-              </div>
-              <img v-if="article.cover" :src="article.cover" class="w-24 h-20 rounded object-cover shrink-0" />
-            </div>
-          </div>
-          <div v-if="loading" class="flex justify-center py-8">
-            <div class="w-6 h-6 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin"></div>
-          </div>
+  <div class="page-shell">
+  <Header />
+
+  <main class="mx-auto w-full max-w-4xl flex-1 px-5 py-10">
+    <h1 class="sr-only">{{ tagName ? '标签：' + tagName : '标签文章' }}</h1>
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-3">
+      <section class="lg:col-span-2" aria-label="标签文章列表">
+        <h2 class="mb-6 text-lg font-semibold text-gray-900 dark:text-white"># {{ tagName }}</h2>
+
+        <div v-if="pending" class="py-16 text-center text-sm text-gray-400">正在加载文章...</div>
+        <div v-else>
+          <ArticleListItem v-for="article in articles" :key="article.id" :article="article" compact />
         </div>
-        <aside class="w-full lg:w-64 shrink-0 space-y-4">
-          <UserInfoCard></UserInfoCard>
-          <CategoryListCard></CategoryListCard>
-        </aside>
-      </div>
-    </main>
-    <Footer></Footer>
+
+        <div v-if="!pending && !articles.length" class="flex flex-col items-center justify-center py-20">
+          <svg class="mb-4 h-20 w-20 text-gray-300 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+          <p class="text-gray-400">此标签下还未发布文章哦~</p>
+        </div>
+
+        <PagePagination
+          path="/tag/article/list"
+          :current="current"
+          :pages="pages"
+          :query="{ id: tagId || undefined, name: tagName || undefined }"
+        />
+      </section>
+
+      <aside class="space-y-6">
+        <UserInfoCard />
+        <CategoryListCard />
+        <TagListCard />
+      </aside>
+    </div>
+  </main>
+
+  <Footer />
   </div>
 </template>
 
 <script setup lang="ts">
-import Header from '~/components/Header.vue'
-import Footer from '~/components/Footer.vue'
-import UserInfoCard from '~/components/UserInfoCard.vue'
+import { computed } from 'vue'
+import ArticleListItem from '~/components/ArticleListItem.vue'
 import CategoryListCard from '~/components/CategoryListCard.vue'
-import { Clock } from '@element-plus/icons-vue'
+import Footer from '~/components/Footer.vue'
+import Header from '~/components/Header.vue'
+import PagePagination from '~/components/PagePagination.vue'
+import TagListCard from '~/components/TagListCard.vue'
+import UserInfoCard from '~/components/UserInfoCard.vue'
 import { getTagArticlePageList } from '~/composables/useTag'
+import { usePageSeo } from '~/composables/usePageSeo'
 
-useSeoMeta({
-  title: '标签文章列表 - Terminal 博客'
+type ArticlePage = { items: any[]; current: number; pages: number }
+const route = useRoute()
+const tagId = computed(() => Number(route.query.id) || 0)
+const tagName = computed(() => String(route.query.name || ''))
+const page = computed(() => Math.max(1, Number(route.query.page) || 1))
+const emptyPage = (): ArticlePage => ({ items: [], current: 1, pages: 1 })
+
+const { data: pageData, pending } = await useAsyncData<ArticlePage>('tag-article-page', async () => {
+  if (!tagId.value) return emptyPage()
+  try {
+    const res: any = await getTagArticlePageList({ current: page.value, size: 10, id: tagId.value })
+    return res?.success
+      ? { items: res.data || [], current: Number(res.current || page.value), pages: Number(res.pages || 1) }
+      : emptyPage()
+  } catch {
+    return emptyPage()
+  }
+}, {
+  default: emptyPage,
+  watch: [tagId, page]
 })
 
-const route = useRoute()
-const router = useRouter()
-const articles = ref<any[]>([])
-const loading = ref(false)
+const articles = computed(() => pageData.value?.items || [])
+const current = computed(() => pageData.value?.current || page.value)
+const pages = computed(() => pageData.value?.pages || 1)
 
-const loadArticles = () => {
-  const id = Number(route.query.id)
-  if (id) {
-    loading.value = true
-    getTagArticlePageList({ current: 1, size: 100, tagId: id }).then((res: any) => {
-      if (res.success && res.data) {
-        articles.value = res.data
-      }
-    }).finally(() => {
-      loading.value = false
-    })
-  }
-}
-
-onMounted(loadArticles)
-watch(() => route.query.id, loadArticles)
-
-const goArticleDetail = (id: number) => {
-  router.push('/article/' + id)
-}
+usePageSeo({
+  title: computed(() => tagName.value ? '标签：' + tagName.value : '标签文章'),
+  description: computed(() => tagName.value ? '浏览标签“' + tagName.value + '”下的文章。' : '浏览标签文章。'),
+  canonicalPath: computed(() => route.fullPath),
+  noindex: computed(() => !tagId.value)
+})
 </script>

@@ -157,11 +157,10 @@ import { showMessage, showModel } from '~/composables/useUtil'
 
 definePageMeta({
   layout: 'admin',
-  middleware: 'auth',
-  pageTransition: false
+  middleware: 'auth'
 })
 
-useSeoMeta({ title: '知识库管理' })
+useSeoMeta({ title: '知识库管理', robots: 'noindex, nofollow' })
 
 const router = useRouter()
 const searchWikiTitle = ref('')

@@ -1,7 +1,13 @@
 <template>
-  <footer class="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 mt-8">
-    <div class="container max-w-screen-xl mx-auto p-4 text-center text-gray-500 dark:text-gray-400 text-sm">
-      <p>© 2026 Terminal. All Rights Reserved.</p>
-    </div>
+  <footer class="border-t border-gray-100 py-6 text-center dark:border-gray-800">
+    <p class="text-xs text-gray-400">知识库 · {{ siteName }}</p>
   </footer>
 </template>
+
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useBlogSettingsStore } from '~/stores/blogsettings'
+
+const blogSettingsStore = useBlogSettingsStore()
+const siteName = computed(() => blogSettingsStore.blogSettings?.name || '终端旁的碎语')
+</script>
