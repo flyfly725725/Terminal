@@ -7,7 +7,7 @@
 // 开发环境：使用本地后端地址
 // const BASE_URL = 'https://localhost:8881/blog'
 // 生产环境：使用线上后端地址
-const BASE_URL = 'https://byfly.top/api'
+export const BASE_URL = 'https://byfly.top/api'
 
 /**
  * 封装 uni.request
@@ -99,4 +99,59 @@ export function get(url, data = {}) {
  */
 export function post(url, data = {}) {
   return request(url, data, { method: 'POST' })
+}
+
+/**
+ * 上传文件
+ * @param {string} url - 接口路径
+ * @param {string} filePath - 本地文件路径
+ * @param {string} name - 文件字段名
+ * @param {object} options - 配置选项
+ */
+export function uploadFile(url, filePath, name = 'file', options = {}) {
+  return new Promise((resolve, reject) => {
+    const token = uni.getStorageSync('token')
+    const header = {
+      Authorization: token ? 'Bearer ' + token : '',
+      ...options.header
+    }
+
+    uni.uploadFile({
+      url: BASE_URL + url,
+      filePath,
+      name,
+      header,
+      formData: options.formData || {},
+      success: (res) => {
+        let result = res.data
+        if (typeof result === 'string') {
+          try {
+            result = JSON.parse(result)
+          } catch (error) {
+            result = { success: false, message: '上传响应格式错误' }
+          }
+        }
+
+        if (res.statusCode === 200 && result.success !== false) {
+          resolve(result)
+          return
+        }
+
+        uni.showToast({
+          title: result.message || '上传失败',
+          icon: 'none',
+          duration: 2000
+        })
+        reject(result)
+      },
+      fail: (err) => {
+        uni.showToast({
+          title: '上传失败，请稍后重试',
+          icon: 'none',
+          duration: 2000
+        })
+        reject(err)
+      }
+    })
+  })
 }

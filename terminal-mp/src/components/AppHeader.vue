@@ -13,8 +13,12 @@
           </view>
         </view>
         <view class="icon-button search-button" aria-label="搜索文章" @click="goSearch">
-          <image class="header-icon" src="/static/icons/search.png" mode="aspectFit" />
+          <image class="header-icon" src="/static/icons/search-magnifier.png" mode="aspectFit" />
         </view>
+      </template>
+
+      <template v-else-if="variant === 'tab'">
+        <text class="header-title">{{ title }}</text>
       </template>
 
       <template v-else>
@@ -33,9 +37,10 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 
-defineProps({
+const props = defineProps({
   variant: { type: String, default: 'brand' },
-  title: { type: String, default: '' }
+  title: { type: String, default: '' },
+  backUrl: { type: String, default: '' }
 })
 
 const statusBarHeight = ref(0)
@@ -61,6 +66,11 @@ function goSearch() {
 }
 
 function goBack() {
+  if (props.backUrl) {
+    uni.switchTab({ url: props.backUrl })
+    return
+  }
+
   const pages = getCurrentPages()
   if (pages.length > 1) {
     uni.navigateBack()

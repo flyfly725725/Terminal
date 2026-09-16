@@ -98,6 +98,18 @@
       "style": {
         "navigationBarTitleText": "关于博客"
       }
+    },
+    {
+      "path": "pages/auth/index",
+      "style": {
+        "navigationBarTitleText": "登录"
+      }
+    },
+    {
+      "path": "pages/profile/index",
+      "style": {
+        "navigationBarTitleText": "个人资料"
+      }
     }
   ],
   "globalStyle": {
@@ -115,12 +127,6 @@
     "borderStyle": "black",
     "list": [
       {
-        "pagePath": "pages/index/index",
-        "text": "首页",
-        "iconPath": "static/icons/home.png",
-        "selectedIconPath": "static/icons/home-active.png"
-      },
-      {
         "pagePath": "pages/category/list",
         "text": "分类",
         "iconPath": "static/icons/category.png",
@@ -133,10 +139,22 @@
         "selectedIconPath": "static/icons/tag-active.png"
       },
       {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "static/icons/home.png",
+        "selectedIconPath": "static/icons/home-active.png"
+      },
+      {
         "pagePath": "pages/about/index",
         "text": "关于",
         "iconPath": "static/icons/about.png",
         "selectedIconPath": "static/icons/about-active.png"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的",
+        "iconPath": "static/icons/user.png",
+        "selectedIconPath": "static/icons/user-active.png"
       }
     ]
   }

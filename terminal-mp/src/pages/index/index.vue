@@ -83,7 +83,7 @@
 
 <script setup>
 import { computed, ref, onMounted } from 'vue'
-import { onPullDownRefresh, onReachBottom } from '@dcloudio/uni-app'
+import { onPullDownRefresh, onReachBottom, onShow } from '@dcloudio/uni-app'
 import { useBlogSettingsStore } from '@/stores/blogsettings'
 import { getArticlePageList } from '@/api/article'
 import { getStatisticsInfo } from '@/api/statistics'
@@ -91,6 +91,7 @@ import ArticleCard from '@/components/ArticleCard.vue'
 import AppHeader from '@/components/AppHeader.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import LoadMore from '@/components/LoadMore.vue'
+import { trackTab } from '@/utils/tab'
 
 const blogSettingsStore = useBlogSettingsStore()
 const blogSettings = computed(() => blogSettingsStore.settings)
@@ -113,6 +114,8 @@ const todayLabel = computed(() => {
   const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
   return `${months[date.getMonth()]} ${String(date.getDate()).padStart(2, '0')}`
 })
+
+onShow(() => trackTab('/pages/index/index'))
 
 async function loadArticles(isRefresh = false) {
   if (loading.value) return

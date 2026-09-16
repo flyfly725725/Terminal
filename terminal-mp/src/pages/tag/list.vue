@@ -9,7 +9,7 @@
     </view>
 
     <view class="tag-search">
-      <image src="/static/icons/search.png" class="search-icon" mode="aspectFit" />
+      <image src="/static/icons/search-magnifier.png" class="search-icon" mode="aspectFit" />
       <input
         v-model="keyword"
         class="search-input"
@@ -64,15 +64,17 @@
 
 <script setup>
 import { computed, ref, onMounted } from 'vue'
-import { onPullDownRefresh } from '@dcloudio/uni-app'
+import { onPullDownRefresh, onShow } from '@dcloudio/uni-app'
 import { getTagList } from '@/api/tag'
 import TagCard from '@/components/TagCard.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import AppHeader from '@/components/AppHeader.vue'
+import { trackTab } from '@/utils/tab'
 
 const tags = ref([])
 const keyword = ref('')
 const loading = ref(false)
+onShow(() => trackTab('/pages/tag/list'))
 const quickTags = computed(() => tags.value.slice(0, 6))
 const filteredTags = computed(() => {
   const word = keyword.value.trim().toLowerCase()

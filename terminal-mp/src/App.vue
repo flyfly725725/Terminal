@@ -1,11 +1,16 @@
 <script setup>
 import { onLaunch } from '@dcloudio/uni-app'
 import { useBlogSettingsStore } from '@/stores/blogsettings'
+import { useAuthStore } from '@/stores/auth'
 
 const blogSettingsStore = useBlogSettingsStore()
+const authStore = useAuthStore()
 
 onLaunch(() => {
+  if (!uni.getStorageSync('currentTab')) uni.setStorageSync('currentTab', '/pages/index/index')
+  if (!uni.getStorageSync('previousTab')) uni.setStorageSync('previousTab', '/pages/index/index')
   blogSettingsStore.getBlogSettings()
+  authStore.restoreSession()
 })
 </script>
 

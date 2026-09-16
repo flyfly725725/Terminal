@@ -24,14 +24,17 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { onPullDownRefresh } from '@dcloudio/uni-app'
+import { onPullDownRefresh, onShow } from '@dcloudio/uni-app'
 import { getCategoryList } from '@/api/category'
 import CategoryCard from '@/components/CategoryCard.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import AppHeader from '@/components/AppHeader.vue'
+import { trackTab } from '@/utils/tab'
 
 const categories = ref([])
 const loading = ref(false)
+
+onShow(() => trackTab('/pages/category/list'))
 
 async function loadCategories() {
   loading.value = true

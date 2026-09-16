@@ -54,10 +54,11 @@
 
 <script setup>
 import { computed, ref, onMounted } from 'vue'
-import { onPullDownRefresh, onShareAppMessage } from '@dcloudio/uni-app'
+import { onPullDownRefresh, onShareAppMessage, onShow } from '@dcloudio/uni-app'
 import { useBlogSettingsStore } from '@/stores/blogsettings'
 import { getStatisticsInfo } from '@/api/statistics'
 import AppHeader from '@/components/AppHeader.vue'
+import { trackTab } from '@/utils/tab'
 
 const blogSettingsStore = useBlogSettingsStore()
 const blogSettings = computed(() => blogSettingsStore.settings)
@@ -76,6 +77,8 @@ const menuItems = [
   { code: 'MM', title: '碎碎念', description: '不够长，但值得记下的片段', url: '/pages/memory/list', tone: 'coral' },
   { code: 'LK', title: '友情链接', description: '互联网上值得常去的地方', url: '/pages/friendlink/list', tone: 'amber' }
 ]
+
+onShow(() => trackTab('/pages/about/index'))
 
 async function loadStatistics() {
   try {

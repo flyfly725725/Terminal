@@ -6,7 +6,7 @@
       <text class="eyebrow">SEARCH NOTES</text>
       <text class="search-title">搜索文章</text>
       <view class="search-box">
-        <image src="/static/icons/search.png" class="search-icon" mode="aspectFit" />
+        <image src="/static/icons/search-magnifier.png" class="search-icon" mode="aspectFit" />
         <input
           v-model="keyword"
           class="search-input"

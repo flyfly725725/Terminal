@@ -1,7 +1,7 @@
 <template>
   <view class="search-bar">
     <view class="search-input-wrapper">
-      <image class="search-icon" src="/static/icons/search.png" mode="aspectFit" />
+      <image class="search-icon" src="/static/icons/search-magnifier.png" mode="aspectFit" />
       <input
         class="search-input"
         type="text"
