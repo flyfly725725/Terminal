@@ -15,6 +15,12 @@
       <!-- 分隔线 -->
       <div class="border-t border-gray-100 dark:border-gray-800"></div>
 
+      <!-- 微信搜一搜 -->
+      <img :src="WxImage" alt="微信搜一搜终端旁的碎语" class="block w-[88%] h-auto mx-auto rounded">
+
+      <!-- 分隔线 -->
+      <div class="border-t border-gray-100 dark:border-gray-800"></div>
+
       <!-- 备案信息 -->
       <div class="space-y-2">
         <!-- ICP备案 -->
@@ -39,4 +45,5 @@
 
 <script setup>
 import Filingicon from '@/assets/filingicon.png'
+import WxImage from '@/assets/wx.png'
 </script>

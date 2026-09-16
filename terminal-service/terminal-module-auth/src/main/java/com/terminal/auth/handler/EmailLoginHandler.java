@@ -139,6 +139,7 @@ public class EmailLoginHandler implements LoginHandler {
      *
      * @return
      */
+    @Override
     public Result register(RegisterDTO registerDto) {
 
         String code = registerDto.getCode();
@@ -199,6 +200,7 @@ public class EmailLoginHandler implements LoginHandler {
         return Result.success();
     }
 
+    @Override
     public Result sendCode(String email) {
 
         Boolean hasKey = redisUtil.hasKey(RedisKeyConstants.buildEmailCodeKey(email));
