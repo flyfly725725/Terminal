@@ -54,7 +54,17 @@
               <span class="rail-action-icon"><el-icon><Star /></el-icon></span>
               <span class="rail-action-label">{{ formatNumber(article.favoriteNum || 0) }}</span>
             </button>
-            <button class="rail-action" type="button" aria-label="分享文章" title="复制文章链接" @click="shareArticle">
+            <button class="rail-action" type="button" aria-label="查看评论" title="查看评论" @click="scrollToComments">
+              <span class="rail-action-icon"><el-icon><MessageCircle /></el-icon></span>
+              <span class="rail-action-label">{{ formatNumber(article.commentNum || 0) }}</span>
+            </button>
+            <button
+              class="rail-action"
+              type="button"
+              aria-label="分享文章"
+              title="复制分享内容"
+              @click="shareArticle"
+            >
               <span class="rail-action-icon"><el-icon><Share /></el-icon></span>
               <span class="rail-action-label">{{ shareLabel }}</span>
             </button>
@@ -202,7 +212,13 @@
             </div>
           </footer>
 
-          <CommentSection :article-id="route.params.articleId" :comment-count="Number(article.commentNum || 0)" @count-change="changeCommentCount" />
+          <div ref="commentSectionRef" class="article-comment-anchor">
+            <CommentSection
+              :article-id="route.params.articleId"
+              :comment-count="Number(article.commentNum || 0)"
+              @count-change="changeCommentCount"
+            />
+          </div>
         </article>
 
         <aside class="article-sidebar fade-in" aria-label="文章辅助信息">
@@ -254,7 +270,13 @@
               >
               <span v-else class="author-card-avatar author-avatar-fallback">{{ authorInitial }}</span>
               <div>
-                <strong>{{ displayAuthor }}</strong>
+                <div class="author-card-heading">
+                  <strong>{{ displayAuthor }}</strong>
+                  <span class="creator-badge" aria-label="创作者身份">
+                    <el-icon aria-hidden="true"><EditPen /></el-icon>
+                    创作者
+                  </span>
+                </div>
                 <p>{{ article.authorRemark || '文章作者' }}</p>
               </div>
             </section>
@@ -334,7 +356,7 @@ import {
   View,
 } from '@element-plus/icons-vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ThumbsUp } from 'lucide-vue-next'
+import { MessageCircle, ThumbsUp } from 'lucide-vue-next'
 import hljs from 'highlight.js/lib/common'
 import 'highlight.js/styles/atom-one-dark.css'
 import Header from '@/layouts/frontend/components/Header.vue'
@@ -351,6 +373,7 @@ const frontendUserStore = useFrontendUserStore()
 const article = ref({})
 const articleRef = ref(null)
 const articleContentRef = ref(null)
+const commentSectionRef = ref(null)
 const loading = ref(true)
 const errorMessage = ref('')
 const readingProgress = ref(0)
@@ -575,6 +598,13 @@ function scrollToTop() {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
+/**
+ * 平滑滚动到当前文章的评论区域，并通过锚点样式避开固定页头。
+ */
+function scrollToComments() {
+  commentSectionRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
 function decreaseFontSize() {
   bodyFontSize.value = Math.max(15, bodyFontSize.value - 1)
 }
@@ -600,11 +630,15 @@ async function copyToClipboard(text) {
   if (!copied) throw new Error('复制失败')
 }
 
+/**
+ * 复制包含站点名称、文章标题和当前地址的完整分享文案。
+ */
 async function shareArticle() {
   if (shareTimer) window.clearTimeout(shareTimer)
 
   try {
-    await copyToClipboard(window.location.href)
+    const shareText = `终端旁的碎语-${article.value.title || '文章'} 链接:${window.location.href}`
+    await copyToClipboard(shareText)
     shareLabel.value = '链接已复制'
   } catch (error) {
     shareLabel.value = '复制失败'
@@ -1622,12 +1656,38 @@ refreshArticleDetail(route.params.articleId)
   font-weight: 700;
 }
 
-.author-card strong {
-  display: block;
+.author-card-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
   margin-bottom: 4px;
+}
+
+.author-card strong {
   color: var(--detail-ink);
   overflow-wrap: anywhere;
   font-size: 13px;
+  line-height: 1.5;
+}
+
+.creator-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  color: var(--detail-accent-deep);
+  background: var(--detail-accent-soft);
+  border: 1px solid var(--detail-accent);
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.creator-badge .el-icon {
+  font-size: 11px;
 }
 
 .author-card p {
@@ -1636,6 +1696,10 @@ refreshArticleDetail(route.params.articleId)
   overflow-wrap: anywhere;
   font-size: 11px;
   line-height: 1.5;
+}
+
+.article-comment-anchor {
+  scroll-margin-top: 88px;
 }
 
 .mobile-toc-trigger,
