@@ -1,0 +1,99 @@
+package com.terminal.admin.controller.admin;
+
+import cn.dev33.satoken.annotation.SaCheckRole;
+import com.terminal.admin.model.vo.monitor.FindMonitorDetailReqVO;
+import com.terminal.admin.model.vo.monitor.FindMonitorReqVO;
+import com.terminal.admin.service.AdminMonitorService;
+import com.terminal.common.aspect.ApiOperationLog;
+import com.terminal.common.utils.PageResult;
+import com.terminal.common.utils.Result;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/admin/monitor")
+@Api(tags = "Admin 系统监控")
+@SaCheckRole("ADMIN")
+public class AdminMonitorController {
+
+    private final AdminMonitorService adminMonitorService;
+
+    public AdminMonitorController(AdminMonitorService adminMonitorService) {
+        this.adminMonitorService = adminMonitorService;
+    }
+
+    /**
+     * 提供监控核心指标概览接口。
+     */
+    @PostMapping("/overview")
+    @ApiOperation(value = "获取监控概览")
+    @ApiOperationLog(description = "获取监控概览")
+    public Result overview(@RequestBody @Validated FindMonitorReqVO reqVO) {
+        return adminMonitorService.findMonitorOverview(reqVO);
+    }
+
+    /**
+     * 提供访问趋势和热门页面接口。
+     */
+    @PostMapping("/traffic")
+    @ApiOperation(value = "获取监控流量数据")
+    @ApiOperationLog(description = "获取监控流量数据")
+    public Result traffic(@RequestBody @Validated FindMonitorReqVO reqVO) {
+        return adminMonitorService.findMonitorTraffic(reqVO);
+    }
+
+    /**
+     * 提供 Web Vitals 和慢页面接口。
+     */
+    @PostMapping("/performance")
+    @ApiOperation(value = "获取监控性能数据")
+    @ApiOperationLog(description = "获取监控性能数据")
+    public Result performance(@RequestBody @Validated FindMonitorReqVO reqVO) {
+        return adminMonitorService.findMonitorPerformance(reqVO);
+    }
+
+    /**
+     * 提供前端错误日志分页接口。
+     */
+    @PostMapping("/error/page/list")
+    @ApiOperation(value = "获取监控错误分页")
+    @ApiOperationLog(description = "获取监控错误分页")
+    public PageResult errorPage(@RequestBody @Validated FindMonitorReqVO reqVO) {
+        return adminMonitorService.findMonitorErrorPage(reqVO);
+    }
+
+    /**
+     * 提供前端错误日志详情接口。
+     */
+    @PostMapping("/error/detail")
+    @ApiOperation(value = "获取监控错误详情")
+    @ApiOperationLog(description = "获取监控错误详情")
+    public Result errorDetail(@RequestBody @Validated FindMonitorDetailReqVO reqVO) {
+        return adminMonitorService.findMonitorErrorDetail(reqVO);
+    }
+
+    /**
+     * 提供站点可用性查询接口。
+     */
+    @PostMapping("/uptime")
+    @ApiOperation(value = "获取站点可用性")
+    @ApiOperationLog(description = "获取站点可用性")
+    public Result uptime(@RequestBody @Validated FindMonitorReqVO reqVO) {
+        return adminMonitorService.findMonitorUptime(reqVO);
+    }
+
+    /**
+     * 提供用户访问明细分页接口。
+     */
+    @PostMapping("/visit/page/list")
+    @ApiOperation(value = "获取访问明细分页")
+    @ApiOperationLog(description = "获取访问明细分页")
+    public PageResult visitPage(@RequestBody @Validated FindMonitorReqVO reqVO) {
+        return adminMonitorService.findMonitorVisitPage(reqVO);
+    }
+}

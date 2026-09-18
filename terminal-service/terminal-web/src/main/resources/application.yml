@@ -24,3 +24,21 @@ sa-token:
   is-concurrent: true     # 允许同一账号并发登录
   is-read-cookie: false   # 前后端分离，不读 cookie
   jwt-secret-key: xFuJ83HdXz5T6SmQVGRIC1FZW2rUvjHGGD7peQHFa47FKrUqmaPEtlZYNLGjAIbsheTc2WcuWMwRngoFbbszKA     # 复用现有密钥
+
+#=================================================================
+# 用户访问监控
+#=================================================================
+monitor:
+  enabled: ${MONITOR_ENABLED:true} # 监控总开关
+  visit-retention-days: ${MONITOR_VISIT_RETENTION_DAYS:180} # 用户访问原始数据保留天数
+  vital-retention-days: ${MONITOR_VITAL_RETENTION_DAYS:90} # Web Vitals 原始数据保留天数
+  error-retention-days: ${MONITOR_ERROR_RETENTION_DAYS:90} # 前端错误原始数据保留天数
+  heartbeat-retention-days: ${MONITOR_HEARTBEAT_RETENTION_DAYS:180} # 站点心跳数据保留天数
+  cleanup-batch-size: ${MONITOR_CLEANUP_BATCH_SIZE:1000} # 过期数据单次清理的最大记录数
+  ip-location: # IP 归属地解析配置
+    enabled: ${MONITOR_IP_LOCATION_ENABLED:true} # 是否启用公网 IP 归属地解析
+    endpoint: ${MONITOR_IP_LOCATION_ENDPOINT:https://ipapi.co/{ip}/json/} # 归属地服务地址，{ip} 会替换为客户端 IP
+    connect-timeout-ms: ${MONITOR_IP_LOCATION_CONNECT_TIMEOUT_MS:2000} # 连接归属地服务的超时时间
+    read-timeout-ms: ${MONITOR_IP_LOCATION_READ_TIMEOUT_MS:3000} # 读取归属地服务响应的超时时间
+    cache-ttl-seconds: ${MONITOR_IP_LOCATION_CACHE_TTL_SECONDS:86400} # 单个 IP 归属地缓存时长
+    cache-max-entries: ${MONITOR_IP_LOCATION_CACHE_MAX_ENTRIES:10000} # 归属地缓存最大 IP 数量

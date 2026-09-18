@@ -1,0 +1,169 @@
+package com.terminal.monitor.service.impl;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.terminal.common.utils.IpUtil;
+import com.terminal.monitor.config.MonitorProperties;
+import com.terminal.monitor.service.IpLocationService;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.InetAddress;
+import java.net.URI;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+@Service
+@Slf4j
+public class IpLocationServiceImpl implements IpLocationService {
+
+    private static final String UNKNOWN = "未知";
+
+    private final MonitorProperties properties;
+    private final ObjectMapper objectMapper;
+    private final Map<String, CacheEntry> cache = new ConcurrentHashMap<>();
+
+    public IpLocationServiceImpl(MonitorProperties properties, ObjectMapper objectMapper) {
+        this.properties = properties;
+        this.objectMapper = objectMapper;
+    }
+
+    /**
+     * 先处理本机和内网地址，再查询公网 IP 归属地并缓存解析结果。
+     */
+    @Override
+    public String resolve(String ipAddress) {
+        String normalizedIp = normalizeIp(ipAddress);
+        if (normalizedIp == null) {
+            return UNKNOWN;
+        }
+        try {
+            InetAddress address = InetAddress.getByName(normalizedIp);
+            if (address.isLoopbackAddress()) {
+                return "本地";
+            }
+            if (address.isSiteLocalAddress() || address.isLinkLocalAddress()) {
+                return "内网";
+            }
+        } catch (Exception ignored) {
+            return UNKNOWN;
+        }
+        if (!properties.getIpLocation().isEnabled()) {
+            return UNKNOWN;
+        }
+
+        CacheEntry cached = cache.get(normalizedIp);
+        if (cached != null && cached.expiresAt > System.currentTimeMillis()) {
+            return cached.location;
+        }
+        String location = queryRemote(normalizedIp);
+        putCache(normalizedIp, location);
+        return location;
+    }
+
+    /**
+     * 校验并规范化客户端 IP，避免将非 IP 文本拼接到外部查询地址。
+     */
+    private String normalizeIp(String ipAddress) {
+        if (ipAddress == null || ipAddress.isBlank()) {
+            return null;
+        }
+        String normalizedIp = ipAddress.trim();
+        if (normalizedIp.startsWith("[") && normalizedIp.endsWith("]")) {
+            normalizedIp = normalizedIp.substring(1, normalizedIp.length() - 1);
+        }
+        return IpUtil.isValidIp(normalizedIp) ? normalizedIp : null;
+    }
+
+    /**
+     * 调用配置的归属地服务并将国家、省份和城市拼接为展示文本。
+     */
+    private String queryRemote(String ipAddress) {
+        MonitorProperties.IpLocation locationProperties = properties.getIpLocation();
+        String endpoint = locationProperties.getEndpoint();
+        if (endpoint == null || endpoint.isBlank() || !endpoint.contains("{ip}")) {
+            return UNKNOWN;
+        }
+
+        HttpURLConnection connection = null;
+        try {
+            String targetUrl = endpoint.replace("{ip}", ipAddress);
+            connection = (HttpURLConnection) URI.create(targetUrl).toURL().openConnection();
+            connection.setConnectTimeout(Math.max(100, locationProperties.getConnectTimeoutMs()));
+            connection.setReadTimeout(Math.max(100, locationProperties.getReadTimeoutMs()));
+            connection.setInstanceFollowRedirects(true);
+            connection.setRequestMethod("GET");
+            connection.setRequestProperty("Accept", "application/json");
+            connection.setRequestProperty("User-Agent", "terminal-monitor/1.0");
+            int statusCode = connection.getResponseCode();
+            if (statusCode < 200 || statusCode >= 300) {
+                return UNKNOWN;
+            }
+            try (InputStream inputStream = connection.getInputStream()) {
+                return parseLocation(objectMapper.readTree(inputStream));
+            }
+        } catch (Exception exception) {
+            log.debug("IP 归属地解析失败，使用未知结果", exception);
+            return UNKNOWN;
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
+        }
+    }
+
+    /**
+     * 兼容不同归属地服务的字段命名并生成统一展示文本。
+     */
+    private String parseLocation(JsonNode root) {
+        if (root == null || "fail".equalsIgnoreCase(root.path("status").asText())
+                || (root.has("success") && !root.path("success").asBoolean())) {
+            return UNKNOWN;
+        }
+        String country = firstText(root, "country_name", "country");
+        String region = firstText(root, "regionName", "region");
+        String city = firstText(root, "city");
+        String location = Stream.of(country, region, city).filter(value -> value != null && !value.isBlank())
+                .distinct().collect(Collectors.joining(" / "));
+        return location.isBlank() ? UNKNOWN : location;
+    }
+
+    /**
+     * 从多个候选字段中读取第一个非空文本值。
+     */
+    private String firstText(JsonNode root, String... fieldNames) {
+        for (String fieldName : fieldNames) {
+            String value = root.path(fieldName).asText();
+            if (!value.isBlank()) {
+                return value;
+            }
+        }
+        return "";
+    }
+
+    /**
+     * 按配置缓存归属地结果，避免高频访问重复请求外部服务。
+     */
+    private void putCache(String ipAddress, String location) {
+        int maxEntries = Math.max(1, properties.getIpLocation().getCacheMaxEntries());
+        if (cache.size() >= maxEntries && !cache.containsKey(ipAddress)) {
+            cache.clear();
+        }
+        long ttlMillis = Math.max(1, properties.getIpLocation().getCacheTtlSeconds()) * 1000L;
+        cache.put(ipAddress, new CacheEntry(location, System.currentTimeMillis() + ttlMillis));
+    }
+
+    private static class CacheEntry {
+        private final String location;
+        private final long expiresAt;
+
+        private CacheEntry(String location, long expiresAt) {
+            this.location = location;
+            this.expiresAt = expiresAt;
+        }
+    }
+}

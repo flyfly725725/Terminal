@@ -22,6 +22,11 @@
 
 		<dependency>
 			<groupId>com.terminal</groupId>
+			<artifactId>terminal-module-monitor</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>com.terminal</groupId>
 			<artifactId>terminal-module-auth</artifactId>
 		</dependency>
 

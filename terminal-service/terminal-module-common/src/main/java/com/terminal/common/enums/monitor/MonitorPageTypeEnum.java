@@ -1,0 +1,21 @@
+package com.terminal.common.enums.monitor;
+
+public enum MonitorPageTypeEnum {
+    HOME,
+    ARTICLE,
+    WIKI,
+    WIKI_ARTICLE,
+    MEMORY_LIST,
+    MEMORY,
+    ARCHIVE,
+    CATEGORY,
+    TAG,
+    FRIEND_LINK,
+    SEARCH,
+    LOGIN,
+    USER_INTERACTION,
+    ADMIN,
+    CREATOR,
+    NOT_FOUND,
+    OTHER
+}

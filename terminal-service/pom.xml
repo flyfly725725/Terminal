@@ -29,6 +29,8 @@
         <module>terminal-module-admin</module>
         <!-- 通用模块 -->
         <module>terminal-module-common</module>
+        <!--监控模块-->
+        <module>terminal-module-monitor</module>
         <!--鉴权-->
         <module>terminal-module-auth</module>
         <!--搜索-->
@@ -74,6 +76,12 @@
             <dependency>
                 <groupId>com.terminal</groupId>
                 <artifactId>terminal-module-common</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.terminal</groupId>
+                <artifactId>terminal-module-monitor</artifactId>
                 <version>${revision}</version>
             </dependency>
 
