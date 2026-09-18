@@ -273,10 +273,10 @@ function baseQuery() {
 }
 
 /**
- * 生成页面首次进入时使用的当天时间范围。
+ * 生成页面首次进入时使用的最近七天时间范围。
  */
 function defaultDateRange() {
-    return createTodayRange().map(formatDate)
+    return createDateRange(7).map(formatDate)
 }
 
 /**

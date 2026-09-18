@@ -4,7 +4,7 @@
             <el-table-column label="用户" min-width="130">
                 <template #default="scope">
                     <div class="flex items-center gap-2">
-                        <span class="truncate">{{ scope.row.userName || '游客' }}</span>
+                        <span class="truncate">{{ scope.row.nickName || '游客' }}</span>
                         <el-tag v-if="scope.row.isBot" type="warning" size="small" effect="plain">Bot</el-tag>
                     </div>
                 </template>

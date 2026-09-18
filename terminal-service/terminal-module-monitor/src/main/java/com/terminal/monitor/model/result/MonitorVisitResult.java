@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 public class MonitorVisitResult {
     private Long id;
     private String userUuid;
-    private String userName;
+    private String nickName;
     private String visitorId;
     private String sessionId;
     private String pageType;

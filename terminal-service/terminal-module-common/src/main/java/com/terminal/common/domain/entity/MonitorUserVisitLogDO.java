@@ -1,6 +1,7 @@
 package com.terminal.common.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.AllArgsConstructor;
@@ -27,7 +28,8 @@ public class MonitorUserVisitLogDO {
     private String visitorId;
     private String sessionId;
     private String userUuid;
-    private String userName;
+    @TableField("user_name")
+    private String nickName;
     private String pageType;
     private String contentId;
     private String pagePath;

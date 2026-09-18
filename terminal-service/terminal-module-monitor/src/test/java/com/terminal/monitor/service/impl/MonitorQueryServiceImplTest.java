@@ -1,5 +1,7 @@
 package com.terminal.monitor.service.impl;
 
+import com.terminal.common.domain.entity.MonitorDailyStatDO;
+import com.terminal.common.domain.entity.MonitorRouteDailyStatDO;
 import com.terminal.common.domain.entity.MonitorUserVisitLogDO;
 import com.terminal.common.domain.entity.MonitorWebVitalDO;
 import com.terminal.common.domain.mapper.MonitorDailyStatMapper;
@@ -11,10 +13,13 @@ import com.terminal.common.domain.mapper.MonitorWebVitalMapper;
 import com.terminal.monitor.config.MonitorProperties;
 import com.terminal.monitor.model.query.MonitorQuery;
 import com.terminal.monitor.model.result.MonitorOverviewResult;
+import com.terminal.monitor.model.result.MonitorTrafficResult;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -37,6 +42,7 @@ class MonitorQueryServiceImplTest {
 
         assertEquals(0L, service.findOverview(query).getPvCount());
         assertTrue(service.findTraffic(query).getTrends().isEmpty());
+        assertTrue(service.findTraffic(query).getHourlyVisits().isEmpty());
         assertTrue(service.findPerformance(query).getSlowRoutes().isEmpty());
         assertTrue(service.findErrorPage(query).getData().isEmpty());
         assertTrue(service.findUptime(query).isEmpty());
@@ -75,5 +81,115 @@ class MonitorQueryServiceImplTest {
         assertEquals(1L, result.getUvCount());
         assertEquals(new BigDecimal("1200"), result.getLcpP75());
         verifyNoInteractions(dailyStatMapper, routeStatMapper);
+    }
+
+    /**
+     * 验证当天流量分析能够按服务端接收时间生成 24 个小时访问量桶。
+     */
+    @Test
+    void shouldBuildHourlyTrafficForToday() {
+        MonitorProperties properties = new MonitorProperties();
+        properties.setEnabled(true);
+        MonitorDailyStatMapper dailyStatMapper = mock(MonitorDailyStatMapper.class);
+        MonitorRouteDailyStatMapper routeStatMapper = mock(MonitorRouteDailyStatMapper.class);
+        MonitorErrorMapper errorMapper = mock(MonitorErrorMapper.class);
+        MonitorUserVisitLogMapper visitMapper = mock(MonitorUserVisitLogMapper.class);
+        MonitorWebVitalMapper vitalMapper = mock(MonitorWebVitalMapper.class);
+        MonitorHeartbeatMapper heartbeatMapper = mock(MonitorHeartbeatMapper.class);
+        MonitorQueryServiceImpl service = new MonitorQueryServiceImpl(properties, dailyStatMapper, routeStatMapper,
+                errorMapper, visitMapper, vitalMapper, heartbeatMapper);
+
+        LocalDate today = LocalDate.now();
+        when(visitMapper.selectList(any())).thenReturn(Arrays.asList(
+                MonitorUserVisitLogDO.builder().pagePath("/").visitorId("visitor-1")
+                        .reportTime(LocalDateTime.of(today, java.time.LocalTime.of(8, 15))).build(),
+                MonitorUserVisitLogDO.builder().pagePath("/article/1").visitorId("visitor-2")
+                        .reportTime(LocalDateTime.of(today, java.time.LocalTime.of(8, 45))).build(),
+                MonitorUserVisitLogDO.builder().pagePath("/").visitorId("visitor-1")
+                        .reportTime(LocalDateTime.of(today, java.time.LocalTime.of(18, 5))).build()));
+        when(errorMapper.selectList(any())).thenReturn(Collections.emptyList());
+        MonitorQuery query = MonitorQuery.builder().startTime(today.atStartOfDay())
+                .endTime(today.plusDays(1).atStartOfDay().minusNanos(1)).build();
+
+        MonitorTrafficResult result = service.findTraffic(query);
+
+        assertEquals(24, result.getHourlyVisits().size());
+        assertEquals(2L, result.getHourlyVisits().get(8).getPvCount());
+        assertEquals(1L, result.getHourlyVisits().get(18).getPvCount());
+        assertEquals(0L, result.getHourlyVisits().get(9).getPvCount());
+    }
+
+    /**
+     * 验证日聚合表没有数据时，跨天流量查询会回退到原始访问日志并按日期生成趋势。
+     */
+    @Test
+    void shouldFallbackToRawTrafficWhenHistoricalAggregatesAreMissing() {
+        MonitorProperties properties = new MonitorProperties();
+        properties.setEnabled(true);
+        MonitorDailyStatMapper dailyStatMapper = mock(MonitorDailyStatMapper.class);
+        MonitorRouteDailyStatMapper routeStatMapper = mock(MonitorRouteDailyStatMapper.class);
+        MonitorErrorMapper errorMapper = mock(MonitorErrorMapper.class);
+        MonitorUserVisitLogMapper visitMapper = mock(MonitorUserVisitLogMapper.class);
+        MonitorWebVitalMapper vitalMapper = mock(MonitorWebVitalMapper.class);
+        MonitorHeartbeatMapper heartbeatMapper = mock(MonitorHeartbeatMapper.class);
+        MonitorQueryServiceImpl service = new MonitorQueryServiceImpl(properties, dailyStatMapper, routeStatMapper,
+                errorMapper, visitMapper, vitalMapper, heartbeatMapper);
+
+        LocalDate startDate = LocalDate.now().minusDays(3);
+        when(dailyStatMapper.selectList(any())).thenReturn(Collections.emptyList());
+        when(routeStatMapper.selectList(any())).thenReturn(Collections.emptyList());
+        when(errorMapper.selectList(any())).thenReturn(Collections.emptyList());
+        when(visitMapper.selectList(any())).thenReturn(Arrays.asList(
+                MonitorUserVisitLogDO.builder().pagePath("/first").pageTitle("首个页面").visitorId("visitor-1")
+                        .sessionId("session-1").reportTime(startDate.atTime(10, 0)).build(),
+                MonitorUserVisitLogDO.builder().pagePath("/second").pageTitle("第二个页面").visitorId("visitor-2")
+                        .sessionId("session-2").reportTime(startDate.plusDays(1).atTime(11, 0)).build()));
+
+        MonitorQuery query = MonitorQuery.builder().startTime(startDate.atStartOfDay())
+                .endTime(LocalDate.now().atStartOfDay()).build();
+
+        MonitorTrafficResult result = service.findTraffic(query);
+
+        assertEquals(2, result.getTrends().size());
+        assertEquals(startDate, result.getTrends().get(0).getDate());
+        assertEquals(2, result.getTopRoutes().size());
+        assertTrue(result.getTopRoutes().stream().anyMatch(item -> "/first".equals(item.getPagePath())));
+    }
+
+    /**
+     * 验证包含当天的跨天查询使用原始数据，避免日聚合结果遗漏当天访问。
+     */
+    @Test
+    void shouldUseRawTrafficWhenRangeIncludesToday() {
+        MonitorProperties properties = new MonitorProperties();
+        properties.setEnabled(true);
+        MonitorDailyStatMapper dailyStatMapper = mock(MonitorDailyStatMapper.class);
+        MonitorRouteDailyStatMapper routeStatMapper = mock(MonitorRouteDailyStatMapper.class);
+        MonitorErrorMapper errorMapper = mock(MonitorErrorMapper.class);
+        MonitorUserVisitLogMapper visitMapper = mock(MonitorUserVisitLogMapper.class);
+        MonitorWebVitalMapper vitalMapper = mock(MonitorWebVitalMapper.class);
+        MonitorHeartbeatMapper heartbeatMapper = mock(MonitorHeartbeatMapper.class);
+        MonitorQueryServiceImpl service = new MonitorQueryServiceImpl(properties, dailyStatMapper, routeStatMapper,
+                errorMapper, visitMapper, vitalMapper, heartbeatMapper);
+
+        LocalDate today = LocalDate.now();
+        when(dailyStatMapper.selectList(any())).thenReturn(Collections.singletonList(
+                MonitorDailyStatDO.builder().statDate(today.minusDays(1)).pvCount(99L).build()));
+        when(routeStatMapper.selectList(any())).thenReturn(Collections.singletonList(
+                MonitorRouteDailyStatDO.builder().statDate(today.minusDays(1)).pagePath("/aggregate")
+                        .pvCount(99L).build()));
+        when(errorMapper.selectList(any())).thenReturn(Collections.emptyList());
+        when(visitMapper.selectList(any())).thenReturn(Collections.singletonList(
+                MonitorUserVisitLogDO.builder().pagePath("/today").pageTitle("当天页面").visitorId("visitor-1")
+                        .sessionId("session-1").reportTime(LocalDateTime.now()).build()));
+
+        MonitorQuery query = MonitorQuery.builder().startTime(today.minusDays(1).atStartOfDay())
+                .endTime(LocalDateTime.now()).build();
+
+        MonitorTrafficResult result = service.findTraffic(query);
+
+        assertEquals(1, result.getTrends().size());
+        assertEquals(today, result.getTrends().get(0).getDate());
+        assertEquals("/today", result.getTopRoutes().get(0).getPagePath());
     }
 }

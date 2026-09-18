@@ -98,6 +98,7 @@ public class IpLocationServiceImpl implements IpLocationService {
             connection.setInstanceFollowRedirects(true);
             connection.setRequestMethod("GET");
             connection.setRequestProperty("Accept", "application/json");
+            connection.setRequestProperty("Accept-Language", "zh-CN,zh;q=0.9");
             connection.setRequestProperty("User-Agent", "terminal-monitor/1.0");
             int statusCode = connection.getResponseCode();
             if (statusCode < 200 || statusCode >= 300) {

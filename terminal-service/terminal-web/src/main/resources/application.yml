@@ -37,7 +37,7 @@ monitor:
   cleanup-batch-size: ${MONITOR_CLEANUP_BATCH_SIZE:1000} # 过期数据单次清理的最大记录数
   ip-location: # IP 归属地解析配置
     enabled: ${MONITOR_IP_LOCATION_ENABLED:true} # 是否启用公网 IP 归属地解析
-    endpoint: ${MONITOR_IP_LOCATION_ENDPOINT:https://ipapi.co/{ip}/json/} # 归属地服务地址，{ip} 会替换为客户端 IP
+    endpoint: ${MONITOR_IP_LOCATION_ENDPOINT:http://ip-api.com/json/{ip}?lang=zh-CN} # 中文归属地服务地址，{ip} 会替换为客户端 IP
     connect-timeout-ms: ${MONITOR_IP_LOCATION_CONNECT_TIMEOUT_MS:2000} # 连接归属地服务的超时时间
     read-timeout-ms: ${MONITOR_IP_LOCATION_READ_TIMEOUT_MS:3000} # 读取归属地服务响应的超时时间
     cache-ttl-seconds: ${MONITOR_IP_LOCATION_CACHE_TTL_SECONDS:86400} # 单个 IP 归属地缓存时长

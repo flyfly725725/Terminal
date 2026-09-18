@@ -57,8 +57,8 @@ public class MonitorBatchSubscriber {
         }
         try {
             Map<String, String> titles = pageResolver.resolveTitles(events);
-            Map<String, String> userNames = findUserNames(command.getContext().getUserUuid());
-            persistService.persistVisits(command, events, titles, userNames);
+            Map<String, String> nickNames = findNickNames(command.getContext().getUserUuid());
+            persistService.persistVisits(command, events, titles, nickNames);
         } catch (Exception e) {
             log.error("写入页面访问监控失败, batchId: {}, eventIds: {}", batchEvent.getBatchId(), eventIds(events), e);
         }
@@ -95,14 +95,14 @@ public class MonitorBatchSubscriber {
     }
 
     /**
-     * 查询当前登录用户名称，作为访问日志的历史快照。
+     * 查询当前登录用户昵称，作为访问日志的历史快照。
      */
-    private Map<String, String> findUserNames(String userUuid) {
+    private Map<String, String> findNickNames(String userUuid) {
         if (userUuid == null || userUuid.isBlank()) {
             return Collections.emptyMap();
         }
         return userMapper.selectBatchIds(Collections.singleton(userUuid)).stream()
-                .collect(Collectors.toMap(SysUserDO::getUuid, SysUserDO::getUserName, (left, right) -> left));
+                .collect(Collectors.toMap(SysUserDO::getUuid, SysUserDO::getNickName, (left, right) -> left));
     }
 
     /**

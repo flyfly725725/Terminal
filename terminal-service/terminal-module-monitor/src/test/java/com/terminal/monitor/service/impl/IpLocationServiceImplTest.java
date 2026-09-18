@@ -33,7 +33,7 @@ class IpLocationServiceImplTest {
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/json/8.8.8.8", exchange -> {
             requestCount.incrementAndGet();
-            byte[] response = "{\"country_name\":\"中国\",\"region\":\"浙江省\",\"city\":\"杭州\"}"
+            byte[] response = "{\"status\":\"success\",\"country\":\"中国\",\"regionName\":\"浙江省\",\"city\":\"杭州\"}"
                     .getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().set("Content-Type", "application/json");
             exchange.sendResponseHeaders(200, response.length);
@@ -45,7 +45,7 @@ class IpLocationServiceImplTest {
         try {
             MonitorProperties properties = new MonitorProperties();
             properties.getIpLocation().setEndpoint("http://127.0.0.1:" + server.getAddress().getPort()
-                    + "/json/{ip}");
+                    + "/json/{ip}?lang=zh-CN");
             IpLocationServiceImpl service = new IpLocationServiceImpl(properties, new ObjectMapper());
 
             assertEquals("中国 / 浙江省 / 杭州", service.resolve("8.8.8.8"));

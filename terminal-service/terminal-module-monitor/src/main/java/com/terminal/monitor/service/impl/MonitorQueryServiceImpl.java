@@ -1,6 +1,7 @@
 package com.terminal.monitor.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.terminal.common.domain.entity.MonitorDailyStatDO;
@@ -22,6 +23,7 @@ import com.terminal.monitor.config.MonitorProperties;
 import com.terminal.monitor.model.query.MonitorQuery;
 import com.terminal.monitor.model.result.MonitorDailyTrendResult;
 import com.terminal.monitor.model.result.MonitorErrorResult;
+import com.terminal.monitor.model.result.MonitorHourlyTrafficResult;
 import com.terminal.monitor.model.result.MonitorOverviewResult;
 import com.terminal.monitor.model.result.MonitorPerformanceResult;
 import com.terminal.monitor.model.result.MonitorRouteResult;
@@ -35,14 +37,18 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 @Service
 public class MonitorQueryServiceImpl implements MonitorQueryService {
@@ -98,12 +104,18 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
     @Override
     public MonitorTrafficResult findTraffic(MonitorQuery query) {
         if (!properties.isEnabled()) {
-            return MonitorTrafficResult.builder().trends(new ArrayList<>()).topRoutes(new ArrayList<>()).build();
+            return MonitorTrafficResult.builder().trends(new ArrayList<>()).topRoutes(new ArrayList<>())
+                    .hourlyVisits(new ArrayList<>()).build();
         }
         if (isTodayQuery(query)) {
-            return findTodayTraffic(query);
+            return findRawTraffic(query);
         }
-        List<MonitorDailyTrendResult> trends = dailyStatMapper.selectList(dailyWrapper(query)).stream()
+        List<MonitorDailyStatDO> stats = dailyStatMapper.selectList(dailyWrapper(query));
+        List<MonitorRouteDailyStatDO> routeStats = routeStatMapper.selectList(routeWrapper(query));
+        if (stats.isEmpty() || routeStats.isEmpty() || includesToday(query)) {
+            return findRawTraffic(query);
+        }
+        List<MonitorDailyTrendResult> trends = stats.stream()
                 .collect(Collectors.groupingBy(MonitorDailyStatDO::getStatDate, LinkedHashMap::new,
                         Collectors.toList()))
                 .entrySet().stream().map(entry -> MonitorDailyTrendResult.builder().date(entry.getKey())
@@ -112,12 +124,12 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
                         .sessionCount(sum(entry.getValue(), MonitorDailyStatDO::getSessionCount))
                         .errorCount(sum(entry.getValue(), MonitorDailyStatDO::getErrorCount)).build())
                 .collect(Collectors.toList());
-        List<MonitorRouteResult> routes = routeStatMapper.selectList(routeWrapper(query)).stream()
+        List<MonitorRouteResult> routes = routeStats.stream()
                 .collect(Collectors.groupingBy(MonitorRouteDailyStatDO::getPagePath)).entrySet().stream()
                 .map(entry -> routeResult(entry.getKey(), entry.getValue()))
                 .sorted(Comparator.comparing(MonitorRouteResult::getPvCount).reversed()).limit(20)
                 .collect(Collectors.toList());
-        return MonitorTrafficResult.builder().trends(trends).topRoutes(routes).build();
+        return MonitorTrafficResult.builder().trends(trends).topRoutes(routes).hourlyVisits(findHourlyVisits(query)).build();
     }
 
     /**
@@ -251,7 +263,7 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
                 .and(hasText(query.getKeyword()), wrapper -> wrapper
                         .like(MonitorUserVisitLogDO::getPageTitle, query.getKeyword()).or()
                         .like(MonitorUserVisitLogDO::getPagePath, query.getKeyword()).or()
-                        .like(MonitorUserVisitLogDO::getUserName, query.getKeyword()))
+                        .like(MonitorUserVisitLogDO::getNickName, query.getKeyword()))
                 .orderByDesc(MonitorUserVisitLogDO::getReportTime);
     }
 
@@ -311,21 +323,68 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
     }
 
     /**
-     * 从当天原始访问与错误数据实时计算流量分析。
+     * 从原始访问与错误数据实时计算流量分析，作为日聚合数据缺失时的回退路径。
      */
-    private MonitorTrafficResult findTodayTraffic(MonitorQuery query) {
+    private MonitorTrafficResult findRawTraffic(MonitorQuery query) {
         List<MonitorUserVisitLogDO> visits = visitMapper.selectList(visitWrapper(query));
         List<MonitorErrorDO> errors = errorMapper.selectList(errorWrapper(query));
-        MonitorDailyTrendResult trend = MonitorDailyTrendResult.builder().date(query.getStartTime().toLocalDate())
-                .pvCount((long) visits.size()).uvCount(distinct(visits, MonitorUserVisitLogDO::getVisitorId))
-                .sessionCount(distinct(visits, MonitorUserVisitLogDO::getSessionId))
-                .errorCount((long) errors.size()).build();
-        List<MonitorRouteResult> routes = visits.stream()
+        Map<LocalDate, List<MonitorUserVisitLogDO>> visitsByDate = visits.stream()
+                .filter(item -> item.getReportTime() != null)
+                .collect(Collectors.groupingBy(item -> item.getReportTime().toLocalDate()));
+        Map<LocalDate, List<MonitorErrorDO>> errorsByDate = errors.stream()
+                .filter(item -> item.getReportTime() != null)
+                .collect(Collectors.groupingBy(item -> item.getReportTime().toLocalDate()));
+        Set<LocalDate> dates = new TreeSet<>();
+        dates.addAll(visitsByDate.keySet());
+        dates.addAll(errorsByDate.keySet());
+        List<MonitorDailyTrendResult> trends = dates.stream().map(date -> {
+            List<MonitorUserVisitLogDO> dateVisits = visitsByDate.getOrDefault(date, new ArrayList<>());
+            List<MonitorErrorDO> dateErrors = errorsByDate.getOrDefault(date, new ArrayList<>());
+            return MonitorDailyTrendResult.builder().date(date).pvCount((long) dateVisits.size())
+                    .uvCount(distinct(dateVisits, MonitorUserVisitLogDO::getVisitorId))
+                    .sessionCount(distinct(dateVisits, MonitorUserVisitLogDO::getSessionId))
+                    .errorCount((long) dateErrors.size()).build();
+        }).collect(Collectors.toList());
+        List<MonitorRouteResult> routes = visits.stream().filter(item -> item.getPagePath() != null)
                 .collect(Collectors.groupingBy(MonitorUserVisitLogDO::getPagePath))
                 .entrySet().stream().map(entry -> liveRouteResult(entry.getKey(), entry.getValue(), new ArrayList<>(),
                         errors)).sorted(Comparator.comparing(MonitorRouteResult::getPvCount).reversed()).limit(20)
                 .collect(Collectors.toList());
-        return MonitorTrafficResult.builder().trends(List.of(trend)).topRoutes(routes).build();
+        return MonitorTrafficResult.builder().trends(trends).topRoutes(routes)
+                .hourlyVisits(buildHourlyVisits(visits)).build();
+    }
+
+    /**
+     * 按访问记录的服务端接收时间统计全天各小时访问量。
+     */
+    private List<MonitorHourlyTrafficResult> findHourlyVisits(MonitorQuery query) {
+        QueryWrapper<MonitorUserVisitLogDO> wrapper = new QueryWrapper<>();
+        wrapper.select("HOUR(report_time) AS visit_hour", "COUNT(*) AS visit_count")
+                .eq(hasText(query.getAppCode()), "app_code", query.getAppCode())
+                .ge(query.getStartTime() != null, "report_time", query.getStartTime())
+                .lt(query.getEndTime() != null, "report_time", query.getEndTime())
+                .groupBy("HOUR(report_time)").orderByAsc("HOUR(report_time)");
+        Map<Integer, Long> counts = visitMapper.selectMaps(wrapper).stream().collect(Collectors.toMap(
+                row -> ((Number) row.get("visit_hour")).intValue(),
+                row -> ((Number) row.get("visit_count")).longValue(), Long::sum));
+        return hourlyResults(counts);
+    }
+
+    /**
+     * 从当天已查询的访问记录中构造小时访问量，避免重复访问数据库。
+     */
+    private List<MonitorHourlyTrafficResult> buildHourlyVisits(List<MonitorUserVisitLogDO> visits) {
+        Map<Integer, Long> counts = visits.stream().filter(item -> item.getReportTime() != null)
+                .collect(Collectors.groupingBy(item -> item.getReportTime().getHour(), Collectors.counting()));
+        return hourlyResults(counts);
+    }
+
+    /**
+     * 补齐 24 个小时桶，保证前端横轴始终按 00 点至 23 点展示。
+     */
+    private List<MonitorHourlyTrafficResult> hourlyResults(Map<Integer, Long> counts) {
+        return IntStream.range(0, 24).mapToObj(hour -> MonitorHourlyTrafficResult.builder().hour(hour)
+                .pvCount(counts.getOrDefault(hour, 0L)).build()).collect(Collectors.toList());
     }
 
     /**
@@ -370,6 +429,17 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
         return query.getStartTime() != null && query.getEndTime() != null
                 && today.equals(query.getStartTime().toLocalDate())
                 && today.equals(query.getEndTime().toLocalDate());
+    }
+
+    /**
+     * 判断查询范围是否包含当天，以确保实时数据不会被日聚合结果遗漏。
+     */
+    private boolean includesToday(MonitorQuery query) {
+        LocalDate today = LocalDate.now();
+        LocalDateTime todayStart = today.atStartOfDay();
+        LocalDateTime tomorrowStart = today.plusDays(1).atStartOfDay();
+        return (query.getStartTime() == null || query.getStartTime().isBefore(tomorrowStart))
+                && (query.getEndTime() == null || query.getEndTime().isAfter(todayStart));
     }
 
     /**
@@ -478,7 +548,7 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
     /**
      * 将可空时间转换为聚合表使用的日期。
      */
-    private LocalDate toDate(java.time.LocalDateTime dateTime) {
+    private LocalDate toDate(LocalDateTime dateTime) {
         return dateTime == null ? null : dateTime.toLocalDate();
     }
 

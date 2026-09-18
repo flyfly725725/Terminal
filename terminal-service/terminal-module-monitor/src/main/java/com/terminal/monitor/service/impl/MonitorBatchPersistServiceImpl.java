@@ -54,7 +54,7 @@ public class MonitorBatchPersistServiceImpl implements MonitorBatchPersistServic
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void persistVisits(MonitorBatchCommand command, List<MonitorEventCommand> events,
-                              Map<String, String> titles, Map<String, String> userNames) {
+                              Map<String, String> titles, Map<String, String> nickNames) {
         Set<String> existingIds = existingVisitIds(command, events);
         Set<String> currentIds = new HashSet<>();
         String userUuid = command.getContext().getUserUuid();
@@ -65,7 +65,7 @@ public class MonitorBatchPersistServiceImpl implements MonitorBatchPersistServic
                         .appCode(command.getAppCode()).releaseVersion(command.getReleaseVersion())
                         .sdkVersion(command.getSdkVersion())
                         .visitorId(event.getVisitorId()).sessionId(event.getSessionId()).userUuid(userUuid)
-                        .userName(userNames.get(userUuid)).pageType(event.getPageType()).contentId(event.getContentId())
+                        .nickName(nickNames.get(userUuid)).pageType(event.getPageType()).contentId(event.getContentId())
                         .pagePath(event.getPagePath()).pageTitle(pageResolver.resolveTitle(event, titles))
                         .referrerPath(event.getReferrerPath()).ipAddress(command.getContext().getIpAddress())
                         .location(ipLocationService.resolve(command.getContext().getIpAddress()))

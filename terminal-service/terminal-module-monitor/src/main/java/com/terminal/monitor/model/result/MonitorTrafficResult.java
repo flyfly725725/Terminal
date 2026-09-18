@@ -14,4 +14,5 @@ import java.util.List;
 public class MonitorTrafficResult {
     private List<MonitorDailyTrendResult> trends;
     private List<MonitorRouteResult> topRoutes;
+    private List<MonitorHourlyTrafficResult> hourlyVisits;
 }
