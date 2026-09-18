@@ -1,15 +1,16 @@
 <template>
     <el-container class="h-screen">
-        <el-aside :width="menuStore.menuWidth" class="transition-[width] duration-300 border-r border-gray-200 dark:border-gray-700 will-change-[width]">
+        <el-aside :width="menuStore.menuWidth"
+                  class="relative z-50 shrink-0 transition-[width] duration-300 border-r border-gray-200 dark:border-gray-700 will-change-[width]">
             <AdminMenu></AdminMenu>
         </el-aside>
 
-        <el-container>
+        <el-container class="min-w-0">
             <el-header class="!px-0 !py-0 border-b border-gray-200 dark:border-gray-700">
                 <AdminHeader></AdminHeader>
             </el-header>
 
-            <el-main class="admin-main !p-5 bg-gray-50 dark:bg-gray-900">
+            <el-main class="admin-main min-w-0 !p-5 bg-gray-50 dark:bg-gray-900">
                 <AdminTagList></AdminTagList>
                 <router-view v-slot="{ Component, route }">
                     <KeepAlive include="AdminIndex">

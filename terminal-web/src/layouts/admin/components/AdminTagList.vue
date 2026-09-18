@@ -1,8 +1,12 @@
 <template>
     <!-- 左边：标签导航栏 -->
-    <div class="fixed top-[60px] h-[44px] px-2 right-0 z-50 flex items-center bg-white transition-all duration-300 shadow dark:bg-gray-900 dark:border-gray-600" :style="{left: menuStore.menuWidth}">
-        <el-tabs v-model="activeTab" type="card" class="demo-tabs" @tab-remove="removeTab" @tab-change="tabChange" style="min-width: 10px;">
-            <el-tab-pane v-for="item in tabList" :key="item.path" :label="item.title" :name="item.path" :closable="item.path != '/admin/index'">
+    <div class="admin-tag-bar fixed top-[60px] right-0 z-40 flex h-[44px] min-w-0 items-center overflow-hidden
+                bg-white px-2 shadow transition-[left] duration-300 dark:border-gray-600 dark:bg-gray-900"
+         :style="{left: menuStore.menuWidth}">
+        <el-tabs v-model="activeTab" type="card" class="admin-tag-tabs min-w-0 flex-1" @tab-remove="removeTab"
+                 @tab-change="tabChange">
+            <el-tab-pane v-for="item in tabList" :key="item.path" :label="item.title" :name="item.path"
+                         :closable="item.path != '/admin/index'">
             </el-tab-pane>
         </el-tabs>
 
@@ -32,24 +36,24 @@ import { useTabList } from '@/composables/useTagList.js'
 const { menuStore, activeTab, tabList, tabChange, removeTab, handleCloseTab } = useTabList()
 </script>
 
-<style>
-.el-tabs__item {
+<style scoped>
+.admin-tag-tabs :deep(.el-tabs__item) {
     font-size: 12px;
-    border: 1px solid #d8dce5!important;
-    border-radius: 3px!important;
+    height: 32px;
+    margin-right: 0.1rem !important;
+    margin-left: 0.1rem !important;
+    line-height: 32px;
+    background: #fff;
+    border: 0 !important;
+    border-radius: 3px !important;
 }
 
-.el-tabs--card>.el-tabs__header .el-tabs__item {
-    margin-left: 0.1rem!important;
-    margin-right: 0.1rem!important;
-}
-
-.el-tabs__item.is-active {
-    background-color: var(--el-color-primary)!important;
+.admin-tag-tabs :deep(.el-tabs__item.is-active) {
+    background-color: var(--el-color-primary) !important;
     color: #fff;
 }
 
-.el-tabs__item.is-active::before {
+.admin-tag-tabs :deep(.el-tabs__item.is-active::before) {
     content: "";
     background-color: #fff;
     display: inline-block;
@@ -60,65 +64,51 @@ const { menuStore, activeTab, tabList, tabChange, removeTab, handleCloseTab } = 
     margin-right: 4px;
 }
 
-.el-tabs {
+.admin-tag-tabs {
     height: 32px;
 }
 
-.el-tabs__header {
+.admin-tag-tabs :deep(.el-tabs__header), .admin-tag-tabs :deep(.el-tabs__nav) {
     margin-bottom: 0;
-}
-
-.el-tabs--card>.el-tabs__header .el-tabs__nav {
     border: 0;
-}
-
-.el-tabs--card>.el-tabs__header .el-tabs__item {
-    height: 32px;
-    line-height: 32px;
-    border: 0;
-    background: #fff;
 }
 
 /* 深色模式下的标签页样式 */
-.dark .el-tabs--card>.el-tabs__header .el-tabs__item {
+:global(.dark) .admin-tag-tabs :deep(.el-tabs__item) {
     background: #374151; /* bg-gray-700 */
     color: #d1d5db; /* text-gray-300 */
 }
 
-.dark .el-tabs--card>.el-tabs__header .el-tabs__item.is-active {
-    background-color: var(--el-color-primary)!important;
+:global(.dark) .admin-tag-tabs :deep(.el-tabs__item.is-active) {
+    background-color: var(--el-color-primary) !important;
     color: #fff;
 }
 
-.dark .el-tabs__item {
-    border: 1px solid #4b5563!important; /* border-gray-600 */
+:global(.dark) .admin-tag-tabs :deep(.el-tabs__item) {
+    border: 1px solid #4b5563 !important; /* border-gray-600 */
 }
 
-.dark .el-tabs__nav-prev, 
-.dark .el-tabs__nav-next {
+:global(.dark) .admin-tag-tabs :deep(.el-tabs__nav-prev),
+:global(.dark) .admin-tag-tabs :deep(.el-tabs__nav-next) {
     color: #fff;
 }
 
-.dark .el-tabs__nav-prev:hover, 
-.dark .el-tabs__nav-next:hover {
+:global(.dark) .admin-tag-tabs :deep(.el-tabs__nav-prev:hover),
+:global(.dark) .admin-tag-tabs :deep(.el-tabs__nav-next:hover) {
     color: var(--el-color-primary);
 }
 
-.el-tabs--card>.el-tabs__header {
-    border: 0;
-}
-
-.el-tabs__nav-prev, .el-tabs__nav-next {
+.admin-tag-tabs :deep(.el-tabs__nav-prev), .admin-tag-tabs :deep(.el-tabs__nav-next) {
     line-height: 35px;
 }
 
-.is-disabled {
+.admin-tag-tabs :deep(.is-disabled) {
     cursor: not-allowed;
     color: #d1d5db;
 }
 
 /* 深色模式下的禁用状态 */
-.dark .is-disabled {
+:global(.dark) .admin-tag-tabs :deep(.is-disabled) {
     color: #6b7280; /* text-gray-500 */
 }
 </style>

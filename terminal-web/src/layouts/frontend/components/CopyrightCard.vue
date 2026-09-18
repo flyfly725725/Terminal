@@ -11,13 +11,6 @@
         </svg>
         <span>© 2026 ByFly · 终端旁的碎语</span>
       </div>
-
-      <!-- 分隔线 -->
-      <div class="border-t border-gray-100 dark:border-gray-800"></div>
-
-      <!-- 微信搜一搜 -->
-      <img :src="WxImage" alt="微信搜一搜终端旁的碎语" class="block w-[88%] h-auto mx-auto rounded">
-
       <!-- 分隔线 -->
       <div class="border-t border-gray-100 dark:border-gray-800"></div>
 
@@ -41,6 +34,8 @@
       </div>
     </div>
   </div>
+  <!-- 微信搜一搜 -->
+  <img :src="WxImage" alt="微信搜一搜终端旁的碎语" class="block w-auto h-auto mx-auto rounded">
 </template>
 
 <script setup>
