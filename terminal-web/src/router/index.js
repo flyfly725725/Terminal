@@ -6,91 +6,108 @@ const routes = [
         path: '/', // 路由地址，首页
         component: () => import('@/pages/frontend/index.vue'), // 对应组件
         meta: { // meta 信息
-            title: 'blog首页' // 页面标题
+            title: 'blog首页', // 页面标题
+            monitorPageType: 'HOME'
         }
     },
     {
         path: '/login', // 登录页
         component: () => import('@/pages/admin/login.vue'),
         meta: {
-            title: 'blog登录页'
+            title: 'blog登录页',
+            monitorPageType: 'LOGIN'
         }
     },
     {
         path: '/archive/list', // 归档页
         component: () => import('@/pages/frontend/archive-list.vue'),
         meta: { // meta 信息
-            title: 'blog归档页'
+            title: 'blog归档页',
+            monitorPageType: 'ARCHIVE'
         }
     },
     {
         path: '/category/list', // 分类页
         component: () => import('@/pages/frontend/category-list.vue'),
         meta: { // meta 信息
-            title: 'blog分类页'
+            title: 'blog分类页',
+            monitorPageType: 'CATEGORY'
         }
     },
     {
         path: '/category/article/list', // 分类文章页
         component: () => import('@/pages/frontend/category-article-list.vue'),
         meta: { // meta 信息
-            title: 'blog分类文章页'
+            title: 'blog分类文章页',
+            monitorPageType: 'CATEGORY',
+            monitorContentQuery: 'id'
         }
     },
     {
         path: '/tag/list', // 标签列表页
         component: () => import('@/pages/frontend/tag-list.vue'),
         meta: { // meta 信息
-            title: 'blog标签列表页'
+            title: 'blog标签列表页',
+            monitorPageType: 'TAG'
         }
     },
     {
         path: '/tag/article/list', // 标签列表页
         component: () => import('@/pages/frontend/tag-article-list.vue'),
         meta: { // meta 信息
-            title: 'blog 标签文章页'
+            title: 'blog 标签文章页',
+            monitorPageType: 'TAG',
+            monitorContentQuery: 'id'
         }
     },
     {
         path: '/friend/list', // 友链页
         component: () => import('@/pages/frontend/friend-list.vue'),
         meta: { // meta 信息
-            title: '友链'
+            title: '友链',
+            monitorPageType: 'FRIEND_LINK'
         }
     },
     {
         path: '/memory/list', // 碎记页
         component: () => import('@/pages/frontend/memory-list.vue'),
         meta: {
-            title: '碎记'
+            title: '碎记',
+            monitorPageType: 'MEMORY_LIST'
         }
     },
     {
         path: '/article/:articleId', // 文章详情页
         component: () => import('@/pages/frontend/article-detail.vue'),
         meta: { // meta 信息
-            title: 'blog 详情页'
+            title: 'blog 详情页',
+            monitorPageType: 'ARTICLE',
+            monitorContentParam: 'articleId'
         }
     },
     {
         path: '/user/interaction',
         component: () => import('@/pages/frontend/user-interaction.vue'),
         meta: {
-            title: '我的互动'
+            title: '我的互动',
+            monitorPageType: 'USER_INTERACTION'
         }
     },
      {
         path: '/wiki/list', // 知识库
          component: () => import('@/pages/frontend/wiki-list.vue'),
         meta: {
-            title: '知识库'
+            title: '知识库',
+            monitorPageType: 'WIKI'
         }
     },
     {
         path: '/wiki/:wikiId', // 知识库详情页
         component: () => import('@/pages/frontend/wiki-detail.vue'),
         meta: {
-            title: '知识库详情'
+            title: '知识库详情',
+            monitorPageType: 'WIKI',
+            monitorContentParam: 'wikiId'
         }
     },
     {
@@ -98,12 +115,16 @@ const routes = [
         name: 'NotFound',
         component: () => import('@/pages/frontend/404.vue'),
         meta: {
-            title: '404 页'
+            title: '404 页',
+            monitorPageType: 'NOT_FOUND'
         }
     },
     {
         path: "/admin", // 后台首页
         component: () => import('@/layouts/admin/admin.vue'),
+        meta: {
+            monitorPageType: 'ADMIN'
+        },
         // 使用到 admin.vue 布局的，都需要放置在其子路由下面
         children: [
             {
@@ -216,12 +237,25 @@ const routes = [
                     transition: 'admin-fade'
                 }
             },
+            {
+                path: "/admin/monitor/index",
+                name: 'AdminMonitor',
+                component: () => import('@/pages/admin/monitor/index.vue'),
+                meta: {
+                    title: '系统监控',
+                    keepAlive: false,
+                    transition: 'admin-fade'
+                }
+            },
         ]
 
     },
     {
         path: "/creator", // 创作者后台
         component: () => import('@/layouts/creator/creator.vue'),
+        meta: {
+            monitorPageType: 'CREATOR'
+        },
         // 使用到 creator.vue 布局的，都需要放置在其子路由下面
         children: [
             {

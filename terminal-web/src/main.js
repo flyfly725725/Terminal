@@ -8,6 +8,7 @@ import { useFrontendUserStore } from '@/stores/frontend-user'
 import App from '@/App.vue'
 // 导入路由
 import router from '@/router'
+import { initializeMonitor } from '@/monitor'
 // 导入全局路由守卫
 import '@/permission'
 // 导入项目实际使用的 Element Plus 图标
@@ -98,4 +99,7 @@ for (const [key, component] of Object.entries(elementPlusIcons)) {
 router.isReady()
     .then(() => useFrontendUserStore().restoreSession())
     .catch(() => {})
-    .finally(() => app.mount('#app'))
+    .finally(() => {
+        initializeMonitor({ app, router })
+        app.mount('#app')
+    })

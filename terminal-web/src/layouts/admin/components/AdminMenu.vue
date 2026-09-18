@@ -102,6 +102,7 @@ const blogMenus = [
 const systemMenus = [
     { name: '用户管理', icon: 'User', path: '/admin/user/list' },
     { name: '角色管理', icon: 'UserFilled', path: '/admin/role/list' },
+    { name: '系统监控', icon: 'Monitor', path: '/admin/monitor/index' },
 ]
 
 onMounted(() => {

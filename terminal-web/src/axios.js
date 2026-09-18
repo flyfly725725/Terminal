@@ -3,6 +3,7 @@ import {getToken} from "@/composables/cookie"
 import { useUserStore } from '@/stores/user'
 import { showMessage} from '@/composables/util'
 import router from '@/router'
+import { reportApiError } from '@/monitor/collectors/error'
 
 // 标记是否已触发未登录跳转，防止多个接口同时返回 10004 时重复弹窗和跳转
 let isRedirectingToLogin = false
@@ -73,12 +74,14 @@ instance.interceptors.response.use(function (response) {
 
     // 当 success 为 false 时，显示错误信息
     if (data.success === false && data.message) {
+        reportApiError({config: response.config, response: {status: response.status}})
         showMessage(data.message, 'error')
         return Promise.reject(data)
     }
 
     return data
 }, function (error) {
+    reportApiError(error)
     // 超出 2xx 范围的状态码都会触发该函数。
     if (error.config?.skipAuthRedirect) {
         return Promise.reject(error)
