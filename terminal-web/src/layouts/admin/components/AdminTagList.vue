@@ -1,7 +1,7 @@
 <template>
     <!-- 左边：标签导航栏 -->
     <div class="admin-tag-bar fixed top-[60px] right-0 z-40 flex h-[44px] min-w-0 items-center overflow-hidden
-                bg-white px-2 shadow transition-[left] duration-300 dark:border-gray-600 dark:bg-gray-900"
+                bg-white px-2 shadow dark:border-gray-600 dark:bg-gray-900"
          :style="{left: menuStore.menuWidth}">
         <el-tabs v-model="activeTab" type="card" class="admin-tag-tabs min-w-0 flex-1" @tab-remove="removeTab"
                  @tab-change="tabChange">
@@ -107,8 +107,19 @@ const { menuStore, activeTab, tabList, tabChange, removeTab, handleCloseTab } = 
     color: #d1d5db;
 }
 
+.admin-tag-bar {
+    transition: left 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: left;
+}
+
 /* 深色模式下的禁用状态 */
 :global(.dark) .admin-tag-tabs :deep(.is-disabled) {
     color: #6b7280; /* text-gray-500 */
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-tag-bar {
+        transition: none;
+    }
 }
 </style>

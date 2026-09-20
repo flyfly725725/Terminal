@@ -1,18 +1,20 @@
 <template>
     <div class="flex flex-col h-full bg-white dark:bg-gray-800">
-        <div class="h-[60px] flex items-center justify-center border-b border-gray-100 dark:border-gray-700">
-            <span :class="isCollapse ? 'text-sm' : 'text-3xl'" class="font-bold text-blue-600 italic dark:text-blue-400 transition-[font-size] duration-200 whitespace-nowrap">Terminal</span>
+        <div class="admin-brand-wrap h-[60px] flex items-center justify-center border-b border-gray-100 dark:border-gray-700">
+            <span :class="{'is-collapsed': isCollapse}"
+                  class="admin-brand font-bold text-3xl text-blue-600 italic dark:text-blue-400">Terminal</span>
         </div>
 
         <el-menu
             :default-active="activeMenu"
             :collapse="isCollapse"
             :collapse-transition="false"
-            class="flex-1 !border-0 dark:bg-gray-800 pb-4"
+            class="admin-menu flex-1 !border-0 dark:bg-gray-800 pb-4"
             @select="handleSelect"
         >
             <!-- 仪表盘 -->
-            <el-menu-item index="/admin/index" @mouseenter="preloadRoute('/admin/index')">
+            <el-menu-item index="/admin/index" @mouseenter="scheduleRoutePreload('/admin/index')"
+                          @mouseleave="cancelRoutePreload('/admin/index')">
                 <el-icon><Monitor /></el-icon>
                 <template #title>
                     <span class="dark:text-gray-200">仪表盘</span>
@@ -29,7 +31,8 @@
                     v-for="item in blogMenus"
                     :key="item.path"
                     :index="item.path"
-                    @mouseenter="preloadRoute(item.path)"
+                    @mouseenter="scheduleRoutePreload(item.path)"
+                    @mouseleave="cancelRoutePreload(item.path)"
                 >
                     <el-icon>
                         <component :is="item.icon"></component>
@@ -41,7 +44,8 @@
             </el-sub-menu>
 
             <!-- 博客设置 -->
-            <el-menu-item index="/admin/blog/setting" @mouseenter="preloadRoute('/admin/blog/setting')">
+            <el-menu-item index="/admin/blog/setting" @mouseenter="scheduleRoutePreload('/admin/blog/setting')"
+                          @mouseleave="cancelRoutePreload('/admin/blog/setting')">
                 <el-icon><Setting /></el-icon>
                 <template #title>
                     <span class="dark:text-gray-200">博客设置</span>
@@ -58,7 +62,8 @@
                     v-for="item in systemMenus"
                     :key="item.path"
                     :index="item.path"
-                    @mouseenter="preloadRoute(item.path)"
+                    @mouseenter="scheduleRoutePreload(item.path)"
+                    @mouseleave="cancelRoutePreload(item.path)"
                 >
                     <el-icon>
                         <component :is="item.icon"></component>
@@ -73,17 +78,18 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useMenuStore } from '@/stores/menu'
-import { preloadRoute, preloadRoutes } from '@/router'
+import { preloadRoute } from '@/router'
 
 const menuStore = useMenuStore()
 const route = useRoute()
 const router = useRouter()
 
-const isCollapse = computed(() => menuStore.menuWidth === '64px')
+const isCollapse = computed(() => menuStore.isCollapsed)
 const activeMenu = ref(route.path)
+const preloadTimers = new Map()
 
 watch(() => route.path, (path) => {
     activeMenu.value = path
@@ -105,13 +111,31 @@ const systemMenus = [
     { name: '系统监控', icon: 'Monitor', path: '/admin/monitor/index' },
 ]
 
-onMounted(() => {
-    preloadRoutes([
-        '/admin/index',
-        '/admin/blog/setting',
-        ...blogMenus.map(item => item.path),
-        ...systemMenus.map(item => item.path)
-    ])
+/**
+ * 延迟预加载用户正在查看的菜单页面，避免菜单初始化时占用主线程。
+ */
+function scheduleRoutePreload(path) {
+    if (preloadTimers.has(path)) return
+    const timer = window.setTimeout(() => {
+        preloadTimers.delete(path)
+        preloadRoute(path)
+    }, 180)
+    preloadTimers.set(path, timer)
+}
+
+/**
+ * 用户快速移开菜单项时取消尚未开始的页面预加载。
+ */
+function cancelRoutePreload(path) {
+    const timer = preloadTimers.get(path)
+    if (timer === undefined) return
+    window.clearTimeout(timer)
+    preloadTimers.delete(path)
+}
+
+onBeforeUnmount(() => {
+    preloadTimers.forEach(timer => window.clearTimeout(timer))
+    preloadTimers.clear()
 })
 
 const handleSelect = (path) => {
@@ -126,6 +150,31 @@ const handleSelect = (path) => {
     border-right: none;
     /* 菜单容器可以滚动 */
     overflow-y: auto !important;
+}
+
+.admin-brand-wrap,
+.admin-menu {
+    contain: layout paint;
+}
+
+.admin-brand-wrap {
+    overflow: hidden;
+}
+
+.admin-brand {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-align: center;
+    text-overflow: clip;
+    transform-origin: center;
+    transition: transform 160ms ease-out, opacity 160ms ease-out;
+    white-space: nowrap;
+}
+
+.admin-brand.is-collapsed {
+    opacity: 0.92;
+    transform: scale(0.58);
 }
 
 /* 菜单项基础样式 */
@@ -152,7 +201,12 @@ const handleSelect = (path) => {
     @apply bg-gray-50 dark:bg-gray-700;
 }
 
-/* 子菜单容器 - 直接显示，不使用动画避免卡顿 */
+/* 缩短子菜单展开动画，避免默认 300ms 高度动画拖慢菜单操作 */
+:deep(.el-collapse-transition-enter-active),
+:deep(.el-collapse-transition-leave-active) {
+    transition: max-height 120ms ease-out, padding-top 120ms ease-out, padding-bottom 120ms ease-out !important;
+}
+
 :deep(.el-sub-menu .el-menu--inline) {
     overflow: hidden !important;
 }
@@ -164,5 +218,14 @@ const handleSelect = (path) => {
 
 :deep(.el-sub-menu.is-opened .el-sub-menu__icon-arrow) {
     transform: rotateZ(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-brand,
+    :deep(.el-collapse-transition-enter-active),
+    :deep(.el-collapse-transition-leave-active),
+    :deep(.el-sub-menu__icon-arrow) {
+        transition: none !important;
+    }
 }
 </style>

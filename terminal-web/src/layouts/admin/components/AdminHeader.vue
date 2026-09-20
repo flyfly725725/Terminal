@@ -3,10 +3,10 @@
     <div class="h-[60px] flex items-center px-4 bg-white dark:bg-gray-800">
       <div
           class="w-10 h-10 flex items-center justify-center cursor-pointer rounded-lg hover:bg-gray-100"
-          @click="handleMenuWidth"
+          @click="menuStore.toggleMenu"
       >
         <el-icon class="text-lg text-gray-600 dark:text-gray-300">
-          <Fold v-if="menuStore.menuWidth == '250px'"/>
+          <Fold v-if="!menuStore.isCollapsed"/>
           <Expand v-else/>
         </el-icon>
       </div>
@@ -115,10 +115,6 @@ const isDark = useDark({
   }
 })
 const toggleDark = useToggle(isDark)
-
-const handleMenuWidth = () => {
-  menuStore.handleMenuWidth()
-}
 
 const handleRefresh = () => location.reload()
 

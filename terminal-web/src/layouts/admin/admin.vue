@@ -1,7 +1,7 @@
 <template>
     <el-container class="h-screen">
         <el-aside :width="menuStore.menuWidth"
-                  class="relative z-50 shrink-0 transition-[width] duration-300 border-r border-gray-200 dark:border-gray-700 will-change-[width]">
+                  class="admin-sidebar relative z-50 shrink-0 border-r border-gray-200 dark:border-gray-700">
             <AdminMenu></AdminMenu>
         </el-aside>
 
@@ -37,7 +37,20 @@ const menuStore = useMenuStore()
 </script>
 
 <style>
+.admin-sidebar {
+    overflow: hidden;
+    contain: layout paint;
+    transition: width 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: width;
+}
+
 .admin-main {
     position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-sidebar {
+        transition: none;
+    }
 }
 </style>
