@@ -57,11 +57,24 @@ public class IpLocationServiceImpl implements IpLocationService {
         }
 
         CacheEntry cached = cache.get(normalizedIp);
-        if (cached != null && cached.expiresAt > System.currentTimeMillis()) {
+        if (cached != null && cached.expiresAt > System.currentTimeMillis()
+                && !UNKNOWN.equals(cached.location)) {
             return cached.location;
         }
-        String location = queryRemote(normalizedIp);
-        putCache(normalizedIp, location);
+        if (cached != null) {
+            cache.remove(normalizedIp, cached);
+        }
+
+        MonitorProperties.IpLocation locationProperties = properties.getIpLocation();
+        String location = queryRemote(locationProperties.getEndpoint(), normalizedIp);
+        String fallbackEndpoint = locationProperties.getFallbackEndpoint();
+        if (UNKNOWN.equals(location) && fallbackEndpoint != null && !fallbackEndpoint.isBlank()
+                && !fallbackEndpoint.equals(locationProperties.getEndpoint())) {
+            location = queryRemote(fallbackEndpoint, normalizedIp);
+        }
+        if (!UNKNOWN.equals(location)) {
+            putCache(normalizedIp, location);
+        }
         return location;
     }
 
@@ -80,11 +93,10 @@ public class IpLocationServiceImpl implements IpLocationService {
     }
 
     /**
-     * 调用配置的归属地服务并将国家、省份和城市拼接为展示文本。
+     * 调用指定的归属地服务并将国家、省份和城市拼接为展示文本。
      */
-    private String queryRemote(String ipAddress) {
+    private String queryRemote(String endpoint, String ipAddress) {
         MonitorProperties.IpLocation locationProperties = properties.getIpLocation();
-        String endpoint = locationProperties.getEndpoint();
         if (endpoint == null || endpoint.isBlank() || !endpoint.contains("{ip}")) {
             return UNKNOWN;
         }
