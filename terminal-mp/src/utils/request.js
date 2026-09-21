@@ -8,6 +8,16 @@
 // const BASE_URL = 'https://localhost:8881/blog'
 // 生产环境：使用线上后端地址
 export const BASE_URL = 'https://byfly.top/api'
+const UNAUTHORIZED_CODE = '10004'
+
+/**
+ * 仅在失败请求仍属于当前会话时移除过期 Token。
+ */
+function clearExpiredSession(requestToken) {
+  if (uni.getStorageSync('token') !== requestToken) return false
+  uni.removeStorageSync('token')
+  return true
+}
 
 /**
  * 封装 uni.request
@@ -44,23 +54,28 @@ export function request(url, data = {}, options = {}) {
           const result = res.data
           // 统一处理业务错误
           if (result.success === false) {
-            uni.showToast({
-              title: result.message || '请求失败',
-              icon: 'none',
-              duration: 2000
-            })
+            const isStaleUnauthorized = result.errorCode === UNAUTHORIZED_CODE &&
+              !clearExpiredSession(token)
+            if (!isStaleUnauthorized) {
+              uni.showToast({
+                title: result.message || '请求失败',
+                icon: 'none',
+                duration: 2000
+              })
+            }
             reject(result)
           } else {
             resolve(result)
           }
         } else if (res.statusCode === 401) {
-          // 未授权，清除 Token 并提示
-          uni.removeStorageSync('token')
-          uni.showToast({
-            title: '请先登录',
-            icon: 'none',
-            duration: 2000
-          })
+          // 旧请求的 401 不应清除用户刚登录取得的新 Token。
+          if (clearExpiredSession(token)) {
+            uni.showToast({
+              title: '请先登录',
+              icon: 'none',
+              duration: 2000
+            })
+          }
           reject(res)
         } else {
           uni.showToast({

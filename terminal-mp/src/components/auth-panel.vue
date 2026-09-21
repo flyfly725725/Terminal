@@ -1,6 +1,6 @@
 <template>
   <view class="page-shell auth-page">
-    <AppHeader variant="tab" :title="mode === 'login' ? '登录' : '注册'" />
+    <AppHeader :variant="authOrigin === 'article' ? 'page' : 'tab'" :title="mode === 'login' ? '登录' : '注册'" />
 
     <view class="auth-content">
       <view class="auth-brand-mark"><text decode>></text><text>_</text></view>
@@ -24,7 +24,11 @@
           <text class="field-label">密码</text>
           <view class="password-wrap">
             <input v-model="loginForm.password" class="text-input password-input" :password="!showLoginPassword" placeholder="输入登录密码" confirm-type="done" @confirm="submitLogin" />
-            <text class="password-toggle" @click="showLoginPassword = !showLoginPassword">{{ showLoginPassword ? '隐藏' : '显示' }}</text>
+            <button class="password-toggle" type="button" :aria-label="showLoginPassword ? '隐藏密码' : '显示密码'"
+              @click.stop="showLoginPassword = !showLoginPassword">
+              <view class="password-eye"></view>
+              <view v-if="!showLoginPassword" class="password-eye-slash"></view>
+            </button>
           </view>
         </label>
 
@@ -55,7 +59,11 @@
           <text class="field-label">密码</text>
           <view class="password-wrap">
             <input v-model="registerForm.password" class="text-input password-input" :password="!showRegisterPassword" placeholder="设置 6-32 位密码" confirm-type="done" />
-            <text class="password-toggle" @click="showRegisterPassword = !showRegisterPassword">{{ showRegisterPassword ? '隐藏' : '显示' }}</text>
+            <button class="password-toggle" type="button" :aria-label="showRegisterPassword ? '隐藏密码' : '显示密码'"
+              @click.stop="showRegisterPassword = !showRegisterPassword">
+              <view class="password-eye"></view>
+              <view v-if="!showRegisterPassword" class="password-eye-slash"></view>
+            </button>
           </view>
         </label>
 
@@ -266,6 +274,11 @@ function goBackAfterAuth() {
     return
   }
 
+  if (authOrigin.value === 'article') {
+    uni.navigateBack()
+    return
+  }
+
   uni.switchTab({ url: successUrl.value })
 }
 
@@ -450,6 +463,7 @@ onUnmounted(clearCountdown)
 
 .password-wrap .text-input {
   flex: 1;
+  min-width: 0;
 }
 
 .password-input {
@@ -457,10 +471,54 @@ onUnmounted(clearCountdown)
 }
 
 .password-toggle {
-  flex: 0 0 auto;
-  padding: 12rpx 0 12rpx 8rpx;
+  position: relative;
+  width: 88rpx;
+  height: 88rpx;
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 88rpx;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8rpx;
+  background: transparent;
   color: #087451;
-  font-size: 22rpx;
+}
+
+.password-toggle:active {
+  background: #e6f6ef;
+}
+
+.password-eye {
+  position: relative;
+  width: 40rpx;
+  height: 26rpx;
+  border: 3rpx solid currentColor;
+  border-radius: 50% / 70%;
+}
+
+.password-eye::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: currentColor;
+  content: '';
+  transform: translate(-50%, -50%);
+}
+
+.password-eye-slash {
+  position: absolute;
+  width: 52rpx;
+  height: 4rpx;
+  border-top: 4rpx solid #ffffff;
+  background: currentColor;
+  transform: rotate(-45deg);
 }
 
 .code-input {

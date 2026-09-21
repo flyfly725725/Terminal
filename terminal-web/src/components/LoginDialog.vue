@@ -15,7 +15,7 @@
           {{ isLoginMode ? '登录' : '注册' }}
         </h3>
         <p class="text-sm text-gray-500 mt-1">
-          {{ isLoginMode ? '登录后参与评论与互动' : '注册读者账号' }}
+          {{ isLoginMode ? (loginHint || '登录后参与评论与互动') : '注册读者账号' }}
         </p>
       </div>
     </template>
@@ -97,13 +97,13 @@
         </el-form-item>
 
         <el-form-item label="验证码" prop="code">
-          <div class="flex gap-3 w-full">
+          <div class="flex min-w-0 gap-3 w-full">
             <el-input
               v-model="registerForm.code"
               placeholder="请输入验证码"
               clearable
               size="large"
-              class="flex-1"
+              class="flex-1 min-w-0"
             >
               <template #prefix>
                 <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -177,6 +177,7 @@ const creatorStore = useCreatorStore()
 // 弹窗控制
 const dialogVisible = ref(false)
 const dialogWidth = ref('420px')
+const loginHint = ref('')
 
 // 模式切换
 const isLoginMode = ref(true)
@@ -224,9 +225,10 @@ const registerRules = {
 }
 
 // 打开弹窗
-const open = () => {
+const open = (action = '') => {
   dialogVisible.value = true
   isLoginMode.value = true
+  loginHint.value = action ? `${action}需登录` : ''
 }
 
 // 关闭弹窗
@@ -390,5 +392,21 @@ defineExpose({ open })
 
 :deep(.el-dialog__body) {
   padding-top: 10px !important;
+}
+
+@media (max-width: 640px) {
+  :deep(.login-dialog) {
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    border-radius: 8px !important;
+  }
+
+  :deep(.login-dialog .el-dialog__body) {
+    padding: 10px 16px 20px !important;
+  }
+
+  :deep(.login-dialog .el-input__inner) {
+    font-size: 16px;
+  }
 }
 </style>

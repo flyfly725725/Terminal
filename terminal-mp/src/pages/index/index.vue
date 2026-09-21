@@ -82,7 +82,7 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref } from 'vue'
 import { onPullDownRefresh, onReachBottom, onShow } from '@dcloudio/uni-app'
 import { useBlogSettingsStore } from '@/stores/blogsettings'
 import { getArticlePageList } from '@/api/article'
@@ -115,7 +115,11 @@ const todayLabel = computed(() => {
   return `${months[date.getMonth()]} ${String(date.getDate()).padStart(2, '0')}`
 })
 
-onShow(() => trackTab('/pages/index/index'))
+onShow(() => {
+  trackTab('/pages/index/index')
+  loadArticles(true)
+  loadStatistics()
+})
 
 async function loadArticles(isRefresh = false) {
   if (loading.value) return
@@ -166,10 +170,6 @@ onPullDownRefresh(async () => {
 
 onReachBottom(loadMore)
 
-onMounted(() => {
-  loadArticles()
-  loadStatistics()
-})
 </script>
 
 <style scoped>

@@ -10,9 +10,23 @@ import {
 } from '@/api/auth'
 
 export const useAuthStore = defineStore('auth', () => {
+  const token = ref(uni.getStorageSync('token') || '')
   const userInfo = ref(uni.getStorageSync('userInfo') || {})
   const loading = ref(false)
-  const isLoggedIn = computed(() => Boolean(uni.getStorageSync('token') && userInfo.value?.email))
+  const isLoggedIn = computed(() => Boolean(token.value))
+
+  /**
+   * 同步本地会话，确保从登录页返回时互动入口立即更新。
+   */
+  function syncSession() {
+    const storedToken = uni.getStorageSync('token') || ''
+    if (!storedToken) {
+      clearSession()
+      return false
+    }
+    token.value = storedToken
+    return true
+  }
 
   function normalizeUserInfo(info = {}) {
     return {
@@ -32,15 +46,13 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function fetchUserInfo() {
-    if (!uni.getStorageSync('token')) {
-      clearSession()
-      return null
-    }
+    if (!syncSession()) return null
 
+    const activeToken = token.value
     loading.value = true
     try {
       const res = await getUserInfo()
-      if (res.success) {
+      if (res.success && token.value === activeToken) {
         userInfo.value = {
           ...userInfo.value,
           ...normalizeUserInfo(res.data)
@@ -50,7 +62,7 @@ export const useAuthStore = defineStore('auth', () => {
       }
       return null
     } catch (error) {
-      clearSession()
+      if (token.value === activeToken && !uni.getStorageSync('token')) clearSession()
       return null
     } finally {
       loading.value = false
@@ -58,11 +70,12 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function fetchProfileInfo() {
-    if (!uni.getStorageSync('token')) return null
+    if (!syncSession()) return null
 
+    const activeToken = token.value
     try {
       const res = await getProfileInfo()
-      if (res.success) {
+      if (res.success && token.value === activeToken) {
         userInfo.value = {
           ...userInfo.value,
           ...normalizeUserInfo(res.data)
@@ -77,7 +90,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function restoreSession() {
-    if (!uni.getStorageSync('token')) return null
+    if (!syncSession()) return null
     return fetchUserInfo()
   }
 
@@ -85,6 +98,8 @@ export const useAuthStore = defineStore('auth', () => {
     const res = await login(email, password)
     if (res.success && res.data?.token) {
       uni.setStorageSync('token', res.data.token)
+      token.value = res.data.token
+      userInfo.value = {}
       setUserInfo({ email })
       fetchProfileInfo()
     }
@@ -111,6 +126,7 @@ export const useAuthStore = defineStore('auth', () => {
   function clearSession() {
     uni.removeStorageSync('token')
     uni.removeStorageSync('userInfo')
+    token.value = ''
     userInfo.value = {}
   }
 
@@ -128,6 +144,7 @@ export const useAuthStore = defineStore('auth', () => {
     userInfo,
     loading,
     isLoggedIn,
+    syncSession,
     setUserInfo,
     fetchUserInfo,
     fetchProfileInfo,

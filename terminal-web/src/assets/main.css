@@ -183,6 +183,50 @@ html {
   color: #10b981;
 }
 
+.mobile-menu-trigger,
+.mobile-site-menu {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .site-header .desktop-header-control {
+    display: none;
+  }
+  .site-header .mobile-menu-trigger {
+    display: flex;
+  }
+  .site-header .search-btn,
+  .site-header .mobile-menu-trigger {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    border-radius: 6px;
+  }
+  .site-header-logo {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .site-header .mobile-site-menu {
+    display: block;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    height: calc(100vh - 60px);
+    height: calc(100dvh - 60px);
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #fafafa;
+    box-shadow: 0 12px 20px rgba(0, 0, 0, 0.08);
+  }
+  .dark .site-header .mobile-site-menu {
+    background: #0a0a0a;
+  }
+}
+
 /* ========== 搜索弹窗 ========== */
 .search-modal {
   position: fixed;

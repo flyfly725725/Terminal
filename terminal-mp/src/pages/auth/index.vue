@@ -17,7 +17,7 @@ const returnTab = ref('/pages/index/index')
 
 onLoad((options = {}) => {
   if (options.mode === 'register') initialMode.value = 'register'
-  if (options.from === 'my' || options.from === 'about') authOrigin.value = options.from
+  if (['my', 'about', 'article'].includes(options.from)) authOrigin.value = options.from
   if (options.back) {
     const candidate = decodeURIComponent(options.back)
     const validTabs = [

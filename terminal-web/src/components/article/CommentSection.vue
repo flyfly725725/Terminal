@@ -15,7 +15,8 @@
           :maxlength="MAX_COMMENT_LENGTH"
           :placeholder="userStore.isLoggedIn ? '写下你的看法' : '登录后参与讨论'"
           @click="handleTextareaClick"
-          @focus="rememberSelection"
+          @focus="handleComposerFocus"
+          @blur="emit('focus-change', false)"
           @input="rememberSelection"
           @select="rememberSelection"
           @keyup="rememberSelection"
@@ -77,21 +78,30 @@
               <span v-else class="comment-avatar comment-avatar-fallback small">{{ initial(reply.nickname) }}</span>
               <div class="comment-content">
                 <div class="comment-meta"><strong>{{ reply.nickname }}</strong><span v-if="reply.replyNickname">回复 {{ reply.replyNickname }}</span><time>{{ formatTime(reply.createTime) }}</time></div>
-                <p>{{ reply.content }}</p>
-                <div class="comment-tools">
+                <p :class="{ deleted: reply.isDeleted }">{{ reply.isDeleted ? '该评论已删除' : reply.content }}</p>
+                <div v-if="!reply.isDeleted" class="comment-tools">
                   <button type="button" @click="startReply(reply)">回复</button>
                   <button v-if="reply.isMine" type="button" @click="removeComment(reply, comment)">删除</button>
                 </div>
               </div>
             </div>
-            <button v-if="replyState[comment.id].items.length < replyState[comment.id].total" type="button" class="reply-toggle" @click="loadReplies(comment, true)">加载更多回复</button>
+            <button v-if="replyState[comment.id].loading" type="button" class="reply-toggle" disabled>正在加载回复</button>
+            <button v-else-if="replyState[comment.id].items.length < replyState[comment.id].total" type="button"
+                    class="reply-toggle" @click="loadReplies(comment, true)">加载更多回复</button>
             <button type="button" class="reply-toggle muted" @click="replyState[comment.id].open = false">收起回复</button>
           </template>
         </div>
       </article>
     </div>
     <div v-if="total > size" class="comment-pagination">
-      <el-pagination v-model:current-page="current" :page-size="size" :total="total" layout="prev, pager, next" @current-change="fetchComments" />
+      <el-pagination class="desktop-pagination" v-model:current-page="current" :page-size="size"
+                     :total="total" layout="prev, pager, next" @current-change="fetchComments" />
+      <div class="mobile-pagination">
+        <button type="button" :disabled="loading || current <= 1" @click="changeMobilePage(current - 1)">上一页</button>
+        <span>{{ current }} / {{ Math.ceil(total / size) }}</span>
+        <button type="button" :disabled="loading || current * size >= total"
+                @click="changeMobilePage(current + 1)">下一页</button>
+      </div>
     </div>
   </section>
 </template>
@@ -105,7 +115,7 @@ import { addComment, deleteComment, getCommentPageList, getCommentReplyPageList 
 import { showMessage } from '@/composables/util'
 
 const props = defineProps({ articleId: { type: [String, Number], required: true }, commentCount: { type: Number, default: 0 } })
-const emit = defineEmits(['count-change'])
+const emit = defineEmits(['count-change', 'focus-change'])
 const MAX_COMMENT_LENGTH = 1000
 const emojiOptions = [
   { value: '😀', label: '开心' },
@@ -183,14 +193,20 @@ async function fetchComments() {
 }
 
 async function loadReplies(root, append = false) {
-  const state = replyState[root.id] || { open: true, current: 0, total: 0, items: [] }
+  if (!replyState[root.id]) replyState[root.id] = { open: true, current: 0, total: 0, items: [], loading: false }
+  const state = replyState[root.id]
+  if (state.loading) return
   state.open = true
-  const nextPage = append ? state.current + 1 : 1
-  const res = await getCommentReplyPageList({ rootId: root.id, current: nextPage, size: 10 })
-  state.current = nextPage
-  state.total = res.total || 0
-  state.items = append ? [...state.items, ...(res.data || [])] : (res.data || [])
-  replyState[root.id] = state
+  state.loading = true
+  try {
+    const nextPage = append ? state.current + 1 : 1
+    const res = await getCommentReplyPageList({ rootId: root.id, current: nextPage, size: 10 })
+    state.current = nextPage
+    state.total = res.total || 0
+    state.items = append ? [...state.items, ...(res.data || [])] : (res.data || [])
+  } finally {
+    state.loading = false
+  }
 }
 
 function rememberSelection() {
@@ -200,17 +216,42 @@ function rememberSelection() {
   selection.end = textarea.selectionEnd ?? selection.start
 }
 
-function handleTextareaClick() {
-  ensureLogin()
+/**
+ * 通知文章页在手机键盘输入期间收起固定互动栏。
+ */
+function handleComposerFocus() {
+  emit('focus-change', true)
   rememberSelection()
 }
 
-function ensureLogin() {
-  if (!userStore.isLoggedIn) window.dispatchEvent(new CustomEvent('open-login-dialog'))
+/**
+ * 用适合触控的前后翻页按钮切换评论并定位到讨论区。
+ */
+async function changeMobilePage(page) {
+  if (loading.value || page < 1 || page > Math.ceil(total.value / size.value)) return
+  const previousPage = current.value
+  current.value = page
+  try {
+    await fetchComments()
+    document.getElementById('commentTitle')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  } catch (error) {
+    current.value = previousPage
+  }
+}
+
+function handleTextareaClick() {
+  ensureLogin('评论')
+  rememberSelection()
+}
+
+function ensureLogin(action) {
+  if (!userStore.isLoggedIn) {
+    window.dispatchEvent(new CustomEvent('open-login-dialog', { detail: { action } }))
+  }
 }
 
 function toggleEmojiPicker() {
-  if (!userStore.isLoggedIn) return ensureLogin()
+  if (!userStore.isLoggedIn) return ensureLogin('评论')
   rememberSelection()
   emojiPickerOpen.value = !emojiPickerOpen.value
 }
@@ -218,7 +259,7 @@ function toggleEmojiPicker() {
 function insertEmoji(emoji) {
   if (!userStore.isLoggedIn) {
     emojiPickerOpen.value = false
-    return ensureLogin()
+    return ensureLogin('评论')
   }
 
   const content = draft.value
@@ -251,7 +292,7 @@ function handleDocumentKeyDown(event) {
 }
 
 function startReply(comment) {
-  if (!userStore.isLoggedIn) return ensureLogin()
+  if (!userStore.isLoggedIn) return ensureLogin('回复')
   replyTarget.value = comment
   document.querySelector('.comment-composer textarea')?.focus()
 }
@@ -259,7 +300,7 @@ function startReply(comment) {
 function cancelReply() { replyTarget.value = null }
 
 async function submitComment() {
-  if (!userStore.isLoggedIn) return ensureLogin()
+  if (!userStore.isLoggedIn) return ensureLogin('评论')
   const content = draft.value.trim()
   if (!content || submitting.value) return
   submitting.value = true
@@ -268,6 +309,7 @@ async function submitComment() {
     const rootId = replyTarget.value ? (replyTarget.value.rootId || replyTarget.value.id) : null
     draft.value = ''
     replyTarget.value = null
+    if (!rootId) current.value = 1
     emit('count-change', 1)
     showMessage('评论发表成功')
     await fetchComments()
@@ -346,5 +388,69 @@ onUnmounted(() => {
 .reply-toggle.muted { margin-left: 14px; color: var(--detail-subtle); }
 .comment-state { padding: 42px 0; color: var(--detail-subtle); text-align: center; font-size: 13px; }
 .comment-pagination { display: flex; justify-content: center; padding-top: 24px; }
-@media (max-width: 640px) { .comment-section { margin-top: 38px; } .comment-avatar { width: 32px; height: 32px; flex-basis: 32px; } .reply-area { margin-left: 16px; padding-left: 12px; } .comment-meta time { width: 100%; margin-left: 0; } }
+.mobile-pagination { display: none; }
+
+@media (max-width: 820px) {
+  .comment-section { margin-top: 38px; }
+  .comment-heading { margin-bottom: 18px; }
+  .comment-heading h2 { scroll-margin-top: 88px; }
+  .comment-composer { margin-bottom: 24px; }
+  .comment-composer > .comment-avatar { display: none; }
+  .composer-main textarea { min-height: 120px; padding: 14px; font-size: 16px; }
+  .composer-actions { min-height: 60px; padding: 8px 12px; }
+  .composer-action-tools > span { font-size: 12px; }
+  .emoji-trigger { width: 44px; height: 44px; }
+  .emoji-picker {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    width: min(328px, calc(100vw - 48px));
+    max-height: 40vh;
+  }
+  .emoji-option { min-width: 0; height: 44px; }
+  .composer-submit { min-width: 96px; height: 44px; font-size: 14px; }
+  .reply-target {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px 0;
+    font-size: 13px;
+  }
+  .reply-target button { min-width: 44px; min-height: 44px; margin-left: 0; font-size: 13px; }
+  .comment-avatar { width: 34px; height: 34px; flex-basis: 34px; }
+  .comment-row { gap: 10px; }
+  .comment-meta { gap: 4px 8px; }
+  .comment-meta strong { font-size: 14px; }
+  .comment-meta time { width: 100%; margin-left: 0; }
+  .comment-content p { font-size: 15px; }
+  .comment-tools { gap: 8px; }
+  .comment-tools button, .reply-toggle {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .comment-tools button:first-child, .reply-toggle:first-child { margin-left: -10px; }
+  .reply-area { margin-left: 8px; padding-left: 12px; }
+  .reply-toggle.muted { margin-left: 4px; }
+  .comment-pagination { padding-top: 20px; }
+  .desktop-pagination { display: none; }
+  .mobile-pagination {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+  .mobile-pagination button {
+    min-height: 44px;
+    padding: 0 12px;
+    color: var(--detail-accent-deep);
+    background: var(--detail-surface);
+    border: 1px solid var(--detail-line);
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  .mobile-pagination button:disabled { color: var(--detail-subtle); opacity: 0.6; }
+  .mobile-pagination span { color: var(--detail-muted); font-size: 13px; white-space: nowrap; }
+}
 </style>

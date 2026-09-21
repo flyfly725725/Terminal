@@ -217,6 +217,7 @@
               :article-id="route.params.articleId"
               :comment-count="Number(article.commentNum || 0)"
               @count-change="changeCommentCount"
+              @focus-change="commentFocused = $event"
             />
           </div>
         </article>
@@ -288,14 +289,16 @@
 
   <button
     v-if="tocItems.length && !loading"
+    v-show="!commentFocused"
     class="mobile-toc-trigger"
     type="button"
     :aria-expanded="tocDrawerOpen"
     aria-controls="mobileArticleToc"
+    aria-label="文章目录"
+    title="文章目录"
     @click="tocDrawerOpen = true"
   >
     <el-icon><List /></el-icon>
-    文章目录
   </button>
 
   <div v-if="tocDrawerOpen" class="toc-drawer-backdrop" @click="tocDrawerOpen = false"></div>
@@ -325,7 +328,7 @@
   </section>
 
   <button
-    v-show="showBackToTop && !loading"
+    v-show="showBackToTop && !loading && !commentFocused"
     class="back-to-top-button"
     :class="{ 'with-mobile-toc': tocItems.length }"
     type="button"
@@ -336,7 +339,38 @@
     <el-icon><ArrowUp /></el-icon>
   </button>
 
+  <nav
+    v-if="!loading && !errorMessage"
+    v-show="!commentFocused && !tocDrawerOpen"
+    class="mobile-action-bar"
+    aria-label="文章互动"
+  >
+    <button type="button" :class="{ active: liked }" :disabled="interactionLoading"
+            :aria-pressed="liked" :aria-label="liked ? '取消点赞' : '点赞'" @click="toggleLike">
+      <ThumbsUp :size="20" :stroke-width="1.8" aria-hidden="true" />
+      <span class="mobile-action-name">{{ liked ? '已点赞' : '点赞' }}</span>
+      <span class="mobile-action-count">{{ formatNumber(article.likeNum || 0) }}</span>
+    </button>
+    <button type="button" class="favorite-action" :class="{ active: saved }" :disabled="interactionLoading"
+            :aria-pressed="saved" :aria-label="saved ? '取消收藏' : '收藏'" @click="toggleFavorite">
+      <el-icon><Star /></el-icon>
+      <span class="mobile-action-name">{{ saved ? '已收藏' : '收藏' }}</span>
+      <span class="mobile-action-count">{{ formatNumber(article.favoriteNum || 0) }}</span>
+    </button>
+    <button type="button" aria-label="查看评论" @click="scrollToComments">
+      <MessageCircle :size="20" :stroke-width="1.8" aria-hidden="true" />
+      <span class="mobile-action-name">评论</span>
+      <span class="mobile-action-count">{{ formatNumber(article.commentNum || 0) }}</span>
+    </button>
+    <button type="button" aria-label="分享文章" @click="shareArticle">
+      <el-icon><Share /></el-icon>
+      <span class="mobile-action-name">{{ shareLabel === '链接已复制' ? '已复制' : shareLabel }}</span>
+      <span class="mobile-action-count" aria-hidden="true">&nbsp;</span>
+    </button>
+  </nav>
+
   <Footer />
+  <div v-if="!loading && !errorMessage" class="mobile-action-spacer" aria-hidden="true"></div>
 </template>
 
 <script setup>
@@ -388,6 +422,7 @@ const shareLabel = ref('分享')
 const authorAvatarBroken = ref(false)
 const summaryExpanded = ref(true)
 const showBackToTop = ref(false)
+const commentFocused = ref(false)
 
 let headingObserver = null
 let requestSequence = 0
@@ -420,6 +455,7 @@ function resetArticleState() {
   authorAvatarBroken.value = false
   summaryExpanded.value = true
   showBackToTop.value = false
+  commentFocused.value = false
   disconnectHeadingObserver()
 }
 
@@ -649,14 +685,14 @@ async function shareArticle() {
   }, 1500)
 }
 
-function requireLogin() {
+function requireLogin(action) {
   if (frontendUserStore.isLoggedIn) return false
-  window.dispatchEvent(new CustomEvent('open-login-dialog'))
+  window.dispatchEvent(new CustomEvent('open-login-dialog', { detail: { action } }))
   return true
 }
 
 async function toggleLike() {
-  if (requireLogin() || interactionLoading.value) return
+  if (requireLogin('点赞') || interactionLoading.value) return
   interactionLoading.value = true
   try {
     const res = await updateArticleLike(Number(route.params.articleId), !liked.value)
@@ -666,7 +702,7 @@ async function toggleLike() {
 }
 
 async function toggleFavorite() {
-  if (requireLogin() || interactionLoading.value) return
+  if (requireLogin('收藏') || interactionLoading.value) return
   interactionLoading.value = true
   try {
     const res = await updateArticleFavorite(Number(route.params.articleId), !saved.value)
@@ -1702,6 +1738,11 @@ refreshArticleDetail(route.params.articleId)
   scroll-margin-top: 88px;
 }
 
+.mobile-action-bar,
+.mobile-action-spacer {
+  display: none;
+}
+
 .mobile-toc-trigger,
 .toc-drawer,
 .toc-drawer-backdrop {
@@ -1800,7 +1841,7 @@ refreshArticleDetail(route.params.articleId)
   .article-page {
     width: min(100% - 32px, 680px);
     padding-top: 22px;
-    padding-bottom: 78px;
+    padding-bottom: 64px;
   }
 
   .breadcrumb {
@@ -1813,6 +1854,104 @@ refreshArticleDetail(route.params.articleId)
 
   .article-sidebar {
     display: none;
+  }
+
+  .article-actions {
+    display: none;
+  }
+
+  .mobile-action-bar {
+    --detail-surface: #ffffff;
+    --detail-ink: #1a1a1a;
+    --detail-muted: #555555;
+    --detail-line: #e5e7eb;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 44;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    min-height: calc(72px + env(safe-area-inset-bottom, 0px));
+    padding: 5px 12px calc(5px + env(safe-area-inset-bottom, 0px));
+    color: var(--detail-ink);
+    background: var(--detail-surface);
+    border-top: 1px solid var(--detail-line);
+    box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.07);
+  }
+
+  :global(.dark) .mobile-action-bar {
+    --detail-surface: #141414;
+    --detail-ink: #e5e5e5;
+    --detail-muted: #aaaaaa;
+    --detail-line: #2a2a2a;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.28);
+  }
+
+  .mobile-action-bar button {
+    display: grid;
+    min-width: 0;
+    min-height: 60px;
+    grid-template-rows: 22px 17px 14px;
+    align-content: center;
+    justify-items: center;
+    gap: 1px;
+    padding: 3px 2px;
+    color: var(--detail-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    touch-action: manipulation;
+  }
+
+  .mobile-action-bar button.active {
+    color: #047857;
+    background: #f0fdf4;
+  }
+
+  .mobile-action-bar .favorite-action.active {
+    color: #a16207;
+    background: #fffbeb;
+  }
+
+  :global(.dark) .mobile-action-bar button.active {
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.12);
+  }
+
+  :global(.dark) .mobile-action-bar .favorite-action.active {
+    color: #fbbf24;
+    background: rgba(251, 191, 36, 0.12);
+  }
+
+  .mobile-action-bar button:disabled {
+    opacity: 0.55;
+  }
+
+  .mobile-action-bar .el-icon {
+    font-size: 20px;
+  }
+
+  .mobile-action-name,
+  .mobile-action-count {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-action-name {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 17px;
+  }
+
+  .mobile-action-count {
+    font-size: 11px;
+    line-height: 14px;
+  }
+
+  .mobile-action-spacer {
+    display: block;
+    height: calc(72px + env(safe-area-inset-bottom, 0px));
   }
 
   .article-hero h1 {
@@ -1836,30 +1975,32 @@ refreshArticleDetail(route.params.articleId)
   .mobile-toc-trigger {
     position: fixed;
     right: 16px;
-    bottom: 18px;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
     z-index: 45;
     display: inline-flex;
-    min-height: 40px;
+    width: 44px;
+    height: 44px;
     align-items: center;
-    gap: 7px;
-    padding: 0 14px;
+    justify-content: center;
+    padding: 0;
     color: #ffffff;
     background: #10b981;
     border: 0;
-    border-radius: 20px;
+    border-radius: 6px;
     box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
     cursor: pointer;
-    font-size: 12px;
-    font-weight: 700;
+    font-size: 20px;
   }
 
   .back-to-top-button {
     right: 16px;
-    bottom: 18px;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    width: 44px;
+    height: 44px;
   }
 
   .back-to-top-button.with-mobile-toc {
-    bottom: 70px;
+    bottom: calc(140px + env(safe-area-inset-bottom, 0px));
   }
 
   .toc-drawer-backdrop {
@@ -1882,7 +2023,7 @@ refreshArticleDetail(route.params.articleId)
     z-index: 52;
     display: block;
     max-height: 72vh;
-    padding: 20px 20px 26px;
+    padding: 20px 20px calc(26px + env(safe-area-inset-bottom, 0px));
     overflow: auto;
     color: var(--detail-ink, #1a1a1a);
     background: var(--detail-surface, #ffffff);

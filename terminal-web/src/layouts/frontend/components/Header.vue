@@ -7,7 +7,7 @@
       </a>
 
       <!-- 桌面端导航 -->
-      <div class="site-header-nav hidden items-center gap-6 md:flex">
+      <div class="site-header-nav hidden items-center gap-6 lg:flex">
         <a @click="router.push('/')" :class="[currPath == '/' ? 'nav-link active' : 'nav-link']" class="cursor-pointer">首页</a>
         <a @click="router.push('/category/list')" :class="[currPath.startsWith('/category') ? 'nav-link active' : 'nav-link']" class="cursor-pointer">分类</a>
         <a @click="router.push('/tag/list')" :class="[currPath.startsWith('/tag') ? 'nav-link active' : 'nav-link']" class="cursor-pointer">标签</a>
@@ -31,21 +31,21 @@
       <!-- 右侧按钮组 -->
       <div class="flex items-center gap-2">
         <!-- 搜索按钮 -->
-        <button class="search-btn" @click="clickSearchBtn" title="搜索 (Ctrl+K)">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <button class="search-btn" @click="clickSearchBtn" aria-label="搜索" title="搜索 (Ctrl+K)">
+          <Search :size="18" aria-hidden="true" />
         </button>
 
         <!-- 主题切换 -->
-        <button class="theme-btn" @click="toggleDark()" title="切换主题">
+        <button class="theme-btn desktop-header-control" @click="toggleDark()" title="切换主题">
           <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
           <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
         </button>
 
         <!-- 登录/进入后台 -->
-        <div v-if="!isFrontendLogined" class="theme-btn cursor-pointer" @click="openLoginDialog" title="登录">
+        <div v-if="!isFrontendLogined" class="theme-btn desktop-header-control cursor-pointer" @click="openLoginDialog" title="登录">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
         </div>
-        <div v-else class="relative group">
+        <div v-else class="relative group desktop-header-control">
           <button @click="router.push('/user/interaction')" class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-emerald-500 transition-colors text-sm font-medium" title="我的互动">
             <img v-if="frontendUserStore.userInfo.avatar" class="w-6 h-6 rounded-full object-cover" :src="frontendUserStore.userInfo.avatar" alt="头像">
             <span class="max-w-20 truncate">{{ frontendUserStore.userInfo.nickname }}</span>
@@ -61,33 +61,36 @@
         </div>
 
         <!-- 移动端菜单按钮 -->
-        <button class="theme-btn md:hidden" @click="toggleMobileMenu">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <button class="theme-btn mobile-menu-trigger" :aria-label="mobileMenuOpen ? '关闭菜单' : '打开菜单'"
+                :aria-expanded="mobileMenuOpen" aria-controls="mobileSiteMenu" title="菜单" @click="toggleMobileMenu">
+          <X v-if="mobileMenuOpen" :size="20" aria-hidden="true" />
+          <Menu v-else :size="20" aria-hidden="true" />
         </button>
       </div>
     </div>
 
     <!-- 移动端菜单 -->
-    <div v-show="mobileMenuOpen" class="md:hidden px-5 pb-4 space-y-2">
-      <a @click="router.push('/'); mobileMenuOpen = false" :class="[currPath == '/' ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white']" class="block py-2 text-sm transition-colors cursor-pointer">首页</a>
-      <a @click="router.push('/category/list'); mobileMenuOpen = false" :class="[currPath.startsWith('/category') ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white']" class="block py-2 text-sm transition-colors cursor-pointer">分类</a>
-      <a @click="router.push('/tag/list'); mobileMenuOpen = false" :class="[currPath.startsWith('/tag') ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white']" class="block py-2 text-sm transition-colors cursor-pointer">标签</a>
-      <a @click="router.push('/archive/list'); mobileMenuOpen = false" :class="[currPath == '/archive/list' ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white']" class="block py-2 text-sm transition-colors cursor-pointer">归档</a>
-      <a @click="router.push('/wiki/list'); mobileMenuOpen = false" :class="[currPath == '/wiki/list' ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white']" class="block py-2 text-sm transition-colors cursor-pointer">知识库</a>
-      <a @click="router.push('/friend/list'); mobileMenuOpen = false" :class="[currPath == '/friend/list' ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white']" class="block py-2 text-sm transition-colors cursor-pointer">友链</a>
-      <a @click="router.push('/memory/list'); mobileMenuOpen = false" :class="[currPath == '/memory/list' ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white']" class="block py-2 text-sm transition-colors cursor-pointer">碎记</a>
+    <div v-show="mobileMenuOpen" id="mobileSiteMenu" class="mobile-site-menu px-5 pb-4">
+      <a @click="router.push('/'); mobileMenuOpen = false" :class="[currPath == '/' ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white']" class="block py-3 text-sm transition-colors cursor-pointer">首页</a>
+      <a @click="router.push('/category/list'); mobileMenuOpen = false" :class="[currPath.startsWith('/category') ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white']" class="block py-3 text-sm transition-colors cursor-pointer">分类</a>
+      <a @click="router.push('/tag/list'); mobileMenuOpen = false" :class="[currPath.startsWith('/tag') ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white']" class="block py-3 text-sm transition-colors cursor-pointer">标签</a>
+      <a @click="router.push('/archive/list'); mobileMenuOpen = false" :class="[currPath == '/archive/list' ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white']" class="block py-3 text-sm transition-colors cursor-pointer">归档</a>
+      <a @click="router.push('/wiki/list'); mobileMenuOpen = false" :class="[currPath == '/wiki/list' ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white']" class="block py-3 text-sm transition-colors cursor-pointer">知识库</a>
+      <a @click="router.push('/friend/list'); mobileMenuOpen = false" :class="[currPath == '/friend/list' ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white']" class="block py-3 text-sm transition-colors cursor-pointer">友链</a>
+      <a @click="router.push('/memory/list'); mobileMenuOpen = false" :class="[currPath == '/memory/list' ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white']" class="block py-3 text-sm transition-colors cursor-pointer">碎记</a>
+      <button type="button" class="block w-full py-3 text-left text-sm text-gray-500 dark:text-gray-300" @click="toggleDark(); mobileMenuOpen = false">切换主题</button>
       <!-- 移动端登录/用户信息 -->
       <div v-if="!isFrontendLogined" class="pt-2 border-t border-gray-100 dark:border-gray-800">
-        <a @click="openLoginDialog; mobileMenuOpen = false" class="block py-2 text-sm text-emerald-500 font-medium cursor-pointer">登录 / 注册</a>
+        <a @click="openLoginDialog(); mobileMenuOpen = false" class="block py-3 text-sm text-emerald-500 font-medium cursor-pointer">登录 / 注册</a>
       </div>
-      <div v-else class="pt-2 border-t border-gray-100 dark:border-gray-800 space-y-2">
-        <a @click="router.push('/user/interaction'); mobileMenuOpen = false" class="flex items-center gap-2 py-2 text-sm text-emerald-600 dark:text-emerald-400 font-medium cursor-pointer">
+      <div v-else class="pt-2 border-t border-gray-100 dark:border-gray-800">
+        <a @click="router.push('/user/interaction'); mobileMenuOpen = false" class="flex items-center gap-2 py-3 text-sm text-emerald-600 dark:text-emerald-400 font-medium cursor-pointer">
           <img v-if="frontendUserStore.userInfo.avatar" class="w-5 h-5 rounded-full object-cover" :src="frontendUserStore.userInfo.avatar" alt="头像">
           我的互动
         </a>
-        <a v-if="frontendUserStore.canEnterCreator" @click="router.push('/creator/index'); mobileMenuOpen = false" class="block py-2 text-sm text-gray-500 cursor-pointer">创作者中心</a>
-        <a v-if="frontendUserStore.isAdmin" @click="router.push('/admin/index'); mobileMenuOpen = false" class="block py-2 text-sm text-gray-500 cursor-pointer">管理后台</a>
-        <a @click="logout; mobileMenuOpen = false" class="block py-2 text-sm text-gray-500 hover:text-gray-900 dark:hover:text-white cursor-pointer">退出登录</a>
+        <a v-if="frontendUserStore.canEnterCreator" @click="router.push('/creator/index'); mobileMenuOpen = false" class="block py-3 text-sm text-gray-500 cursor-pointer">创作者中心</a>
+        <a v-if="frontendUserStore.isAdmin" @click="router.push('/admin/index'); mobileMenuOpen = false" class="block py-3 text-sm text-gray-500 cursor-pointer">管理后台</a>
+        <a @click="logout(); mobileMenuOpen = false" class="block py-3 text-sm text-gray-500 hover:text-gray-900 dark:hover:text-white cursor-pointer">退出登录</a>
       </div>
     </div>
   </header>
@@ -158,7 +161,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { showMessage } from '@/composables/util'
 import { getArticleSearchPageList } from "@/api/frontend/search"
 import { useDark, useToggle } from '@vueuse/core'
-import { X } from 'lucide-vue-next'
+import { Menu, Search, X } from 'lucide-vue-next'
 import defaultImage from '@/assets/no-image.png'
 import SiteBrand from '@/components/SiteBrand.vue'
 import LoginDialog from '@/components/LoginDialog.vue'
@@ -234,8 +237,9 @@ const isFrontendLogined = computed(() => frontendUserStore.isLoggedIn)
 
 // 登录弹窗
 const loginDialogRef = ref(null)
-const openLoginDialog = () => {
-  loginDialogRef.value?.open()
+const openLoginDialog = (event) => {
+  const action = typeof event?.detail === 'object' ? event.detail.action : ''
+  loginDialogRef.value?.open(action)
 }
 
 // 退出登录
