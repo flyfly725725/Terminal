@@ -14,17 +14,17 @@ import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.category.FindCategoryArticlePageListReqVO;
 import com.terminal.web.model.vo.category.FindCategoryArticlePageListRspVO;
-import com.terminal.web.service.CategoryService;
 import com.terminal.web.model.vo.category.FindCategoryListRspVO;
+import com.terminal.web.service.CategoryService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -66,7 +66,7 @@ public class CategoryServiceImpl implements CategoryService {
         HashMap<Long, Long> sumByCategory = articleCategoryRelMapper.selectSumByCategory();
 
         List<FindCategoryListRspVO> vos = null;
-        //封装返回数据
+        // 封装返回数据
         if (!CollectionUtils.isEmpty(categoryList)) {
             vos = categoryList.stream()
                     .map(category -> FindCategoryListRspVO.builder()
@@ -74,6 +74,8 @@ public class CategoryServiceImpl implements CategoryService {
                             .name(category.getName())
                             .count(sumByCategory.getOrDefault(category.getId(), 0L))
                             .build())
+                    .sorted(Comparator.comparing(FindCategoryListRspVO::getCount).reversed())
+                    .limit(5)
                     .collect(Collectors.toList());
         }
 
@@ -112,7 +114,7 @@ public class CategoryServiceImpl implements CategoryService {
         Page<ArticleDO> page = articleMapper.selectPageListByArticleIds(current, size, articleIds);
         List<ArticleDO> articleDOS = page.getRecords();
 
-        //封装数据
+        // 封装数据
         // DO -> VO
         List<FindCategoryArticlePageListRspVO> vos = null;
         if (!CollectionUtils.isEmpty(articleDOS)) {
