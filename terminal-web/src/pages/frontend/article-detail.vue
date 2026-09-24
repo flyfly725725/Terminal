@@ -80,10 +80,10 @@
               <span v-else>文章</span>
             </div>
 
-            <h1>{{ article.title }}</h1>
+            <h2>{{ article.title }}</h2>
 
             <div class="article-meta">
-              <span class="author-meta">
+              <!-- <span class="author-meta">
                 <img
                   v-if="article.authorAvatar && !authorAvatarBroken"
                   :src="article.authorAvatar"
@@ -93,7 +93,7 @@
                 >
                 <span v-else class="author-avatar-fallback">{{ authorInitial }}</span>
                 <span>{{ displayAuthor }}</span>
-              </span>
+              </span> -->
 
               <span v-if="article.createTime" class="meta-divider" aria-hidden="true"></span>
               <span v-if="article.createTime" class="meta-item">
@@ -115,11 +115,12 @@
               </span>
             </div>
 
-            <ul v-if="article.tags && article.tags.length" class="article-tags" aria-label="文章标签">
+            <!-- 标签 -->
+            <!-- <ul v-if="article.tags && article.tags.length" class="article-tags" aria-label="文章标签">
               <li v-for="tag in article.tags" :key="tag.id">
                 <button type="button" @click="goTagArticleListPage(tag.id, tag.name)"># {{ tag.name }}</button>
               </li>
-            </ul>
+            </ul> -->
           </header>
 
           <section v-if="article.summary" class="ai-summary" aria-label="AI 总结">
@@ -1006,19 +1007,19 @@ refreshArticleDetail(route.params.articleId)
   color: var(--detail-accent-deep);
 }
 
-.article-hero h1 {
+.article-hero h2 {
   max-width: 780px;
   margin: 0 0 18px;
   color: var(--detail-ink);
   overflow-wrap: anywhere;
-  font-size: 52px;
+  font-size: 38px;
   font-weight: 760;
   letter-spacing: 0;
   line-height: 1.14;
 }
 
 .ai-summary {
-  margin: 0 0 12px;
+  margin: 0 0 6px;
   padding: 14px 16px;
   background: var(--detail-accent-soft);
   border: 1px solid var(--detail-line);
@@ -1029,7 +1030,7 @@ refreshArticleDetail(route.params.articleId)
 
 .article-section-divider {
   height: 1px;
-  margin-bottom: 20px;
+  margin-bottom: 8px;
   background: var(--detail-line);
 }
 
@@ -1174,10 +1175,20 @@ refreshArticleDetail(route.params.articleId)
 }
 
 .article-body {
+  margin-top: 0;
+  padding: 30px 36px 10px;
   color: var(--detail-ink);
+  background: var(--detail-surface);
+  border: 1px solid var(--detail-line);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.025);
   overflow-wrap: anywhere;
   font-size: var(--article-body-size, 17px);
   line-height: 1.95;
+}
+
+:global(.dark) .article-body {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
 }
 
 .article-body :deep(.article-lede) {
@@ -1832,7 +1843,7 @@ refreshArticleDetail(route.params.articleId)
     width: 230px;
   }
 
-  .article-hero h1 {
+  .article-hero h2 {
     font-size: 46px;
   }
 }
@@ -1954,16 +1965,17 @@ refreshArticleDetail(route.params.articleId)
     height: calc(72px + env(safe-area-inset-bottom, 0px));
   }
 
-  .article-hero h1 {
+  .article-hero h2 {
     font-size: 38px;
   }
 
   .ai-summary {
-    margin-bottom: 12px;
+    margin-bottom: 6px;
     padding: 13px 14px;
   }
 
   .article-body {
+    padding: 24px 22px 8px;
     font-size: min(var(--article-body-size, 17px), 17px);
   }
 
@@ -2083,7 +2095,7 @@ refreshArticleDetail(route.params.articleId)
     white-space: nowrap;
   }
 
-  .article-hero h1 {
+  .article-hero h2 {
     margin-bottom: 14px;
     font-size: 34px;
   }
@@ -2099,6 +2111,12 @@ refreshArticleDetail(route.params.articleId)
   .article-body :deep(blockquote) {
     padding-left: 17px;
     font-size: 19px;
+  }
+
+  .article-body {
+    padding: 20px 16px 6px;
+    border-radius: 7px;
+    box-shadow: none;
   }
 
   .footer-tools {
