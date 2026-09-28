@@ -21,7 +21,7 @@
                 {{ article.author }}
               </span>
               <span v-if="article.author" class="dot"></span>
-              <span v-for="tag in article.tags" :key="tag.id" class="mini-tag">{{ tag.name }}</span>
+              <!-- <span v-for="tag in article.tags" :key="tag.id" class="mini-tag">{{ tag.name }}</span> -->
               <span class="dot"></span>
               <span>{{ article.category?.name || '未分类' }}</span>
               <span v-if="article.wordCount" class="dot"></span>

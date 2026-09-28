@@ -9,11 +9,10 @@
       <!-- 桌面端导航 -->
       <div class="site-header-nav hidden items-center gap-6 lg:flex">
         <a @click="router.push('/')" :class="[currPath == '/' ? 'nav-link active' : 'nav-link']" class="cursor-pointer">首页</a>
-        <a @click="router.push('/category/list')" :class="[currPath.startsWith('/category') ? 'nav-link active' : 'nav-link']" class="cursor-pointer">分类</a>
-        <a @click="router.push('/tag/list')" :class="[currPath.startsWith('/tag') ? 'nav-link active' : 'nav-link']" class="cursor-pointer">标签</a>
         <a @click="router.push('/archive/list')" :class="[currPath == '/archive/list' ? 'nav-link active' : 'nav-link']" class="cursor-pointer">归档</a>
         <a @click="router.push('/wiki/list')" :class="[currPath == '/wiki/list' ? 'nav-link active' : 'nav-link']" class="cursor-pointer">知识库</a>
         <a @click="router.push('/friend/list')" :class="[currPath == '/friend/list' ? 'nav-link active' : 'nav-link']" class="cursor-pointer">友链</a>
+        <a @click="router.push('/memory/list')" :class="[currPath == '/memory/list' ? 'nav-link active' : 'nav-link']" class="cursor-pointer">碎记</a>
         <!-- 更多下拉菜单 -->
         <div class="relative group">
           <a :class="[isMoreActive ? 'nav-link active' : 'nav-link']" class="flex items-center gap-1 cursor-pointer">
@@ -22,7 +21,8 @@
           </a>
           <div class="absolute left-0 top-full pt-2 hidden group-hover:block z-50">
             <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-lg shadow-lg py-1 whitespace-nowrap">
-              <a @click="router.push('/memory/list')" class="block px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover:text-accent hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">碎记</a>
+              <a @click="router.push('/category/list')" :class="[currPath.startsWith('/category') ? 'text-accent' : 'text-gray-600 dark:text-gray-300']" class="block px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">分类</a>
+              <a @click="router.push('/tag/list')" :class="[currPath.startsWith('/tag') ? 'text-accent' : 'text-gray-600 dark:text-gray-300']" class="block px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">标签</a>
             </div>
           </div>
         </div>
@@ -72,12 +72,18 @@
     <!-- 移动端菜单 -->
     <div v-show="mobileMenuOpen" id="mobileSiteMenu" class="mobile-site-menu px-5 pb-4">
       <a @click="router.push('/'); mobileMenuOpen = false" :class="[currPath == '/' ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white']" class="block py-3 text-sm transition-colors cursor-pointer">首页</a>
-      <a @click="router.push('/category/list'); mobileMenuOpen = false" :class="[currPath.startsWith('/category') ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white']" class="block py-3 text-sm transition-colors cursor-pointer">分类</a>
-      <a @click="router.push('/tag/list'); mobileMenuOpen = false" :class="[currPath.startsWith('/tag') ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white']" class="block py-3 text-sm transition-colors cursor-pointer">标签</a>
       <a @click="router.push('/archive/list'); mobileMenuOpen = false" :class="[currPath == '/archive/list' ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white']" class="block py-3 text-sm transition-colors cursor-pointer">归档</a>
       <a @click="router.push('/wiki/list'); mobileMenuOpen = false" :class="[currPath == '/wiki/list' ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white']" class="block py-3 text-sm transition-colors cursor-pointer">知识库</a>
       <a @click="router.push('/friend/list'); mobileMenuOpen = false" :class="[currPath == '/friend/list' ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white']" class="block py-3 text-sm transition-colors cursor-pointer">友链</a>
       <a @click="router.push('/memory/list'); mobileMenuOpen = false" :class="[currPath == '/memory/list' ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:hover:text-white']" class="block py-3 text-sm transition-colors cursor-pointer">碎记</a>
+      <button type="button" :class="[isMoreActive ? 'text-accent font-medium' : 'text-gray-500 dark:text-gray-300']" class="flex w-full items-center justify-between py-3 text-left text-sm" @click="mobileMoreOpen = !mobileMoreOpen">
+        更多
+        <svg class="h-4 w-4 transition-transform" :class="{ 'rotate-180': mobileMoreOpen }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </button>
+      <div v-show="mobileMoreOpen" class="border-l border-gray-200 pl-4 dark:border-gray-700">
+        <a @click="router.push('/category/list'); mobileMenuOpen = false" :class="[currPath.startsWith('/category') ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white']" class="block py-2 text-sm transition-colors cursor-pointer">分类</a>
+        <a @click="router.push('/tag/list'); mobileMenuOpen = false" :class="[currPath.startsWith('/tag') ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white']" class="block py-2 text-sm transition-colors cursor-pointer">标签</a>
+      </div>
       <button type="button" class="block w-full py-3 text-left text-sm text-gray-500 dark:text-gray-300" @click="toggleDark(); mobileMenuOpen = false">切换主题</button>
       <!-- 移动端登录/用户信息 -->
       <div v-if="!isFrontendLogined" class="pt-2 border-t border-gray-100 dark:border-gray-800">
@@ -171,10 +177,11 @@ const route = useRoute()
 
 // 当前路由地址
 const currPath = ref(route.path)
-const isMoreActive = computed(() => currPath.value === '/memory/list')
+const isMoreActive = computed(() => currPath.value.startsWith('/category') || currPath.value.startsWith('/tag'))
 
 // 移动端菜单
 const mobileMenuOpen = ref(false)
+const mobileMoreOpen = ref(false)
 const toggleMobileMenu = () => {
   mobileMenuOpen.value = !mobileMenuOpen.value
 }
