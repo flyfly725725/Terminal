@@ -42,7 +42,7 @@ defineProps({
     loading: Boolean,
     total: {type: Number, default: 0},
     current: {type: Number, default: 1},
-    size: {type: Number, default: 20}
+    size: {type: Number, default: 10}
 })
 const emit = defineEmits(['detail', 'page-change', 'size-change'])
 

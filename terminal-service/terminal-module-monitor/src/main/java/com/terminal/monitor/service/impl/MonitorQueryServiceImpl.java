@@ -28,7 +28,12 @@ import com.terminal.monitor.model.result.MonitorOverviewResult;
 import com.terminal.monitor.model.result.MonitorPerformanceResult;
 import com.terminal.monitor.model.result.MonitorRouteResult;
 import com.terminal.monitor.model.result.MonitorTrafficResult;
+import com.terminal.monitor.model.result.MonitorUptimeDashboardResult;
+import com.terminal.monitor.model.result.MonitorUptimeDailyResult;
+import com.terminal.monitor.model.result.MonitorUptimeFailureResult;
 import com.terminal.monitor.model.result.MonitorUptimeResult;
+import com.terminal.monitor.model.result.MonitorUptimeTrendResult;
+import com.terminal.monitor.model.result.MonitorVisitLocationResult;
 import com.terminal.monitor.model.result.MonitorVisitResult;
 import com.terminal.monitor.service.MonitorQueryService;
 import org.springframework.beans.BeanUtils;
@@ -45,6 +50,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -129,7 +135,8 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
                 .map(entry -> routeResult(entry.getKey(), entry.getValue()))
                 .sorted(Comparator.comparing(MonitorRouteResult::getPvCount).reversed()).limit(20)
                 .collect(Collectors.toList());
-        return MonitorTrafficResult.builder().trends(trends).topRoutes(routes).hourlyVisits(findHourlyVisits(query)).build();
+        return MonitorTrafficResult.builder().trends(trends).topRoutes(routes)
+                .hourlyVisits(findHourlyVisits(query)).build();
     }
 
     /**
@@ -189,12 +196,26 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
      */
     @Override
     public List<MonitorUptimeResult> findUptime(MonitorQuery query) {
+        return findUptimeDashboard(query).getTargets();
+    }
+
+    /**
+     * 查询可用性页面的总体指标、目标状态、趋势和故障记录。
+     */
+    @Override
+    public MonitorUptimeDashboardResult findUptimeDashboard(MonitorQuery query) {
         if (!properties.isEnabled()) {
-            return new ArrayList<>();
+            return emptyUptimeDashboard();
         }
-        return heartbeatMapper.selectList(heartbeatWrapper(query)).stream()
-                .collect(Collectors.groupingBy(MonitorHeartbeatDO::getTargetCode)).entrySet().stream()
+        List<MonitorHeartbeatDO> rows = heartbeatMapper.selectList(heartbeatWrapper(query));
+        List<MonitorUptimeResult> targets = rows.stream()
+                .collect(Collectors.groupingBy(MonitorHeartbeatDO::getTargetCode, LinkedHashMap::new,
+                        Collectors.toList())).entrySet().stream()
                 .map(entry -> uptimeResult(entry.getKey(), entry.getValue())).collect(Collectors.toList());
+        return MonitorUptimeDashboardResult.builder().uptimeRate(uptimeRate(rows))
+                .sslExpireTime(findEarliestSslExpireTime(targets)).targets(targets)
+                .dailyStatus(buildUptimeDailyStatus(rows, query)).responseTrend(buildUptimeTrend(rows))
+                .failureRecords(buildUptimeFailures(rows)).build();
     }
 
     /**
@@ -212,6 +233,44 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
             return result;
         }).collect(Collectors.toList());
         return PageResult.success(page, data);
+    }
+
+    /**
+     * 按筛选条件聚合全部访问记录的归属地，供监控图表展示。
+     */
+    @Override
+    public List<MonitorVisitLocationResult> findVisitLocationStats(MonitorQuery query) {
+        if (!properties.isEnabled()) {
+            return new ArrayList<>();
+        }
+        QueryWrapper<MonitorUserVisitLogDO> wrapper = new QueryWrapper<>();
+        wrapper.select("location", "COUNT(*) AS visit_count")
+                .eq(hasText(query.getAppCode()), "app_code", query.getAppCode())
+                .eq(hasText(query.getReleaseVersion()), "release_version",
+                        query.getReleaseVersion())
+                .ge(query.getStartTime() != null, "report_time", query.getStartTime())
+                .lt(query.getEndTime() != null, "report_time", query.getEndTime())
+                .and(hasText(query.getKeyword()), condition -> condition
+                        .like("page_title", query.getKeyword()).or()
+                        .like("page_path", query.getKeyword()).or()
+                        .like("user_name", query.getKeyword()))
+                .groupBy("location")
+                .orderByDesc("visit_count");
+        Map<String, Long> locationCounts = new LinkedHashMap<>();
+        visitMapper.selectMaps(wrapper).forEach(row -> {
+            Object locationValue = row.get("location");
+            String location = locationValue == null ? "未知" : locationValue.toString().trim();
+            if (location.isBlank()) {
+                location = "未知";
+            }
+            Object countValue = row.get("visit_count");
+            long count = countValue instanceof Number ? ((Number) countValue).longValue() : 0L;
+            locationCounts.merge(location, count, Long::sum);
+        });
+        return locationCounts.entrySet().stream()
+                .map(entry -> MonitorVisitLocationResult.builder().location(entry.getKey())
+                        .visitCount(entry.getValue()).build())
+                .collect(Collectors.toList());
     }
 
     /**
@@ -294,7 +353,7 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
      */
     private <T> Page<T> page(MonitorQuery query) {
         return new Page<>(query.getCurrent() == null ? 1 : query.getCurrent(),
-                query.getSize() == null ? 20 : query.getSize());
+                query.getSize() == null ? 10 : query.getSize());
     }
 
     /**
@@ -522,7 +581,88 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
                 .orElseThrow();
         return MonitorUptimeResult.builder().targetCode(targetCode).uptimeRate(uptimeRate(rows))
                 .latestStatusCode(latest.getStatusCode()).latestResponseTimeMs(latest.getResponseTimeMs())
-                .sslExpireTime(latest.getSslExpireTime()).latestCheckTime(latest.getCheckTime()).build();
+                .sslExpireTime(findLatestSslExpireTime(rows)).latestCheckTime(latest.getCheckTime()).build();
+    }
+
+    /**
+     * 构造监控关闭时仍保持字段完整的可用性页面空数据。
+     */
+    private MonitorUptimeDashboardResult emptyUptimeDashboard() {
+        return MonitorUptimeDashboardResult.builder().uptimeRate(BigDecimal.ZERO)
+                .targets(new ArrayList<>()).dailyStatus(new ArrayList<>()).responseTrend(new ArrayList<>())
+                .failureRecords(new ArrayList<>()).build();
+    }
+
+    /**
+     * 按日期生成可用性状态方块，并为没有心跳记录的日期标记无数据。
+     */
+    private List<MonitorUptimeDailyResult> buildUptimeDailyStatus(List<MonitorHeartbeatDO> rows,
+                                                                    MonitorQuery query) {
+        LocalDate endDate = query.getEndTime() == null ? LocalDate.now()
+                : query.getEndTime().minusNanos(1).toLocalDate();
+        LocalDate startDate = query.getStartTime() == null ? endDate.minusDays(29)
+                : query.getStartTime().toLocalDate();
+        Map<LocalDate, List<MonitorHeartbeatDO>> rowsByDate = rows.stream()
+                .filter(item -> item.getCheckTime() != null)
+                .collect(Collectors.groupingBy(item -> item.getCheckTime().toLocalDate()));
+        List<MonitorUptimeDailyResult> result = new ArrayList<>();
+        for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
+            List<MonitorHeartbeatDO> dailyRows = rowsByDate.getOrDefault(date, new ArrayList<>());
+            long failureCount = dailyRows.stream().filter(item -> !Boolean.TRUE.equals(item.getIsUp())).count();
+            String status = dailyRows.isEmpty() ? "noData" : failureCount > 0 ? "down" : "up";
+            String description = dailyRows.isEmpty() ? "暂无检查数据"
+                    : failureCount > 0 ? failureCount + " 次检查异常" : dailyRows.size() + " 次检查正常";
+            result.add(MonitorUptimeDailyResult.builder().date(date).status(status).description(description).build());
+        }
+        return result;
+    }
+
+    /**
+     * 按小时聚合心跳响应时间，供可用性折线图展示。
+     */
+    private List<MonitorUptimeTrendResult> buildUptimeTrend(List<MonitorHeartbeatDO> rows) {
+        Map<LocalDateTime, List<MonitorHeartbeatDO>> rowsByHour = rows.stream()
+                .filter(item -> item.getCheckTime() != null && item.getResponseTimeMs() != null)
+                .collect(Collectors.groupingBy(item -> item.getCheckTime().withMinute(0).withSecond(0).withNano(0),
+                        TreeMap::new, Collectors.toList()));
+        return rowsByHour.entrySet().stream().map(entry -> {
+            double average = entry.getValue().stream().map(MonitorHeartbeatDO::getResponseTimeMs)
+                    .mapToInt(Integer::intValue).average().orElse(0D);
+            return MonitorUptimeTrendResult.builder().time(entry.getKey())
+                    .averageResponseTime(BigDecimal.valueOf(average).setScale(2, RoundingMode.HALF_UP))
+                    .checkCount((long) entry.getValue().size()).build();
+        }).collect(Collectors.toList());
+    }
+
+    /**
+     * 提取最近的故障检查记录，并限制返回数量避免页面一次加载过多明细。
+     */
+    private List<MonitorUptimeFailureResult> buildUptimeFailures(List<MonitorHeartbeatDO> rows) {
+        return rows.stream().filter(item -> !Boolean.TRUE.equals(item.getIsUp()))
+                .sorted(Comparator.comparing(MonitorHeartbeatDO::getCheckTime,
+                        Comparator.nullsLast(Comparator.reverseOrder()))).limit(50)
+                .map(item -> MonitorUptimeFailureResult.builder().id(item.getId()).targetCode(item.getTargetCode())
+                        .targetUrl(item.getTargetUrl()).statusCode(item.getStatusCode())
+                        .responseTimeMs(item.getResponseTimeMs()).errorMessage(item.getErrorMessage())
+                        .checkTime(item.getCheckTime()).build()).collect(Collectors.toList());
+    }
+
+    /**
+     * 从同一目标的心跳记录中取得最近一次成功读取到的证书时间。
+     */
+    private LocalDateTime findLatestSslExpireTime(List<MonitorHeartbeatDO> rows) {
+        return rows.stream().filter(item -> item.getSslExpireTime() != null)
+                .max(Comparator.comparing(MonitorHeartbeatDO::getCheckTime,
+                        Comparator.nullsFirst(Comparator.naturalOrder())))
+                .map(MonitorHeartbeatDO::getSslExpireTime).orElse(null);
+    }
+
+    /**
+     * 在各监控目标的最新证书中选择最早到期时间，作为页面风险提示。
+     */
+    private LocalDateTime findEarliestSslExpireTime(List<MonitorUptimeResult> targets) {
+        return targets.stream().map(MonitorUptimeResult::getSslExpireTime).filter(Objects::nonNull)
+                .min(LocalDateTime::compareTo).orElse(null);
     }
 
     /**

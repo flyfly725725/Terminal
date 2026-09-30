@@ -43,8 +43,22 @@ export function getMonitorUptime(data) {
 }
 
 /**
+ * 获取可用性页面的汇总、趋势和故障数据。
+ */
+export function getMonitorUptimeDashboard(data) {
+    return axios.post('/admin/monitor/uptime/dashboard', data)
+}
+
+/**
  * 分页获取用户访问明细。
  */
 export function getMonitorVisitPage(data) {
     return axios.post('/admin/monitor/visit/page/list', data)
+}
+
+/**
+ * 获取筛选范围内的访问归属地统计。
+ */
+export function getMonitorVisitLocationStats(data) {
+    return axios.post('/admin/monitor/visit/location/stats', data)
 }

@@ -37,7 +37,17 @@ public interface AdminMonitorService {
     Result findMonitorUptime(FindMonitorReqVO reqVO);
 
     /**
+     * 查询可用性页面的图表与故障数据。
+     */
+    Result findMonitorUptimeDashboard(FindMonitorReqVO reqVO);
+
+    /**
      * 分页查询用户访问明细。
      */
     PageResult findMonitorVisitPage(FindMonitorReqVO reqVO);
+
+    /**
+     * 查询用户访问归属地统计。
+     */
+    Result findMonitorVisitLocationStats(FindMonitorReqVO reqVO);
 }

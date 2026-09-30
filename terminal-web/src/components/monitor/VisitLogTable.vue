@@ -10,7 +10,6 @@
                 </template>
             </el-table-column>
             <el-table-column prop="pageTitle" label="页面" min-width="160" show-overflow-tooltip/>
-            <el-table-column prop="pagePath" label="路径" min-width="220" show-overflow-tooltip/>
             <el-table-column label="页面类型" width="130" align="center">
                 <template #default="scope">
                     <el-tag size="small" type="info" effect="plain">{{ scope.row.pageType || '未知' }}</el-tag>
@@ -36,7 +35,7 @@ defineProps({
     loading: Boolean,
     total: {type: Number, default: 0},
     current: {type: Number, default: 1},
-    size: {type: Number, default: 20}
+    size: {type: Number, default: 10}
 })
 const emit = defineEmits(['page-change', 'size-change'])
 </script>

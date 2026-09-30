@@ -6,7 +6,9 @@ import com.terminal.monitor.model.result.MonitorErrorResult;
 import com.terminal.monitor.model.result.MonitorOverviewResult;
 import com.terminal.monitor.model.result.MonitorPerformanceResult;
 import com.terminal.monitor.model.result.MonitorTrafficResult;
+import com.terminal.monitor.model.result.MonitorUptimeDashboardResult;
 import com.terminal.monitor.model.result.MonitorUptimeResult;
+import com.terminal.monitor.model.result.MonitorVisitLocationResult;
 import com.terminal.monitor.model.result.MonitorVisitResult;
 
 import java.util.List;
@@ -43,7 +45,17 @@ public interface MonitorQueryService {
     List<MonitorUptimeResult> findUptime(MonitorQuery query);
 
     /**
+     * 查询可用性页面所需的汇总、趋势和故障数据。
+     */
+    MonitorUptimeDashboardResult findUptimeDashboard(MonitorQuery query);
+
+    /**
      * 分页查询用户访问明细。
      */
     PageResult<MonitorVisitResult> findVisitPage(MonitorQuery query);
+
+    /**
+     * 按归属地统计筛选范围内的访问量。
+     */
+    List<MonitorVisitLocationResult> findVisitLocationStats(MonitorQuery query);
 }

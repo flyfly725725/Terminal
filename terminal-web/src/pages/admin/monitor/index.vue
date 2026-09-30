@@ -51,13 +51,21 @@
                     <template #label>
                         <span class="monitor-tab-label"><el-icon><Tickets/></el-icon>访问明细</span>
                     </template>
-                    <VisitLogTable :value="visits.data" :loading="tableLoading" :total="visits.total"
-                                   :current="visits.current" :size="visits.size" @page-change="loadVisits"
-                                   @size-change="handleVisitSizeChange"/>
+                    <div class="visit-log-layout">
+                        <section class="visit-location-panel">
+                            <h3 class="section-title">访问归属地</h3>
+                            <VisitLocationChart :value="visitLocations"/>
+                        </section>
+                        <section class="visit-table-panel">
+                            <VisitLogTable :value="visits.data" :loading="tableLoading" :total="visits.total"
+                                           :current="visits.current" :size="visits.size" @page-change="loadVisits"
+                                           @size-change="handleVisitSizeChange"/>
+                        </section>
+                    </div>
                 </el-tab-pane>
                 <el-tab-pane name="uptime">
                     <template #label>
-                        <span class="monitor-tab-label"><el-icon><Connection/></el-icon>可用性</span>
+                        <span class="monitor-tab-label"><el-icon><DataLine/></el-icon>可用性</span>
                     </template>
                     <MonitorUptime :value="uptime"/>
                 </el-tab-pane>
@@ -106,7 +114,7 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
 import {
-    Connection,
+    DataLine,
     Refresh,
     RefreshLeft,
     Search,
@@ -121,13 +129,15 @@ import MonitorPerformance from '@/components/monitor/MonitorPerformance.vue'
 import MonitorTraffic from '@/components/monitor/MonitorTraffic.vue'
 import MonitorUptime from '@/components/monitor/MonitorUptime.vue'
 import VisitLogTable from '@/components/monitor/VisitLogTable.vue'
+import VisitLocationChart from '@/components/monitor/VisitLocationChart.vue'
 import {
     getMonitorErrorDetail,
     getMonitorErrorPage,
     getMonitorOverview,
     getMonitorPerformance,
     getMonitorTraffic,
-    getMonitorUptime,
+    getMonitorUptimeDashboard,
+    getMonitorVisitLocationStats,
     getMonitorVisitPage
 } from '@/api/admin/monitor'
 
@@ -143,9 +153,10 @@ const filters = reactive({appCode: 'TERMINAL_WEB'})
 const overview = ref({})
 const traffic = ref({trends: [], topRoutes: []})
 const performance = ref({slowRoutes: []})
-const uptime = ref([])
-const errors = reactive({data: [], current: 1, size: 20, total: 0})
-const visits = reactive({data: [], current: 1, size: 20, total: 0})
+const uptime = ref(emptyUptimeDashboard())
+const errors = reactive({data: [], current: 1, size: 10, total: 0})
+const visits = reactive({data: [], current: 1, size: 10, total: 0})
+const visitLocations = ref([])
 const dateShortcuts = [
     {text: '今天', value: createTodayRange},
     {text: '最近 24 小时', value: () => createDateRange(1)},
@@ -166,14 +177,16 @@ async function loadAll() {
             getMonitorOverview(query),
             getMonitorTraffic(query),
             getMonitorPerformance(query),
-            getMonitorUptime(query)
+            getMonitorUptimeDashboard(query)
         ])
         if (results[0].status === 'fulfilled' && results[0].value.success) overview.value = results[0].value.data
         if (results[1].status === 'fulfilled' && results[1].value.success) traffic.value = results[1].value.data
         if (results[2].status === 'fulfilled' && results[2].value.success) performance.value = results[2].value.data
-        if (results[3].status === 'fulfilled' && results[3].value.success) uptime.value = results[3].value.data
+        if (results[3].status === 'fulfilled' && results[3].value.success) {
+            uptime.value = results[3].value.data || emptyUptimeDashboard()
+        }
         if (activeTab.value === 'errors') await loadErrors(errors.current)
-        if (activeTab.value === 'visits') await loadVisits(visits.current)
+        if (activeTab.value === 'visits') await loadVisitData(visits.current)
     } finally {
         loading.value = false
     }
@@ -210,6 +223,22 @@ async function loadVisits(page = visits.current) {
 }
 
 /**
+ * 加载访问分页和归属地统计，保证访问明细页两侧数据使用同一筛选条件。
+ */
+async function loadVisitData(page = visits.current) {
+    await Promise.all([loadVisits(page), loadVisitLocationStats()])
+}
+
+/**
+ * 按当前筛选条件加载全部访问记录的归属地统计。
+ */
+async function loadVisitLocationStats() {
+    visitLocations.value = []
+    const res = await getMonitorVisitLocationStats(baseQuery())
+    if (res.success) visitLocations.value = res.data || []
+}
+
+/**
  * 获取错误详情并打开详情抽屉。
  */
 async function openErrorDetail(id) {
@@ -242,7 +271,7 @@ function resetFilters() {
  */
 function handleTabChange(name) {
     if (name === 'errors') loadErrors(errors.current)
-    if (name === 'visits') loadVisits(visits.current)
+    if (name === 'visits') loadVisitData(visits.current)
 }
 
 /**
@@ -270,6 +299,13 @@ function baseQuery() {
         startTime: dateRange.value?.[0],
         endTime: dateRange.value?.[1]
     }
+}
+
+/**
+ * 构造可用性页面接口失败或尚未返回时使用的空数据结构。
+ */
+function emptyUptimeDashboard() {
+    return {uptimeRate: 0, sslExpireTime: null, targets: [], dailyStatus: [], responseTrend: [], failureRecords: []}
 }
 
 /**
@@ -340,6 +376,12 @@ function hasRequestDetail(detail) {
 .date-filter { width: 100% !important; }
 .filter-actions { display: flex; white-space: nowrap; }
 .monitor-content-card :deep(.el-card__body) { padding: 20px; }
+.visit-log-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.visit-location-panel, .visit-table-panel { min-width: 0; padding: 16px; border: 1px solid #e5e7eb; border-radius: 8px;
+    background: #ffffff; }
+.section-title { margin-bottom: 12px; color: #374151; font-size: 14px; font-weight: 600; }
+:global(.dark) .visit-location-panel, :global(.dark) .visit-table-panel { border-color: #374151; background: #1f2937; }
+:global(.dark) .section-title { color: #e5e7eb; }
 .monitor-tabs { min-width: 0; }
 .monitor-tabs :deep(.el-tabs__header) { margin-bottom: 20px; }
 .monitor-tabs :deep(.el-tabs__nav-wrap::after) { height: 1px; background-color: #e5e7eb; }
@@ -359,6 +401,10 @@ function hasRequestDetail(detail) {
 
 @media (max-width: 900px) {
     .filter-grid { grid-template-columns: minmax(0, 1fr) auto; }
+}
+
+@media (max-width: 1279px) {
+    .visit-log-layout { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 640px) {

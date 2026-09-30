@@ -1,6 +1,7 @@
 package com.terminal.monitor.service.impl;
 
 import com.terminal.common.domain.entity.MonitorDailyStatDO;
+import com.terminal.common.domain.entity.MonitorHeartbeatDO;
 import com.terminal.common.domain.entity.MonitorRouteDailyStatDO;
 import com.terminal.common.domain.entity.MonitorUserVisitLogDO;
 import com.terminal.common.domain.entity.MonitorWebVitalDO;
@@ -14,6 +15,8 @@ import com.terminal.monitor.config.MonitorProperties;
 import com.terminal.monitor.model.query.MonitorQuery;
 import com.terminal.monitor.model.result.MonitorOverviewResult;
 import com.terminal.monitor.model.result.MonitorTrafficResult;
+import com.terminal.monitor.model.result.MonitorUptimeDashboardResult;
+import com.terminal.monitor.model.result.MonitorVisitLocationResult;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -21,6 +24,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -47,6 +53,67 @@ class MonitorQueryServiceImplTest {
         assertTrue(service.findErrorPage(query).getData().isEmpty());
         assertTrue(service.findUptime(query).isEmpty());
         assertTrue(service.findVisitPage(query).getData().isEmpty());
+        assertTrue(service.findVisitLocationStats(query).isEmpty());
+    }
+
+    /**
+     * 验证访问归属地统计按访问量倒序返回聚合结果。
+     */
+    @Test
+    void shouldGroupVisitLocationsByCount() {
+        MonitorProperties properties = new MonitorProperties();
+        properties.setEnabled(true);
+        MonitorUserVisitLogMapper visitMapper = mock(MonitorUserVisitLogMapper.class);
+        MonitorQueryServiceImpl service = new MonitorQueryServiceImpl(properties, null, null, null, visitMapper,
+                null, null);
+        Map<String, Object> shanghai = new HashMap<>();
+        shanghai.put("location", "上海");
+        shanghai.put("visit_count", 3L);
+        Map<String, Object> unknown = new HashMap<>();
+        unknown.put("location", null);
+        unknown.put("visit_count", 1L);
+        when(visitMapper.selectMaps(any())).thenReturn(Arrays.asList(shanghai, unknown));
+
+        List<MonitorVisitLocationResult> result = service.findVisitLocationStats(MonitorQuery.builder().build());
+
+        assertEquals(2, result.size());
+        assertEquals("上海", result.get(0).getLocation());
+        assertEquals(3L, result.get(0).getVisitCount());
+        assertEquals("未知", result.get(1).getLocation());
+        assertEquals(1L, result.get(1).getVisitCount());
+    }
+
+    /**
+     * 验证可用性页面能够返回日状态、响应趋势和故障记录。
+     */
+    @Test
+    void shouldBuildUptimeDashboardData() {
+        MonitorProperties properties = new MonitorProperties();
+        properties.setEnabled(true);
+        MonitorHeartbeatMapper heartbeatMapper = mock(MonitorHeartbeatMapper.class);
+        MonitorQueryServiceImpl service = new MonitorQueryServiceImpl(properties, null, null, null, null, null,
+                heartbeatMapper);
+        LocalDate today = LocalDate.now();
+        when(heartbeatMapper.selectList(any())).thenReturn(Arrays.asList(
+                MonitorHeartbeatDO.builder().id(1L).targetCode("WEB").targetUrl("https://example.com")
+                        .isUp(true).statusCode(200).responseTimeMs(100).sslExpireTime(today.minusDays(30).atStartOfDay())
+                        .checkTime(today.atTime(10, 15)).build(),
+                MonitorHeartbeatDO.builder().id(2L).targetCode("WEB").targetUrl("https://example.com")
+                        .isUp(false).statusCode(503).responseTimeMs(800).sslExpireTime(today.plusDays(20).atStartOfDay())
+                        .errorMessage("服务不可用")
+                        .checkTime(today.atTime(11, 15)).build()));
+
+        MonitorUptimeDashboardResult result = service.findUptimeDashboard(MonitorQuery.builder()
+                .startTime(today.atStartOfDay()).endTime(today.plusDays(1).atStartOfDay()).build());
+
+        assertEquals(new BigDecimal("50.00"), result.getUptimeRate());
+        assertEquals(1, result.getDailyStatus().size());
+        assertEquals("down", result.getDailyStatus().get(0).getStatus());
+        assertEquals(2, result.getResponseTrend().size());
+        assertEquals(1, result.getFailureRecords().size());
+        assertEquals("WEB", result.getFailureRecords().get(0).getTargetCode());
+        assertEquals(1, result.getTargets().size());
+        assertEquals(today.plusDays(20).atStartOfDay(), result.getSslExpireTime());
     }
 
     /**

@@ -72,11 +72,27 @@ public class AdminMonitorServiceImpl implements AdminMonitorService {
     }
 
     /**
+     * 查询并包装可用性页面的图表与故障数据。
+     */
+    @Override
+    public Result findMonitorUptimeDashboard(FindMonitorReqVO reqVO) {
+        return Result.success(monitorQueryService.findUptimeDashboard(toQuery(reqVO)));
+    }
+
+    /**
      * 分页查询访问明细并返回完整客户端 IP。
      */
     @Override
     public PageResult findMonitorVisitPage(FindMonitorReqVO reqVO) {
         return monitorQueryService.findVisitPage(toQuery(reqVO));
+    }
+
+    /**
+     * 查询筛选范围内的访问归属地统计。
+     */
+    @Override
+    public Result findMonitorVisitLocationStats(FindMonitorReqVO reqVO) {
+        return Result.success(monitorQueryService.findVisitLocationStats(toQuery(reqVO)));
     }
 
     /**
@@ -90,7 +106,7 @@ public class AdminMonitorServiceImpl implements AdminMonitorService {
             throw new BizException(ResultCodeEnum.PARAM_NOT_VALID);
         }
         long current = reqVO.getCurrent() == null ? 1 : Math.max(1, reqVO.getCurrent());
-        long size = reqVO.getSize() == null ? 20 : Math.max(1, Math.min(100, reqVO.getSize()));
+        long size = reqVO.getSize() == null ? 10 : Math.max(1, Math.min(100, reqVO.getSize()));
         return MonitorQuery.builder().appCode(reqVO.getAppCode()).releaseVersion(reqVO.getReleaseVersion())
                 .startTime(startTime).endTime(endTime)
                 .errorType(reqVO.getErrorType()).keyword(reqVO.getKeyword()).current(current).size(size).build();

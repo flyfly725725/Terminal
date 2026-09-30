@@ -88,6 +88,16 @@ public class AdminMonitorController {
     }
 
     /**
+     * 提供可用性页面图表与故障数据接口。
+     */
+    @PostMapping("/uptime/dashboard")
+    @ApiOperation(value = "获取可用性页面数据")
+    @ApiOperationLog(description = "获取可用性页面数据")
+    public Result uptimeDashboard(@RequestBody @Validated FindMonitorReqVO reqVO) {
+        return adminMonitorService.findMonitorUptimeDashboard(reqVO);
+    }
+
+    /**
      * 提供用户访问明细分页接口。
      */
     @PostMapping("/visit/page/list")
@@ -95,5 +105,15 @@ public class AdminMonitorController {
     @ApiOperationLog(description = "获取访问明细分页")
     public PageResult visitPage(@RequestBody @Validated FindMonitorReqVO reqVO) {
         return adminMonitorService.findMonitorVisitPage(reqVO);
+    }
+
+    /**
+     * 提供访问归属地统计接口。
+     */
+    @PostMapping("/visit/location/stats")
+    @ApiOperation(value = "获取访问归属地统计")
+    @ApiOperationLog(description = "获取访问归属地统计")
+    public Result visitLocationStats(@RequestBody @Validated FindMonitorReqVO reqVO) {
+        return adminMonitorService.findMonitorVisitLocationStats(reqVO);
     }
 }
