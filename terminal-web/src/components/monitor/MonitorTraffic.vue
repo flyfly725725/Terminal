@@ -127,11 +127,14 @@ function updateTrendChart() {
         },
         series: [
             {name: 'PV', type: 'line', smooth: true, symbolSize: 6, itemStyle: {color: '#2563eb'},
-                data: trends.map(item => item.pvCount)},
+                lineStyle: {color: '#2563eb', width: 2},
+                areaStyle: {color: '#2563eb', opacity: 0.12}, data: trends.map(item => item.pvCount)},
             {name: 'UV', type: 'line', smooth: true, symbolSize: 6, itemStyle: {color: '#059669'},
-                data: trends.map(item => item.uvCount)},
+                lineStyle: {color: '#059669', width: 2},
+                areaStyle: {color: '#059669', opacity: 0.12}, data: trends.map(item => item.uvCount)},
             {name: '错误', type: 'line', smooth: true, symbolSize: 6, itemStyle: {color: '#dc2626'},
-                data: trends.map(item => item.errorCount)}
+                lineStyle: {color: '#dc2626', width: 2},
+                areaStyle: {color: '#dc2626', opacity: 0.12}, data: trends.map(item => item.errorCount)}
         ]
     }, true)
 }
