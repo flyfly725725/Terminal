@@ -312,6 +312,7 @@ html {
   font-size: 12px;
   color: #bbb;
 }
+.article-meta .article-date { margin-bottom: 0; font-size: 12px; }
 .article-meta .dot {
   width: 3px;
   height: 3px;

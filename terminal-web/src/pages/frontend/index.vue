@@ -9,20 +9,20 @@
       <div>
         <div v-for="article in articles" :key="article.id" class="fade-in">
           <a @click="goArticleDetailPage(article.id)" class="article-item cursor-pointer">
-            <div class="article-date">{{ formatDate(article.createTime) }}</div>
             <div class="article-title">
               {{ article.title }}
               <svg class="article-arrow w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </div>
             <div v-if="article.summary" class="article-summary">{{ article.summary }}</div>
             <div class="article-meta">
+              <span v-if="article.createTime" class="article-date">{{ formatDate(article.createTime) }}</span>
+              <span v-if="article.createTime" class="dot"></span>
               <span v-if="article.author" class="inline-flex items-center gap-0.5">
                 <el-icon><User /></el-icon>
                 {{ article.author }}
               </span>
               <span v-if="article.author" class="dot"></span>
               <!-- <span v-for="tag in article.tags" :key="tag.id" class="mini-tag">{{ tag.name }}</span> -->
-              <span class="dot"></span>
               <span>{{ article.category?.name || '未分类' }}</span>
               <span v-if="article.wordCount" class="dot"></span>
               <span v-if="article.wordCount">{{ article.wordCount }} 字</span>
