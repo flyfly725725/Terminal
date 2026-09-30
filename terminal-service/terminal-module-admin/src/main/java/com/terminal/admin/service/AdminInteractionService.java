@@ -33,7 +33,5 @@ public interface AdminInteractionService {
 
     Result<Void> updateAdminCommentStatus(UpdateCommentStatusReqVO reqVO);
 
-    Result<Void> updateCreatorCommentStatus(UpdateCommentStatusReqVO reqVO);
-
     Result<Void> deleteAdminComment(DeleteManageCommentReqVO reqVO);
 }

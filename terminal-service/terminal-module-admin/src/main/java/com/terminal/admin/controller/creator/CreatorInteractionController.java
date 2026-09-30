@@ -7,14 +7,12 @@ import com.terminal.admin.model.vo.interaction.FindCommentPageListRspVO;
 import com.terminal.admin.model.vo.interaction.FindInteractionPageListReqVO;
 import com.terminal.admin.model.vo.interaction.FindInteractionPageListRspVO;
 import com.terminal.admin.model.vo.interaction.InteractionOverviewRspVO;
-import com.terminal.admin.model.vo.interaction.UpdateCommentStatusReqVO;
 import com.terminal.admin.service.AdminInteractionService;
 import com.terminal.common.aspect.ApiOperationLog;
 import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -47,13 +45,6 @@ public class CreatorInteractionController {
     public PageResult<FindCommentPageListRspVO> findCommentPageList(
             @RequestBody FindCommentPageListReqVO reqVO) {
         return adminInteractionService.findCreatorCommentPageList(reqVO);
-    }
-
-    @PostMapping("/comment/status/update")
-    @ApiOperation(value = "更新我的文章评论状态")
-    @ApiOperationLog(description = "更新我的文章评论状态")
-    public Result<Void> updateCommentStatus(@RequestBody @Validated UpdateCommentStatusReqVO reqVO) {
-        return adminInteractionService.updateCreatorCommentStatus(reqVO);
     }
 
     @PostMapping("/like/list")

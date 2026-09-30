@@ -76,11 +76,11 @@
           </el-table-column>
         </template>
         <el-table-column prop="createTime" label="时间" width="170" />
-        <el-table-column v-if="activeTab === 'comment'" label="操作" width="150" fixed="right">
+        <el-table-column v-if="activeTab === 'comment' && scope === 'admin'" label="操作" width="150" fixed="right">
           <template #default="scopeData">
             <el-button v-if="scopeData.row.status === 0" type="warning" link @click="changeStatus(scopeData.row, 1)">隐藏</el-button>
             <el-button v-else-if="scopeData.row.status === 1" type="success" link @click="changeStatus(scopeData.row, 0)">恢复</el-button>
-            <el-button v-if="scope === 'admin' && !scopeData.row.isDeleted" type="danger" link @click="remove(scopeData.row)">删除</el-button>
+            <el-button v-if="!scopeData.row.isDeleted" type="danger" link @click="remove(scopeData.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -103,7 +103,7 @@
 import { ChatDotRound, CollectionTag, Document, Filter, Pointer, RefreshLeft, Search, User } from '@element-plus/icons-vue'
 import { ElMessageBox } from 'element-plus'
 import { getAdminCommentPageList, getAdminFavoritePageList, getAdminInteractionOverview, getAdminLikePageList, updateAdminCommentStatus, deleteAdminComment } from '~/composables/useAdminInteraction'
-import { getCreatorCommentPageList, getCreatorFavoritePageList, getCreatorInteractionOverview, getCreatorLikePageList, updateCreatorCommentStatus } from '~/composables/useCreatorInteraction'
+import { getCreatorCommentPageList, getCreatorFavoritePageList, getCreatorInteractionOverview, getCreatorLikePageList } from '~/composables/useCreatorInteraction'
 import { showMessage } from '~/composables/useUtil'
 
 const props = defineProps<{
@@ -225,8 +225,8 @@ const createDateRange = (days: number) => {
 }
 
 const changeStatus = async (row: any, status: number) => {
-  const fn = props.scope === 'admin' ? updateAdminCommentStatus : updateCreatorCommentStatus
-  const res: any = await fn(row.id, status)
+  if (props.scope !== 'admin') return
+  const res: any = await updateAdminCommentStatus(row.id, status)
   if (!res?.success) {
     showMessage(res?.message || '操作失败', 'error')
     return

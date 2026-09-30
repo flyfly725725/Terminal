@@ -114,13 +114,6 @@ public class AdminInteractionServiceImpl implements AdminInteractionService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Result<Void> updateCreatorCommentStatus(UpdateCommentStatusReqVO reqVO) {
-        updateCommentStatus(reqVO, permissionUtil.getCurrentUserId());
-        return Result.success();
-    }
-
-    @Override
-    @Transactional(rollbackFor = Exception.class)
     public Result<Void> deleteAdminComment(DeleteManageCommentReqVO reqVO) {
         ArticleCommentDO comment = findComment(reqVO.getId(), null);
         if (Boolean.TRUE.equals(comment.getIsDeleted())) {

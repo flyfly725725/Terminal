@@ -65,11 +65,11 @@
           </el-table-column>
         </template>
         <el-table-column prop="createTime" label="时间" width="170" />
-        <el-table-column v-if="activeTab === 'comment'" label="操作" width="150" fixed="right">
+        <el-table-column v-if="activeTab === 'comment' && scope === 'admin'" label="操作" width="150" fixed="right">
           <template #default="scopeData">
             <el-button v-if="scopeData.row.status === 0" type="warning" link @click="changeStatus(scopeData.row, 1)">隐藏</el-button>
             <el-button v-else-if="scopeData.row.status === 1" type="success" link @click="changeStatus(scopeData.row, 0)">恢复</el-button>
-            <el-button v-if="scope === 'admin' && !scopeData.row.isDeleted" type="danger" link @click="remove(scopeData.row)">删除</el-button>
+            <el-button v-if="!scopeData.row.isDeleted" type="danger" link @click="remove(scopeData.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -163,8 +163,8 @@ function createDateRange(days) {
 }
 
 async function changeStatus(row, status) {
-  const fn = props.scope === 'admin' ? api.value.updateAdminCommentStatus : api.value.updateCreatorCommentStatus
-  await fn(row.id, status)
+  if (props.scope !== 'admin') return
+  await adminApi.updateAdminCommentStatus(row.id, status)
   showMessage(status === 0 ? '评论已恢复' : '评论已隐藏')
   await Promise.all([fetchOverview(), fetchRecords()])
 }
