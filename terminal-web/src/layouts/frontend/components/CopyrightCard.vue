@@ -11,6 +11,13 @@
         </svg>
         <span>© 2026 ByFly · 终端旁的碎语</span>
       </div>
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span>本站已运行 {{ runtime.days }} 天 {{ runtime.hours }} 小时</span>
+      </div>
       <!-- 分隔线 -->
       <div class="border-t border-gray-100 dark:border-gray-800"></div>
 
@@ -39,6 +46,31 @@
 </template>
 
 <script setup>
+import {onMounted, onUnmounted, ref} from 'vue'
 import Filingicon from '@/assets/filingicon.png'
 import WxImage from '@/assets/wx.png'
+
+const runtime = ref({days: 0, hours: 0})
+const siteLaunchTime = new Date('2025-06-09T00:00:00+08:00').getTime()
+let runtimeTimer = null
+
+onMounted(() => {
+  updateRuntime()
+  runtimeTimer = setInterval(updateRuntime, 60 * 1000)
+})
+
+onUnmounted(() => {
+  clearInterval(runtimeTimer)
+})
+
+/**
+ * 根据本站上线时间更新已运行的整天数和剩余小时数。
+ */
+function updateRuntime() {
+  const elapsedHours = Math.floor(Math.max(0, Date.now() - siteLaunchTime) / (60 * 60 * 1000))
+  runtime.value = {
+    days: Math.floor(elapsedHours / 24),
+    hours: elapsedHours % 24
+  }
+}
 </script>
