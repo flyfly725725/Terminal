@@ -1,66 +1,62 @@
 <template>
   <el-affix :offset="0">
-    <div class="h-[60px] flex items-center px-4 bg-white dark:bg-gray-800">
-      <div
-          class="w-10 h-10 flex items-center justify-center cursor-pointer rounded-lg hover:bg-gray-100"
-          @click="menuStore.toggleMenu"
+    <div class="admin-header">
+      <button
+          type="button"
+          :aria-label="isMobile ? (mobileOpen ? '关闭导航菜单' : '打开导航菜单') : (menuStore.isCollapsed ? '展开侧栏' : '收起侧栏')"
+          class="admin-tool-button"
+          @click="emit('toggle-menu')"
       >
-        <el-icon class="text-lg text-gray-600 dark:text-gray-300">
-          <Fold v-if="!menuStore.isCollapsed"/>
+        <el-icon>
+          <Fold v-if="isMobile ? mobileOpen : !menuStore.isCollapsed"/>
           <Expand v-else/>
         </el-icon>
-      </div>
+      </button>
 
-      <div class="ml-auto flex items-center gap-2">
+      <div class="admin-header-actions">
         <el-tooltip content="切换主题" placement="bottom">
-          <div class="w-10 h-10 flex items-center justify-center cursor-pointer rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700" @click="toggleDark">
-            <el-icon class="text-lg text-gray-600 dark:text-gray-300">
+          <button class="admin-tool-button" type="button" aria-label="切换主题" @click="toggleDark()">
+            <el-icon>
               <Moon v-if="!isDark" />
               <Sunny v-else />
             </el-icon>
-          </div>
+          </button>
         </el-tooltip>
 
         <el-tooltip content="刷新" placement="bottom">
-          <div
-              class="w-10 h-10 flex items-center justify-center cursor-pointer rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
-              @click="handleRefresh"
-          >
-            <el-icon class="text-lg text-gray-600 dark:text-gray-300">
+          <button class="admin-tool-button" type="button" aria-label="刷新当前页面" @click="emit('refresh')">
+            <el-icon>
               <Refresh/>
             </el-icon>
-          </div>
+          </button>
         </el-tooltip>
 
         <el-tooltip content="全屏" placement="bottom">
-          <div
-              class="w-10 h-10 flex items-center justify-center cursor-pointer rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
-              @click="toggle"
-          >
-            <el-icon class="text-lg text-gray-600 dark:text-gray-300">
+          <button class="admin-tool-button is-desktop-only" type="button"
+                  :aria-label="isFullscreen ? '退出全屏' : '进入全屏'" @click="toggle">
+            <el-icon>
               <FullScreen v-if="!isFullscreen"/>
               <Crop v-else/>
             </el-icon>
-          </div>
+          </button>
         </el-tooltip>
 
         <el-tooltip content="返回前台" placement="bottom">
-          <div
-              class="w-10 h-10 flex items-center justify-center cursor-pointer rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
-              @click="router.push('/')"
-          >
-            <el-icon class="text-lg text-gray-600 dark:text-gray-300">
+          <button class="admin-tool-button" type="button" aria-label="返回前台" @click="router.push('/')">
+            <el-icon>
               <Monitor/>
             </el-icon>
-          </div>
+          </button>
         </el-tooltip>
 
         <el-dropdown @command="handleCommand" trigger="click">
-          <div class="flex items-center gap-2 px-3 py-2 cursor-pointer rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+          <button class="admin-user-menu" type="button" aria-label="账户菜单">
             <el-avatar :size="28" :src="blogSettingsStore.blogSettings.avatar"/>
-            <span class="text-sm text-gray-700 dark:text-gray-200">{{ userStore.userInfo.username }}</span>
-            <el-icon class="text-gray-500 dark:text-gray-400"><ArrowDown/></el-icon>
-          </div>
+            <span class="admin-user-name hidden sm:inline">
+              {{ userStore.userInfo.username }}
+            </span>
+            <el-icon><ArrowDown/></el-icon>
+          </button>
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item command="updatePassword">修改密码</el-dropdown-item>
@@ -101,6 +97,8 @@ import {updateAdminPassword} from '@/api/admin/user'
 import {showMessage, showModel} from '@/composables/util'
 import {useRouter} from 'vue-router'
 
+defineProps({ isMobile: Boolean, mobileOpen: Boolean })
+const emit = defineEmits(['toggle-menu', 'refresh'])
 const router = useRouter()
 const menuStore = useMenuStore()
 const userStore = useUserStore()
@@ -115,8 +113,6 @@ const isDark = useDark({
   }
 })
 const toggleDark = useToggle(isDark)
-
-const handleRefresh = () => location.reload()
 
 const dialogVisible = ref(false)
 const isLoggingOut = ref(false)
@@ -179,3 +175,80 @@ const onSubmit = () => {
   })
 }
 </script>
+
+<style scoped>
+.admin-header {
+  display: flex;
+  height: 60px;
+  align-items: center;
+  padding: 0 16px;
+  background: var(--admin-surface);
+}
+
+.admin-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.admin-tool-button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--admin-muted);
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.admin-tool-button:hover,
+.admin-tool-button:focus-visible,
+.admin-user-menu:hover,
+.admin-user-menu:focus-visible {
+  background: var(--admin-background);
+  color: var(--admin-text);
+}
+
+.admin-tool-button:focus-visible,
+.admin-user-menu:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.admin-user-menu {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--admin-muted);
+  cursor: pointer;
+}
+
+.admin-user-name {
+  max-width: 130px;
+  overflow: hidden;
+  color: var(--admin-text);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .admin-header {
+    padding: 0 10px;
+  }
+
+  .admin-tool-button.is-desktop-only {
+    display: none;
+  }
+}
+</style>

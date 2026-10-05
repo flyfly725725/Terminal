@@ -1,6 +1,6 @@
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useMenuStore } from '@/stores/menu'
-import { useRoute, useRouter, onBeforeRouteUpdate } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { setTabList, getTabList } from '@/composables/cookie'
 
 const HOME_PATH = '/admin/index'
@@ -9,7 +9,7 @@ export function useTabList() {
     const menuStore = useMenuStore()
     const route = useRoute()
     const router = useRouter()
-    const activeTab = ref(route.path)
+    const activeTab = computed(() => route.path)
     const tabList = ref([])
 
     function isValidAdminPath(path) {
@@ -17,7 +17,7 @@ export function useTabList() {
     }
 
     function normalizeTabs(tabs = []) {
-        const validTabs = tabs.filter(tab =>
+        const validTabs = (Array.isArray(tabs) ? tabs : []).filter(tab =>
             tab && typeof tab.path === 'string' && isValidAdminPath(tab.path)
         )
         const homeTab = {
@@ -65,17 +65,23 @@ export function useTabList() {
 
     initTabList()
 
-    onBeforeRouteUpdate((to) => {
-        activeTab.value = to.path
+    watch(() => route.path, (path) => {
         addTab({
-            title: to.meta.title,
-            path: to.path
+            title: route.meta.title,
+            path
         })
     })
 
-    function tabChange(path) {
-        if (path !== route.path) {
-            router.push(path)
+    /**
+     * 等目标路由确认后再切换标签高亮，导航被拦截时保持当前标签。
+     */
+    async function tabChange(path) {
+        if (path === route.path) return true
+        try {
+            const failure = await router.push(path)
+            return !failure && route.path === path
+        } catch {
+            return false
         }
     }
 
@@ -92,7 +98,6 @@ export function useTabList() {
 
         if (currentPath === path) {
             const nextTab = nextTabs[index] || nextTabs[index - 1] || tabList.value[0]
-            activeTab.value = nextTab.path
             await router.push(nextTab.path)
         }
     }
@@ -102,14 +107,12 @@ export function useTabList() {
             tabList.value = normalizeTabs([
                 tabList.value.find(tab => tab.path === route.path)
             ])
-            activeTab.value = route.path
             saveTabs()
             return
         }
 
         if (command === 'closeAll') {
             tabList.value = normalizeTabs([])
-            activeTab.value = HOME_PATH
             saveTabs()
             if (route.path !== HOME_PATH) {
                 await router.push(HOME_PATH)

@@ -3,17 +3,19 @@
     <!-- 搜索栏 -->
     <el-card shadow="never" class="!border-gray-200">
       <div class="flex items-center gap-4 flex-wrap">
-        <el-input v-model="searchUsername" placeholder="搜索用户名" clearable class="!w-52" @clear="getTableData" @keyup.enter="getTableData">
+        <el-input v-model="searchUsername" placeholder="搜索用户名" clearable class="!w-52"
+                  @clear="searchTableData" @keyup.enter="searchTableData">
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
         </el-input>
-        <el-input v-model="searchEmail" placeholder="搜索邮箱" clearable class="!w-52" @clear="getTableData" @keyup.enter="getTableData">
+        <el-input v-model="searchEmail" placeholder="搜索邮箱" clearable class="!w-52"
+                  @clear="searchTableData" @keyup.enter="searchTableData">
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
         </el-input>
-        <el-button type="primary" @click="getTableData">查询</el-button>
+        <el-button type="primary" @click="searchTableData">查询</el-button>
         <el-button @click="reset">重置</el-button>
       </div>
     </el-card>
@@ -132,7 +134,10 @@ const searchUsername = ref('')
 const searchEmail = ref('')
 
 // 使用通用 CRUD 表格 composable
-const { tableData, tableLoading, current, size, total, getTableData, handleSizeChange } = useCrudTable({
+const {
+  tableData, tableLoading, current, size, total,
+  getTableData, searchTableData, handleSizeChange
+} = useCrudTable({
   fetchApi: getUserPageList,
   searchParams: () => ({
     username: searchUsername.value,
@@ -190,7 +195,7 @@ const roleOptions = ref([])
 const reset = () => {
   searchUsername.value = ''
   searchEmail.value = ''
-  getTableData()
+  searchTableData()
 }
 
 // 显示新增弹窗

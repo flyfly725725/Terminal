@@ -3,17 +3,19 @@
     <!-- 搜索栏 -->
     <el-card shadow="never" class="!border-gray-200">
       <div class="flex items-center gap-4 flex-wrap">
-        <el-input v-model="searchRoleKey" placeholder="搜索角色标识" clearable class="!w-52" @clear="getTableData" @keyup.enter="getTableData">
+        <el-input v-model="searchRoleKey" placeholder="搜索角色标识" clearable class="!w-52"
+                  @clear="searchTableData" @keyup.enter="searchTableData">
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
         </el-input>
-        <el-input v-model="searchRoleName" placeholder="搜索角色名称" clearable class="!w-52" @clear="getTableData" @keyup.enter="getTableData">
+        <el-input v-model="searchRoleName" placeholder="搜索角色名称" clearable class="!w-52"
+                  @clear="searchTableData" @keyup.enter="searchTableData">
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
         </el-input>
-        <el-button type="primary" @click="getTableData">查询</el-button>
+        <el-button type="primary" @click="searchTableData">查询</el-button>
         <el-button @click="reset">重置</el-button>
       </div>
     </el-card>
@@ -78,7 +80,10 @@ const searchRoleKey = ref('')
 const searchRoleName = ref('')
 
 // 使用通用 CRUD 表格 composable
-const { tableData, tableLoading, current, size, total, getTableData, handleSizeChange } = useCrudTable({
+const {
+  tableData, tableLoading, current, size, total,
+  getTableData, searchTableData, handleSizeChange
+} = useCrudTable({
   fetchApi: getRolePageList,
   searchParams: () => ({
     roleKey: searchRoleKey.value,
@@ -108,7 +113,7 @@ const rules = {
 const reset = () => {
   searchRoleKey.value = ''
   searchRoleName.value = ''
-  getTableData()
+  searchTableData()
 }
 
 // 显示新增弹窗

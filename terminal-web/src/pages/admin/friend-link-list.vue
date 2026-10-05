@@ -2,12 +2,12 @@
   <div class="space-y-4">
     <el-card shadow="never" class="!border-gray-200">
       <div class="flex items-center gap-4 flex-wrap">
-        <el-input v-model="searchName" placeholder="搜索友链名称" clearable class="!w-52" @keyup.enter="getTableData">
+        <el-input v-model="searchName" placeholder="搜索友链名称" clearable class="!w-52" @keyup.enter="searchTableData">
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
         </el-input>
-        <el-input v-model="searchUrl" placeholder="搜索友链地址" clearable class="!w-52" @keyup.enter="getTableData">
+        <el-input v-model="searchUrl" placeholder="搜索友链地址" clearable class="!w-52" @keyup.enter="searchTableData">
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
@@ -17,7 +17,7 @@
           <el-option label="审核通过" :value="1"/>
           <el-option label="审核未通过" :value="2"/>
         </el-select>
-        <el-button type="primary" @click="getTableData">查询</el-button>
+        <el-button type="primary" @click="searchTableData">查询</el-button>
         <el-button @click="reset">重置</el-button>
       </div>
     </el-card>
@@ -141,7 +141,10 @@ const searchUrl = ref('')
 const searchStatus = ref('')
 
 // 使用通用 CRUD 表格 composable（友链接口返回嵌套格式）
-const { tableData, tableLoading, current, size, total, getTableData, handleSizeChange } = useCrudTable({
+const {
+  tableData, tableLoading, current, size, total,
+  getTableData, searchTableData, handleSizeChange
+} = useCrudTable({
   fetchApi: getFriendLinkPageList,
   searchParams: () => ({
     name: searchName.value,
@@ -183,7 +186,7 @@ const reset = () => {
   searchName.value = ''
   searchUrl.value = ''
   searchStatus.value = ''
-  getTableData()
+  searchTableData()
 }
 
 // 新增按钮点击

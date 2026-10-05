@@ -121,6 +121,7 @@ const routes = [
     },
     {
         path: "/admin", // 后台首页
+        redirect: '/admin/index',
         component: () => import('@/layouts/admin/admin.vue'),
         meta: {
             monitorPageType: 'ADMIN'

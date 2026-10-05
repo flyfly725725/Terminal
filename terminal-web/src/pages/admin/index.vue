@@ -1,10 +1,10 @@
 <template>
-  <main class="container p-4">
+  <main class="admin-dashboard">
     <!-- grid 表格布局，分为 4 列 -->
-    <div class="grid grid-cols-4 gap-7">
+    <div class="grid grid-cols-4 gap-4">
       <!-- 文章数 -->
       <!-- 文章数 -->
-      <div class="col-span-4 md:col-span-1">
+      <div class="col-span-4 sm:col-span-2 xl:col-span-1">
         <!-- 卡片 -->
         <div
             class="flex items-center w-full h-full px-5 py-7 mb-3 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
@@ -30,7 +30,7 @@
 
 
       <!-- 分类数 -->
-      <div class="col-span-4 md:col-span-1">
+      <div class="col-span-4 sm:col-span-2 xl:col-span-1">
         <!-- 卡片 -->
         <div
             class="flex items-center w-full h-full px-5 py-7 mb-3 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
@@ -71,7 +71,7 @@
       </div>
 
       <!-- 标签数 -->
-      <div class="col-span-4 md:col-span-1">
+      <div class="col-span-4 sm:col-span-2 xl:col-span-1">
         <!-- 卡片 -->
         <div
             class="flex items-center w-full h-full px-5 py-7 mb-3 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
@@ -107,7 +107,7 @@
       </div>
 
       <!-- 总浏览量 -->
-      <div class="col-span-4 md:col-span-1">
+      <div class="col-span-4 sm:col-span-2 xl:col-span-1">
         <!-- 卡片 -->
         <div
             class="flex items-center w-full h-full px-5 py-7 mb-3 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
@@ -153,7 +153,7 @@
 
 
       <!-- 文章发布热点图 -->
-      <div class="col-span-4 md:col-span-2">
+      <div class="col-span-4 lg:col-span-2">
         <!-- 卡片 -->
         <div
             class="w-full h-full px-5 py-7 mb-3 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
@@ -182,7 +182,7 @@
 
 
       <!-- 文章日 PV 访问量折线图 -->
-      <div class="col-span-4 md:col-span-2">
+      <div class="col-span-4 lg:col-span-2">
         <!-- 卡片 -->
         <div
             class="w-full h-full px-5 py-7 mb-3 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
@@ -204,7 +204,7 @@
       </div>
 
       <!-- 分类分布饼图 -->
-      <div class="col-span-4 md:col-span-2">
+      <div class="col-span-4 lg:col-span-2">
         <!-- 卡片 -->
         <div
             class="w-full h-full px-5 py-7 mb-3 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
@@ -224,7 +224,7 @@
       </div>
 
       <!-- 标签分布柱状图 -->
-      <div class="col-span-4 md:col-span-2">
+      <div class="col-span-4 lg:col-span-2">
         <!-- 卡片 -->
         <div
             class="w-full h-full px-5 py-7 mb-3 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
@@ -328,3 +328,46 @@ onActivated(() => {
   loadDashboardData(false)
 })
 </script>
+
+<style scoped>
+.admin-dashboard {
+  width: 100%;
+}
+
+.admin-dashboard > .grid > div > div {
+  margin-bottom: 0;
+  padding: 18px;
+  border-color: var(--admin-border);
+  border-radius: 8px;
+  background: var(--admin-surface);
+}
+
+.admin-dashboard > .grid > div:nth-child(-n + 4) > div {
+  min-height: 108px;
+}
+
+.admin-dashboard > .grid > div:nth-child(-n + 4) svg.icon {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  filter: saturate(0.7);
+}
+
+.admin-dashboard h2 {
+  color: var(--admin-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-dashboard > .grid > div:nth-child(n + 5) svg.icon {
+  width: 18px;
+  height: 18px;
+  filter: saturate(0.7);
+}
+
+@media (max-width: 639px) {
+  .admin-dashboard > .grid > div > div {
+    padding: 16px;
+  }
+}
+</style>

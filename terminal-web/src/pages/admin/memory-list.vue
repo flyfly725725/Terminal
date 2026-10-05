@@ -2,7 +2,7 @@
   <div class="space-y-4">
     <el-card shadow="never" class="!border-gray-200">
       <div class="flex items-center gap-4 flex-wrap">
-        <el-input v-model="searchTitle" placeholder="搜索标题关键词" clearable class="!w-52" @keyup.enter="getTableData">
+        <el-input v-model="searchTitle" placeholder="搜索标题关键词" clearable class="!w-52" @keyup.enter="searchTableData">
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
@@ -11,7 +11,7 @@
           <el-option label="人间碎记" :value="1"/>
           <el-option label="厨神记" :value="2"/>
         </el-select>
-        <el-button type="primary" @click="getTableData">查询</el-button>
+        <el-button type="primary" @click="searchTableData">查询</el-button>
         <el-button @click="reset">重置</el-button>
       </div>
     </el-card>
@@ -135,7 +135,10 @@ const searchTitle = ref('')
 const searchType = ref(1)
 
 // 使用通用 CRUD 表格 composable（碎记接口使用 pageNum/pageSize 字段名）
-const { tableData, tableLoading, current, size, total, getTableData, handleSizeChange } = useCrudTable({
+const {
+  tableData, tableLoading, current, size, total,
+  getTableData, searchTableData, handleSizeChange
+} = useCrudTable({
   fetchApi: getMemoryPageList,
   searchParams: () => ({
     title: searchTitle.value,
@@ -172,8 +175,7 @@ const formRules = {
 const reset = () => {
   searchTitle.value = ''
   searchType.value = 1
-  current.value = 1
-  getTableData()
+  searchTableData()
 }
 
 // 新增按钮点击

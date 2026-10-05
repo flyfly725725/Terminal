@@ -3,13 +3,14 @@
     <!-- 搜索栏 -->
     <el-card shadow="never" class="!border-gray-200">
       <div class="flex items-center gap-4 flex-wrap">
-        <el-input v-model="searchWikiTitle" placeholder="搜索知识库标题" clearable class="!w-52" @keyup.enter="getTableData">
+        <el-input v-model="searchWikiTitle" placeholder="搜索知识库标题" clearable class="!w-52"
+                  @keyup.enter="searchTableData">
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
         </el-input>
         <el-date-picker v-model="pickDate" type="daterange" range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间" :shortcuts="dateShortcuts" @change="datepickerChange" class="!w-80"/>
-        <el-button type="primary" @click="getTableData">查询</el-button>
+        <el-button type="primary" @click="searchTableData">查询</el-button>
         <el-button @click="reset">重置</el-button>
       </div>
     </el-card>
@@ -114,7 +115,10 @@ const startDate = ref(null)
 const endDate = ref(null)
 
 // 使用通用 CRUD 表格 composable
-const { tableData, tableLoading, current, size, total, getTableData, handleSizeChange } = useCrudTable({
+const {
+  tableData, tableLoading, current, size, total,
+  getTableData, searchTableData, handleSizeChange
+} = useCrudTable({
   fetchApi: getWikiPageList,
   searchParams: () => ({
     title: searchWikiTitle.value,
@@ -138,7 +142,7 @@ const reset = () => {
   startDate.value = null
   endDate.value = null
   searchWikiTitle.value = ''
-  getTableData()
+  searchTableData()
 }
 
 // 表单默认值

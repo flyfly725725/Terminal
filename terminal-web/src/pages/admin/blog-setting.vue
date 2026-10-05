@@ -1,7 +1,8 @@
 <template>
   <div>
-    <el-card shadow="never">
-      <el-form ref="formRef" :model="form" label-width="160px" :rules="rules">
+    <el-card shadow="never" class="admin-setting-panel">
+      <el-form ref="formRef" :model="form" :label-width="isMobile ? 'auto' : '160px'"
+               :label-position="isMobile ? 'top' : 'right'" :rules="rules">
         <el-form-item label="博客名称" prop="name">
           <el-input v-model="form.name" clearable/>
         </el-form-item>
@@ -21,7 +22,7 @@
           </el-upload>
         </el-form-item>
         <el-form-item label="介绍语" prop="introduction">
-          <el-input v-model="form.introduction" type="textarea"/>
+          <el-input v-model="form.introduction" type="textarea" :rows="4"/>
         </el-form-item>
 
         <!-- 第三方平台配置 -->
@@ -44,6 +45,7 @@
 
 <script setup>
 import { reactive, ref } from 'vue'
+import { useMediaQuery } from '@vueuse/core'
 import { getBlogSettingsDetail, updateBlogSettings } from '@/api/admin/blogsettings'
 import { showMessage } from '@/composables/util'
 import { useFileUpload } from '@/composables/useFileUpload'
@@ -51,6 +53,7 @@ import { Check, Close } from '@element-plus/icons-vue'
 
 // 使用文件上传 composable
 const { createUploader } = useFileUpload()
+const isMobile = useMediaQuery('(max-width: 640px)')
 
 // 按钮 loading 状态
 const btnLoading = ref(false)
@@ -151,6 +154,11 @@ initBlogSettings()
 </script>
 
 <style scoped>
+.admin-setting-panel {
+  width: 100%;
+  max-width: 880px;
+}
+
 .avatar-uploader .avatar {
   width: 100px;
   height: 100px;

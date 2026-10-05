@@ -27,19 +27,19 @@
             <el-divider class="!my-5"/>
 
             <el-tabs v-model="activeTab" class="monitor-tabs" @tab-change="handleTabChange">
-                <el-tab-pane name="traffic">
+                <el-tab-pane name="traffic" lazy>
                     <template #label>
                         <span class="monitor-tab-label"><el-icon><TrendCharts/></el-icon>流量分析</span>
                     </template>
                     <MonitorTraffic :value="traffic"/>
                 </el-tab-pane>
-                <el-tab-pane name="performance">
+                <el-tab-pane name="performance" lazy>
                     <template #label>
                         <span class="monitor-tab-label"><el-icon><Stopwatch/></el-icon>性能指标</span>
                     </template>
                     <MonitorPerformance :value="performance"/>
                 </el-tab-pane>
-                <el-tab-pane name="errors">
+                <el-tab-pane name="errors" lazy>
                     <template #label>
                         <span class="monitor-tab-label"><el-icon><Warning/></el-icon>错误日志</span>
                     </template>
@@ -47,7 +47,7 @@
                                    :current="errors.current" :size="errors.size" @detail="openErrorDetail"
                                    @page-change="loadErrors" @size-change="handleErrorSizeChange"/>
                 </el-tab-pane>
-                <el-tab-pane name="visits">
+                <el-tab-pane name="visits" lazy>
                     <template #label>
                         <span class="monitor-tab-label"><el-icon><Tickets/></el-icon>访问明细</span>
                     </template>
@@ -63,7 +63,7 @@
                         </section>
                     </div>
                 </el-tab-pane>
-                <el-tab-pane name="uptime">
+                <el-tab-pane name="uptime" lazy>
                     <template #label>
                         <span class="monitor-tab-label"><el-icon><DataLine/></el-icon>可用性</span>
                     </template>
@@ -377,10 +377,8 @@ function hasRequestDetail(detail) {
 .filter-actions { display: flex; white-space: nowrap; }
 .monitor-content-card :deep(.el-card__body) { padding: 20px; }
 .visit-log-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
-.visit-location-panel, .visit-table-panel { min-width: 0; padding: 16px; border: 1px solid #e5e7eb; border-radius: 8px;
-    background: #ffffff; }
+.visit-location-panel, .visit-table-panel { min-width: 0; padding: 0; }
 .section-title { margin-bottom: 12px; color: #374151; font-size: 14px; font-weight: 600; }
-:global(.dark) .visit-location-panel, :global(.dark) .visit-table-panel { border-color: #374151; background: #1f2937; }
 :global(.dark) .section-title { color: #e5e7eb; }
 .monitor-tabs { min-width: 0; }
 .monitor-tabs :deep(.el-tabs__header) { margin-bottom: 20px; }

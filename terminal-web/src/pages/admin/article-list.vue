@@ -2,17 +2,18 @@
   <div class="space-y-4">
     <el-card shadow="never" class="!border-gray-200">
       <div class="flex items-center gap-4 flex-wrap">
-        <el-input v-model="searchArticleTitle" placeholder="搜索文章标题" clearable class="!w-52" @clear="getTableData" @keyup.enter="getTableData">
+        <el-input v-model="searchArticleTitle" placeholder="搜索文章标题" clearable class="!w-52"
+                  @clear="searchTableData" @keyup.enter="searchTableData">
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
         </el-input>
-        <el-select v-model="articleStatus" placeholder="文章状态" clearable class="!w-32" @change="getTableData">
+        <el-select v-model="articleStatus" placeholder="文章状态" clearable class="!w-32" @change="searchTableData">
           <el-option label="已发布" :value="1"/>
           <el-option label="草稿" :value="0"/>
         </el-select>
         <el-date-picker v-model="pickDate" type="daterange" range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间" size="default" :shortcuts="shortcuts" @change="datepickerChange" class="!w-80"/>
-        <el-button type="primary" @click="getTableData">查询</el-button>
+        <el-button type="primary" @click="searchTableData">查询</el-button>
         <el-button @click="reset">重置</el-button>
       </div>
     </el-card>
@@ -163,6 +164,7 @@ import {uploadFile} from '@/api/admin/file'
 import {getCategorySelectList} from '@/api/admin/category'
 import {getTagSelectList, searchTags} from '@/api/admin/tag'
 import {useRouter} from 'vue-router'
+import { useCrudTable } from '@/composables/useCrudTable'
 
 const router = useRouter()
 
@@ -199,28 +201,21 @@ const reset = () => {
   endDate.value = null
   searchArticleTitle.value = ''
   articleStatus.value = null
-  getTableData()
+  searchTableData()
 }
 
-const tableLoading = ref(false)
-const tableData = ref([])
-const current = ref(1)
-const total = ref(0)
-const size = ref(10)
-
-function getTableData() {
-  tableLoading.value = true
-  getArticlePageList({ current: current.value, size: size.value, startDate: startDate.value, endDate: endDate.value, title: searchArticleTitle.value, status: articleStatus.value })
-    .then((res) => {
-      if (res.success) {
-        tableData.value = res.data
-        current.value = res.current
-        size.value = res.size
-        total.value = res.total
-      }
-    })
-    .finally(() => tableLoading.value = false)
-}
+const {
+  tableData, tableLoading, current, size, total,
+  getTableData, searchTableData, handleSizeChange
+} = useCrudTable({
+  fetchApi: getArticlePageList,
+  searchParams: () => ({
+    startDate: startDate.value,
+    endDate: endDate.value,
+    title: searchArticleTitle.value,
+    status: articleStatus.value
+  })
+})
 
 const deleteArticleSubmit = (row) => {
   showModel('是否确定要删除该文章？').then(() => {
@@ -234,11 +229,6 @@ const deleteArticleSubmit = (row) => {
 }
 
 getTableData()
-
-const handleSizeChange = (chooseSize) => {
-  size.value = chooseSize
-  getTableData()
-}
 
 const handleCoverChange = (file) => {
   let formData = new FormData()
