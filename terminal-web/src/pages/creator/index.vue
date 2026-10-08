@@ -119,7 +119,7 @@
       <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">快捷操作</h2>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <button
-          @click="router.push('/creator/article/list')"
+          @click="quickWriteVisible = true"
           class="flex flex-col items-center gap-2 p-4 rounded-lg border border-gray-200 dark:border-gray-600 hover:border-emerald-500 dark:hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-all"
         >
           <svg class="w-8 h-8 text-gray-400 group-hover:text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -158,6 +158,8 @@
       </div>
     </div>
   </div>
+
+  <CreatorArticleList v-if="quickWriteVisible" editor-only @close="quickWriteVisible = false" />
 
   <!-- 编辑个人信息对话框 -->
   <el-dialog
@@ -308,7 +310,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCreatorStore } from '@/stores/creator'
 import { useFrontendUserStore } from '@/stores/frontend-user'
@@ -318,10 +320,12 @@ import { getCreatorMemoryPageList } from '@/api/creator/memory'
 import { sendCreatorEmailChangeCode, updateCreatorInfo, updateCreatorPassword, uploadCreatorAvatar } from '@/api/creator/auth'
 import { showMessage } from '@/composables/util'
 
+const CreatorArticleList = defineAsyncComponent(() => import('./article-list.vue'))
 const router = useRouter()
 const creatorStore = useCreatorStore()
 const frontendUserStore = useFrontendUserStore()
 const isCreatorUser = computed(() => frontendUserStore.isCreator)
+const quickWriteVisible = ref(false)
 
 // 统计数据
 const stats = ref({

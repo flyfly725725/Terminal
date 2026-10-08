@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-6">
     <!-- 页面标题和操作栏 -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div v-if="!editorOnly" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white">文章管理</h1>
         <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">管理您发布的所有文章</p>
@@ -18,7 +18,7 @@
     </div>
 
     <!-- 搜索和筛选栏 -->
-    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-4">
+    <div v-if="!editorOnly" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-4">
       <div class="article-filter-grid">
         <el-date-picker
           v-model="pickDate"
@@ -59,7 +59,7 @@
     </div>
 
     <!-- 文章列表 -->
-    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
+    <div v-if="!editorOnly" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
       <el-table :data="tableData" v-loading="tableLoading" stripe>
         <el-table-column prop="id" label="ID" width="80"/>
         <el-table-column prop="title" label="标题" max-width="140" show-overflow-tooltip/>
@@ -111,6 +111,7 @@
       :fullscreen="true"
       :show-close="false"
       :close-on-press-escape="false"
+      @closed="handleEditorClosed"
     >
       <template #header>
         <div class="flex items-center justify-between">
@@ -203,6 +204,13 @@ import {
 } from '@/api/creator/article'
 
 const router = useRouter()
+const props = defineProps({
+  editorOnly: {
+    type: Boolean,
+    default: false
+  }
+})
+const emit = defineEmits(['close'])
 
 // 搜索相关
 const searchTitle = ref('')
@@ -276,7 +284,7 @@ const handleSizeChange = (chooseSize) => {
 }
 
 // 编辑器相关
-const editorVisible = ref(false)
+const editorVisible = ref(props.editorOnly)
 const isEditing = ref(false)
 const articleFormRef = ref(null)
 const articleForm = reactive({
@@ -323,6 +331,13 @@ const showPublishDialog = () => {
   isEditing.value = false
   Object.assign(articleForm, { id: null, title: '', content: '', cover: '', summary: '', categoryId: null, tags: [] })
   editorVisible.value = true
+}
+
+/**
+ * 独立编辑入口关闭后通知首页卸载编辑弹窗。
+ */
+const handleEditorClosed = () => {
+  if (props.editorOnly) emit('close')
 }
 
 // 显示编辑弹窗
@@ -379,7 +394,7 @@ const handleSubmit = (status) => {
       if (res.success) {
         showMessage(isEditing.value ? '保存成功' : (status === 1 ? '发布成功' : '已保存为草稿'))
         editorVisible.value = false
-        loadArticles()
+        if (!props.editorOnly) loadArticles()
       }
     })
   })
@@ -403,7 +418,7 @@ const goArticleDetail = (articleId) => {
 }
 
 // 初始加载
-loadArticles()
+if (!props.editorOnly) loadArticles()
 </script>
 
 <style scoped>
