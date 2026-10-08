@@ -6,7 +6,7 @@ const routes = [
         path: '/', // 路由地址，首页
         component: () => import('@/pages/frontend/index.vue'), // 对应组件
         meta: { // meta 信息
-            title: 'blog首页', // 页面标题
+            title: '首页', // 页面标题
             monitorPageType: 'HOME'
         }
     },
@@ -14,7 +14,7 @@ const routes = [
         path: '/login', // 登录页
         component: () => import('@/pages/admin/login.vue'),
         meta: {
-            title: 'blog登录页',
+            title: '登录',
             monitorPageType: 'LOGIN'
         }
     },
@@ -22,7 +22,7 @@ const routes = [
         path: '/archive/list', // 归档页
         component: () => import('@/pages/frontend/archive-list.vue'),
         meta: { // meta 信息
-            title: 'blog归档页',
+            title: '归档',
             monitorPageType: 'ARCHIVE'
         }
     },
@@ -30,7 +30,7 @@ const routes = [
         path: '/category/list', // 分类页
         component: () => import('@/pages/frontend/category-list.vue'),
         meta: { // meta 信息
-            title: 'blog分类页',
+            title: '分类',
             monitorPageType: 'CATEGORY'
         }
     },
@@ -38,7 +38,7 @@ const routes = [
         path: '/category/article/list', // 分类文章页
         component: () => import('@/pages/frontend/category-article-list.vue'),
         meta: { // meta 信息
-            title: 'blog分类文章页',
+            title: '分类文章',
             monitorPageType: 'CATEGORY',
             monitorContentQuery: 'id'
         }
@@ -47,7 +47,7 @@ const routes = [
         path: '/tag/list', // 标签列表页
         component: () => import('@/pages/frontend/tag-list.vue'),
         meta: { // meta 信息
-            title: 'blog标签列表页',
+            title: '标签列表',
             monitorPageType: 'TAG'
         }
     },
@@ -55,7 +55,7 @@ const routes = [
         path: '/tag/article/list', // 标签列表页
         component: () => import('@/pages/frontend/tag-article-list.vue'),
         meta: { // meta 信息
-            title: 'blog 标签文章页',
+            title: '标签文章',
             monitorPageType: 'TAG',
             monitorContentQuery: 'id'
         }
@@ -80,7 +80,7 @@ const routes = [
         path: '/article/:articleId', // 文章详情页
         component: () => import('@/pages/frontend/article-detail.vue'),
         meta: { // meta 信息
-            title: 'blog 详情页',
+            title: '详情',
             monitorPageType: 'ARTICLE',
             monitorContentParam: 'articleId'
         }
