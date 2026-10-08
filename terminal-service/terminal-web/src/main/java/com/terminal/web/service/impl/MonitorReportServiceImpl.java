@@ -21,7 +21,9 @@ import org.springframework.stereotype.Service;
 import javax.servlet.http.HttpServletRequest;
 import java.net.URI;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -81,11 +83,15 @@ public class MonitorReportServiceImpl implements MonitorReportService {
             return;
         }
         String source = origin != null ? origin : referer;
-        if (reportProperties.getAllowedOrigins().stream().anyMatch(allowed -> sameOrigin(source, allowed))
+        if (reportProperties.getAllowedOrigins().stream().filter(Objects::nonNull)
+                .flatMap(allowed -> Arrays.stream(allowed.split(",")))
+                .map(String::trim).anyMatch(allowed -> sameOrigin(source, allowed))
                 || sameRequestOrigin(source, request)) {
             return;
         }
-        log.warn("拒绝非受信来源的监控上报, source: {}, ip: {}", source, request.getRemoteAddr());
+        log.warn("拒绝非受信来源的监控上报, source: {}, allowedOrigins: {}, requestOrigin: {}://{}:{}, ip: {}",
+                source, reportProperties.getAllowedOrigins(), request.getScheme(), request.getServerName(),
+                request.getServerPort(), request.getRemoteAddr());
         throw new BizException(ResultCodeEnum.FORBIDDEN);
     }
 
