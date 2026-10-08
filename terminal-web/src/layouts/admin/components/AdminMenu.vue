@@ -1,14 +1,15 @@
 <template>
     <div class="admin-nav-shell flex flex-col h-full">
         <div :class="{ 'is-collapsed': isCollapse }" class="admin-brand-wrap">
-            <span class="admin-brand-mark" aria-hidden="true">T</span>
-            <span class="admin-brand-name">Terminal</span>
+            <span :class="{ 'is-collapsed': isCollapse }"
+                  class="admin-brand font-bold text-3xl text-blue-600 italic dark:text-blue-400">Terminal</span>
         </div>
 
         <el-menu
             :default-active="activeMenu"
             :collapse="isCollapse"
             :collapse-transition="false"
+            :style="!isCollapse && !isMobile ? { width: menuStore.menuWidth } : undefined"
             class="admin-menu flex-1 !border-0"
             @select="handleSelect"
         >
@@ -185,49 +186,32 @@ function handleSelect(path) {
     height: 60px;
     flex: none;
     align-items: center;
-    gap: 10px;
-    padding: 0 16px;
+    justify-content: center;
     border-bottom: 1px solid var(--admin-border);
     contain: layout paint;
     overflow: hidden;
 }
 
-.admin-brand-wrap.is-collapsed {
-    justify-content: center;
-    gap: 0;
-    padding: 0;
-}
-
-.admin-brand-mark {
-    display: grid;
-    width: 32px;
-    height: 32px;
-    flex: none;
-    place-items: center;
-    border-radius: 7px;
-    background: #e8efff;
-    color: #1d4ed8;
-    font-size: 18px;
-    font-weight: 750;
-    line-height: 1;
-}
-
-.admin-brand-name {
-    color: var(--admin-text);
-    font-size: 16px;
-    font-weight: 700;
+.admin-brand {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-align: center;
+    text-overflow: clip;
+    transform-origin: center;
+    transition: transform 160ms ease-out, opacity 160ms ease-out;
     white-space: nowrap;
-    transition: opacity 120ms ease-out;
 }
 
-.admin-brand-wrap.is-collapsed .admin-brand-name {
-    width: 0;
-    opacity: 0;
+.admin-brand.is-collapsed {
+    opacity: 0.92;
+    transform: scale(0.58);
 }
 
-:global(.dark) .admin-brand-mark {
-    background: #263a5b;
-    color: #a9c4ff;
+@media (prefers-reduced-motion: reduce) {
+    .admin-brand {
+        transition: none;
+    }
 }
 
 .el-menu-item,

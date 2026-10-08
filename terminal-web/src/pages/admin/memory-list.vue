@@ -28,7 +28,7 @@
         <el-table-column prop="title" label="标题" min-width="180"/>
         <el-table-column prop="type" label="类型" width="100" align="center">
           <template #default="scope">
-            <el-tag :type="scope.row.type === 1 ? '' : 'success'" size="small">
+            <el-tag :type="scope.row.type === 1 ? 'info' : 'success'" size="small">
               {{ scope.row.type === 1 ? '人间碎记' : '厨神记' }}
             </el-tag>
           </template>

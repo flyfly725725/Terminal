@@ -44,7 +44,7 @@
 
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useDark } from '@vueuse/core'
+import { useDark, useThrottleFn } from '@vueuse/core'
 import * as echarts from 'echarts'
 
 const props = defineProps({
@@ -65,10 +65,10 @@ watch(isDark, updateCharts)
 
 onMounted(() => {
     chart = echarts.init(chartRef.value)
-    resizeObserver = new ResizeObserver(() => chart?.resize())
+    resizeObserver = new ResizeObserver(useThrottleFn(() => chart?.resize(), 180, true))
     resizeObserver.observe(chartRef.value)
     hourlyChart = echarts.init(hourlyChartRef.value)
-    hourlyResizeObserver = new ResizeObserver(() => hourlyChart?.resize())
+    hourlyResizeObserver = new ResizeObserver(useThrottleFn(() => hourlyChart?.resize(), 180, true))
     hourlyResizeObserver.observe(hourlyChartRef.value)
     updateCharts()
 })
@@ -76,8 +76,10 @@ onMounted(() => {
 onUnmounted(() => {
     resizeObserver?.disconnect()
     chart?.dispose()
+    chart = null
     hourlyResizeObserver?.disconnect()
     hourlyChart?.dispose()
+    hourlyChart = null
 })
 
 /**
@@ -106,7 +108,10 @@ function updateTrendChart() {
             data: ['PV', 'UV', '错误'],
             textStyle: {color: isDark.value ? '#d1d5db' : '#4b5563'}
         },
-        grid: {left: 20, right: 20, top: 56, bottom: 42, containLabel: true},
+        grid: {
+            left: 20, right: 20, top: 56, bottom: 42,
+            outerBoundsMode: 'same', outerBoundsContain: 'axisLabel'
+        },
         xAxis: {
             type: 'category',
             boundaryGap: false,
@@ -152,7 +157,10 @@ function updateHourlyChart() {
             borderColor: isDark.value ? '#4b5563' : '#e5e7eb',
             textStyle: {color: isDark.value ? '#f3f4f6' : '#374151'}
         },
-        grid: {left: 20, right: 20, top: 24, bottom: 42, containLabel: true},
+        grid: {
+            left: 20, right: 20, top: 24, bottom: 42,
+            outerBoundsMode: 'same', outerBoundsContain: 'axisLabel'
+        },
         xAxis: {
             type: 'category',
             data: hourlyVisits.map(item => `${String(item.hour).padStart(2, '0')}:00`),

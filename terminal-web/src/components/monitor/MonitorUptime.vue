@@ -147,7 +147,7 @@
 
 <script setup>
 import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
-import {useDark} from '@vueuse/core'
+import {useDark, useThrottleFn} from '@vueuse/core'
 import * as echarts from 'echarts'
 import {CircleCheckFilled, Lock, Monitor, WarningFilled} from '@element-plus/icons-vue'
 
@@ -195,7 +195,7 @@ watch(isDark, updateResponseChart)
 onMounted(() => {
     if (responseChartRef.value) {
         responseChart = echarts.init(responseChartRef.value)
-        resizeObserver = new ResizeObserver(() => responseChart?.resize())
+        resizeObserver = new ResizeObserver(useThrottleFn(() => responseChart?.resize(), 180, true))
         resizeObserver.observe(responseChartRef.value)
         updateResponseChart()
     }
@@ -204,6 +204,7 @@ onMounted(() => {
 onUnmounted(() => {
     resizeObserver?.disconnect()
     responseChart?.dispose()
+    responseChart = null
 })
 
 /**
@@ -305,7 +306,10 @@ function updateResponseChart() {
             borderColor: isDark.value ? '#4b5563' : '#e5e7eb',
             textStyle: {color: isDark.value ? '#f3f4f6' : '#374151'}
         },
-        grid: {left: 12, right: 24, top: 18, bottom: 34, containLabel: true},
+        grid: {
+            left: 12, right: 24, top: 18, bottom: 34,
+            outerBoundsMode: 'same', outerBoundsContain: 'axisLabel'
+        },
         xAxis: {
             type: 'category',
             data: trend.map(item => formatTrendTime(item.time)),

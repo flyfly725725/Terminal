@@ -8,7 +8,7 @@ import { GridComponent, TooltipComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import { init, use } from 'echarts/core'
 import { watch, onMounted, ref, onBeforeUnmount } from 'vue'
-import { useDark } from '@vueuse/core'
+import { useDark, useThrottleFn } from '@vueuse/core'
 
 use([GridComponent, TooltipComponent, BarChart, CanvasRenderer])
 
@@ -51,7 +51,8 @@ function getOption() {
       right: '4%',
       bottom: '15%',
       top: '10%',
-      containLabel: true
+      outerBoundsMode: 'same',
+      outerBoundsContain: 'axisLabel'
     },
     xAxis: {
       type: 'category',
@@ -130,7 +131,7 @@ function initBarChart() {
 
 onMounted(() => {
   initBarChart()
-  resizeObserver = new ResizeObserver(() => myChart?.resize())
+  resizeObserver = new ResizeObserver(useThrottleFn(() => myChart?.resize(), 180, true))
   resizeObserver.observe(chartRef.value)
 })
 

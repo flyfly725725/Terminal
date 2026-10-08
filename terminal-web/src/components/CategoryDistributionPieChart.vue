@@ -8,7 +8,7 @@ import { LegendComponent, TooltipComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import { init, use } from 'echarts/core'
 import { watch, onMounted, ref, onBeforeUnmount } from 'vue'
-import { useDark } from '@vueuse/core'
+import { useDark, useThrottleFn } from '@vueuse/core'
 
 use([LegendComponent, TooltipComponent, PieChart, CanvasRenderer])
 
@@ -92,7 +92,7 @@ function initPieChart() {
 
 onMounted(() => {
   initPieChart()
-  resizeObserver = new ResizeObserver(() => myChart?.resize())
+  resizeObserver = new ResizeObserver(useThrottleFn(() => myChart?.resize(), 180, true))
   resizeObserver.observe(chartRef.value)
 })
 

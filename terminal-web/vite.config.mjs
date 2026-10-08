@@ -19,6 +19,21 @@ export default defineConfig({
       },
     }
   },
+  optimizeDeps: {
+    include: [
+      'dayjs',
+      'dayjs/plugin/advancedFormat.js',
+      'dayjs/plugin/customParseFormat.js',
+      'dayjs/plugin/dayOfYear.js',
+      'dayjs/plugin/isSameOrAfter.js',
+      'dayjs/plugin/isSameOrBefore.js',
+      'dayjs/plugin/localeData.js',
+      'dayjs/plugin/quarterOfYear.js',
+      'dayjs/plugin/weekOfYear.js',
+      'dayjs/plugin/weekYear.js',
+    ],
+    exclude: ['element-plus'],
+  },
   plugins: [
     vue(),
     AutoImport({

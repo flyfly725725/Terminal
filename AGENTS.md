@@ -119,6 +119,12 @@
 - 在 `onMounted` 注册的全局事件必须在 `onUnmounted` 清理。
 - 浏览器监控的页面访问事件必须支持立即上报，并在 `visibilitychange`、`pagehide` 等移动端生命周期中提供 Beacon 失败后的网络兜底；匿名标识生成不能因浏览器禁用本地存储而中断采集。
 - UI 继续使用项目已有的 Element Plus、Tailwind CSS、Flowbite 和自定义样式体系；新增界面兼顾暗色模式、响应式布局和现有视觉规范。
+- Vite 开发环境使用 Element Plus 自动导入且页面按需加载时，调整依赖预优化配置后需验证后台路由实际渲染；排除 Element Plus 预优化时须显式预优化其 CommonJS 依赖（如 `dayjs` 及使用的插件），避免浏览器直接加载时缺少默认导出。
+- ECharts 6 图表不要继续使用已弃用的 `grid.containLabel`；需要保留轴标签空间时使用 `outerBoundsMode: 'same'` 和 `outerBoundsContain: 'axisLabel'`。
+- Element Plus 组件的受限枚举属性（如 `el-tag` 的 `type`）必须传入支持的值，不要用空字符串表示默认状态。
+- 后台表格存在固定列时，表头和行底色需同步设置 Element Plus 的 `--el-table-header-bg-color`、`--el-table-tr-bg-color`，避免固定列与普通列在滚动状态下色值不同。
+- 后台侧边栏左上角品牌标识保留蓝色斜体 `Terminal` 文字，折叠时缩小显示；调整侧栏时不要替换成字母图标。
+- 后台侧栏宽度动画期间保持菜单内容宽度稳定；跟随主内容区尺寸变化的 ECharts 图表需限制 `resize()` 频率，避免每一帧重复绘制。
 - 管理后台侧边栏切换复用菜单 Store 的集中状态；禁止菜单挂载时批量预加载全部后台路由，路由预加载应采用用户悬停或聚焦后的短延迟，并在离开时取消；侧栏与标签栏的布局动画保持时长一致，避免长时间动画放大主内容区重排。
 
 ## 6. Nuxt SSR 与 uni-app 规则

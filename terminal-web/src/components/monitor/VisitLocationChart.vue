@@ -7,7 +7,7 @@
 
 <script setup>
 import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
-import {useDark} from '@vueuse/core'
+import {useDark, useThrottleFn} from '@vueuse/core'
 import * as echarts from 'echarts'
 
 const props = defineProps({value: {type: Array, default: () => []}})
@@ -23,7 +23,7 @@ watch(isDark, updateChart)
 
 onMounted(() => {
     chart = echarts.init(chartRef.value)
-    resizeObserver = new ResizeObserver(() => chart?.resize())
+    resizeObserver = new ResizeObserver(useThrottleFn(() => chart?.resize(), 180, true))
     resizeObserver.observe(chartRef.value)
     updateChart()
 })
@@ -31,6 +31,7 @@ onMounted(() => {
 onUnmounted(() => {
     resizeObserver?.disconnect()
     chart?.dispose()
+    chart = null
 })
 
 /**
@@ -57,7 +58,10 @@ function updateChart() {
             borderColor: isDark.value ? '#4b5563' : '#e5e7eb',
             textStyle: {color: isDark.value ? '#f3f4f6' : '#374151'}
         },
-        grid: {left: 12, right: 24, top: 12, bottom: 12, containLabel: true},
+        grid: {
+            left: 12, right: 24, top: 12, bottom: 12,
+            outerBoundsMode: 'same', outerBoundsContain: 'axisLabel'
+        },
         xAxis: {
             type: 'value',
             minInterval: 1,

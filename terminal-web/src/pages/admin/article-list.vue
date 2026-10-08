@@ -60,8 +60,6 @@
         <el-pagination v-model:current-page="current" v-model:page-size="size" :page-sizes="[10, 20, 50]" :total="total" layout="total, sizes, prev, pager, next" @size-change="handleSizeChange" @current-change="getTableData"/>
       </div>
     </el-card>
-  </div>
-
   <el-dialog v-model="isArticlePublishEditorShow" :fullscreen="true" :show-close="false" :close-on-press-escape="false">
     <template #header>
       <div class="flex items-center justify-between">
@@ -149,6 +147,7 @@
       </div>
     </el-form>
   </el-dialog>
+  </div>
 </template>
 
 <script setup>

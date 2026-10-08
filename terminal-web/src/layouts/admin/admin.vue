@@ -159,6 +159,9 @@ function toggleMenu() {
 }
 
 .admin-layout .el-table {
+    --el-table-bg-color: var(--admin-surface);
+    --el-table-tr-bg-color: var(--admin-surface);
+    --el-table-header-bg-color: var(--admin-background);
     color: var(--admin-text);
     font-size: 13px;
 }
