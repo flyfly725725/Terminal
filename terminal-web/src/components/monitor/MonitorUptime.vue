@@ -84,64 +84,67 @@
             </div>
         </section>
 
-        <section v-if="targets.length" class="uptime-section">
-            <div class="section-heading">
-                <div>
-                    <h3>监控目标</h3>
-                    <p>展示每个目标最近一次检查状态和当前范围可用率</p>
+        <div class="uptime-detail-grid">
+            <section class="uptime-section">
+                <div class="section-heading">
+                    <div>
+                        <h3>监控目标</h3>
+                        <p>展示每个目标最近一次检查状态和当前范围可用率</p>
+                    </div>
                 </div>
-            </div>
-            <div class="target-grid">
-                <article v-for="target in targets" :key="target.targetCode || target.latestCheckTime"
-                         class="target-item">
-                    <div class="target-heading">
-                        <div class="target-name-wrap">
-                            <span :class="['target-status-dot', targetStatusClass(target)]"></span>
-                            <strong>{{ target.targetCode || '未知目标' }}</strong>
+                <div class="target-grid">
+                    <article v-for="target in targets" :key="target.targetCode || target.latestCheckTime"
+                             class="target-item">
+                        <div class="target-heading">
+                            <div class="target-name-wrap">
+                                <span :class="['target-status-dot', targetStatusClass(target)]"></span>
+                                <strong>{{ target.targetCode || '未知目标' }}</strong>
+                            </div>
+                            <el-tag :type="availabilityTag(target.latestStatusCode)" size="small" effect="plain">
+                                {{ availabilityText(target.latestStatusCode) }}
+                            </el-tag>
                         </div>
-                        <el-tag :type="availabilityTag(target.latestStatusCode)" size="small" effect="plain">
-                            {{ availabilityText(target.latestStatusCode) }}
-                        </el-tag>
-                    </div>
-                    <div class="target-metrics">
-                        <span>可用率 <b>{{ formatRate(target.uptimeRate) }}</b></span>
-                        <span>状态码 <b>{{ target.latestStatusCode || '-' }}</b></span>
-                        <span>响应 <b>{{ formatResponse(target.latestResponseTimeMs) }}</b></span>
-                    </div>
-                </article>
-            </div>
-        </section>
-
-        <section class="uptime-section">
-            <div class="section-heading">
-                <div>
-                    <h3>故障记录</h3>
-                    <p>最近一次检查失败的目标和原因</p>
+                        <div class="target-metrics">
+                            <span>可用率 <b>{{ formatRate(target.uptimeRate) }}</b></span>
+                            <span>状态码 <b>{{ target.latestStatusCode || '-' }}</b></span>
+                            <span>响应 <b>{{ formatResponse(target.latestResponseTimeMs) }}</b></span>
+                        </div>
+                    </article>
                 </div>
-            </div>
-            <el-table :data="failurePageData" stripe empty-text="暂无故障记录">
-                <el-table-column prop="checkTime" label="时间" width="180">
-                    <template #default="scope">{{ formatDateTime(scope.row.checkTime) }}</template>
-                </el-table-column>
-                <el-table-column prop="targetCode" label="监控目标" width="150" show-overflow-tooltip/>
-                <el-table-column label="状态码" width="100" align="center">
-                    <template #default="scope">
-                        <el-tag type="danger" size="small" effect="plain">{{ scope.row.statusCode || '-' }}</el-tag>
-                    </template>
-                </el-table-column>
-                <el-table-column label="响应时间" width="130" align="right">
-                    <template #default="scope">{{ formatResponse(scope.row.responseTimeMs) }}</template>
-                </el-table-column>
-                <el-table-column prop="errorMessage" label="错误信息" min-width="220" show-overflow-tooltip>
-                    <template #default="scope">{{ scope.row.errorMessage || '请求失败' }}</template>
-                </el-table-column>
-            </el-table>
-            <div v-if="failureRecords.length > failurePageSize" class="failure-pagination">
-                <el-pagination :current-page="failurePage" :page-size="failurePageSize"
-                               :total="failureRecords.length" layout="total, prev, pager, next"
-                               @current-change="failurePage = $event"/>
-            </div>
-        </section>
+                <el-empty v-if="!targets.length" description="暂无监控目标" :image-size="72"/>
+            </section>
+
+            <section class="uptime-section">
+                <div class="section-heading">
+                    <div>
+                        <h3>故障记录</h3>
+                        <p>最近一次检查失败的目标和原因</p>
+                    </div>
+                </div>
+                <el-table :data="failurePageData" stripe empty-text="暂无故障记录">
+                    <el-table-column prop="checkTime" label="时间" width="180">
+                        <template #default="scope">{{ formatDateTime(scope.row.checkTime) }}</template>
+                    </el-table-column>
+                    <el-table-column prop="targetCode" label="监控目标" width="150" show-overflow-tooltip/>
+                    <el-table-column label="状态码" width="100" align="center">
+                        <template #default="scope">
+                            <el-tag type="danger" size="small" effect="plain">{{ scope.row.statusCode || '-' }}</el-tag>
+                        </template>
+                    </el-table-column>
+                    <el-table-column label="响应时间" width="130" align="right">
+                        <template #default="scope">{{ formatResponse(scope.row.responseTimeMs) }}</template>
+                    </el-table-column>
+                    <el-table-column prop="errorMessage" label="错误信息" min-width="220" show-overflow-tooltip>
+                        <template #default="scope">{{ scope.row.errorMessage || '请求失败' }}</template>
+                    </el-table-column>
+                </el-table>
+                <div v-if="failureRecords.length > failurePageSize" class="failure-pagination">
+                    <el-pagination :current-page="failurePage" :page-size="failurePageSize"
+                                   :total="failureRecords.length" layout="total, prev, pager, next"
+                                   @current-change="failurePage = $event"/>
+                </div>
+            </section>
+        </div>
     </div>
 </template>
 
@@ -384,7 +387,9 @@ function formatTrendTime(value) {
 .response-chart { width: 100%; height: 300px; }
 .response-chart-wrap { position: relative; }
 .chart-empty { position: absolute; inset: 0; background: rgb(255 255 255 / 88%); }
-.target-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.uptime-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.uptime-detail-grid > .uptime-section { min-width: 0; }
+.target-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
 .target-item { min-width: 0; padding: 14px 16px; border: 1px solid #e5e7eb; border-radius: 6px; background: #f9fafb; }
 .target-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .target-name-wrap { display: flex; min-width: 0; align-items: center; gap: 8px; }
@@ -413,13 +418,13 @@ function formatTrendTime(value) {
 
 @media (max-width: 1100px) {
     .uptime-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .uptime-detail-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 700px) {
     .uptime-section { padding: 14px; }
     .section-heading { flex-direction: column; }
     .timeline-legend { gap: 8px; }
-    .target-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 520px) {

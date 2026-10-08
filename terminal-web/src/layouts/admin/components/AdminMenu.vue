@@ -82,6 +82,25 @@
                     </template>
                 </el-menu-item>
             </el-sub-menu>
+            <!-- 系统监控 -->
+            <el-sub-menu index="/admin/monitor">
+                <template #title>
+                    <el-icon><Monitor /></el-icon>
+                    <span>系统监控</span>
+                </template>
+                <el-menu-item
+                    v-for="item in monitorMenus"
+                    :key="item.path"
+                    :index="item.path"
+                    @mouseenter="scheduleRoutePreload(item.path)"
+                    @mouseleave="cancelRoutePreload(item.path)"
+                    @focus="scheduleRoutePreload(item.path)"
+                    @blur="cancelRoutePreload(item.path)"
+                >
+                    <el-icon><component :is="item.icon" /></el-icon>
+                    <template #title><span>{{ item.name }}</span></template>
+                </el-menu-item>
+            </el-sub-menu>
         </el-menu>
     </div>
 </template>
@@ -89,6 +108,7 @@
 <script setup>
 import { computed, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { DataLine, Stopwatch, Tickets, TrendCharts, Warning } from '@element-plus/icons-vue'
 import { useMenuStore } from '@/stores/menu'
 import { preloadRoute } from '@/router'
 
@@ -115,7 +135,14 @@ const blogMenus = [
 const systemMenus = [
     { name: '用户管理', icon: 'User', path: '/admin/user/list' },
     { name: '角色管理', icon: 'UserFilled', path: '/admin/role/list' },
-    { name: '系统监控', icon: 'Monitor', path: '/admin/monitor/index' },
+]
+
+const monitorMenus = [
+    { name: '流量分析', icon: TrendCharts, path: '/admin/monitor/traffic' },
+    { name: '性能指标', icon: Stopwatch, path: '/admin/monitor/performance' },
+    { name: '错误日志', icon: Warning, path: '/admin/monitor/errors' },
+    { name: '访问明细', icon: Tickets, path: '/admin/monitor/visits' },
+    { name: '可用性', icon: DataLine, path: '/admin/monitor/uptime' },
 ]
 
 /**

@@ -240,10 +240,59 @@ const routes = [
             },
             {
                 path: "/admin/monitor/index",
-                name: 'AdminMonitor',
+                redirect: '/admin/monitor/traffic'
+            },
+            {
+                path: "/admin/monitor/traffic",
+                name: 'AdminMonitorTraffic',
                 component: () => import('@/pages/admin/monitor/index.vue'),
                 meta: {
-                    title: '系统监控',
+                    title: '流量分析',
+                    monitorSection: 'traffic',
+                    keepAlive: false,
+                    transition: 'admin-fade'
+                }
+            },
+            {
+                path: "/admin/monitor/performance",
+                name: 'AdminMonitorPerformance',
+                component: () => import('@/pages/admin/monitor/index.vue'),
+                meta: {
+                    title: '性能指标',
+                    monitorSection: 'performance',
+                    keepAlive: false,
+                    transition: 'admin-fade'
+                }
+            },
+            {
+                path: "/admin/monitor/errors",
+                name: 'AdminMonitorErrors',
+                component: () => import('@/pages/admin/monitor/index.vue'),
+                meta: {
+                    title: '错误日志',
+                    monitorSection: 'errors',
+                    keepAlive: false,
+                    transition: 'admin-fade'
+                }
+            },
+            {
+                path: "/admin/monitor/visits",
+                name: 'AdminMonitorVisits',
+                component: () => import('@/pages/admin/monitor/index.vue'),
+                meta: {
+                    title: '访问明细',
+                    monitorSection: 'visits',
+                    keepAlive: false,
+                    transition: 'admin-fade'
+                }
+            },
+            {
+                path: "/admin/monitor/uptime",
+                name: 'AdminMonitorUptime',
+                component: () => import('@/pages/admin/monitor/index.vue'),
+                meta: {
+                    title: '可用性',
+                    monitorSection: 'uptime',
                     keepAlive: false,
                     transition: 'admin-fade'
                 }

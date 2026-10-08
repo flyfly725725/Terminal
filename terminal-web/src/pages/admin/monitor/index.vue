@@ -14,7 +14,7 @@
         </el-card>
 
         <el-card v-loading="loading" shadow="never" class="monitor-content-card !border-gray-200 dark:!border-gray-700">
-            <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+            <div v-if="section === 'traffic'" class="mb-5 flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <h2 class="text-base font-semibold text-gray-900 dark:text-gray-100">监控概览</h2>
                     <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">当前筛选范围内的访问与运行状态</p>
@@ -22,54 +22,27 @@
                 <el-button :icon="Refresh" circle title="刷新监控数据" :loading="loading" @click="loadAll"/>
             </div>
 
-            <MonitorOverview :value="overview"/>
-
-            <el-divider class="!my-5"/>
-
-            <el-tabs v-model="activeTab" class="monitor-tabs" @tab-change="handleTabChange">
-                <el-tab-pane name="traffic" lazy>
-                    <template #label>
-                        <span class="monitor-tab-label"><el-icon><TrendCharts/></el-icon>流量分析</span>
-                    </template>
-                    <MonitorTraffic :value="traffic"/>
-                </el-tab-pane>
-                <el-tab-pane name="performance" lazy>
-                    <template #label>
-                        <span class="monitor-tab-label"><el-icon><Stopwatch/></el-icon>性能指标</span>
-                    </template>
-                    <MonitorPerformance :value="performance"/>
-                </el-tab-pane>
-                <el-tab-pane name="errors" lazy>
-                    <template #label>
-                        <span class="monitor-tab-label"><el-icon><Warning/></el-icon>错误日志</span>
-                    </template>
-                    <MonitorErrors :value="errors.data" :loading="tableLoading" :total="errors.total"
-                                   :current="errors.current" :size="errors.size" @detail="openErrorDetail"
-                                   @page-change="loadErrors" @size-change="handleErrorSizeChange"/>
-                </el-tab-pane>
-                <el-tab-pane name="visits" lazy>
-                    <template #label>
-                        <span class="monitor-tab-label"><el-icon><Tickets/></el-icon>访问明细</span>
-                    </template>
-                    <div class="visit-log-layout">
-                        <section class="visit-location-panel">
-                            <h3 class="section-title">访问归属地</h3>
-                            <VisitLocationChart :value="visitLocations"/>
-                        </section>
-                        <section class="visit-table-panel">
-                            <VisitLogTable :value="visits.data" :loading="tableLoading" :total="visits.total"
-                                           :current="visits.current" :size="visits.size" @page-change="loadVisits"
-                                           @size-change="handleVisitSizeChange"/>
-                        </section>
-                    </div>
-                </el-tab-pane>
-                <el-tab-pane name="uptime" lazy>
-                    <template #label>
-                        <span class="monitor-tab-label"><el-icon><DataLine/></el-icon>可用性</span>
-                    </template>
-                    <MonitorUptime :value="uptime"/>
-                </el-tab-pane>
-            </el-tabs>
+            <template v-if="section === 'traffic'">
+                <MonitorOverview :value="overview"/>
+                <el-divider class="!my-5"/>
+                <MonitorTraffic :value="traffic"/>
+            </template>
+            <MonitorPerformance v-else-if="section === 'performance'" :value="performance"/>
+            <MonitorErrors v-else-if="section === 'errors'" :value="errors.data" :loading="tableLoading"
+                           :total="errors.total" :current="errors.current" :size="errors.size"
+                           @detail="openErrorDetail" @page-change="loadErrors" @size-change="handleErrorSizeChange"/>
+            <div v-else-if="section === 'visits'" class="visit-log-layout">
+                <section class="visit-location-panel">
+                    <h3 class="section-title">访问归属地</h3>
+                    <VisitLocationChart :value="visitLocations"/>
+                </section>
+                <section class="visit-table-panel">
+                    <VisitLogTable :value="visits.data" :loading="tableLoading" :total="visits.total"
+                                   :current="visits.current" :size="visits.size" @page-change="loadVisits"
+                                   @size-change="handleVisitSizeChange"/>
+                </section>
+            </div>
+            <MonitorUptime v-else-if="section === 'uptime'" :value="uptime"/>
         </el-card>
 
         <el-drawer v-model="detailVisible" title="错误详情" size="min(680px, 92vw)" destroy-on-close>
@@ -112,17 +85,9 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
-import {
-    DataLine,
-    Refresh,
-    RefreshLeft,
-    Search,
-    Stopwatch,
-    Tickets,
-    TrendCharts,
-    Warning
-} from '@element-plus/icons-vue'
+import { computed, onMounted, reactive, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import { Refresh, RefreshLeft, Search } from '@element-plus/icons-vue'
 import MonitorErrors from '@/components/monitor/MonitorErrors.vue'
 import MonitorOverview from '@/components/monitor/MonitorOverview.vue'
 import MonitorPerformance from '@/components/monitor/MonitorPerformance.vue'
@@ -143,7 +108,8 @@ import {
 
 defineOptions({name: 'AdminMonitor'})
 
-const activeTab = ref('traffic')
+const route = useRoute()
+const section = computed(() => route.meta.monitorSection)
 const loading = ref(false)
 const tableLoading = ref(false)
 const detailVisible = ref(false)
@@ -167,26 +133,28 @@ const dateShortcuts = [
 onMounted(loadAll)
 
 /**
- * 并行加载概览、流量、性能和可用性数据，并刷新当前列表页签。
+ * 按当前监控子页面加载对应数据。
  */
 async function loadAll() {
     loading.value = true
-    const query = baseQuery()
     try {
-        const results = await Promise.allSettled([
-            getMonitorOverview(query),
-            getMonitorTraffic(query),
-            getMonitorPerformance(query),
-            getMonitorUptimeDashboard(query)
-        ])
-        if (results[0].status === 'fulfilled' && results[0].value.success) overview.value = results[0].value.data
-        if (results[1].status === 'fulfilled' && results[1].value.success) traffic.value = results[1].value.data
-        if (results[2].status === 'fulfilled' && results[2].value.success) performance.value = results[2].value.data
-        if (results[3].status === 'fulfilled' && results[3].value.success) {
-            uptime.value = results[3].value.data || emptyUptimeDashboard()
+        if (section.value === 'traffic') {
+            const results = await Promise.allSettled([
+                getMonitorOverview(baseQuery()), getMonitorTraffic(baseQuery())
+            ])
+            if (results[0].status === 'fulfilled' && results[0].value.success) overview.value = results[0].value.data
+            if (results[1].status === 'fulfilled' && results[1].value.success) traffic.value = results[1].value.data
+        } else if (section.value === 'performance') {
+            const res = await getMonitorPerformance(baseQuery())
+            if (res.success) performance.value = res.data
+        } else if (section.value === 'uptime') {
+            const res = await getMonitorUptimeDashboard(baseQuery())
+            if (res.success) uptime.value = res.data || emptyUptimeDashboard()
+        } else if (section.value === 'errors') {
+            await loadErrors(errors.current)
+        } else if (section.value === 'visits') {
+            await loadVisitData(visits.current)
         }
-        if (activeTab.value === 'errors') await loadErrors(errors.current)
-        if (activeTab.value === 'visits') await loadVisitData(visits.current)
     } finally {
         loading.value = false
     }
@@ -264,14 +232,6 @@ function handleSearch() {
 function resetFilters() {
     dateRange.value = defaultDateRange()
     handleSearch()
-}
-
-/**
- * 切换到分页页签时加载对应列表数据。
- */
-function handleTabChange(name) {
-    if (name === 'errors') loadErrors(errors.current)
-    if (name === 'visits') loadVisitData(visits.current)
 }
 
 /**
@@ -380,16 +340,6 @@ function hasRequestDetail(detail) {
 .visit-location-panel, .visit-table-panel { min-width: 0; padding: 0; }
 .section-title { margin-bottom: 12px; color: #374151; font-size: 14px; font-weight: 600; }
 :global(.dark) .section-title { color: #e5e7eb; }
-.monitor-tabs { min-width: 0; }
-.monitor-tabs :deep(.el-tabs__header) { margin-bottom: 20px; }
-.monitor-tabs :deep(.el-tabs__nav-wrap::after) { height: 1px; background-color: #e5e7eb; }
-.monitor-tabs :deep(.el-tabs__item) { height: 42px; padding: 0 18px; color: #6b7280; font-size: 14px; }
-.monitor-tabs :deep(.el-tabs__item:hover), .monitor-tabs :deep(.el-tabs__item.is-active) { color: #409eff; }
-.monitor-tab-label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-:global(.dark) .monitor-tabs :deep(.el-tabs__nav-wrap::after) { background-color: #374151; }
-:global(.dark) .monitor-tabs :deep(.el-tabs__item) { color: #9ca3af; }
-:global(.dark) .monitor-tabs :deep(.el-tabs__item:hover),
-:global(.dark) .monitor-tabs :deep(.el-tabs__item.is-active) { color: #60a5fa; }
 .detail-section-title { margin-bottom: 10px; color: #374151; font-size: 14px; font-weight: 600; }
 .error-stack { max-height: 360px; margin: 0; padding: 14px; overflow: auto; color: #374151; background: #f3f4f6;
     border: 1px solid #e5e7eb; border-radius: 6px; font-size: 12px; line-height: 1.65; white-space: pre-wrap;
@@ -411,6 +361,5 @@ function hasRequestDetail(detail) {
     .filter-actions { grid-column: auto; }
     .filter-actions :deep(.el-button) { flex: 1; }
     .date-filter { max-width: 100%; }
-    .monitor-tabs :deep(.el-tabs__nav-wrap) { overflow-x: auto; }
 }
 </style>

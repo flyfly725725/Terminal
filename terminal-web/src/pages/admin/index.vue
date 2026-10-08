@@ -1,10 +1,10 @@
 <template>
   <main class="admin-dashboard">
-    <!-- grid 表格布局，分为 4 列 -->
-    <div class="grid grid-cols-4 gap-4">
+    <!-- 统计卡片五列，图表两列 -->
+    <div class="grid grid-cols-10 gap-4">
       <!-- 文章数 -->
       <!-- 文章数 -->
-      <div class="col-span-4 sm:col-span-2 xl:col-span-1">
+      <div class="col-span-10 sm:col-span-5 xl:col-span-2">
         <!-- 卡片 -->
         <div
             class="flex items-center w-full h-full px-5 py-7 mb-3 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
@@ -30,7 +30,7 @@
 
 
       <!-- 分类数 -->
-      <div class="col-span-4 sm:col-span-2 xl:col-span-1">
+      <div class="col-span-10 sm:col-span-5 xl:col-span-2">
         <!-- 卡片 -->
         <div
             class="flex items-center w-full h-full px-5 py-7 mb-3 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
@@ -71,7 +71,7 @@
       </div>
 
       <!-- 标签数 -->
-      <div class="col-span-4 sm:col-span-2 xl:col-span-1">
+      <div class="col-span-10 sm:col-span-5 xl:col-span-2">
         <!-- 卡片 -->
         <div
             class="flex items-center w-full h-full px-5 py-7 mb-3 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
@@ -106,8 +106,20 @@
         </div>
       </div>
 
+      <!-- 碎记数 -->
+      <div class="col-span-10 sm:col-span-5 xl:col-span-2">
+        <div
+            class="flex items-center w-full h-full px-5 py-7 mb-3 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
+          <el-icon class="memory-stat-icon"><DocumentCopy /></el-icon>
+          <div class="ml-5">
+            <h2 class="mb-1">碎记</h2>
+            <CountTo :value="memoryTotalCount" customClass="font-bold text-2xl"></CountTo>
+          </div>
+        </div>
+      </div>
+
       <!-- 总浏览量 -->
-      <div class="col-span-4 sm:col-span-2 xl:col-span-1">
+      <div class="col-span-10 sm:col-span-5 xl:col-span-2">
         <!-- 卡片 -->
         <div
             class="flex items-center w-full h-full px-5 py-7 mb-3 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
@@ -151,9 +163,8 @@
         </div>
       </div>
 
-
       <!-- 文章发布热点图 -->
-      <div class="col-span-4 lg:col-span-2">
+      <div class="col-span-10 lg:col-span-5">
         <!-- 卡片 -->
         <div
             class="w-full h-full px-5 py-7 mb-3 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
@@ -182,7 +193,7 @@
 
 
       <!-- 文章日 PV 访问量折线图 -->
-      <div class="col-span-4 lg:col-span-2">
+      <div class="col-span-10 lg:col-span-5">
         <!-- 卡片 -->
         <div
             class="w-full h-full px-5 py-7 mb-3 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
@@ -204,7 +215,7 @@
       </div>
 
       <!-- 分类分布饼图 -->
-      <div class="col-span-4 lg:col-span-2">
+      <div class="col-span-10 lg:col-span-5">
         <!-- 卡片 -->
         <div
             class="w-full h-full px-5 py-7 mb-3 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
@@ -224,7 +235,7 @@
       </div>
 
       <!-- 标签分布柱状图 -->
-      <div class="col-span-4 lg:col-span-2">
+      <div class="col-span-10 lg:col-span-5">
         <!-- 卡片 -->
         <div
             class="w-full h-full px-5 py-7 mb-3 bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700">
@@ -258,7 +269,9 @@ defineOptions({
 })
 
 import {defineAsyncComponent, onActivated, ref} from 'vue'
+import {DocumentCopy} from '@element-plus/icons-vue'
 import {getDashboardStatisticsInfo} from '@/api/admin/dashboard'
+import {getMemoryPageList} from '@/api/admin/memory'
 import CountTo from '@/components/CountTo.vue'
 
 const ArticlePublishCalendar = defineAsyncComponent(() => import('@/components/ArticlePublishCalendar.vue'))
@@ -274,6 +287,8 @@ const categoryTotalCount = ref(0)
 const tagTotalCount = ref(0)
 // PV 总访问量
 const pvTotalCount = ref(0)
+// 碎记总数
+const memoryTotalCount = ref(0)
 // 按日统计文章发布数据
 const articlePublishInfo = ref({})
 // 近一周文章 PV 数据
@@ -292,7 +307,10 @@ function loadDashboardData(force = false) {
     return Promise.resolve()
   }
 
-  return getDashboardStatisticsInfo().then((results) => {
+  return Promise.all([
+    getDashboardStatisticsInfo(),
+    getMemoryPageList({current: 1, size: 1}).catch(() => null)
+  ]).then(([results, memoryRes]) => {
     const [baseRes, publishRes, pvRes, categoryRes, tagRes] = results
 
     if (baseRes.success) {
@@ -300,6 +318,10 @@ function loadDashboardData(force = false) {
       categoryTotalCount.value = baseRes.data.categoryTotalCount
       tagTotalCount.value = baseRes.data.tagTotalCount
       pvTotalCount.value = baseRes.data.pvTotalCount
+    }
+
+    if (memoryRes?.success) {
+      memoryTotalCount.value = memoryRes.total || 0
     }
 
     if (publishRes.success) {
@@ -342,11 +364,11 @@ onActivated(() => {
   background: var(--admin-surface);
 }
 
-.admin-dashboard > .grid > div:nth-child(-n + 4) > div {
+.admin-dashboard > .grid > div:nth-child(-n + 5) > div {
   min-height: 108px;
 }
 
-.admin-dashboard > .grid > div:nth-child(-n + 4) svg.icon {
+.admin-dashboard > .grid > div:nth-child(-n + 5) svg.icon {
   width: 34px;
   height: 34px;
   flex: none;
@@ -359,7 +381,15 @@ onActivated(() => {
   font-weight: 600;
 }
 
-.admin-dashboard > .grid > div:nth-child(n + 5) svg.icon {
+.admin-dashboard .memory-stat-icon {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  color: #059669;
+  font-size: 34px;
+}
+
+.admin-dashboard > .grid > div:nth-child(n + 6) svg.icon {
   width: 18px;
   height: 18px;
   filter: saturate(0.7);
