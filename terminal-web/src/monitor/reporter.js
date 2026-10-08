@@ -6,6 +6,8 @@ let queue = []
 let flushTimer = null
 let destroyed = false
 let flushing = false
+let inFlightBatch = null
+let inFlightBeaconed = false
 
 /**
  * 将监控事件加入内存队列，并在达到批量上限时立即发送。
@@ -22,18 +24,29 @@ export function enqueueMonitorEvent(event, options = {}) {
  * 分批发送队列事件，失败时保留有限数量等待下次重试。
  */
 export async function flushMonitorEvents(useBeacon = false) {
-    if (destroyed || flushing || queue.length === 0) return
+    if (destroyed) return
+    if (flushing) {
+        if (useBeacon) flushPendingOnExit()
+        return
+    }
+    if (queue.length === 0) return
     flushing = true
     try {
         while (queue.length > 0) {
             const batch = takeBatch()
             if (batch.length === 0) break
+            inFlightBatch = batch
+            inFlightBeaconed = false
             const payload = buildPayload(batch)
-            let sent = useBeacon && !getToken() ? sendBeacon(payload) : false
-            if (!sent) sent = await sendWithRetry(payload)
-            if (!sent) {
+            try {
+                let sent = useBeacon && !getToken() ? sendBeacon(payload) : false
+                if (!sent) sent = await sendWithRetry(payload, useBeacon)
+                if (sent || inFlightBeaconed) continue
                 queue = batch.concat(queue).slice(0, 200)
                 break
+            } finally {
+                inFlightBatch = null
+                inFlightBeaconed = false
             }
         }
     } finally {
@@ -95,21 +108,32 @@ function buildPayload(events) {
 /**
  * 对网络错误、限流和服务端错误执行有限次数指数退避重试。
  */
-async function sendWithRetry(payload) {
+async function sendWithRetry(payload, keepalive = false) {
     for (let attempt = 0; attempt <= monitorConfig.maxRetries; attempt += 1) {
         try {
             const token = getToken()
-            const response = await fetch(MONITOR_REPORT_PATH, {
+            const options = {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     ...(token ? { Authorization: `Bearer ${token}` } : {})
                 },
                 body: JSON.stringify(payload),
-                keepalive: true,
+                keepalive,
                 credentials: 'same-origin'
-            })
-            if (response.ok) return true
+            }
+            let response
+            try {
+                response = await fetch(MONITOR_REPORT_PATH, options)
+            } catch (error) {
+                if (!keepalive) throw error
+                keepalive = false
+                response = await fetch(MONITOR_REPORT_PATH, {...options, keepalive: false})
+            }
+            if (response.ok) {
+                const result = await response.json()
+                return result?.success === true
+            }
             if (![408, 429].includes(response.status) && response.status < 500) return true
         } catch {
             // 网络异常按有限次数退避重试。
@@ -125,8 +149,30 @@ async function sendWithRetry(payload) {
  * 在页面退出阶段使用 Beacon 尽力发送监控批次。
  */
 function sendBeacon(payload) {
-    const body = new Blob([JSON.stringify(payload)], { type: 'application/json' })
-    return navigator.sendBeacon?.(MONITOR_REPORT_PATH, body) || false
+    try {
+        const body = new Blob([JSON.stringify(payload)], { type: 'application/json' })
+        return navigator.sendBeacon?.(MONITOR_REPORT_PATH, body) || false
+    } catch {
+        return false
+    }
+}
+
+/**
+ * 页面退出时为尚在发送的匿名访问批次补发 Beacon，并发送队列中的事件。
+ */
+function flushPendingOnExit() {
+    if (getToken()) return
+    if (inFlightBatch && !inFlightBeaconed) {
+        inFlightBeaconed = sendBeacon(buildPayload(inFlightBatch))
+    }
+    while (queue.length > 0) {
+        const batch = takeBatch()
+        if (batch.length === 0) break
+        if (!sendBeacon(buildPayload(batch))) {
+            queue = batch.concat(queue)
+            break
+        }
+    }
 }
 
 /**

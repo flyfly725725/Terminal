@@ -93,7 +93,7 @@ ai:
 monitor:
   report: # 浏览器监控事件上报配置
     allowed-origins: # 允许上报监控事件的生产来源白名单
-      - ${config.monitor.allowed-origins} # 生产 Web 来源，必须通过环境变量设置
+      - ${config.monitor.allowed.origins} # 生产 Web 来源，必须通过环境变量设置
   heartbeat-targets: # 由定时任务主动检查的生产站点列表
     - code: ${config.monitor.heartbeat.code} # 心跳目标唯一标识
       url: ${config.monitor.heartbeat.url} # 生产心跳地址，必须通过环境变量设置
