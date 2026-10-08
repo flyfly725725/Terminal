@@ -481,6 +481,7 @@ async function refreshArticleDetail(articleId) {
     if (!res.data) throw new Error('文章内容为空')
 
     article.value = res.data
+    if (article.value.title) document.title = `${article.value.title} - 终端旁的碎语`
     saved.value = Boolean(res.data.isFavorited)
     liked.value = Boolean(res.data.isLiked)
     loading.value = false
