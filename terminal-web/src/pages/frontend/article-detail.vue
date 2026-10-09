@@ -414,7 +414,7 @@ const commentSectionRef = ref(null)
 const loading = ref(true)
 const errorMessage = ref('')
 const readingProgress = ref(0)
-const bodyFontSize = ref(17)
+const bodyFontSize = ref(16)
 const tocItems = ref([])
 const activeHeadingId = ref('')
 const tocDrawerOpen = ref(false)
@@ -450,7 +450,7 @@ const remainingReadTime = computed(() => {
 function resetArticleState() {
   article.value = {}
   readingProgress.value = 0
-  bodyFontSize.value = 17
+  bodyFontSize.value = 16
   tocItems.value = []
   activeHeadingId.value = ''
   tocDrawerOpen.value = false
@@ -788,6 +788,7 @@ refreshArticleDetail(route.params.articleId)
   --detail-accent: #10b981;
   --detail-accent-deep: #047857;
   --detail-accent-soft: #f0fdf4;
+  --detail-quote-line: #86efac;
   --detail-warm: #d97706;
   --detail-code: #1e1e1e;
   --detail-code-ink: #d4d4d4;
@@ -807,6 +808,7 @@ refreshArticleDetail(route.params.articleId)
   --detail-line: #222222;
   --detail-accent-deep: #6ee7b7;
   --detail-accent-soft: rgba(16, 185, 129, 0.08);
+  --detail-quote-line: #34d399;
   --detail-warm: #fbbf24;
 }
 
@@ -1188,7 +1190,7 @@ refreshArticleDetail(route.params.articleId)
   border-radius: 8px;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.025);
   overflow-wrap: anywhere;
-  font-size: var(--article-body-size, 17px);
+  font-size: var(--article-body-size, 16px);
   line-height: 1.95;
 }
 
@@ -1197,9 +1199,9 @@ refreshArticleDetail(route.params.articleId)
 }
 
 .article-body :deep(.article-lede) {
-  margin-bottom: 28px;
+  margin-bottom: 22px;
   color: var(--detail-ink);
-  font-size: calc(var(--article-body-size, 17px) + 3px);
+  font-size: calc(var(--article-body-size, 16px) + 3px);
   line-height: 1.85;
 }
 
@@ -1214,7 +1216,7 @@ refreshArticleDetail(route.params.articleId)
   display: flex;
   align-items: baseline;
   gap: 12px;
-  margin: 58px 0 20px;
+  margin: 36px 0 14px;
   padding: 0;
   color: var(--detail-ink);
   border: 0;
@@ -1235,7 +1237,7 @@ refreshArticleDetail(route.params.articleId)
 }
 
 .article-body :deep(h3) {
-  margin: 34px 0 13px;
+  margin: 26px 0 10px;
   color: var(--detail-ink);
   scroll-margin-top: 100px;
   font-size: 19px;
@@ -1247,7 +1249,7 @@ refreshArticleDetail(route.params.articleId)
 .article-body :deep(h4),
 .article-body :deep(h5),
 .article-body :deep(h6) {
-  margin: 28px 0 12px;
+  margin: 22px 0 9px;
   color: var(--detail-ink);
   font-weight: 650;
   letter-spacing: 0;
@@ -1267,16 +1269,16 @@ refreshArticleDetail(route.params.articleId)
 }
 
 .article-body :deep(blockquote) {
-  margin: 34px 0;
-  padding: 5px 0 5px 24px;
-  color: var(--detail-ink);
-  background: transparent;
-  border-left: 2px solid var(--detail-warm);
-  border-radius: 0;
-  font-size: 21px;
+  margin: 20px 0;
+  padding: 12px 16px;
+  color: var(--detail-muted);
+  background: var(--detail-accent-soft);
+  border-left: 3px solid var(--detail-quote-line);
+  border-radius: 0 7px 7px 0;
+  font-size: inherit;
   font-style: normal;
-  font-weight: 600;
-  line-height: 1.65;
+  font-weight: 400;
+  line-height: inherit;
 }
 
 .article-body :deep(blockquote p) {
@@ -1336,8 +1338,8 @@ refreshArticleDetail(route.params.articleId)
 
 .article-body :deep(pre) {
   position: relative;
-  margin: 32px 0;
-  padding: 47px 20px 20px;
+  margin: 20px 0;
+  padding: 38px 16px 16px;
   overflow: hidden;
   color: var(--detail-code-ink);
   background: var(--detail-code);
@@ -1347,8 +1349,8 @@ refreshArticleDetail(route.params.articleId)
 
 .article-body :deep(pre::before) {
   position: absolute;
-  top: 16px;
-  left: 18px;
+  top: 13px;
+  left: 16px;
   width: 8px;
   height: 8px;
   background: #e56b5d;
@@ -1981,11 +1983,11 @@ refreshArticleDetail(route.params.articleId)
 
   .article-body {
     padding: 24px 22px 8px;
-    font-size: min(var(--article-body-size, 17px), 17px);
+    font-size: min(var(--article-body-size, 16px), 17px);
   }
 
   .article-body :deep(h2) {
-    margin-top: 46px;
+    margin-top: 30px;
     font-size: 25px;
   }
 
@@ -2114,8 +2116,7 @@ refreshArticleDetail(route.params.articleId)
   }
 
   .article-body :deep(blockquote) {
-    padding-left: 17px;
-    font-size: 19px;
+    padding: 10px 13px;
   }
 
   .article-body {
