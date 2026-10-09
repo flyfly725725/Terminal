@@ -8,19 +8,26 @@ import com.terminal.common.exception.BizException;
 import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
 import com.terminal.monitor.model.query.MonitorQuery;
+import com.terminal.monitor.model.result.MonitorVisitResult;
+import com.terminal.monitor.service.IpLocationService;
 import com.terminal.monitor.service.MonitorQueryService;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 
 @Service
 public class AdminMonitorServiceImpl implements AdminMonitorService {
 
     private final MonitorQueryService monitorQueryService;
+    private final IpLocationService ipLocationService;
 
-    public AdminMonitorServiceImpl(MonitorQueryService monitorQueryService) {
+    public AdminMonitorServiceImpl(MonitorQueryService monitorQueryService, IpLocationService ipLocationService) {
         this.monitorQueryService = monitorQueryService;
+        this.ipLocationService = ipLocationService;
     }
 
     /**
@@ -83,8 +90,54 @@ public class AdminMonitorServiceImpl implements AdminMonitorService {
      * 分页查询访问明细并返回完整客户端 IP。
      */
     @Override
-    public PageResult findMonitorVisitPage(FindMonitorReqVO reqVO) {
-        return monitorQueryService.findVisitPage(toQuery(reqVO));
+    public PageResult<MonitorVisitResult> findMonitorVisitPage(FindMonitorReqVO reqVO) {
+        PageResult<MonitorVisitResult> page = monitorQueryService.findVisitPage(toQuery(reqVO));
+        Map<String, String> resolvedLocations = new HashMap<>();
+        page.getData().forEach(visit -> {
+            visit.setBrowserType(browserType(visit.getUserAgent()));
+            if (!isChineseLocation(visit.getLocation())) {
+                String ipAddress = visit.getIpAddress();
+                visit.setLocation(ipAddress == null ? "未知" : resolvedLocations.computeIfAbsent(ipAddress,
+                        ipLocationService::resolve));
+            }
+        });
+        return page;
+    }
+
+    /**
+     * 查询访问明细页独立的逐小时访问趋势。
+     */
+    @Override
+    public Result findMonitorVisitHourlyTrend(FindMonitorReqVO reqVO) {
+        return Result.success(monitorQueryService.findVisitHourlyTrend(toQuery(reqVO)));
+    }
+
+    /**
+     * 识别常见桌面及移动浏览器，优先识别内置浏览器标识。
+     */
+    private String browserType(String userAgent) {
+        if (userAgent == null || userAgent.isBlank()) {
+            return "未知";
+        }
+        String agent = userAgent.toLowerCase(Locale.ROOT);
+        if (agent.contains("micromessenger")) return "微信内置浏览器";
+        if (agent.contains("edg/") || agent.contains("edgios/") || agent.contains("edga/")) return "Edge";
+        if (agent.contains("opr/") || agent.contains("opera")) return "Opera";
+        if (agent.contains("samsungbrowser/")) return "三星浏览器";
+        if (agent.contains("firefox/") || agent.contains("fxios/")) return "Firefox";
+        if (agent.contains("chrome/") || agent.contains("crios/")) return "Chrome";
+        if (agent.contains("safari/")) return "Safari";
+        return "其他";
+    }
+
+    /**
+     * 识别已保存的中文归属地，英文历史值需要重新解析。
+     */
+    private boolean isChineseLocation(String location) {
+        return location != null && location.codePoints().anyMatch(codePoint ->
+                Character.UnicodeScript.of(codePoint) == Character.UnicodeScript.HAN)
+                && location.codePoints().noneMatch(codePoint ->
+                Character.UnicodeScript.of(codePoint) == Character.UnicodeScript.LATIN);
     }
 
     /**

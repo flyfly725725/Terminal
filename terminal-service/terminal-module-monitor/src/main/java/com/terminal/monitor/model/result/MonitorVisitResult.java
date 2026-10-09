@@ -24,6 +24,7 @@ public class MonitorVisitResult {
     private String ipAddress;
     private String location;
     private String userAgent;
+    private String browserType;
     private Boolean isBot;
     private String releaseVersion;
     private LocalDateTime reportTime;

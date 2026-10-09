@@ -47,6 +47,11 @@ public interface AdminMonitorService {
     PageResult findMonitorVisitPage(FindMonitorReqVO reqVO);
 
     /**
+     * 查询访问明细页面的逐小时访问趋势。
+     */
+    Result findMonitorVisitHourlyTrend(FindMonitorReqVO reqVO);
+
+    /**
      * 查询用户访问归属地统计。
      */
     Result findMonitorVisitLocationStats(FindMonitorReqVO reqVO);

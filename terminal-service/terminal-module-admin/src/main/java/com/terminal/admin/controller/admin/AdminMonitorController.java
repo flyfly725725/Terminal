@@ -108,6 +108,16 @@ public class AdminMonitorController {
     }
 
     /**
+     * 提供访问明细页面的逐小时趋势接口。
+     */
+    @PostMapping("/visit/hourly/trend")
+    @ApiOperation(value = "获取逐小时访问趋势")
+    @ApiOperationLog(description = "获取逐小时访问趋势")
+    public Result visitHourlyTrend(@RequestBody @Validated FindMonitorReqVO reqVO) {
+        return adminMonitorService.findMonitorVisitHourlyTrend(reqVO);
+    }
+
+    /**
      * 提供访问归属地统计接口。
      */
     @PostMapping("/visit/location/stats")

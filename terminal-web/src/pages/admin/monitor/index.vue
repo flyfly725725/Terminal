@@ -2,10 +2,18 @@
     <main class="space-y-4">
         <el-card shadow="never" class="monitor-filter-card !border-gray-200 dark:!border-gray-700">
             <div class="filter-grid">
-                <el-date-picker v-model="dateRange" type="datetimerange" range-separator="至"
-                                start-placeholder="开始时间" end-placeholder="结束时间"
-                                value-format="YYYY-MM-DD HH:mm:ss" :shortcuts="dateShortcuts"
-                                class="date-filter"/>
+                <el-select v-model="period" class="period-filter" aria-label="查询时间范围"
+                           @change="handlePeriodChange">
+                    <el-option label="今天" value="today"/>
+                    <el-option label="最近 7 天" value="last7"/>
+                    <el-option label="最近 30 天" value="last30"/>
+                    <el-option label="最近 90 天" value="last90"/>
+                    <el-option label="自定义" value="custom"/>
+                </el-select>
+                <el-date-picker v-if="period === 'custom'" v-model="dateRange" type="daterange"
+                                range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期"
+                                value-format="YYYY-MM-DD" :clearable="false" class="date-filter"
+                                @change="handleSearch"/>
                 <div class="filter-actions">
                     <el-button type="primary" :icon="Search" :loading="loading" @click="handleSearch">查询</el-button>
                     <el-button :icon="RefreshLeft" @click="resetFilters">重置</el-button>
@@ -32,9 +40,9 @@
                            :total="errors.total" :current="errors.current" :size="errors.size"
                            @detail="openErrorDetail" @page-change="loadErrors" @size-change="handleErrorSizeChange"/>
             <div v-else-if="section === 'visits'" class="visit-log-layout">
-                <section class="visit-location-panel">
-                    <h3 class="section-title">访问归属地</h3>
-                    <VisitLocationChart :value="visitLocations"/>
+                <section>
+                    <h3 class="section-title">访问时段</h3>
+                    <VisitHourlyChart :value="visitHourly"/>
                 </section>
                 <section class="visit-table-panel">
                     <VisitLogTable :value="visits.data" :loading="tableLoading" :total="visits.total"
@@ -85,7 +93,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Refresh, RefreshLeft, Search } from '@element-plus/icons-vue'
 import MonitorErrors from '@/components/monitor/MonitorErrors.vue'
@@ -94,7 +102,7 @@ import MonitorPerformance from '@/components/monitor/MonitorPerformance.vue'
 import MonitorTraffic from '@/components/monitor/MonitorTraffic.vue'
 import MonitorUptime from '@/components/monitor/MonitorUptime.vue'
 import VisitLogTable from '@/components/monitor/VisitLogTable.vue'
-import VisitLocationChart from '@/components/monitor/VisitLocationChart.vue'
+import VisitHourlyChart from '@/components/monitor/VisitHourlyChart.vue'
 import {
     getMonitorErrorDetail,
     getMonitorErrorPage,
@@ -102,7 +110,7 @@ import {
     getMonitorPerformance,
     getMonitorTraffic,
     getMonitorUptimeDashboard,
-    getMonitorVisitLocationStats,
+    getMonitorVisitHourlyTrend,
     getMonitorVisitPage
 } from '@/api/admin/monitor'
 
@@ -114,7 +122,8 @@ const loading = ref(false)
 const tableLoading = ref(false)
 const detailVisible = ref(false)
 const errorDetail = ref(null)
-const dateRange = ref(defaultDateRange())
+const period = ref(defaultPeriod())
+const dateRange = ref(periodDateRange(period.value))
 const filters = reactive({appCode: 'TERMINAL_WEB'})
 const overview = ref({})
 const traffic = ref({trends: [], topRoutes: []})
@@ -122,15 +131,15 @@ const performance = ref({slowRoutes: []})
 const uptime = ref(emptyUptimeDashboard())
 const errors = reactive({data: [], current: 1, size: 10, total: 0})
 const visits = reactive({data: [], current: 1, size: 10, total: 0})
-const visitLocations = ref([])
-const dateShortcuts = [
-    {text: '今天', value: createTodayRange},
-    {text: '最近 24 小时', value: () => createDateRange(1)},
-    {text: '最近 7 天', value: () => createDateRange(7)},
-    {text: '最近 30 天', value: () => createDateRange(30)}
-]
-
+const visitHourly = ref([])
 onMounted(loadAll)
+watch(section, () => {
+    period.value = defaultPeriod()
+    dateRange.value = periodDateRange(period.value)
+    errors.current = 1
+    visits.current = 1
+    loadAll()
+})
 
 /**
  * 按当前监控子页面加载对应数据。
@@ -191,19 +200,19 @@ async function loadVisits(page = visits.current) {
 }
 
 /**
- * 加载访问分页和归属地统计，保证访问明细页两侧数据使用同一筛选条件。
+ * 并行加载访问分页和逐小时趋势。
  */
 async function loadVisitData(page = visits.current) {
-    await Promise.all([loadVisits(page), loadVisitLocationStats()])
+    await Promise.all([loadVisits(page), loadVisitHourlyTrend()])
 }
 
 /**
- * 按当前筛选条件加载全部访问记录的归属地统计。
+ * 按当前筛选时间加载逐小时访问量。
  */
-async function loadVisitLocationStats() {
-    visitLocations.value = []
-    const res = await getMonitorVisitLocationStats(baseQuery())
-    if (res.success) visitLocations.value = res.data || []
+async function loadVisitHourlyTrend() {
+    visitHourly.value = []
+    const res = await getMonitorVisitHourlyTrend(baseQuery())
+    if (res.success) visitHourly.value = res.data || []
 }
 
 /**
@@ -221,16 +230,28 @@ async function openErrorDetail(id) {
  * 从第一页重新执行全部监控查询。
  */
 function handleSearch() {
+    if (period.value !== 'custom') dateRange.value = periodDateRange(period.value)
+    if (!dateRange.value?.[0] || !dateRange.value?.[1]) return
     errors.current = 1
     visits.current = 1
     loadAll()
 }
 
 /**
- * 将时间范围恢复为今天零点至当前时刻并重新查询。
+ * 将时间范围恢复为当前菜单的默认时段并重新查询。
  */
 function resetFilters() {
-    dateRange.value = defaultDateRange()
+    period.value = defaultPeriod()
+    dateRange.value = periodDateRange(period.value)
+    handleSearch()
+}
+
+/**
+ * 选择快捷时段后立即更新日期并重新查询；自定义时段等待用户选择日期。
+ */
+function handlePeriodChange(value) {
+    if (value === 'custom') return
+    dateRange.value = periodDateRange(value)
     handleSearch()
 }
 
@@ -256,8 +277,8 @@ function handleVisitSizeChange(size) {
 function baseQuery() {
     return {
         appCode: filters.appCode,
-        startTime: dateRange.value?.[0],
-        endTime: dateRange.value?.[1]
+        startTime: `${dateRange.value[0]} 00:00:00`,
+        endTime: `${nextDate(dateRange.value[1])} 00:00:00`
     }
 }
 
@@ -269,33 +290,33 @@ function emptyUptimeDashboard() {
 }
 
 /**
- * 生成页面首次进入时使用的最近七天时间范围。
+ * 访问明细默认今天，其他监控菜单默认近七个自然日。
  */
-function defaultDateRange() {
-    return createDateRange(7).map(formatDate)
+function defaultPeriod() {
+    return section.value === 'visits' ? 'today' : 'last7'
 }
 
 /**
- * 生成今天零点至调用时刻的日期对象范围。
+ * 将快捷时段转换为包含首尾日期的自然日范围。
  */
-function createTodayRange() {
+function periodDateRange(value) {
     const end = new Date()
     const start = new Date(end)
-    start.setHours(0, 0, 0, 0)
-    return [start, end]
+    const days = value === 'last90' ? 90 : value === 'last30' ? 30 : value === 'last7' ? 7 : 1
+    start.setDate(start.getDate() - days + 1)
+    return [formatDate(start), formatDate(end)]
 }
 
 /**
- * 生成最近指定天数至调用时刻的日期对象范围。
+ * 将自定义结束日期推进一天，用于后端不含结束边界的时间查询。
  */
-function createDateRange(days) {
-    const end = new Date()
-    const start = new Date(end.getTime() - days * 24 * 60 * 60 * 1000)
-    return [start, end]
+function nextDate(value) {
+    const [year, month, day] = value.split('-').map(Number)
+    return formatDate(new Date(year, month - 1, day + 1))
 }
 
 /**
- * 将日期格式化为后端 LocalDateTime 可解析的文本。
+ * 将本地日期格式化为按天筛选使用的日期文本。
  */
 function formatDate(value) {
     /**
@@ -303,7 +324,6 @@ function formatDate(value) {
      */
     const pad = number => String(number).padStart(2, '0')
     return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`
-        + ` ${pad(value.getHours())}:${pad(value.getMinutes())}:${pad(value.getSeconds())}`
 }
 
 /**
@@ -332,12 +352,13 @@ function hasRequestDetail(detail) {
 
 <style scoped>
 .monitor-filter-card :deep(.el-card__body) { padding: 16px 18px; }
-.filter-grid { display: grid; grid-template-columns: minmax(360px, 520px) auto; gap: 12px; align-items: center; }
+.filter-grid { display: grid; grid-template-columns: 160px minmax(0, 360px) auto; gap: 12px; align-items: center; }
+.period-filter { width: 160px; }
 .date-filter { width: 100% !important; }
 .filter-actions { display: flex; white-space: nowrap; }
 .monitor-content-card :deep(.el-card__body) { padding: 20px; }
-.visit-log-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
-.visit-location-panel, .visit-table-panel { min-width: 0; padding: 0; }
+.visit-log-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.visit-table-panel { min-width: 0; }
 .section-title { margin-bottom: 12px; color: #374151; font-size: 14px; font-weight: 600; }
 :global(.dark) .section-title { color: #e5e7eb; }
 .detail-section-title { margin-bottom: 10px; color: #374151; font-size: 14px; font-weight: 600; }
@@ -348,17 +369,15 @@ function hasRequestDetail(detail) {
 :global(.dark) .error-stack { color: #d1d5db; background: #111827; border-color: #374151; }
 
 @media (max-width: 900px) {
-    .filter-grid { grid-template-columns: minmax(0, 1fr) auto; }
-}
-
-@media (max-width: 1279px) {
-    .visit-log-layout { grid-template-columns: 1fr; }
+    .filter-grid { grid-template-columns: 160px minmax(0, 1fr); }
+    .filter-actions { grid-column: 1 / -1; }
 }
 
 @media (max-width: 640px) {
     .monitor-filter-card :deep(.el-card__body), .monitor-content-card :deep(.el-card__body) { padding: 14px; }
     .filter-grid { grid-template-columns: 1fr; gap: 10px; }
-    .filter-actions { grid-column: auto; }
+    .period-filter { width: 100%; }
+    .filter-actions { grid-column: 1; }
     .filter-actions :deep(.el-button) { flex: 1; }
     .date-filter { max-width: 100%; }
 }

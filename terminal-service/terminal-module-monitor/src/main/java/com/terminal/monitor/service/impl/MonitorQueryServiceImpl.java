@@ -34,6 +34,7 @@ import com.terminal.monitor.model.result.MonitorUptimeFailureResult;
 import com.terminal.monitor.model.result.MonitorUptimeResult;
 import com.terminal.monitor.model.result.MonitorUptimeTrendResult;
 import com.terminal.monitor.model.result.MonitorVisitLocationResult;
+import com.terminal.monitor.model.result.MonitorVisitHourlyResult;
 import com.terminal.monitor.model.result.MonitorVisitResult;
 import com.terminal.monitor.service.MonitorQueryService;
 import org.springframework.beans.BeanUtils;
@@ -43,6 +44,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -58,6 +60,8 @@ import java.util.stream.IntStream;
 
 @Service
 public class MonitorQueryServiceImpl implements MonitorQueryService {
+
+    private static final DateTimeFormatter VISIT_HOUR_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final MonitorProperties properties;
     private final MonitorDailyStatMapper dailyStatMapper;
@@ -89,7 +93,7 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
             return MonitorOverviewResult.builder().pvCount(0L).uvCount(0L).sessionCount(0L).loginUserCount(0L)
                     .errorCount(0L).errorRate(BigDecimal.ZERO).uptimeRate(BigDecimal.ZERO).build();
         }
-        if (isTodayQuery(query)) {
+        if (includesToday(query)) {
             return findTodayOverview(query);
         }
         List<MonitorDailyStatDO> stats = dailyStatMapper.selectList(dailyWrapper(query));
@@ -113,12 +117,12 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
             return MonitorTrafficResult.builder().trends(new ArrayList<>()).topRoutes(new ArrayList<>())
                     .hourlyVisits(new ArrayList<>()).build();
         }
-        if (isTodayQuery(query)) {
+        if (includesToday(query)) {
             return findRawTraffic(query);
         }
         List<MonitorDailyStatDO> stats = dailyStatMapper.selectList(dailyWrapper(query));
         List<MonitorRouteDailyStatDO> routeStats = routeStatMapper.selectList(routeWrapper(query));
-        if (stats.isEmpty() || routeStats.isEmpty() || includesToday(query)) {
+        if (stats.isEmpty() || routeStats.isEmpty()) {
             return findRawTraffic(query);
         }
         List<MonitorDailyTrendResult> trends = stats.stream()
@@ -147,7 +151,7 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
         if (!properties.isEnabled()) {
             return MonitorPerformanceResult.builder().slowRoutes(new ArrayList<>()).build();
         }
-        if (isTodayQuery(query)) {
+        if (includesToday(query)) {
             return findTodayPerformance(query);
         }
         List<MonitorDailyStatDO> stats = dailyStatMapper.selectList(dailyWrapper(query));
@@ -236,6 +240,37 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
     }
 
     /**
+     * 按日期和小时聚合访问日志，并补齐查询时间段内没有访问的小时。
+     */
+    @Override
+    public List<MonitorVisitHourlyResult> findVisitHourlyTrend(MonitorQuery query) {
+        if (!properties.isEnabled()) {
+            return new ArrayList<>();
+        }
+        QueryWrapper<MonitorUserVisitLogDO> wrapper = new QueryWrapper<>();
+        String hourExpression = "DATE_FORMAT(report_time, '%Y-%m-%d %H:00:00')";
+        wrapper.select(hourExpression + " AS visit_hour", "COUNT(*) AS visit_count")
+                .eq(hasText(query.getAppCode()), "app_code", query.getAppCode())
+                .eq(hasText(query.getReleaseVersion()), "release_version", query.getReleaseVersion())
+                .ge(query.getStartTime() != null, "report_time", query.getStartTime())
+                .lt(query.getEndTime() != null, "report_time", query.getEndTime())
+                .groupBy(hourExpression).orderByAsc(hourExpression);
+        Map<LocalDateTime, Long> counts = new LinkedHashMap<>();
+        visitMapper.selectMaps(wrapper).forEach(row -> {
+            LocalDateTime hour = LocalDateTime.parse(row.get("visit_hour").toString(), VISIT_HOUR_FORMAT);
+            counts.put(hour, ((Number) row.get("visit_count")).longValue());
+        });
+        LocalDateTime start = query.getStartTime().withMinute(0).withSecond(0).withNano(0);
+        LocalDateTime end = query.getEndTime().minusNanos(1).withMinute(0).withSecond(0).withNano(0);
+        List<MonitorVisitHourlyResult> result = new ArrayList<>();
+        for (LocalDateTime hour = start; !hour.isAfter(end); hour = hour.plusHours(1)) {
+            result.add(MonitorVisitHourlyResult.builder().time(hour)
+                    .visitCount(counts.getOrDefault(hour, 0L)).build());
+        }
+        return result;
+    }
+
+    /**
      * 按筛选条件聚合全部访问记录的归属地，供监控图表展示。
      */
     @Override
@@ -280,7 +315,8 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
         return Wrappers.<MonitorDailyStatDO>lambdaQuery().eq(hasText(query.getAppCode()),
                         MonitorDailyStatDO::getAppCode, query.getAppCode())
                 .ge(query.getStartTime() != null, MonitorDailyStatDO::getStatDate, toDate(query.getStartTime()))
-                .le(query.getEndTime() != null, MonitorDailyStatDO::getStatDate, toDate(query.getEndTime()))
+                .le(query.getEndTime() != null, MonitorDailyStatDO::getStatDate,
+                        lastIncludedDate(query.getEndTime()))
                 .orderByAsc(MonitorDailyStatDO::getStatDate);
     }
 
@@ -291,7 +327,8 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
         return Wrappers.<MonitorRouteDailyStatDO>lambdaQuery().eq(hasText(query.getAppCode()),
                         MonitorRouteDailyStatDO::getAppCode, query.getAppCode())
                 .ge(query.getStartTime() != null, MonitorRouteDailyStatDO::getStatDate, toDate(query.getStartTime()))
-                .le(query.getEndTime() != null, MonitorRouteDailyStatDO::getStatDate, toDate(query.getEndTime()));
+                .le(query.getEndTime() != null, MonitorRouteDailyStatDO::getStatDate,
+                        lastIncludedDate(query.getEndTime()));
     }
 
     /**
@@ -478,16 +515,6 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
                 .uvCount(distinct(visits, MonitorUserVisitLogDO::getVisitorId)).errorCount(errorCount)
                 .lcpP75(vitalP75(vitals, "LCP")).inpP75(vitalP75(vitals, "INP"))
                 .clsP75(vitalP75(vitals, "CLS")).build();
-    }
-
-    /**
-     * 判断查询范围是否完全位于当天，以选择实时原始数据路径。
-     */
-    private boolean isTodayQuery(MonitorQuery query) {
-        LocalDate today = LocalDate.now();
-        return query.getStartTime() != null && query.getEndTime() != null
-                && today.equals(query.getStartTime().toLocalDate())
-                && today.equals(query.getEndTime().toLocalDate());
     }
 
     /**
@@ -690,6 +717,13 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
      */
     private LocalDate toDate(LocalDateTime dateTime) {
         return dateTime == null ? null : dateTime.toLocalDate();
+    }
+
+    /**
+     * 将不含的结束时刻换算为日汇总表最后应包含的日期。
+     */
+    private LocalDate lastIncludedDate(LocalDateTime endTime) {
+        return endTime == null ? null : endTime.minusNanos(1).toLocalDate();
     }
 
     /**

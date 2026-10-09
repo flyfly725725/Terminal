@@ -22,6 +22,7 @@ import java.util.stream.Stream;
 public class IpLocationServiceImpl implements IpLocationService {
 
     private static final String UNKNOWN = "未知";
+    private static final String CHINESE_ENDPOINT = "https://ipwho.is/{ip}?lang=zh-CN";
 
     private final MonitorProperties properties;
     private final ObjectMapper objectMapper;
@@ -67,10 +68,20 @@ public class IpLocationServiceImpl implements IpLocationService {
 
         MonitorProperties.IpLocation locationProperties = properties.getIpLocation();
         String location = queryRemote(locationProperties.getEndpoint(), normalizedIp);
+        boolean englishResult = location == null;
         String fallbackEndpoint = locationProperties.getFallbackEndpoint();
-        if (UNKNOWN.equals(location) && fallbackEndpoint != null && !fallbackEndpoint.isBlank()
+        if ((location == null || UNKNOWN.equals(location)) && fallbackEndpoint != null && !fallbackEndpoint.isBlank()
                 && !fallbackEndpoint.equals(locationProperties.getEndpoint())) {
             location = queryRemote(fallbackEndpoint, normalizedIp);
+            englishResult |= location == null;
+        }
+        if (englishResult && (location == null || UNKNOWN.equals(location))
+                && !CHINESE_ENDPOINT.equals(locationProperties.getEndpoint())
+                && !CHINESE_ENDPOINT.equals(fallbackEndpoint)) {
+            location = queryRemote(CHINESE_ENDPOINT, normalizedIp);
+        }
+        if (location == null) {
+            location = UNKNOWN;
         }
         if (!UNKNOWN.equals(location)) {
             putCache(normalizedIp, location);
@@ -140,9 +151,20 @@ public class IpLocationServiceImpl implements IpLocationService {
         String country = firstText(root, "country_name", "country");
         String region = firstText(root, "regionName", "region");
         String city = firstText(root, "city");
+        if (Stream.of(country, region, city).anyMatch(this::containsLatinText)) {
+            return null;
+        }
         String location = Stream.of(country, region, city).filter(value -> value != null && !value.isBlank())
                 .distinct().collect(Collectors.joining(" / "));
         return location.isBlank() ? UNKNOWN : location;
+    }
+
+    /**
+     * 拒绝在线服务返回的英文地名，避免中英文归属地混用。
+     */
+    private boolean containsLatinText(String value) {
+        return value != null && value.codePoints().anyMatch(codePoint ->
+                Character.UnicodeScript.of(codePoint) == Character.UnicodeScript.LATIN);
     }
 
     /**

@@ -22,8 +22,8 @@ public class MonitorProperties {
     @Data
     public static class IpLocation {
         private boolean enabled = true;
-        private String endpoint = "https://ipapi.co/{ip}/json/";
-        private String fallbackEndpoint = "https://ipapi.co/{ip}/json/";
+        private String endpoint = "https://ipwho.is/{ip}?lang=zh-CN";
+        private String fallbackEndpoint = "https://ipwhois.app/json/{ip}?lang=zh-CN";
         private int connectTimeoutMs = 2000;
         private int readTimeoutMs = 3000;
         private int cacheTtlSeconds = 86400;

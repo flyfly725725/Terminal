@@ -17,6 +17,7 @@ import com.terminal.monitor.model.result.MonitorOverviewResult;
 import com.terminal.monitor.model.result.MonitorTrafficResult;
 import com.terminal.monitor.model.result.MonitorUptimeDashboardResult;
 import com.terminal.monitor.model.result.MonitorVisitLocationResult;
+import com.terminal.monitor.model.result.MonitorVisitHourlyResult;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -53,7 +54,61 @@ class MonitorQueryServiceImplTest {
         assertTrue(service.findErrorPage(query).getData().isEmpty());
         assertTrue(service.findUptime(query).isEmpty());
         assertTrue(service.findVisitPage(query).getData().isEmpty());
+        assertTrue(service.findVisitHourlyTrend(query).isEmpty());
         assertTrue(service.findVisitLocationStats(query).isEmpty());
+    }
+
+    /**
+     * 验证跨天访问趋势保留日期差异，并补齐没有访问记录的小时。
+     */
+    @Test
+    void shouldBuildVisitHourlyTrendAcrossMidnight() {
+        MonitorProperties properties = new MonitorProperties();
+        properties.setEnabled(true);
+        MonitorUserVisitLogMapper visitMapper = mock(MonitorUserVisitLogMapper.class);
+        MonitorQueryServiceImpl service = new MonitorQueryServiceImpl(properties, null, null, null, visitMapper,
+                null, null);
+        Map<String, Object> beforeMidnight = new HashMap<>();
+        beforeMidnight.put("visit_hour", "2026-10-07 23:00:00");
+        beforeMidnight.put("visit_count", 2L);
+        Map<String, Object> afterMidnight = new HashMap<>();
+        afterMidnight.put("visit_hour", "2026-10-08 01:00:00");
+        afterMidnight.put("visit_count", 3L);
+        when(visitMapper.selectMaps(any())).thenReturn(Arrays.asList(beforeMidnight, afterMidnight));
+
+        MonitorQuery query = MonitorQuery.builder().startTime(LocalDateTime.of(2026, 10, 7, 23, 20))
+                .endTime(LocalDateTime.of(2026, 10, 8, 1, 10)).build();
+        List<MonitorVisitHourlyResult> result = service.findVisitHourlyTrend(query);
+
+        assertEquals(3, result.size());
+        assertEquals(LocalDateTime.of(2026, 10, 7, 23, 0), result.get(0).getTime());
+        assertEquals(2L, result.get(0).getVisitCount());
+        assertEquals(0L, result.get(1).getVisitCount());
+        assertEquals(3L, result.get(2).getVisitCount());
+    }
+
+    /**
+     * 验证按天查询时结束日期的最后一小时被包含，次日零点不出现在趋势中。
+     */
+    @Test
+    void shouldIncludeEntireLastDayWithoutAddingNextDayBucket() {
+        MonitorProperties properties = new MonitorProperties();
+        properties.setEnabled(true);
+        MonitorUserVisitLogMapper visitMapper = mock(MonitorUserVisitLogMapper.class);
+        MonitorQueryServiceImpl service = new MonitorQueryServiceImpl(properties, null, null, null, visitMapper,
+                null, null);
+        Map<String, Object> lastHour = new HashMap<>();
+        lastHour.put("visit_hour", "2026-10-03 23:00:00");
+        lastHour.put("visit_count", 1L);
+        when(visitMapper.selectMaps(any())).thenReturn(Collections.singletonList(lastHour));
+
+        MonitorQuery query = MonitorQuery.builder().startTime(LocalDateTime.of(2026, 10, 1, 0, 0))
+                .endTime(LocalDateTime.of(2026, 10, 4, 0, 0)).build();
+        List<MonitorVisitHourlyResult> result = service.findVisitHourlyTrend(query);
+
+        assertEquals(72, result.size());
+        assertEquals(LocalDateTime.of(2026, 10, 3, 23, 0), result.get(71).getTime());
+        assertEquals(1L, result.get(71).getVisitCount());
     }
 
     /**
@@ -140,7 +195,7 @@ class MonitorQueryServiceImplTest {
         when(heartbeatMapper.selectList(any())).thenReturn(Collections.emptyList());
         LocalDate today = LocalDate.now();
         MonitorQuery query = MonitorQuery.builder().startTime(today.atStartOfDay())
-                .endTime(today.plusDays(1).atStartOfDay().minusNanos(1)).build();
+                .endTime(today.plusDays(1).atStartOfDay()).build();
 
         MonitorOverviewResult result = service.findOverview(query);
 

@@ -9,6 +9,7 @@ import com.terminal.monitor.model.result.MonitorTrafficResult;
 import com.terminal.monitor.model.result.MonitorUptimeDashboardResult;
 import com.terminal.monitor.model.result.MonitorUptimeResult;
 import com.terminal.monitor.model.result.MonitorVisitLocationResult;
+import com.terminal.monitor.model.result.MonitorVisitHourlyResult;
 import com.terminal.monitor.model.result.MonitorVisitResult;
 
 import java.util.List;
@@ -53,6 +54,11 @@ public interface MonitorQueryService {
      * 分页查询用户访问明细。
      */
     PageResult<MonitorVisitResult> findVisitPage(MonitorQuery query);
+
+    /**
+     * 按具体日期和小时统计访问时段，供访问明细趋势图使用。
+     */
+    List<MonitorVisitHourlyResult> findVisitHourlyTrend(MonitorQuery query);
 
     /**
      * 按归属地统计筛选范围内的访问量。

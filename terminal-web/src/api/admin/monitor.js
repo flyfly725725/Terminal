@@ -57,6 +57,13 @@ export function getMonitorVisitPage(data) {
 }
 
 /**
+ * 获取访问明细页的逐小时访问趋势。
+ */
+export function getMonitorVisitHourlyTrend(data) {
+    return axios.post('/admin/monitor/visit/hourly/trend', data)
+}
+
+/**
  * 获取筛选范围内的访问归属地统计。
  */
 export function getMonitorVisitLocationStats(data) {
