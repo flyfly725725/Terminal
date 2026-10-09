@@ -41,6 +41,7 @@ public class BlogSettingsServiceImpl implements BlogSettingsService {
                 .author(blogSettingsDO.getAuthor())
                 .introduction(blogSettingsDO.getIntroduction())
                 .avatar(blogSettingsDO.getAvatar())
+                .aboutId(blogSettingsDO.getAboutId())
                 .githubHomepage(blogSettingsDO.getGithubHomepage())
                 .csdnHomepage(blogSettingsDO.getCsdnHomepage())
                 .giteeHomepage(blogSettingsDO.getGiteeHomepage())

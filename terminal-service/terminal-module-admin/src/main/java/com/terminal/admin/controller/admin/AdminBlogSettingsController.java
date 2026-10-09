@@ -46,4 +46,14 @@ public class AdminBlogSettingsController {
     public Result findDetail(){
         return blogSettingsService.findDetail();
     }
+
+    /**
+     * 获取可关联到关于我菜单的文章选项。
+     */
+    @PostMapping("/about/article/select/list")
+    @ApiOperation(value = "获取关于我关联文章选项")
+    @ApiOperationLog(description = "获取关于我关联文章选项")
+    public Result findAboutArticleSelectList() {
+        return blogSettingsService.findAboutArticleSelectList();
+    }
 }

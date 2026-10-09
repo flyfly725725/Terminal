@@ -24,6 +24,7 @@ public class FindBlogSettingsDetailRspVO {
     private String author;
     private String introduction;
     private String avatar;
+    private Long aboutId;
     private String githubHomepage;
     private String csdnHomepage;
     private String giteeHomepage;

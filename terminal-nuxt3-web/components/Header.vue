@@ -25,6 +25,9 @@
               <NuxtLink to="/memory/list" class="block px-4 py-2 text-sm text-gray-600 transition-colors hover:bg-gray-50 hover:text-accent dark:text-gray-300 dark:hover:bg-gray-700">
                 碎记
               </NuxtLink>
+              <NuxtLink v-if="aboutPath" :to="aboutPath" class="block px-4 py-2 text-sm text-gray-600 transition-colors hover:bg-gray-50 hover:text-accent dark:text-gray-300 dark:hover:bg-gray-700">
+                关于我
+              </NuxtLink>
             </div>
           </div>
         </div>
@@ -63,9 +66,18 @@
     </div>
 
     <nav v-show="mobileMenuOpen" class="space-y-2 px-5 pb-4 md:hidden" aria-label="移动端导航">
-      <NuxtLink v-for="item in mobileNavItems" :key="item.to" :to="item.to" class="mobile-nav-link" :class="{ active: isActive(item.to) }" @click="mobileMenuOpen = false">
+      <NuxtLink v-for="item in desktopNavItems" :key="item.to" :to="item.to" class="mobile-nav-link" :class="{ active: isActive(item.to) }" @click="mobileMenuOpen = false">
         {{ item.label }}
       </NuxtLink>
+      <button type="button" class="mobile-nav-link flex w-full items-center justify-between text-left"
+              :class="{ active: isMoreActive }" :aria-expanded="mobileMoreOpen" @click="mobileMoreOpen = !mobileMoreOpen">
+        更多
+        <el-icon><ArrowDown /></el-icon>
+      </button>
+      <div v-show="mobileMoreOpen" class="border-l border-gray-200 pl-4 dark:border-gray-700">
+        <NuxtLink to="/memory/list" class="mobile-nav-link" @click="mobileMenuOpen = false">碎记</NuxtLink>
+        <NuxtLink v-if="aboutPath" :to="aboutPath" class="mobile-nav-link" @click="mobileMenuOpen = false">关于我</NuxtLink>
+      </div>
       <div class="border-t border-gray-100 pt-2 dark:border-gray-800">
         <button v-if="!userStore.isLoggedIn" type="button" class="mobile-nav-link text-accent" @click="openLogin">登录 / 注册</button>
         <template v-else>
@@ -141,13 +153,17 @@ const desktopNavItems = [
   { label: '知识库', to: '/wiki/list' },
   { label: '友链', to: '/friend/list' }
 ]
-const mobileNavItems = [...desktopNavItems, { label: '碎记', to: '/memory/list' }]
 const mobileMenuOpen = ref(false)
+const mobileMoreOpen = ref(false)
 const userMenuOpen = ref(false)
 const loginDialogRef = ref<{ open: () => void } | null>(null)
 
 const isActive = (path: string) => path === '/' ? route.path === '/' : route.path.startsWith(path)
-const isMoreActive = computed(() => route.path.startsWith('/memory'))
+const aboutPath = computed(() => {
+  const aboutId = blogSettingsStore.blogSettings.aboutId
+  return Number.isInteger(aboutId) && aboutId < 0 ? `/article/${aboutId}` : ''
+})
+const isMoreActive = computed(() => route.path.startsWith('/memory') || route.path === aboutPath.value)
 
 const searchInputRef = ref<HTMLInputElement | null>(null)
 const searchModalOpen = ref(false)

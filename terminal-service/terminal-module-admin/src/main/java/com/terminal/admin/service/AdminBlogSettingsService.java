@@ -26,4 +26,11 @@ public interface AdminBlogSettingsService {
      * @return
      */
     Result findDetail();
+
+    /**
+     * 查询可用于关于我页面的已发布文章。
+     *
+     * @return 文章标题与 ID 列表
+     */
+    Result findAboutArticleSelectList();
 }

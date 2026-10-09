@@ -176,7 +176,7 @@
               </div>
             </div>
 
-            <div v-if="article.preArticle || article.nextArticle" class="article-navigation">
+            <div v-if="!isAboutArticle && (article.preArticle || article.nextArticle)" class="article-navigation">
               <button v-if="article.preArticle" class="article-navigation-item" type="button" @click="goArticlePage(article.preArticle.articleId)">
                 <small><el-icon><ArrowLeft /></el-icon>上一篇</small>
                 <strong>{{ article.preArticle.articleTitle }}</strong>
@@ -324,6 +324,7 @@ const { data: article, pending, refresh } = await useAsyncData<ArticleDetail>('a
 
 const blogSettingsStore = useBlogSettingsStore()
 const settings = computed(() => blogSettingsStore.blogSettings || {})
+const isAboutArticle = computed(() => settings.value.aboutId != null && articleId.value === settings.value.aboutId)
 const articleExists = computed(() => Boolean(article.value && !article.value.__notFound))
 const articleRef = ref<HTMLElement | null>(null)
 const articleContentRef = ref<HTMLElement | null>(null)

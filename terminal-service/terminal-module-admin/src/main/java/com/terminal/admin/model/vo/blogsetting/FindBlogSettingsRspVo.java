@@ -35,6 +35,8 @@ public class FindBlogSettingsRspVo {
 
     private String avatar;
 
+    private Long aboutId;
+
     private String githubHomepage;
 
     private String csdnHomepage;
@@ -49,6 +51,7 @@ public class FindBlogSettingsRspVo {
         this.author = blogSettingsDO.getAuthor();
         this.introduction = blogSettingsDO.getIntroduction();
         this.avatar = blogSettingsDO.getAvatar();
+        this.aboutId = blogSettingsDO.getAboutId();
         this.githubHomepage = blogSettingsDO.getGithubHomepage();
         this.csdnHomepage = blogSettingsDO.getCsdnHomepage();
         this.giteeHomepage = blogSettingsDO.getGiteeHomepage();

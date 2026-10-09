@@ -40,6 +40,8 @@ public class UpdateBlogSettingsReqVO {
     @NotBlank(message = "博客头像不能为空")
     private String avatar;
 
+    private Long aboutId;
+
     private String githubHomepage;
 
     private String csdnHomepage;

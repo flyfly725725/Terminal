@@ -37,6 +37,8 @@ public class BlogSettingsDO {
 
     private String avatar;
 
+    private Long aboutId;
+
     private String githubHomepage;
 
     private String csdnHomepage;

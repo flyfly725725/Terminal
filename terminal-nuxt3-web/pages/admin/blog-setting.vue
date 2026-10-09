@@ -23,6 +23,14 @@
         <el-form-item label="介绍语" prop="introduction">
           <el-input v-model="form.introduction" type="textarea" />
         </el-form-item>
+        <el-form-item label="关于我关联文章" prop="aboutId">
+          <el-select v-model="form.aboutId" clearable filterable placeholder="请选择文章" class="w-full"
+                     @clear="form.aboutId = null"
+                     :loading="aboutOptionsLoading" :disabled="aboutOptionsLoading">
+            <el-option v-for="article in aboutOptions" :key="article.value"
+                       :label="article.label" :value="article.value" />
+          </el-select>
+        </el-form-item>
 
         <el-form-item label="开启 GihHub 访问">
           <el-switch v-model="isGithubChecked" inline-prompt :active-icon="Check" :inactive-icon="Close" @change="githubSwitchChange" />
@@ -62,7 +70,7 @@
 
 <script setup lang="ts">
 import { Check, Close, Plus } from '@element-plus/icons-vue'
-import { getAdminBlogSettingsDetail, updateBlogSettings, uploadFile } from '~/composables/useBlogSettings'
+import { getAboutArticleOptions, getAdminBlogSettingsDetail, updateBlogSettings, uploadFile } from '~/composables/useBlogSettings'
 import { showMessage } from '~/composables/useUtil'
 import { useBlogSettingsStore } from '~/stores/blogsettings'
 
@@ -76,6 +84,8 @@ useSeoMeta({ title: '博客设置', robots: 'noindex, nofollow' })
 const blogSettingsStore = useBlogSettingsStore()
 const btnLoading = ref(false)
 const formRef = ref<any>(null)
+const aboutOptions = ref<Array<{ label: string; value: number }>>([])
+const aboutOptionsLoading = ref(false)
 
 const isGithubChecked = ref(false)
 const isGiteeChecked = ref(false)
@@ -88,6 +98,7 @@ const form = reactive({
   logo: '',
   avatar: '',
   introduction: '',
+  aboutId: null as number | null,
   githubHomepage: '',
   giteeHomepage: '',
   zhihuHomepage: '',
@@ -127,6 +138,7 @@ const initBlogSettings = () => {
     form.logo = res.data.logo
     form.avatar = res.data.avatar
     form.introduction = res.data.introduction
+    form.aboutId = res.data.aboutId ?? null
     form.githubHomepage = res.data.githubHomepage || ''
     form.giteeHomepage = res.data.giteeHomepage || ''
     form.zhihuHomepage = res.data.zhihuHomepage || ''
@@ -137,6 +149,19 @@ const initBlogSettings = () => {
     isZhihuChecked.value = !!res.data.zhihuHomepage
     isCSDNChecked.value = !!res.data.csdnHomepage
   })
+}
+
+/**
+ * 读取可关联的负 ID 文章，以下拉选项展示标题。
+ */
+const loadAboutArticleOptions = async () => {
+  aboutOptionsLoading.value = true
+  try {
+    const res: any = await getAboutArticleOptions()
+    if (res.success) aboutOptions.value = res.data || []
+  } finally {
+    aboutOptionsLoading.value = false
+  }
 }
 
 const uploadImage = async (file: any, field: 'logo' | 'avatar') => {
@@ -175,6 +200,7 @@ const onSubmit = async () => {
 }
 
 initBlogSettings()
+loadAboutArticleOptions()
 </script>
 
 <style scoped>
