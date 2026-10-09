@@ -31,9 +31,9 @@
     </div>
 
     <!-- 主内容区域：时间轴 + 内容面板 -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 md:h-[calc(100vh-13rem)]">
-      <!-- 左侧：时间轴（占 1/4） -->
-      <div class="md:col-span-1 min-h-0">
+    <div class="grid grid-cols-1 md:grid-cols-[minmax(10rem,21%)_minmax(0,1fr)] gap-4 md:h-[calc(100vh-13rem)]">
+      <!-- 左侧：时间轴 -->
+      <div class="min-h-0">
         <div v-if="memoryList && memoryList.length > 0" ref="timelineRef"
              class="timeline-scroll h-full overflow-y-auto rounded-lg border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 px-4 pb-4"
              @scroll="onTimelineScroll">
@@ -104,8 +104,8 @@
         </div>
       </div>
 
-      <!-- 右侧：Markdown 内容面板（占 3/4） -->
-      <aside class="md:col-span-3 min-h-0">
+      <!-- 右侧：Markdown 内容面板 -->
+      <aside class="min-h-0">
         <!-- 有选中内容时渲染 Markdown -->
         <div v-if="selectedMemory"
              class="h-full rounded-lg border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden flex flex-col">

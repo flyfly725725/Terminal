@@ -303,7 +303,7 @@ public class ArticleServiceImpl implements ArticleService {
         }
 
         //不存在时将key添加到redis 设置过期时间
-        redisUtil.set(key, System.currentTimeMillis(), 5, TimeUnit.HOURS);
+        redisUtil.set(key, System.currentTimeMillis(), 24, TimeUnit.HOURS);
         return Result.success(vo);
     }
 

@@ -306,6 +306,10 @@ html {
   color: #888;
   line-height: 1.6;
   max-width: 640px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 .article-meta {

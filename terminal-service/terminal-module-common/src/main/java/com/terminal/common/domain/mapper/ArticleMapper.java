@@ -45,6 +45,7 @@ public interface ArticleMapper extends BaseMapper<ArticleDO> {
                 .eq(Objects.nonNull(status), ArticleDO::getStatus, status)
                 .ge(Objects.nonNull(startDate), ArticleDO::getCreateTime, startDate)
                 .le(Objects.nonNull(endDate), ArticleDO::getCreateTime, endDate)
+                .ge(ArticleDO::getId, 0)
                 .orderByDesc(ArticleDO::getWeight) //按照权重排序
                 .orderByDesc(ArticleDO::getCreateTime);
 
