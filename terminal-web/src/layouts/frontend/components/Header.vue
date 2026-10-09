@@ -23,6 +23,7 @@
             <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-lg shadow-lg py-1 whitespace-nowrap">
               <a @click="router.push('/category/list')" :class="[currPath.startsWith('/category') ? 'text-accent' : 'text-gray-600 dark:text-gray-300']" class="block px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">分类</a>
               <a @click="router.push('/tag/list')" :class="[currPath.startsWith('/tag') ? 'text-accent' : 'text-gray-600 dark:text-gray-300']" class="block px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">标签</a>
+              <a v-if="aboutPath" @click="router.push(aboutPath)" :class="[currPath === aboutPath ? 'text-accent' : 'text-gray-600 dark:text-gray-300']" class="block px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">关于我</a>
             </div>
           </div>
         </div>
@@ -83,6 +84,7 @@
       <div v-show="mobileMoreOpen" class="border-l border-gray-200 pl-4 dark:border-gray-700">
         <a @click="router.push('/category/list'); mobileMenuOpen = false" :class="[currPath.startsWith('/category') ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white']" class="block py-2 text-sm transition-colors cursor-pointer">分类</a>
         <a @click="router.push('/tag/list'); mobileMenuOpen = false" :class="[currPath.startsWith('/tag') ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white']" class="block py-2 text-sm transition-colors cursor-pointer">标签</a>
+        <a v-if="aboutPath" @click="router.push(aboutPath); mobileMenuOpen = false" :class="[currPath === aboutPath ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white']" class="block py-2 text-sm transition-colors cursor-pointer">关于我</a>
       </div>
       <button type="button" class="block w-full py-3 text-left text-sm text-gray-500 dark:text-gray-300" @click="toggleDark(); mobileMenuOpen = false">切换主题</button>
       <!-- 移动端登录/用户信息 -->
@@ -174,10 +176,16 @@ import LoginDialog from '@/components/LoginDialog.vue'
 
 const router = useRouter()
 const route = useRoute()
+const blogSettingsStore = useBlogSettingsStore()
 
 // 当前路由地址
 const currPath = ref(route.path)
-const isMoreActive = computed(() => currPath.value.startsWith('/category') || currPath.value.startsWith('/tag'))
+const aboutPath = computed(() => {
+  const aboutId = blogSettingsStore.blogSettings.aboutId
+  return Number.isInteger(aboutId) && aboutId < 0 ? `/article/${aboutId}` : ''
+})
+const isMoreActive = computed(() => currPath.value.startsWith('/category')
+  || currPath.value.startsWith('/tag') || currPath.value === aboutPath.value)
 
 // 移动端菜单
 const mobileMenuOpen = ref(false)
@@ -233,9 +241,6 @@ onBeforeUnmount(() => {
 watch(() => route.path, (newPath) => {
   currPath.value = newPath
 })
-
-// 博客设置信息
-const blogSettingsStore = useBlogSettingsStore()
 
 // 创作者登录状态（使用 computed 自动响应 store 变化）
 const creatorStore = useCreatorStore()

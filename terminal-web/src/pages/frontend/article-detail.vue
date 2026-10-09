@@ -189,7 +189,7 @@
               </div>
             </div>
 
-            <div v-if="article.preArticle || article.nextArticle" class="article-navigation">
+            <div v-if="!isAboutArticle && (article.preArticle || article.nextArticle)" class="article-navigation">
               <button
                 v-if="article.preArticle"
                 class="article-navigation-item"
@@ -400,10 +400,12 @@ import CommentSection from '@/components/article/CommentSection.vue'
 import { getArticleDetail } from '@/api/frontend/article'
 import { updateArticleFavorite, updateArticleLike } from '@/api/frontend/interaction'
 import { useFrontendUserStore } from '@/stores/frontend-user'
+import { useBlogSettingsStore } from '@/stores/blogsettings'
 
 const route = useRoute()
 const router = useRouter()
 const frontendUserStore = useFrontendUserStore()
+const blogSettingsStore = useBlogSettingsStore()
 
 const article = ref({})
 const articleRef = ref(null)
@@ -430,6 +432,8 @@ let requestSequence = 0
 let shareTimer = null
 
 const displayAuthor = computed(() => article.value.author || '匿名作者')
+const isAboutArticle = computed(() => blogSettingsStore.blogSettings.aboutId != null
+  && Number(route.params.articleId) === blogSettingsStore.blogSettings.aboutId)
 const authorInitial = computed(() => displayAuthor.value.slice(0, 1).toUpperCase())
 const remainingReadTime = computed(() => {
   if (readingProgress.value >= 100) return '已读完'

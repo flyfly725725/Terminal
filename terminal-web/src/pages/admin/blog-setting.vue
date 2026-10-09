@@ -24,6 +24,14 @@
         <el-form-item label="介绍语" prop="introduction">
           <el-input v-model="form.introduction" type="textarea" :rows="4"/>
         </el-form-item>
+        <el-form-item label="关于我关联文章" prop="aboutId">
+          <el-select v-model="form.aboutId" clearable filterable placeholder="请选择文章" class="w-full"
+                     @clear="form.aboutId = null"
+                     :loading="aboutOptionsLoading" :disabled="aboutOptionsLoading">
+            <el-option v-for="article in aboutOptions" :key="article.value"
+                       :label="article.label" :value="article.value"/>
+          </el-select>
+        </el-form-item>
 
         <!-- 第三方平台配置 -->
         <template v-for="platform in platforms" :key="platform.key">
@@ -46,7 +54,8 @@
 <script setup>
 import { reactive, ref } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
-import { getBlogSettingsDetail, updateBlogSettings } from '@/api/admin/blogsettings'
+import { getAboutArticleOptions, getBlogSettingsDetail, updateBlogSettings } from '@/api/admin/blogsettings'
+import { useBlogSettingsStore } from '@/stores/blogsettings'
 import { showMessage } from '@/composables/util'
 import { useFileUpload } from '@/composables/useFileUpload'
 import { Check, Close } from '@element-plus/icons-vue'
@@ -59,6 +68,9 @@ const isMobile = useMediaQuery('(max-width: 640px)')
 const btnLoading = ref(false)
 // 表单引用
 const formRef = ref(null)
+const aboutOptions = ref([])
+const aboutOptionsLoading = ref(false)
+const blogSettingsStore = useBlogSettingsStore()
 
 // 第三方平台配置
 const platforms = [
@@ -90,6 +102,7 @@ const form = reactive({
   logo: '',
   avatar: '',
   introduction: '',
+  aboutId: null,
   githubHomepage: '',
   giteeHomepage: '',
   zhihuHomepage: '',
@@ -120,6 +133,7 @@ function initBlogSettings() {
       form.logo = res.data.logo
       form.avatar = res.data.avatar
       form.introduction = res.data.introduction
+      form.aboutId = res.data.aboutId ?? null
 
       // 设置第三方平台信息
       platforms.forEach(platform => {
@@ -133,17 +147,28 @@ function initBlogSettings() {
   })
 }
 
+/**
+ * 读取可公开展示的负 ID 文章供博客设置选择。
+ */
+function loadAboutArticleOptions() {
+  aboutOptionsLoading.value = true
+  getAboutArticleOptions().then((res) => {
+    if (res.success) aboutOptions.value = res.data || []
+  }).finally(() => { aboutOptionsLoading.value = false })
+}
+
 // 保存博客设置
 const onSubmit = () => {
   formRef.value.validate((valid) => {
     if (!valid) return
     btnLoading.value = true
-    updateBlogSettings(form).then((res) => {
+    updateBlogSettings(form).then(async (res) => {
       if (res.success === false) {
         showMessage(res.message, 'error')
         return
       }
       initBlogSettings()
+      await blogSettingsStore.getBlogSettings(true)
       showMessage('保存成功')
     }).finally(() => btnLoading.value = false)
   })
@@ -151,6 +176,7 @@ const onSubmit = () => {
 
 // 初始化
 initBlogSettings()
+loadAboutArticleOptions()
 </script>
 
 <style scoped>
