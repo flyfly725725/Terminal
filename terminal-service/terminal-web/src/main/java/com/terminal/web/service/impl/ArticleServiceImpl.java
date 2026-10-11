@@ -221,11 +221,13 @@ public class ArticleServiceImpl implements ArticleService {
         // 计算 md 正文字数
         Integer totalWords = MarkdownStatsUtil.calculateWordCount(content);
         // DO 转 VO
+        boolean markdownOnly = Boolean.TRUE.equals(findArticleDetailReqVO.getMarkdownOnly());
         FindArticleDetailRspVO vo = FindArticleDetailRspVO.builder()
                 .title(articleDO.getTitle())
                 .summary(articleDO.getSummary())
                 .createTime(articleDO.getCreateTime())
-                .content(MarkdownHelper.convertMarkdown2Html(articleContentDO.getContent()))
+                .content(markdownOnly ? null : MarkdownHelper.convertMarkdown2Html(content))
+                .markdownContent(markdownOnly ? content : null)
                 .readNum(articleDO.getReadNum())
                 .commentNum(defaultCount(articleDO.getCommentNum()))
                 .likeNum(defaultCount(articleDO.getLikeNum()))

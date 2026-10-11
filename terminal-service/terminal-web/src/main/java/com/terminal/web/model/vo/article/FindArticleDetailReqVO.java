@@ -28,4 +28,9 @@ public class FindArticleDetailReqVO {
      */
     private Long articleId;
 
+    /**
+     * 是否返回原始 Markdown 正文
+     */
+    private Boolean markdownOnly;
+
 }

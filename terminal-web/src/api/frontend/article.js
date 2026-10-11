@@ -6,6 +6,6 @@ export function getArticlePageList(data) {
 }
 
 // 获取文章详情
-export function getArticleDetail(articleId) {
-    return axios.post("/article/detail", {articleId})
+export function getArticleDetail(articleId, markdownOnly = false) {
+    return axios.post("/article/detail", {articleId, markdownOnly})
 }

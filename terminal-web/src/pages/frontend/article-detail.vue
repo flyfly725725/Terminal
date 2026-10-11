@@ -155,9 +155,14 @@
             ref="articleContentRef"
             class="article-body"
             :style="{ '--article-body-size': `${bodyFontSize}px` }"
-            v-viewer
-            v-html="article.content"
-          ></div>
+          >
+            <MdPreview
+              :model-value="article.markdownContent || ''"
+              :theme="isDark ? 'dark' : 'light'"
+              preview-theme="default"
+              @onHtmlChanged="handleMarkdownRendered"
+            />
+          </div>
 
           <footer class="article-footer">
             <div class="footer-tools">
@@ -375,7 +380,8 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useDark } from '@vueuse/core'
 import {
   ArrowDown,
   ArrowLeft,
@@ -392,8 +398,7 @@ import {
 } from '@element-plus/icons-vue'
 import { useRoute, useRouter } from 'vue-router'
 import { MessageCircle, ThumbsUp } from 'lucide-vue-next'
-import hljs from 'highlight.js/lib/common'
-import 'highlight.js/styles/atom-one-dark.css'
+import 'md-editor-v3/lib/style.css'
 import Header from '@/layouts/frontend/components/Header.vue'
 import Footer from '@/layouts/frontend/components/Footer.vue'
 import CommentSection from '@/components/article/CommentSection.vue'
@@ -404,6 +409,8 @@ import { useBlogSettingsStore } from '@/stores/blogsettings'
 
 const route = useRoute()
 const router = useRouter()
+const MdPreview = defineAsyncComponent(() => import('md-editor-v3').then(module => module.MdPreview))
+const isDark = useDark()
 const frontendUserStore = useFrontendUserStore()
 const blogSettingsStore = useBlogSettingsStore()
 
@@ -471,7 +478,7 @@ async function refreshArticleDetail(articleId) {
   errorMessage.value = ''
 
   try {
-    const res = await getArticleDetail(articleId)
+    const res = await getArticleDetail(articleId, true)
     if (currentSequence !== requestSequence) return
 
     if (!res?.success) {
@@ -492,7 +499,6 @@ async function refreshArticleDetail(articleId) {
     await nextTick()
 
     if (currentSequence !== requestSequence) return
-    enhanceArticleContent()
     updateReadingProgress()
   } catch (error) {
     if (currentSequence !== requestSequence) return
@@ -502,72 +508,35 @@ async function refreshArticleDetail(articleId) {
   }
 }
 
+/**
+ * Markdown 预览完成后重建文章目录和阅读进度。
+ */
+async function handleMarkdownRendered() {
+  await nextTick()
+  enhanceArticleContent()
+  updateReadingProgress()
+}
+
+/**
+ * 从预览结果提取标题，供侧栏目录和滚动定位使用。
+ */
 function enhanceArticleContent() {
   const container = articleContentRef.value
   if (!container) return
 
-  const firstParagraph = container.querySelector('p')
-  if (firstParagraph) firstParagraph.classList.add('article-lede')
-
   const headings = [...container.querySelectorAll('h2, h3')]
-  let sectionNumber = 0
 
   tocItems.value = headings.map((heading, index) => {
     const text = heading.textContent.trim()
     const level = Number(heading.tagName.substring(1))
-    const id = `article-section-${index + 1}`
-    heading.id = id
-
-    if (level === 2) {
-      sectionNumber += 1
-      const number = document.createElement('span')
-      number.className = 'article-heading-number'
-      number.setAttribute('aria-hidden', 'true')
-      number.textContent = String(sectionNumber).padStart(2, '0')
-      heading.prepend(number)
-    }
+    const id = heading.id || `article-section-${index + 1}`
+    if (!heading.id) heading.id = id
 
     return { id, level, text }
   })
 
   activeHeadingId.value = tocItems.value[0]?.id || ''
   initHeadingObserver(headings)
-
-  container.querySelectorAll('pre').forEach((preElement) => {
-    const codeElement = preElement.querySelector('code')
-    if (!codeElement || preElement.dataset.enhanced === 'true') return
-
-    const languageClass = [...codeElement.classList].find(className => className.startsWith('language-'))
-    const language = languageClass ? languageClass.replace('language-', '') : ''
-    hljs.highlightElement(codeElement)
-
-    if (language) {
-      const languageTag = document.createElement('span')
-      languageTag.className = 'code-language'
-      languageTag.textContent = language
-      preElement.append(languageTag)
-    }
-
-    const copyButton = document.createElement('button')
-    copyButton.className = 'copy-code-button'
-    copyButton.type = 'button'
-    copyButton.title = '复制代码'
-    copyButton.setAttribute('aria-label', '复制代码')
-    copyButton.textContent = '复制'
-    copyButton.addEventListener('click', async () => {
-      try {
-        await copyToClipboard(codeElement.textContent || '')
-        copyButton.textContent = '已复制'
-      } catch (error) {
-        copyButton.textContent = '复制失败'
-      }
-      window.setTimeout(() => {
-        copyButton.textContent = '复制'
-      }, 1500)
-    })
-    preElement.append(copyButton)
-    preElement.dataset.enhanced = 'true'
-  })
 }
 
 function initHeadingObserver(headings) {
@@ -1183,6 +1152,7 @@ refreshArticleDetail(route.params.articleId)
 
 .article-body {
   margin-top: 0;
+  min-width: 0;
   padding: 30px 36px 10px;
   color: var(--detail-ink);
   background: var(--detail-surface);
@@ -1190,251 +1160,28 @@ refreshArticleDetail(route.params.articleId)
   border-radius: 8px;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.025);
   overflow-wrap: anywhere;
-  font-size: var(--article-body-size, 16px);
-  line-height: 1.95;
+}
+
+.article-body :deep(.md-editor) {
+  --md-bk-color: var(--detail-surface);
 }
 
 :global(.dark) .article-body {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
 }
 
-.article-body :deep(.article-lede) {
-  margin-bottom: 22px;
-  color: var(--detail-ink);
-  font-size: calc(var(--article-body-size, 16px) + 3px);
-  line-height: 1.85;
+.article-body :deep(.md-editor-preview) {
+  font-size: var(--article-body-size, 16px);
+  line-height: 1.95;
 }
 
-.article-body :deep(p) {
-  margin: 0 0 25px;
-  color: var(--detail-muted);
-  font-size: inherit;
-  line-height: inherit;
+.article-body :deep(.md-editor-preview > :first-child:is(h1, h2, h3, h4, h5, h6)) {
+  margin-top: 0;
 }
 
-.article-body :deep(h2) {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin: 36px 0 14px;
-  padding: 0;
-  color: var(--detail-ink);
-  border: 0;
+.article-body :deep(.md-editor-preview h2),
+.article-body :deep(.md-editor-preview h3) {
   scroll-margin-top: 100px;
-  font-size: 28px;
-  font-weight: 730;
-  letter-spacing: 0;
-  line-height: 1.3;
-}
-
-.article-body :deep(.article-heading-number) {
-  flex: none;
-  color: var(--detail-accent);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: 0;
-}
-
-.article-body :deep(h3) {
-  margin: 26px 0 10px;
-  color: var(--detail-ink);
-  scroll-margin-top: 100px;
-  font-size: 19px;
-  font-weight: 650;
-  letter-spacing: 0;
-  line-height: 1.45;
-}
-
-.article-body :deep(h4),
-.article-body :deep(h5),
-.article-body :deep(h6) {
-  margin: 22px 0 9px;
-  color: var(--detail-ink);
-  font-weight: 650;
-  letter-spacing: 0;
-}
-
-.article-body :deep(strong) {
-  color: var(--detail-ink);
-  font-weight: 700;
-}
-
-.article-body :deep(a) {
-  color: var(--detail-accent);
-  border: 0;
-  text-decoration: underline;
-  text-decoration-color: rgba(16, 185, 129, 0.35);
-  text-underline-offset: 4px;
-}
-
-.article-body :deep(blockquote) {
-  margin: 20px 0;
-  padding: 12px 16px;
-  color: var(--detail-muted);
-  background: var(--detail-accent-soft);
-  border-left: 3px solid var(--detail-quote-line);
-  border-radius: 0 7px 7px 0;
-  font-size: inherit;
-  font-style: normal;
-  font-weight: 400;
-  line-height: inherit;
-}
-
-.article-body :deep(blockquote p) {
-  margin: 0;
-  color: inherit;
-  font-size: inherit;
-}
-
-.article-body :deep(ul),
-.article-body :deep(ol) {
-  margin: 22px 0 26px;
-  padding-left: 1.6em;
-  color: var(--detail-muted);
-}
-
-.article-body :deep(ul) {
-  list-style-type: disc;
-}
-
-.article-body :deep(ol) {
-  list-style-type: decimal;
-}
-
-.article-body :deep(li) {
-  margin: 6px 0;
-  padding-left: 0.25em;
-  color: inherit;
-  font-size: inherit;
-}
-
-.article-body :deep(li::marker) {
-  color: var(--detail-subtle);
-}
-
-.article-body :deep(li > p) {
-  margin: 0;
-  color: inherit;
-}
-
-.article-body :deep(li > p + p) {
-  margin-top: 8px;
-}
-
-.article-body :deep(li > ul),
-.article-body :deep(li > ol) {
-  margin: 8px 0;
-}
-
-.article-body :deep(code:not(pre code)) {
-  padding: 2px 6px;
-  color: var(--detail-accent-deep);
-  background: var(--detail-accent-soft);
-  border-radius: 4px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.86em;
-}
-
-.article-body :deep(pre) {
-  position: relative;
-  margin: 20px 0;
-  padding: 38px 16px 16px;
-  overflow: hidden;
-  color: var(--detail-code-ink);
-  background: var(--detail-code);
-  border: 0;
-  border-radius: 7px;
-}
-
-.article-body :deep(pre::before) {
-  position: absolute;
-  top: 13px;
-  left: 16px;
-  width: 8px;
-  height: 8px;
-  background: #e56b5d;
-  border-radius: 50%;
-  box-shadow: 16px 0 #edb95c, 32px 0 #6cc58a;
-  content: '';
-}
-
-.article-body :deep(pre code) {
-  display: block;
-  padding: 0;
-  overflow-x: auto;
-  color: var(--detail-code-ink);
-  background: transparent;
-  border-radius: 0;
-  font: 13px/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-
-.article-body :deep(.code-language) {
-  position: absolute;
-  top: 13px;
-  right: 70px;
-  color: #8fa69d;
-  font-size: 10px;
-  letter-spacing: 0;
-  text-transform: uppercase;
-}
-
-.article-body :deep(.copy-code-button) {
-  position: absolute;
-  top: 8px;
-  right: 10px;
-  min-width: 48px;
-  height: 27px;
-  padding: 0 8px;
-  color: #8fa69d;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 4px;
-  cursor: pointer;
-  opacity: 0;
-  font-size: 11px;
-  transition: color 160ms ease, opacity 160ms ease, background-color 160ms ease;
-}
-
-.article-body :deep(pre:hover .copy-code-button),
-.article-body :deep(.copy-code-button:focus-visible) {
-  opacity: 1;
-}
-
-.article-body :deep(.copy-code-button:hover) {
-  color: #d4d4d4;
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.article-body :deep(img) {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin: 28px auto;
-  border-radius: 8px;
-}
-
-.article-body :deep(table) {
-  display: block;
-  width: 100%;
-  margin: 28px 0;
-  overflow-x: auto;
-  border-collapse: collapse;
-}
-
-.article-body :deep(th),
-.article-body :deep(td) {
-  min-width: 120px;
-  padding: 10px 12px;
-  color: var(--detail-muted);
-  border: 1px solid var(--detail-line);
-  text-align: left;
-}
-
-.article-body :deep(th) {
-  color: var(--detail-ink);
-  background: var(--detail-surface-muted);
-  font-weight: 650;
 }
 
 .article-footer {
@@ -1983,12 +1730,6 @@ refreshArticleDetail(route.params.articleId)
 
   .article-body {
     padding: 24px 22px 8px;
-    font-size: min(var(--article-body-size, 16px), 17px);
-  }
-
-  .article-body :deep(h2) {
-    margin-top: 30px;
-    font-size: 25px;
   }
 
   .mobile-toc-trigger {
@@ -2113,10 +1854,6 @@ refreshArticleDetail(route.params.articleId)
 
   .meta-divider {
     display: none;
-  }
-
-  .article-body :deep(blockquote) {
-    padding: 10px 13px;
   }
 
   .article-body {

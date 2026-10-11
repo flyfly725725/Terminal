@@ -54,6 +54,10 @@ public class FindArticleDetailRspVO {
      */
     private String content;
     /**
+     * 文章正文（原始 Markdown）
+     */
+    private String markdownContent;
+    /**
      * 发布时间
      */
     private LocalDateTime createTime;
