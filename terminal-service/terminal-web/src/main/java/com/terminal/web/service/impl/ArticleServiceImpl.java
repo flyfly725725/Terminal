@@ -252,6 +252,8 @@ public class ArticleServiceImpl implements ArticleService {
                 vo.setAuthor(authorDO.getNickName());
                 vo.setAuthorAvatar(authorDO.getAvatar());
                 vo.setAuthorRemark(authorDO.getRemark());
+                vo.setAuthorGender(authorDO.getGender());
+                vo.setAuthorOccupation(authorDO.getOccupation());
             }
         }
 

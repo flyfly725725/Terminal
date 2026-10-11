@@ -276,7 +276,7 @@
                 @error="authorAvatarBroken = true"
               >
               <span v-else class="author-card-avatar author-avatar-fallback">{{ authorInitial }}</span>
-              <div>
+              <div class="author-card-details">
                 <div class="author-card-heading">
                   <strong>{{ displayAuthor }}</strong>
                   <span class="creator-badge" aria-label="创作者身份">
@@ -284,6 +284,27 @@
                     创作者
                   </span>
                 </div>
+                <p
+                  v-if="article.authorOccupation || (article.authorGender && article.authorGender !== '未知')"
+                  class="author-card-profile"
+                >
+                  <span
+                    v-if="article.authorGender === '男' || article.authorGender === '女'"
+                    class="author-gender"
+                    :class="article.authorGender === '男' ? 'male' : 'female'"
+                    role="img"
+                    :aria-label="article.authorGender"
+                    :title="article.authorGender"
+                  >
+                    <el-icon><Male v-if="article.authorGender === '男'" /><Female v-else /></el-icon>
+                  </span>
+                  <span
+                    v-else-if="article.authorGender && article.authorGender !== '未知'"
+                    class="author-gender-other"
+                  >{{ article.authorGender }}</span>
+                  <el-icon v-if="article.authorOccupation" aria-hidden="true"><Briefcase /></el-icon>
+                  <span v-if="article.authorOccupation">{{ article.authorOccupation }}</span>
+                </p>
                 <p>{{ article.authorRemark || '文章作者' }}</p>
               </div>
             </section>
@@ -387,10 +408,13 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  Briefcase,
   Calendar,
   Close,
+  Female,
   List,
   MagicStick,
+  Male,
   Share,
   Star,
   Timer,
@@ -1457,6 +1481,10 @@ refreshArticleDetail(route.params.articleId)
   font-weight: 700;
 }
 
+.author-card-details {
+  min-width: 0;
+}
+
 .author-card-heading {
   display: flex;
   flex-wrap: wrap;
@@ -1470,6 +1498,26 @@ refreshArticleDetail(route.params.articleId)
   overflow-wrap: anywhere;
   font-size: 13px;
   line-height: 1.5;
+}
+
+.author-gender {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  font-size: 14px;
+}
+
+.author-gender.male {
+  color: #3b82f6;
+}
+
+.author-gender.female {
+  color: #ec4899;
+}
+
+.author-gender-other {
+  color: var(--detail-subtle);
+  font-size: 11px;
 }
 
 .creator-badge {
@@ -1497,6 +1545,24 @@ refreshArticleDetail(route.params.articleId)
   overflow-wrap: anywhere;
   font-size: 11px;
   line-height: 1.5;
+}
+
+.author-card p.author-card-profile {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: 8px;
+  margin-bottom: 4px;
+}
+
+.author-card-profile > .el-icon {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  font-size: 12px;
+}
+
+.author-card-profile span {
+  min-width: 0;
 }
 
 .article-comment-anchor {
