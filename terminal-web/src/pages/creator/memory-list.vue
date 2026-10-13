@@ -1,5 +1,5 @@
 <template>
-  <div class="memory-page space-y-6">
+  <div class="memory-page">
     <!-- 页面标题和操作栏 -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
@@ -8,146 +8,95 @@
       </div>
       <button
         @click="showAddDialog"
-        class="inline-flex w-full sm:w-auto justify-center items-center gap-2 px-4 py-3 sm:py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-sm font-medium transition-colors"
+        class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-sm font-medium transition-colors"
       >
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-        </svg>
+        <Plus :size="16" />
         写碎记
       </button>
     </div>
 
-    <!-- 搜索栏 -->
-    <div class="memory-filter-bar">
-      <div class="memory-filter-field memory-filter-search">
-        <span class="memory-filter-label">关键词</span>
+    <!-- 搜索与类型筛选 -->
+    <div class="memory-filter-panel">
+      <div class="memory-filter-grid">
         <el-input
           v-model="searchTitle"
-          placeholder="搜索碎记标题或内容"
-          clearable
-          @clear="searchMemories"
+          placeholder="搜索碎记标题"
+          class="memory-filter-search"
           @keyup.enter="searchMemories"
         >
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
         </el-input>
+        <div class="memory-filter-actions">
+          <el-button type="primary" :icon="Search" :loading="tableLoading" @click="searchMemories">查询</el-button>
+          <el-button :icon="RefreshLeft" @click="resetSearch">重置</el-button>
+        </div>
       </div>
-      <div class="memory-filter-field memory-filter-type">
-        <span class="memory-filter-label">类型</span>
-        <el-segmented v-model="memoryType" :options="memoryTypeOptions" @change="searchMemories"/>
-      </div>
-      <div class="memory-filter-actions">
-        <el-button type="primary" :icon="Search" :loading="tableLoading" @click="searchMemories">
-          查询
-        </el-button>
-        <el-button :icon="RefreshRight" @click="resetSearch">重置</el-button>
-      </div>
-    </div>
-
-    <!-- 桌面端碎记列表 -->
-    <div class="hidden md:block bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
-      <el-table :data="tableData" v-loading="tableLoading" stripe>
-        <el-table-column prop="id" label="ID" width="120" show-overflow-tooltip/>
-        <el-table-column prop="title" label="标题" min-width="150" show-overflow-tooltip/>
-        <el-table-column prop="content" label="内容" min-width="250">
-          <template #default="scope">
-            <div class="truncate">{{ scope.row.content }}</div>
-          </template>
-        </el-table-column>
-        <el-table-column label="类型" width="100" align="center">
-          <template #default="scope">
-            <el-tag v-if="scope.row.type === 1" type="info" size="small">人间碎记</el-tag>
-            <el-tag v-else-if="scope.row.type === 2" type="warning" size="small">厨神记</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="recordTime" label="记录日期" width="120"/>
-        <el-table-column prop="createTime" label="创建时间" width="160"/>
-        <el-table-column label="操作" width="150" fixed="right">
-          <template #default="scope">
-            <el-button type="primary" link size="small" @click="showUpdateDialog(scope.row)">编辑</el-button>
-            <el-button type="danger" link size="small" @click="handleDelete(scope.row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-
-      <!-- 桌面端分页 -->
-      <div class="p-4 flex justify-end">
-        <el-pagination
-          v-model:current-page="current"
-          v-model:page-size="size"
-          :page-sizes="[10, 20, 50]"
-          :total="total"
-          layout="total, sizes, prev, pager, next"
-          @size-change="handleSizeChange"
-          @current-change="loadMemories"
-        />
+      <div class="memory-type-tabs" role="tablist" aria-label="碎记类型">
+        <button
+          v-for="option in memoryTypeOptions"
+          :key="option.value"
+          type="button"
+          role="tab"
+          :aria-selected="memoryType === option.value"
+          :class="{ active: memoryType === option.value }"
+          @click="selectType(option.value)"
+        >
+          {{ option.label }}
+        </button>
       </div>
     </div>
 
-    <!-- 手机端碎记卡片列表 -->
-    <div v-loading="tableLoading" class="md:hidden space-y-3 min-h-[160px]">
-      <div
+    <!-- 碎记列表独立滚动 -->
+    <div ref="memoryListRef" v-loading="tableLoading" class="memory-list">
+      <article
         v-for="item in tableData"
         :key="item.id"
-        class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-4 space-y-3"
+        class="article-item memory-item"
       >
-        <div class="flex items-start justify-between gap-3">
-          <div class="min-w-0 flex-1">
-            <h3 class="memory-card-title text-base font-semibold text-gray-900 dark:text-white">
-              {{ item.title }}
-            </h3>
-            <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-              <el-tag :type="getMemoryTypeTagType(item.type)" size="small">
-                {{ getMemoryTypeText(item.type) }}
-              </el-tag>
-              <span>{{ item.recordTime || '未记录日期' }}</span>
-            </div>
+        <div class="memory-item-content">
+          <button type="button" class="memory-item-title" @click="showUpdateDialog(item)">
+            <span class="article-title">{{ item.title }}</span>
+          </button>
+          <div class="article-meta memory-item-meta">
+            <span class="memory-type" :class="item.type === 2 ? 'cooking' : 'daily'">
+              {{ getMemoryTypeText(item.type) }}
+            </span>
+            <span class="dot"></span>
+            <span class="article-date">{{ formatRecordDate(item.recordTime) }}</span>
           </div>
         </div>
-
-        <p class="memory-card-content text-sm text-gray-600 dark:text-gray-300 whitespace-pre-wrap">
-          {{ item.content || '暂无内容' }}
-        </p>
-
-        <div class="flex items-center justify-between gap-3 pt-2 border-t border-gray-100 dark:border-gray-700">
-          <span class="text-xs text-gray-400 truncate">{{ item.createTime }}</span>
-          <div class="flex items-center gap-4 flex-shrink-0">
-            <button class="text-sm text-emerald-600 dark:text-emerald-400" @click="showUpdateDialog(item)">
-              编辑
-            </button>
-            <button class="text-sm text-red-500" @click="handleDelete(item)">
-              删除
-            </button>
-          </div>
+        <div class="memory-item-actions">
+          <button type="button" title="编辑碎记" @click="showUpdateDialog(item)">
+            <Pencil :size="15" aria-hidden="true" />编辑
+          </button>
+          <button type="button" class="danger" title="删除碎记" @click="handleDelete(item)">
+            <Trash2 :size="15" aria-hidden="true" />删除
+          </button>
         </div>
+      </article>
+      <div v-if="!tableLoading && tableData.length === 0" class="memory-empty">暂无符合条件的碎记</div>
+    </div>
+
+    <!-- 分页固定在列表下方 -->
+    <div v-if="total > 0" class="memory-pagination">
+      <span>共 {{ total }} 条</span>
+      <div class="memory-pagination-controls">
+        <el-select v-model="size" aria-label="每页条数" class="memory-page-size" @change="handleSizeChange">
+          <el-option :value="10" label="10 条/页" />
+          <el-option :value="20" label="20 条/页" />
+          <el-option :value="50" label="50 条/页" />
+        </el-select>
+        <button type="button" aria-label="上一页" :disabled="current <= 1" @click="goToPage(current - 1)">
+          <ChevronLeft :size="17" />
+        </button>
+        <span class="memory-page-number">{{ current }} / {{ pageCount }}</span>
+        <button type="button" aria-label="下一页" :disabled="current >= pageCount" @click="goToPage(current + 1)">
+          <ChevronRight :size="17" />
+        </button>
       </div>
-
-      <el-empty v-if="!tableLoading && tableData.length === 0" description="暂无碎记，随手写一条吧" />
     </div>
-
-    <!-- 手机端分页 -->
-    <div v-if="total > 0" class="md:hidden flex justify-center">
-      <el-pagination
-        v-model:current-page="current"
-        v-model:page-size="size"
-        :total="total"
-        small
-        layout="prev, pager, next"
-        @current-change="loadMemories"
-      />
-    </div>
-
-    <!-- 手机端悬浮写作按钮 -->
-    <button
-      @click="showAddDialog"
-      class="sm:hidden fixed right-4 bottom-5 z-30 inline-flex items-center gap-2 px-5 py-3 rounded-full bg-emerald-500 text-white text-sm font-medium shadow-lg shadow-emerald-500/30 active:scale-95 transition"
-    >
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-      </svg>
-      写碎记
-    </button>
 
     <!-- 新增碎记弹窗 -->
     <el-dialog v-model="isAddEditorShow" class="memory-editor-dialog" :fullscreen="true" :show-close="false" :close-on-press-escape="false">
@@ -228,9 +177,10 @@
 </template>
 
 <script setup>
-import { ref, reactive, defineAsyncComponent } from 'vue'
+import { computed, ref, reactive, defineAsyncComponent } from 'vue'
 import { useRoute } from 'vue-router'
-import { RefreshRight, Search } from '@element-plus/icons-vue'
+import { RefreshLeft, Search } from '@element-plus/icons-vue'
+import { ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from 'lucide-vue-next'
 import 'md-editor-v3/lib/style.css'
 const MdEditor = defineAsyncComponent(() => import('md-editor-v3').then((module) => module.MdEditor))
 import { showMessage, showModel } from '@/composables/util'
@@ -257,12 +207,17 @@ const memoryTypeOptions = [
 // 表格相关
 const tableLoading = ref(false)
 const tableData = ref([])
+const memoryListRef = ref(null)
 const current = ref(1)
 const total = ref(0)
 const size = ref(10)
+const pageCount = computed(() => Math.max(1, Math.ceil(total.value / size.value)))
+let listRequestId = 0
 
 // 加载碎记列表
 function loadMemories() {
+  const requestId = ++listRequestId
+  memoryListRef.value?.scrollTo({ top: 0 })
   tableLoading.value = true
   getCreatorMemoryPageList({
     current: current.value,
@@ -270,14 +225,18 @@ function loadMemories() {
     title: searchTitle.value,
     type: memoryType.value || null
   }).then((res) => {
+    if (requestId !== listRequestId) return
     if (res.success) {
-      tableData.value = res.data
+      tableData.value = res.data || []
       current.value = res.current
       size.value = res.size
       total.value = res.total
+      if (total.value > 0 && current.value > pageCount.value) {
+        goToPage(pageCount.value)
+      }
     }
   }).finally(() => {
-    tableLoading.value = false
+    if (requestId === listRequestId) tableLoading.value = false
   })
 }
 
@@ -287,11 +246,28 @@ const searchMemories = () => {
   loadMemories()
 }
 
+/**
+ * 切换碎记类型时保留标题条件并重新查询。
+ */
+function selectType(type) {
+  memoryType.value = type
+  searchMemories()
+}
+
 // 重置搜索
 const resetSearch = () => {
   searchTitle.value = ''
   memoryType.value = 0
   current.value = 1
+  loadMemories()
+}
+
+/**
+ * 切换到指定的碎记列表页。
+ */
+function goToPage(page) {
+  if (page < 1 || page > pageCount.value || page === current.value) return
+  current.value = page
   loadMemories()
 }
 
@@ -309,11 +285,11 @@ const getMemoryTypeText = (type) => {
   return '未知类型'
 }
 
-// 获取碎记类型标签样式
-const getMemoryTypeTagType = (type) => {
-  if (type === 1) return 'info'
-  if (type === 2) return 'warning'
-  return ''
+/**
+ * 将碎记记录日期格式化为列表中的紧凑显示形式。
+ */
+function formatRecordDate(value) {
+  return value ? String(value).slice(0, 10).replaceAll('-', '/') : '未记录日期'
 }
 
 // 获取今天日期
@@ -477,65 +453,129 @@ if (route.query.action === 'write') {
 <style scoped>
 :deep(.el-form-item__content) { line-height: normal; }
 
-.memory-page { container-type: inline-size; }
-.memory-filter-bar {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  align-items: end;
-  padding: 16px;
-  background: var(--el-bg-color);
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 6px;
-}
-
-.memory-filter-field {
+.memory-page {
   display: flex;
-  min-width: 0;
+  height: 100%;
+  min-height: 0;
   flex-direction: column;
-  gap: 7px;
+  gap: 16px;
 }
-
-.memory-filter-label {
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1;
+.memory-filter-panel {
+  border-bottom: 1px solid #eee;
+  container-type: inline-size;
 }
-
-.memory-filter-type {
-  min-width: 0;
+.memory-filter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
 }
+.memory-filter-search { width: 100% !important; min-width: 0; }
 
 .memory-filter-actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(76px, 1fr));
   gap: 8px;
-  grid-column: 1 / -1;
-  width: min(100%, 184px);
-  justify-self: end;
-}
-
-.memory-filter-actions :deep(.el-button) {
   min-width: 0;
-  height: 40px;
-  margin-left: 0;
 }
-
-.memory-filter-search :deep(.el-input__wrapper) {
-  min-height: 40px;
+.memory-filter-actions :deep(.el-button + .el-button) { margin-left: 0; }
+.memory-filter-actions :deep(.el-button) { min-width: 0; }
+.memory-type-tabs { display: flex; align-items: center; gap: 24px; margin-top: 15px; }
+.memory-type-tabs button {
+  min-height: 42px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #888;
+  font-size: 13px;
+  cursor: pointer;
 }
-
-.memory-filter-type :deep(.el-segmented) {
-  width: 100%;
-  min-height: 40px;
-  padding: 4px;
-}
-
-.memory-filter-type :deep(.el-segmented__item) {
-  min-width: 0;
+.memory-type-tabs button:hover,
+.memory-type-tabs button.active { color: #059669; }
+.memory-type-tabs button.active { border-bottom-color: #10b981; font-weight: 600; }
+.memory-type-tabs button:focus-visible { outline: 2px solid #10b981; outline-offset: 2px; }
+.memory-list {
+  min-height: 0;
   flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  container-type: inline-size;
 }
+.memory-item {
+  display: flex;
+  min-height: 100px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+.memory-item:last-of-type { border-bottom: 0; }
+.memory-item-content { min-width: 0; flex: 1; }
+.memory-item-title {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.memory-item-title .article-title { margin-bottom: 0; overflow-wrap: anywhere; }
+.memory-item-meta { flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.memory-item-meta .article-date { margin-bottom: 0; font-size: 12px; }
+.memory-type { font-weight: 600; }
+.memory-type.daily { color: #059669; }
+.memory-type.cooking { color: #b45309; }
+.memory-item-actions { display: flex; flex: 0 0 auto; align-self: flex-end; gap: 4px; margin-bottom: -8px; }
+.memory-item-actions button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #777;
+  font-size: 12px;
+  cursor: pointer;
+}
+.memory-item-actions button:hover { background: #eef8f3; color: #059669; }
+.memory-item-actions button.danger:hover { background: #fef2f2; color: #dc2626; }
+.memory-empty { padding: 64px 0; color: #999; font-size: 14px; text-align: center; }
+.memory-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0 0;
+  border-top: 1px solid #eee;
+  color: #888;
+  font-size: 12px;
+}
+.memory-pagination-controls { display: flex; align-items: center; gap: 8px; }
+.memory-page-size { width: 106px; margin-right: 8px; }
+.memory-pagination-controls button {
+  display: flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e5e7eb;
+  border-radius: 5px;
+  background: transparent;
+  color: #666;
+}
+.memory-pagination-controls button:hover:not(:disabled) { border-color: #10b981; color: #059669; }
+.memory-pagination-controls button:disabled { opacity: .4; cursor: not-allowed; }
+.memory-page-number { min-width: 48px; text-align: center; white-space: nowrap; }
+:global(.dark) .memory-filter-panel,
+:global(.dark) .memory-pagination { border-color: #252525; }
+:global(.dark) .memory-type.daily { color: #34d399; }
+:global(.dark) .memory-type.cooking { color: #fbbf24; }
+:global(.dark) .memory-item-actions button:hover { background: #123428; color: #34d399; }
+:global(.dark) .memory-item-actions button.danger:hover { background: #3b1717; color: #f87171; }
+:global(.dark) .memory-pagination-controls button { border-color: #333; color: #aaa; }
 
 :deep(.memory-editor-dialog .el-dialog__header) {
   position: sticky;
@@ -554,38 +594,19 @@ if (route.query.action === 'write') {
   height: 58vh;
 }
 
-.memory-card-title,
-.memory-card-content {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+@container (max-width: 440px) {
+  .memory-filter-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .memory-filter-actions { width: 100%; }
 }
-
-.memory-card-title {
-  -webkit-line-clamp: 2;
+@container (max-width: 600px) {
+  .memory-item { min-height: 0; align-items: stretch; flex-direction: column; gap: 4px; }
+  .memory-item-actions { align-self: flex-end; }
 }
-
-.memory-card-content {
-  -webkit-line-clamp: 3;
-}
-
-@container (max-width: 700px) {
-  .memory-filter-bar {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-
-  .memory-filter-actions {
-    grid-column: auto;
-    width: 100%;
-  }
+@container (max-width: 430px) {
+  .memory-pagination { align-items: flex-start; flex-direction: column; }
 }
 
 @media (max-width: 640px) {
-  .memory-filter-bar {
-    padding: 14px;
-  }
-
   .memory-editor {
     height: calc(100vh - 330px);
     min-height: 320px;
