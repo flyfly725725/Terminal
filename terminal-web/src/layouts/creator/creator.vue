@@ -3,7 +3,7 @@
     <!-- 顶栏 -->
     <CreatorHeader @toggle-mobile-menu="mobileMenuOpen = !mobileMenuOpen" />
 
-    <div class="creator-workspace mx-auto flex w-full max-w-5xl">
+    <div class="creator-workspace mx-auto flex w-full max-w-6xl">
       <!-- 侧边栏 -->
       <CreatorSidebar
         :mobile-menu-open="mobileMenuOpen"

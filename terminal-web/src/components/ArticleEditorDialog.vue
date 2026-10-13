@@ -1,55 +1,73 @@
 <template>
     <el-dialog v-model="visible" class="article-editor-dialog" :fullscreen="true"
+               :title="isEditing ? '编辑文章' : '写文章'"
                :show-close="false" :close-on-press-escape="false">
-        <template #header>
-            <div class="flex items-center justify-between gap-3">
-                <h4 class="text-lg font-medium">{{ isEditing ? '编辑文章' : '写文章' }}</h4>
-                <div class="flex gap-2">
-                    <el-button :disabled="submitting" @click="visible = false">取消</el-button>
-                    <el-button :loading="submitting && submitStatus === 0" :disabled="submitting && submitStatus !== 0"
-                               @click="submit(0)">草稿</el-button>
-                    <el-button type="primary" :loading="submitting && submitStatus === 1"
-                               :disabled="submitting && submitStatus !== 1" @click="submit(1)">
-                        {{ isEditing ? '保存' : '发布' }}
-                    </el-button>
+        <el-form ref="formRef" :model="form" :rules="rules" label-position="top" class="article-editor-form">
+            <div class="article-editor-workspace">
+                <div class="article-editor-main">
+                    <el-form-item prop="title" class="article-title-field">
+                        <el-input v-model="form.title" aria-label="文章标题" placeholder="请输入文章标题"
+                                  maxlength="40" show-word-limit />
+                    </el-form-item>
+                    <el-form-item prop="content" class="article-content-field">
+                        <MdEditor v-if="visible" v-model="form.content" :editor-id="`${scope}ArticleEditor`"
+                                  class="article-editor-content" @onUploadImg="uploadImages" />
+                    </el-form-item>
                 </div>
-            </div>
-        </template>
-        <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
-            <el-form-item label="标题" prop="title">
-                <el-input v-model="form.title" placeholder="请输入文章标题" maxlength="40" show-word-limit clearable />
-            </el-form-item>
-            <el-form-item label="内容" prop="content">
-                <MdEditor v-if="visible" v-model="form.content" :editor-id="`${scope}ArticleEditor`"
-                          class="article-editor-content" @onUploadImg="uploadImages" />
-            </el-form-item>
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <el-form-item label="封面" prop="cover">
-                    <el-upload action="#" :on-change="uploadCover" :auto-upload="false" :show-file-list="false">
-                        <img v-if="form.cover" :src="form.cover" class="h-20 w-32 rounded object-cover" alt="文章封面" />
-                        <el-icon v-else class="article-cover-picker">
-                            <Plus />
-                        </el-icon>
-                    </el-upload>
-                </el-form-item>
-                <el-form-item label="摘要" prop="summary">
-                    <el-input v-model="form.summary" :rows="3" type="textarea" placeholder="请输入文章摘要，不输入则自动生成" />
-                </el-form-item>
-            </div>
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <el-form-item label="分类" prop="categoryId">
-                    <el-select v-model="form.categoryId" clearable placeholder="请选择分类" class="w-full">
-                        <el-option v-for="item in categories" :key="item.value"
-                                   :label="item.label" :value="item.value" />
-                    </el-select>
-                </el-form-item>
-                <el-form-item label="标签" prop="tags">
-                    <el-select v-model="form.tags" multiple filterable remote reserve-keyword
-                               placeholder="请输入文章标签" :remote-method="searchTagOptions"
-                               :loading="tagLoading" class="w-full" allow-create default-first-option>
-                        <el-option v-for="item in tags" :key="item.value" :label="item.label" :value="item.value" />
-                    </el-select>
-                </el-form-item>
+                <aside class="article-editor-settings">
+                    <div class="article-settings-header">
+                        <h5 class="article-settings-title">文章设置</h5>
+                        <el-tooltip content="返回" placement="bottom">
+                            <el-button text circle aria-label="返回" :disabled="submitting" @click="visible = false">
+                                <el-icon><ArrowLeft /></el-icon>
+                            </el-button>
+                        </el-tooltip>
+                    </div>
+                    <div class="article-settings-content">
+                        <el-form-item label="封面" prop="cover">
+                            <el-upload action="#" :on-change="uploadCover" :auto-upload="false" :show-file-list="false">
+                                <img v-if="form.cover" :src="form.cover" class="article-cover-preview" alt="文章封面" />
+                                <el-icon v-else class="article-cover-picker">
+                                    <Plus />
+                                </el-icon>
+                            </el-upload>
+                        </el-form-item>
+                        <div class="article-summary-heading">
+                            <span>摘要</span>
+                            <div class="article-summary-switch">
+                                <span>自动生成</span>
+                                <el-switch v-model="autoSummary" aria-label="自动生成摘要"
+                                           @change="formRef?.clearValidate('summary')" />
+                            </div>
+                        </div>
+                        <el-form-item prop="summary" class="article-summary-field">
+                            <p v-if="autoSummary" class="article-summary-hint">由 AI 生成摘要</p>
+                            <el-input v-else v-model="form.summary" :rows="5" type="textarea"
+                                      maxlength="250" show-word-limit placeholder="请输入文章摘要" />
+                        </el-form-item>
+                        <el-form-item label="分类" prop="categoryId">
+                            <el-select v-model="form.categoryId" clearable placeholder="请选择分类" class="w-full">
+                                <el-option v-for="item in categories" :key="item.value"
+                                           :label="item.label" :value="item.value" />
+                            </el-select>
+                        </el-form-item>
+                        <el-form-item label="标签" prop="tags">
+                            <el-select v-model="form.tags" multiple filterable remote reserve-keyword
+                                       placeholder="请输入文章标签" :remote-method="searchTagOptions"
+                                       :loading="tagLoading" class="w-full" allow-create default-first-option>
+                                <el-option v-for="item in tags" :key="item.value" :label="item.label" :value="item.value" />
+                            </el-select>
+                        </el-form-item>
+                    </div>
+                    <div class="article-settings-footer">
+                        <el-button :loading="submitting && submitStatus === 0" :disabled="submitting && submitStatus !== 0"
+                                   @click="submit(0)">草稿</el-button>
+                        <el-button type="primary" :loading="submitting && submitStatus === 1"
+                                   :disabled="submitting && submitStatus !== 1" @click="submit(1)">
+                            {{ isEditing ? '保存' : '发布' }}
+                        </el-button>
+                    </div>
+                </aside>
             </div>
         </el-form>
     </el-dialog>
@@ -57,7 +75,7 @@
 
 <script setup>
 import { defineAsyncComponent, reactive, ref } from 'vue'
-import { Plus } from '@element-plus/icons-vue'
+import { ArrowLeft, Plus } from '@element-plus/icons-vue'
 import 'md-editor-v3/lib/style.css'
 import { showMessage } from '@/composables/util'
 import { uploadFile } from '@/api/admin/file'
@@ -87,6 +105,7 @@ const visible = ref(false)
 const isEditing = ref(false)
 const submitting = ref(false)
 const submitStatus = ref(null)
+const autoSummary = ref(true)
 const formRef = ref(null)
 const form = reactive({ id: null, title: '', content: '', cover: '', summary: '', categoryId: null, tags: [] })
 const categories = ref([])
@@ -100,6 +119,13 @@ const rules = {
         { min: 1, max: 40, message: '文章标题要求大于1个字符，小于40个字符', trigger: 'blur' }
     ],
     content: [{ required: true, message: '请输入文章内容', trigger: 'blur' }],
+    summary: [{
+        validator: (_, value, callback) => {
+            if (!autoSummary.value && !value?.trim()) callback(new Error('请输入文章摘要'))
+            else callback()
+        },
+        trigger: 'blur'
+    }],
     categoryId: [{ required: true, message: '请选择文章分类', trigger: 'change' }],
     tags: [{ required: true, message: '请选择文章标签', trigger: 'change' }]
 }
@@ -122,6 +148,7 @@ async function loadOptions() {
  */
 function openCreate() {
     isEditing.value = false
+    autoSummary.value = true
     Object.assign(form, { id: null, title: '', content: '', cover: '', summary: '', categoryId: null, tags: [] })
     formRef.value?.clearValidate()
     visible.value = true
@@ -144,6 +171,7 @@ async function openEdit(articleId) {
         categoryId: result.data.categoryId ?? null,
         tags: result.data.tagIds || []
     })
+    autoSummary.value = !form.summary.trim()
     formRef.value?.clearValidate()
     visible.value = true
     loadOptions()
@@ -201,7 +229,7 @@ async function submit(status) {
     submitStatus.value = status
     try {
         const save = isEditing.value ? api.update : api.publish
-        const result = await save({ ...form, status })
+        const result = await save({ ...form, summary: autoSummary.value ? '' : form.summary, status })
         if (!result.success) return
         showMessage(status === 0 ? '已保存为草稿' : (isEditing.value ? '保存成功' : '发布成功'))
         visible.value = false
@@ -216,24 +244,151 @@ defineExpose({ openCreate, openEdit })
 </script>
 
 <style scoped>
+:global(.article-editor-dialog) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+:global(.article-editor-dialog .el-dialog__header) {
+    display: none;
+}
+:global(.article-editor-dialog .el-dialog__body) {
+    flex: 1;
+    min-height: 0;
+    padding: 0;
+}
 :global(.article-editor-dialog .el-form-item__content) { line-height: normal; }
-:global(.article-editor-dialog .el-dialog__body) { padding-top: 20px; }
-.article-editor-content { height: 60vh; }
+.article-editor-form,
+.article-editor-workspace,
+.article-editor-main { height: 100%; min-height: 0; }
+.article-editor-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(320px, 28vw, 400px);
+}
+.article-editor-main {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding: 18px 20px 20px;
+}
+.article-title-field {
+    flex: none;
+    margin-bottom: 0;
+    padding: 8px 16px;
+    border: 1px solid var(--el-border-color);
+    border-bottom: 0;
+    border-radius: 4px 4px 0 0;
+    background: var(--el-bg-color);
+}
+.article-title-field:focus-within { border-color: var(--el-color-primary-light-5); }
+.article-title-field :deep(.el-input__wrapper) { box-shadow: none; padding: 0; }
+.article-title-field :deep(.el-input__inner) { height: 40px; font-size: 19px; font-weight: 500; }
+.article-title-field :deep(.el-form-item__error) { position: static; padding-top: 4px; }
+.article-content-field { flex: 1; min-height: 0; margin-bottom: 0; }
+.article-content-field :deep(.el-form-item__content) { height: 100%; min-height: 0; }
+.article-editor-content { width: 100%; height: 100%; min-height: 0; border-top: 1px solid var(--el-border-color); }
+.article-editor-settings {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    border-left: 1px solid var(--el-border-color-light);
+    background: var(--el-fill-color-light);
+}
+.article-settings-header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--el-border-color-light);
+}
+.article-settings-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+}
+.article-settings-content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 24px;
+}
+.article-settings-footer {
+    display: flex;
+    flex: none;
+    gap: 12px;
+    padding: 16px 24px;
+    border-top: 1px solid var(--el-border-color-light);
+    background: var(--el-bg-color);
+}
+.article-settings-footer :deep(.el-button) { flex: 1; margin-left: 0; }
+.article-editor-settings :deep(.el-form-item) { margin-bottom: 24px; }
+.article-editor-settings :deep(.el-form-item__label) { font-weight: 500; }
+.article-summary-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--el-text-color-regular);
+}
+.article-summary-switch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--el-text-color-secondary);
+}
+.article-summary-hint {
+    width: 100%;
+    margin: 0;
+    padding: 12px;
+    border: 1px solid var(--el-border-color-light);
+    border-radius: 4px;
+    color: var(--el-text-color-secondary);
+    background: var(--el-bg-color);
+    font-size: 13px;
+}
+.article-cover-preview,
 .article-cover-picker {
     display: flex;
-    width: 128px;
-    height: 80px;
+    width: 180px;
+    height: 102px;
+    border-radius: 4px;
+}
+.article-cover-preview { object-fit: cover; }
+.article-cover-picker {
     align-items: center;
     justify-content: center;
-    border: 2px dashed #d1d5db;
-    border-radius: 4px;
-    color: #9ca3af;
+    border: 1px dashed var(--el-border-color-darker);
+    color: var(--el-text-color-placeholder);
     cursor: pointer;
 }
-.article-cover-picker:hover { border-color: #10b981; }
-:global(.dark) .article-cover-picker { border-color: #4b5563; }
-:global(.dark) .article-cover-picker:hover { border-color: #34d399; }
-@media (max-width: 640px) {
-    .article-editor-content { height: 52vh; }
+.article-cover-picker:hover { border-color: var(--el-color-primary); color: var(--el-color-primary); }
+@media (max-width: 900px) {
+    :global(.article-editor-dialog .el-dialog__body) { overflow-y: auto; }
+    .article-editor-form,
+    .article-editor-workspace,
+    .article-editor-main { height: auto; }
+    .article-editor-workspace { display: flex; flex-direction: column; }
+    .article-editor-main { min-height: 0; padding: 16px; }
+    .article-title-field :deep(.el-input__inner) { font-size: 18px; }
+    .article-content-field { flex: none; }
+    .article-content-field :deep(.el-form-item__content) { height: 55vh; min-height: 320px; }
+    .article-editor-settings { overflow: visible; border-left: 0;
+        border-top: 1px solid var(--el-border-color-light); }
+    .article-settings-content { overflow: visible; padding: 20px 16px; }
+    .article-settings-header,
+    .article-settings-footer { padding: 12px 16px; }
+}
+@media (max-width: 480px) {
+    .article-editor-main { padding: 12px; }
+    .article-settings-content { padding: 20px 12px; }
+    .article-settings-header,
+    .article-settings-footer { padding: 12px; }
 }
 </style>
