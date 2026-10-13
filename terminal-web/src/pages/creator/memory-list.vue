@@ -56,16 +56,13 @@
         class="article-item memory-item"
       >
         <div class="memory-item-content">
-          <button type="button" class="memory-item-title" @click="showUpdateDialog(item)">
-            <span class="article-title">{{ item.title }}</span>
+          <span class="memory-item-date">{{ formatRecordDate(item.recordTime) }}</span>
+          <button type="button" class="memory-item-title" :title="item.title" @click="showUpdateDialog(item)">
+            {{ item.title }}
           </button>
-          <div class="article-meta memory-item-meta">
-            <span class="memory-type" :class="item.type === 2 ? 'cooking' : 'daily'">
-              {{ getMemoryTypeText(item.type) }}
-            </span>
-            <span class="dot"></span>
-            <span class="article-date">{{ formatRecordDate(item.recordTime) }}</span>
-          </div>
+          <span class="memory-type" :class="item.type === 2 ? 'cooking' : 'daily'">
+            {{ getMemoryTypeText(item.type) }}
+          </span>
         </div>
         <div class="memory-item-actions">
           <button type="button" title="编辑碎记" @click="showUpdateDialog(item)">
@@ -505,31 +502,39 @@ if (route.query.action === 'write') {
 }
 .memory-item {
   display: flex;
-  min-height: 100px;
-  align-items: flex-start;
+  min-height: 56px;
+  align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 16px;
+  padding: 8px 0;
 }
 .memory-item:last-of-type { border-bottom: 0; }
-.memory-item-content { min-width: 0; flex: 1; }
+.memory-item-content { display: flex; min-width: 0; flex: 1; align-items: center; gap: 12px; }
+.memory-item-date { flex: 0 0 auto; color: #999; font-size: 12px; white-space: nowrap; }
 .memory-item-title {
-  max-width: 100%;
+  min-width: 0;
+  flex: 1;
   padding: 0;
   border: 0;
   background: transparent;
+  color: #333;
+  font-size: 14px;
+  font-weight: 400;
+  overflow: hidden;
   text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   cursor: pointer;
 }
-.memory-item-title .article-title { margin-bottom: 0; overflow-wrap: anywhere; }
-.memory-item-meta { flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.memory-item-meta .article-date { margin-bottom: 0; font-size: 12px; }
-.memory-type { font-weight: 600; }
+.memory-item-title:hover { color: #059669; }
+.memory-item-title:focus-visible { outline: 2px solid #10b981; outline-offset: 2px; }
+.memory-type { flex: 0 0 auto; font-size: 12px; white-space: nowrap; }
 .memory-type.daily { color: #059669; }
 .memory-type.cooking { color: #b45309; }
-.memory-item-actions { display: flex; flex: 0 0 auto; align-self: flex-end; gap: 4px; margin-bottom: -8px; }
+.memory-item-actions { display: flex; flex: 0 0 auto; gap: 4px; }
 .memory-item-actions button {
   display: inline-flex;
-  min-height: 40px;
+  min-height: 36px;
   align-items: center;
   gap: 4px;
   padding: 0 6px;
@@ -571,6 +576,8 @@ if (route.query.action === 'write') {
 .memory-page-number { min-width: 48px; text-align: center; white-space: nowrap; }
 :global(.dark) .memory-filter-panel,
 :global(.dark) .memory-pagination { border-color: #252525; }
+:global(.dark) .memory-item-title { color: #e5e5e5; }
+:global(.dark) .memory-item-title:hover { color: #34d399; }
 :global(.dark) .memory-type.daily { color: #34d399; }
 :global(.dark) .memory-type.cooking { color: #fbbf24; }
 :global(.dark) .memory-item-actions button:hover { background: #123428; color: #34d399; }
@@ -599,8 +606,9 @@ if (route.query.action === 'write') {
   .memory-filter-actions { width: 100%; }
 }
 @container (max-width: 600px) {
-  .memory-item { min-height: 0; align-items: stretch; flex-direction: column; gap: 4px; }
+  .memory-item { min-height: 0; align-items: stretch; flex-direction: column; gap: 0; }
   .memory-item-actions { align-self: flex-end; }
+  .memory-item-actions button { min-height: 32px; }
 }
 @container (max-width: 430px) {
   .memory-pagination { align-items: flex-start; flex-direction: column; }
