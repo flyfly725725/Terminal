@@ -185,6 +185,7 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
 .metric-panel span, .metric-panel small { display: block; color: #9ca3af; font-size: 12px; }
 .metric-panel strong { display: block; margin: 6px 0 2px; color: #111827; font-size: 26px; line-height: 1; }
 :global(.dark) .metric-panel strong { color: #f3f4f6; }
+.filter-card { container-type: inline-size; }
 .filter-card :deep(.el-card__body) { padding: 16px 18px 18px; }
 .interaction-options { display: inline-grid; grid-template-columns: repeat(3, minmax(108px, 1fr)); gap: 4px; padding: 4px; border: 1px solid #e5e7eb; border-radius: 7px; background: #f3f4f6; }
 .interaction-option { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 12px; color: #6b7280; background: transparent; border: 0; border-radius: 5px; cursor: pointer; transition: color 0.2s, background-color 0.2s, box-shadow 0.2s; }
@@ -194,10 +195,12 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
 .interaction-option span { font-size: 14px; font-weight: 500; }
 .interaction-option strong { min-width: 18px; padding: 1px 5px; color: #6b7280; background: #e5e7eb; border-radius: 9px; font-size: 11px; font-weight: 600; line-height: 16px; }
 .interaction-option.active strong { color: #1d4ed8; background: #dbeafe; }
-.filter-grid { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) minmax(260px, 1.25fr) auto; gap: 12px; margin-top: 16px; }
-.filter-grid.has-status { grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) 160px minmax(260px, 1.25fr) auto; }
-.filter-control, .date-filter { width: 100% !important; }
-.filter-actions { display: flex; white-space: nowrap; }
+.filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.filter-control, .date-filter { width: 100% !important; min-width: 0; }
+.filter-grid :deep(.el-date-editor),
+.filter-grid :deep(.el-range-input) { min-width: 0; }
+.filter-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; }
+.filter-actions :deep(.el-button) { min-width: 0; margin-left: 0; }
 :global(.dark) .interaction-options { border-color: #374151; background: #111827; }
 :global(.dark) .interaction-option:hover { color: #e5e7eb; background: rgb(55 65 81 / 55%); }
 :global(.dark) .interaction-option.active { color: #93c5fd; background: #374151; box-shadow: none; }
@@ -205,9 +208,8 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
 :global(.dark) .interaction-option.active strong { color: #bfdbfe; background: #1e3a8a; }
 .article-link { max-width: 100%; overflow: hidden; color: #2563eb; background: none; border: 0; cursor: pointer; text-overflow: ellipsis; white-space: nowrap; }
 
-@media (max-width: 1100px) {
-  .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .filter-actions { justify-content: flex-end; }
+@container (max-width: 600px) {
+  .filter-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 }
 
 @media (max-width: 640px) {
@@ -215,8 +217,6 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
   .interaction-options { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .interaction-option { min-width: 0; padding: 0 6px; }
   .interaction-option strong { display: none; }
-  .filter-grid { grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
-  .filter-actions { justify-content: stretch; }
-  .filter-actions :deep(.el-button) { flex: 1; }
+  .filter-grid { margin-top: 14px; }
 }
 </style>

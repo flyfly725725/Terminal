@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-6">
+  <div class="memory-page space-y-6">
     <!-- 页面标题和操作栏 -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
@@ -477,15 +477,16 @@ if (route.query.action === 'write') {
 <style scoped>
 :deep(.el-form-item__content) { line-height: normal; }
 
+.memory-page { container-type: inline-size; }
 .memory-filter-bar {
   display: grid;
-  grid-template-columns: minmax(260px, 1fr) auto auto;
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
   align-items: end;
   padding: 16px;
   background: var(--el-bg-color);
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: 8px;
+  border-radius: 6px;
 }
 
 .memory-filter-field {
@@ -503,16 +504,20 @@ if (route.query.action === 'write') {
 }
 
 .memory-filter-type {
-  min-width: 320px;
+  min-width: 0;
 }
 
 .memory-filter-actions {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+  grid-column: 1 / -1;
+  width: min(100%, 184px);
+  justify-self: end;
 }
 
 .memory-filter-actions :deep(.el-button) {
-  min-width: 88px;
+  min-width: 0;
   height: 40px;
   margin-left: 0;
 }
@@ -528,7 +533,8 @@ if (route.query.action === 'write') {
 }
 
 .memory-filter-type :deep(.el-segmented__item) {
-  min-width: 96px;
+  min-width: 0;
+  flex: 1;
 }
 
 :deep(.memory-editor-dialog .el-dialog__header) {
@@ -563,28 +569,21 @@ if (route.query.action === 'write') {
   -webkit-line-clamp: 3;
 }
 
-@media (max-width: 640px) {
+@container (max-width: 700px) {
   .memory-filter-bar {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
-    padding: 14px;
-  }
-
-  .memory-filter-type {
-    min-width: 0;
-  }
-
-  .memory-filter-type :deep(.el-segmented__item) {
-    min-width: 0;
   }
 
   .memory-filter-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .memory-filter-actions :deep(.el-button) {
+    grid-column: auto;
     width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .memory-filter-bar {
+    padding: 14px;
   }
 
   .memory-editor {
@@ -593,14 +592,4 @@ if (route.query.action === 'write') {
   }
 }
 
-@media (min-width: 641px) and (max-width: 1100px) {
-  .memory-filter-bar {
-    grid-template-columns: minmax(240px, 1fr) auto;
-  }
-
-  .memory-filter-actions {
-    grid-column: 1 / -1;
-    justify-content: flex-end;
-  }
-}
 </style>

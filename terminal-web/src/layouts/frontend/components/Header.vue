@@ -43,13 +43,25 @@
         </button>
 
         <!-- 登录/进入后台 -->
-        <div v-if="!isFrontendLogined" class="theme-btn desktop-header-control cursor-pointer" @click="openLoginDialog" title="登录">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-        </div>
+        <button
+          v-if="!isFrontendLogined"
+          type="button"
+          class="desktop-header-control inline-flex h-9 items-center gap-1.5 rounded-md border border-emerald-300 px-3 text-sm font-medium text-emerald-700 transition-colors hover:border-emerald-500 hover:bg-emerald-50 dark:border-emerald-700 dark:text-emerald-300 dark:hover:bg-emerald-950"
+          aria-label="登录或注册"
+          @click="openLoginDialog"
+        >
+          <LogIn :size="18" aria-hidden="true" />
+          <span>登录</span>
+        </button>
         <div v-else class="relative group desktop-header-control">
-          <button @click="router.push('/user/interaction')" class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-emerald-500 transition-colors text-sm font-medium" title="我的互动">
-            <img v-if="frontendUserStore.userInfo.avatar" class="w-6 h-6 rounded-full object-cover" :src="frontendUserStore.userInfo.avatar" alt="头像">
-            <span class="max-w-20 truncate">{{ frontendUserStore.userInfo.nickname }}</span>
+          <button
+            @click="router.push(frontendUserStore.canEnterCreator ? '/creator/index' : '/user/interaction')"
+            class="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 p-0.5 transition-colors hover:border-emerald-500 dark:border-gray-700"
+            :title="frontendUserStore.canEnterCreator ? '创作者中心' : '我的互动'"
+            :aria-label="frontendUserStore.canEnterCreator ? '进入创作者中心' : '进入我的互动'"
+          >
+            <img v-if="frontendUserStore.userInfo.avatar" class="h-8 w-8 rounded-full object-cover" :src="frontendUserStore.userInfo.avatar" alt="">
+            <UserRound v-else :size="22" class="text-gray-600 dark:text-gray-300" aria-hidden="true" />
           </button>
           <div class="absolute right-0 top-full pt-2 hidden group-hover:block z-50">
             <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-lg shadow-lg py-1 min-w-[140px]">
@@ -92,11 +104,14 @@
         <a @click="openLoginDialog(); mobileMenuOpen = false" class="block py-3 text-sm text-emerald-500 font-medium cursor-pointer">登录 / 注册</a>
       </div>
       <div v-else class="pt-2 border-t border-gray-100 dark:border-gray-800">
-        <a @click="router.push('/user/interaction'); mobileMenuOpen = false" class="flex items-center gap-2 py-3 text-sm text-emerald-600 dark:text-emerald-400 font-medium cursor-pointer">
+        <a
+          @click="router.push(frontendUserStore.canEnterCreator ? '/creator/index' : '/user/interaction'); mobileMenuOpen = false"
+          class="flex items-center gap-2 py-3 text-sm text-emerald-600 dark:text-emerald-400 font-medium cursor-pointer"
+        >
           <img v-if="frontendUserStore.userInfo.avatar" class="w-5 h-5 rounded-full object-cover" :src="frontendUserStore.userInfo.avatar" alt="头像">
-          我的互动
+          {{ frontendUserStore.canEnterCreator ? '创作者中心' : '我的互动' }}
         </a>
-        <a v-if="frontendUserStore.canEnterCreator" @click="router.push('/creator/index'); mobileMenuOpen = false" class="block py-3 text-sm text-gray-500 cursor-pointer">创作者中心</a>
+        <a v-if="frontendUserStore.canEnterCreator" @click="router.push('/user/interaction'); mobileMenuOpen = false" class="block py-3 text-sm text-gray-500 cursor-pointer">我的互动</a>
         <a v-if="frontendUserStore.isAdmin" @click="router.push('/admin/index'); mobileMenuOpen = false" class="block py-3 text-sm text-gray-500 cursor-pointer">管理后台</a>
         <a @click="logout(); mobileMenuOpen = false" class="block py-3 text-sm text-gray-500 hover:text-gray-900 dark:hover:text-white cursor-pointer">退出登录</a>
       </div>
@@ -169,7 +184,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { showMessage } from '@/composables/util'
 import { getArticleSearchPageList } from "@/api/frontend/search"
 import { useDark, useToggle } from '@vueuse/core'
-import { Menu, Search, X } from 'lucide-vue-next'
+import { LogIn, Menu, Search, UserRound, X } from 'lucide-vue-next'
 import defaultImage from '@/assets/no-image.png'
 import SiteBrand from '@/components/SiteBrand.vue'
 import LoginDialog from '@/components/LoginDialog.vue'

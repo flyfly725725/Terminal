@@ -39,6 +39,21 @@ public class FindArticlePageListRspVO {
     private String cover;
 
     /**
+     * 浏览量
+     */
+    private Long readNum;
+
+    /**
+     * 点赞量
+     */
+    private Long likeNum;
+
+    /**
+     * 评论量
+     */
+    private Long commentNum;
+
+    /**
      * 发布时间
      */
     private LocalDateTime createTime;

@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-6">
     <!-- 欢迎区域 -->
-    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-6">
+    <div class="creator-welcome">
       <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">
         欢迎回来，{{ creatorStore.creatorInfo.nickName || '创作者' }}
       </h1>
@@ -11,7 +11,7 @@
     </div>
 
     <!-- 个人信息卡片 -->
-    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-6">
+    <div class="creator-profile">
       <div class="flex items-center justify-between gap-3 flex-wrap mb-4">
         <h2 class="text-lg font-semibold text-gray-900 dark:text-white">个人信息</h2>
         <div class="flex items-center gap-2 flex-wrap">
@@ -70,9 +70,9 @@
     </div>
 
     <!-- 统计卡片 -->
-    <div v-if="isCreatorUser" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div v-if="isCreatorUser" class="creator-stats grid grid-cols-1 md:grid-cols-3 gap-4">
       <!-- 文章统计 -->
-      <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-6 hover:shadow-lg transition-shadow cursor-pointer" @click="router.push('/creator/article/list')">
+      <div class="creator-stat cursor-pointer" @click="router.push('/creator/article/list')">
         <div class="flex items-center justify-between mb-4">
           <div class="w-12 h-12 bg-blue-50 dark:bg-blue-900/20 rounded-lg flex items-center justify-center">
             <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -86,7 +86,7 @@
       </div>
 
       <!-- 知识库统计 -->
-      <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-6 hover:shadow-lg transition-shadow cursor-pointer" @click="router.push('/creator/wiki/list')">
+      <div class="creator-stat cursor-pointer" @click="router.push('/creator/wiki/list')">
         <div class="flex items-center justify-between mb-4">
           <div class="w-12 h-12 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg flex items-center justify-center">
             <svg class="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -100,7 +100,7 @@
       </div>
 
       <!-- 碎记统计 -->
-      <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-6 hover:shadow-lg transition-shadow cursor-pointer" @click="router.push('/creator/memory/list')">
+      <div class="creator-stat cursor-pointer" @click="router.push('/creator/memory/list')">
         <div class="flex items-center justify-between mb-4">
           <div class="w-12 h-12 bg-purple-50 dark:bg-purple-900/20 rounded-lg flex items-center justify-center">
             <svg class="w-6 h-6 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -115,7 +115,7 @@
     </div>
 
     <!-- 快捷操作 -->
-    <div v-if="isCreatorUser" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-6">
+    <div v-if="isCreatorUser" class="creator-quick-actions">
       <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">快捷操作</h2>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <button
@@ -612,6 +612,74 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.creator-welcome {
+  padding: 0 0 24px;
+  border-bottom: 1px solid #eaeaea;
+}
+
+.creator-welcome h1 {
+  margin-bottom: 6px;
+  font-size: 25px;
+  font-weight: 650;
+}
+
+.creator-welcome p {
+  font-size: 14px;
+}
+
+.creator-profile,
+.creator-quick-actions {
+  border: 0;
+  border-bottom: 1px solid #eaeaea;
+  border-radius: 0;
+  padding: 0 0 28px;
+  background: transparent;
+}
+
+.creator-stats > div {
+  border: 0;
+  border-right: 1px solid #eaeaea;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 8px 20px 8px 0;
+  background: transparent;
+}
+
+.creator-stats > div:last-child {
+  border-right: 0;
+}
+
+.creator-stats > div .text-3xl {
+  font-size: 27px;
+}
+
+:global(.dark) .creator-welcome,
+:global(.dark) .creator-profile,
+:global(.dark) .creator-quick-actions,
+:global(.dark) .creator-stats > div {
+  border-color: #252525;
+}
+
+@media (max-width: 639px) {
+  .creator-profile {
+    padding-bottom: 24px;
+  }
+
+  .creator-stats > div {
+    border-right: 0;
+    border-bottom: 1px solid #eaeaea;
+    padding: 12px 0;
+  }
+
+  .creator-stats > div:last-child {
+    border-bottom: 0;
+  }
+
+  .creator-welcome h1 {
+    font-size: 22px;
+  }
+}
+
 .creator-account-dialog :deep(.el-input__wrapper),
 .creator-account-dialog :deep(.el-textarea__inner) {
   padding-left: 0;

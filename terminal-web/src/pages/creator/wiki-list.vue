@@ -18,13 +18,13 @@
     </div>
 
     <!-- 搜索栏 -->
-    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-4">
-      <div class="flex flex-col md:flex-row gap-3">
+    <div class="wiki-filter-panel bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-4">
+      <div class="wiki-filter-grid">
         <el-input
           v-model="searchTitle"
           placeholder="搜索知识库标题"
           clearable
-          class="flex-1"
+          class="wiki-filter-control"
           @clear="loadWikis"
           @keyup.enter="loadWikis"
         >
@@ -40,14 +40,16 @@
           end-placeholder="结束时间"
           :shortcuts="shortcuts"
           @change="datepickerChange"
-          class="w-full md:w-72"
+          class="wiki-filter-control"
         />
-        <button @click="loadWikis" class="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
-          查询
-        </button>
-        <button @click="resetSearch" class="px-4 py-2 text-gray-500 dark:text-gray-400 text-sm hover:text-gray-700 dark:hover:text-gray-300 transition-colors">
-          重置
-        </button>
+        <div class="wiki-filter-actions">
+          <button @click="loadWikis" class="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+            查询
+          </button>
+          <button @click="resetSearch" class="px-4 py-2 text-gray-500 dark:text-gray-400 text-sm hover:text-gray-700 dark:hover:text-gray-300 transition-colors">
+            重置
+          </button>
+        </div>
       </div>
     </div>
 
@@ -386,3 +388,21 @@ const saveCatalog = () => {
 // 初始加载
 loadWikis()
 </script>
+
+<style scoped>
+.wiki-filter-panel { container-type: inline-size; }
+.wiki-filter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.wiki-filter-control { width: 100% !important; min-width: 0; }
+.wiki-filter-grid :deep(.el-date-editor),
+.wiki-filter-grid :deep(.el-range-input) { min-width: 0; }
+.wiki-filter-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.wiki-filter-actions button { min-width: 0; min-height: 34px; }
+@container (max-width: 600px) {
+  .wiki-filter-grid { grid-template-columns: minmax(0, 1fr); }
+}
+</style>

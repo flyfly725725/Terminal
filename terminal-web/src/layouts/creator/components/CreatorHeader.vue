@@ -2,7 +2,7 @@
   <header class="creator-header">
     <div class="creator-header-inner">
       <router-link class="creator-brand" to="/creator/index">
-        <SiteBrand name="创作者中心" subtitle="CREATOR SPACE" />
+        <SiteBrand :name="blogSettingsStore.blogSettings.name || '终端旁的碎语'" />
       </router-link>
 
       <div class="creator-header-content">
@@ -25,21 +25,6 @@
               <Moon v-else :size="18" />
             </button>
           </el-tooltip>
-          <el-dropdown trigger="click" @command="handleCommand">
-            <button class="creator-account-button" type="button" aria-label="账户菜单">
-              <span class="creator-avatar">{{ (creatorStore.creatorInfo.nickName || '创').slice(0, 1) }}</span>
-              <span class="creator-account-name hidden sm:inline">
-                {{ creatorStore.creatorInfo.nickName || '创作者' }}
-              </span>
-              <ChevronDown class="hidden sm:block" :size="15" />
-            </button>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item command="frontend">返回前台</el-dropdown-item>
-                <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
           <button class="creator-tool-button creator-mobile-only" type="button" aria-label="打开导航菜单"
                   @click="$emit('toggle-mobile-menu')">
             <Menu :size="20" />
@@ -52,15 +37,14 @@
 
 <script setup>
 import { useRoute, useRouter } from 'vue-router'
-import { ChevronDown, Home, Menu, Moon, Sun } from 'lucide-vue-next'
-import { showMessage } from '@/composables/util'
-import { useCreatorStore } from '@/stores/creator'
+import { Home, Menu, Moon, Sun } from 'lucide-vue-next'
+import { useBlogSettingsStore } from '@/stores/blogsettings'
 import { useDark, useToggle } from '@vueuse/core'
 import SiteBrand from '@/components/SiteBrand.vue'
 
 const router = useRouter()
 const route = useRoute()
-const creatorStore = useCreatorStore()
+const blogSettingsStore = useBlogSettingsStore()
 
 // 暗色模式
 const isDark = useDark({
@@ -74,23 +58,6 @@ const isDark = useDark({
 })
 const toggleDark = useToggle(isDark)
 
-/**
- * 处理账户菜单中的前台跳转与退出操作。
- */
-const handleCommand = (command) => {
-  if (command === 'frontend') router.push('/')
-  if (command === 'logout') handleLogout()
-}
-
-/**
- * 清除创作者会话并返回前台。
- */
-const handleLogout = () => {
-  creatorStore.logout()
-  showMessage('退出登录成功')
-  router.push('/')
-}
-
 defineEmits(['toggle-mobile-menu'])
 </script>
 
@@ -100,23 +67,25 @@ defineEmits(['toggle-mobile-menu'])
   top: 0;
   z-index: 40;
   height: 61px;
-  border-bottom: 1px solid #e3e8ea;
-  background: #fff;
+  border-bottom: 1px solid #eee;
+  background: rgba(250, 250, 250, .88);
+  backdrop-filter: blur(12px);
 }
 
 .creator-header-inner {
   display: flex;
   height: 60px;
+  max-width: 1024px;
+  margin: 0 auto;
 }
 
 .creator-brand {
   display: flex;
-  width: 240px;
-  flex: 0 0 240px;
+  width: 184px;
+  flex: 0 0 184px;
   align-items: center;
   padding: 0 18px;
-  border-right: 1px solid #e3e8ea;
-  color: #1f2933;
+  color: #1a1a1a;
   text-decoration: none;
 }
 
@@ -127,27 +96,27 @@ defineEmits(['toggle-mobile-menu'])
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 0 24px;
+  padding: 0 32px;
 }
 
 .creator-location {
   min-width: 0;
   align-items: center;
   gap: 10px;
-  color: #66727c;
+  color: #888;
   font-size: 13px;
   white-space: nowrap;
 }
 
 .creator-location strong {
   overflow: hidden;
-  color: #1f2933;
+  color: #1a1a1a;
   font-weight: 600;
   text-overflow: ellipsis;
 }
 
 .creator-location-divider {
-  color: #a4afb5;
+  color: #bbb;
 }
 
 .creator-header-actions {
@@ -158,15 +127,14 @@ defineEmits(['toggle-mobile-menu'])
   margin-left: auto;
 }
 
-.creator-tool-button,
-.creator-account-button {
+.creator-tool-button {
   display: inline-flex;
   height: 36px;
   align-items: center;
   justify-content: center;
   border: 1px solid transparent;
   border-radius: 6px;
-  color: #52616b;
+  color: #777;
   transition: background-color 150ms ease, color 150ms ease;
 }
 
@@ -174,39 +142,9 @@ defineEmits(['toggle-mobile-menu'])
   width: 36px;
 }
 
-.creator-account-button {
-  gap: 8px;
-  padding: 0 5px;
-}
-
-.creator-tool-button:hover,
-.creator-account-button:hover {
-  background: #f1f5f4;
-  color: #047857;
-}
-
-.creator-avatar {
-  display: flex;
-  width: 28px;
-  height: 28px;
-  flex: 0 0 28px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: #e5f4ed;
-  color: #047857;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.creator-account-name {
-  max-width: 112px;
-  overflow: hidden;
-  color: #1f2933;
-  font-size: 13px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.creator-tool-button:hover {
+  background: #eef8f3;
+  color: #059669;
 }
 
 .creator-mobile-only {
@@ -214,23 +152,20 @@ defineEmits(['toggle-mobile-menu'])
 }
 
 :global(.dark .creator-header) {
-  border-color: #384148;
-  background: #20262b;
+  border-color: #222;
+  background: rgba(10, 10, 10, .88);
 }
 
 :global(.dark .creator-brand) {
-  border-color: #384148;
   color: #edf1f2;
 }
 
 :global(.dark .creator-location),
-:global(.dark .creator-tool-button),
-:global(.dark .creator-account-button) {
+:global(.dark .creator-tool-button) {
   color: #a5b0b8;
 }
 
-:global(.dark .creator-location strong),
-:global(.dark .creator-account-name) {
+:global(.dark .creator-location strong) {
   color: #edf1f2;
 }
 
@@ -238,13 +173,7 @@ defineEmits(['toggle-mobile-menu'])
   color: #718089;
 }
 
-:global(.dark .creator-avatar) {
-  background: #264538;
-  color: #96e8c0;
-}
-
-:global(.dark .creator-tool-button:hover),
-:global(.dark .creator-account-button:hover) {
+:global(.dark .creator-tool-button:hover) {
   background: #303a40;
   color: #74e0b7;
 }

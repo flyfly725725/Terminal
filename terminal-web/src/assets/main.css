@@ -2,6 +2,32 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Flowbite 的原生表单焦点样式不应落在 Element Plus 控件的内部输入上。 */
+.el-input .el-input__inner,
+.el-select .el-select__input,
+.el-date-editor .el-range-input {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.el-input .el-input__inner:focus,
+.el-select .el-select__input:focus,
+.el-date-editor .el-range-input:focus {
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+
+.el-textarea .el-textarea__inner { border: 0; }
+.el-textarea .el-textarea__inner:focus {
+  outline: 0;
+  box-shadow: 0 0 0 1px var(--el-input-focus-border-color) inset;
+}
+.el-textarea.is-exceed .el-textarea__inner:focus {
+  box-shadow: 0 0 0 1px var(--el-color-danger) inset;
+}
+
 .md-editor .md-editor-preview ul {
   list-style-type: disc;
 }
