@@ -502,7 +502,7 @@ async function refreshArticleDetail(articleId) {
   errorMessage.value = ''
 
   try {
-    const res = await getArticleDetail(articleId, true)
+    const res = await getArticleDetail(articleId, true, route.query.preview === '1')
     if (currentSequence !== requestSequence) return
 
     if (!res?.success) {
@@ -742,8 +742,8 @@ function goArticlePage(articleId) {
   router.push(`/article/${articleId}`)
 }
 
-watch(() => route.params.articleId, (articleId, previousArticleId) => {
-  if (articleId && articleId !== previousArticleId) refreshArticleDetail(articleId)
+watch(() => [route.params.articleId, route.query.preview], ([articleId, preview], [previousArticleId, previousPreview]) => {
+  if (articleId && (articleId !== previousArticleId || preview !== previousPreview)) refreshArticleDetail(articleId)
 })
 
 watch(tocDrawerOpen, (open) => {

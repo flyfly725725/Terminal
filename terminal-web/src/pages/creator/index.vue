@@ -119,7 +119,7 @@
       <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">快捷操作</h2>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <button
-          @click="quickWriteVisible = true"
+          @click="articleEditorRef?.openCreate()"
           class="flex flex-col items-center gap-2 p-4 rounded-lg border border-gray-200 dark:border-gray-600 hover:border-emerald-500 dark:hover:border-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-all"
         >
           <svg class="w-8 h-8 text-gray-400 group-hover:text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -159,7 +159,7 @@
     </div>
   </div>
 
-  <CreatorArticleList v-if="quickWriteVisible" editor-only @close="quickWriteVisible = false" />
+  <ArticleEditorDialog ref="articleEditorRef" scope="creator" @saved="refreshArticleCount" />
 
   <!-- 编辑个人信息对话框 -->
   <el-dialog
@@ -310,7 +310,7 @@
 </template>
 
 <script setup>
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCreatorStore } from '@/stores/creator'
 import { useFrontendUserStore } from '@/stores/frontend-user'
@@ -319,13 +319,13 @@ import { getCreatorWikiPageList } from '@/api/creator/wiki'
 import { getCreatorMemoryPageList } from '@/api/creator/memory'
 import { sendCreatorEmailChangeCode, updateCreatorInfo, updateCreatorPassword, uploadCreatorAvatar } from '@/api/creator/auth'
 import { showMessage } from '@/composables/util'
+import ArticleEditorDialog from '@/components/ArticleEditorDialog.vue'
 
-const CreatorArticleList = defineAsyncComponent(() => import('./article-list.vue'))
 const router = useRouter()
 const creatorStore = useCreatorStore()
 const frontendUserStore = useFrontendUserStore()
 const isCreatorUser = computed(() => frontendUserStore.isCreator)
-const quickWriteVisible = ref(false)
+const articleEditorRef = ref(null)
 
 // 统计数据
 const stats = ref({
@@ -580,16 +580,22 @@ async function handleSubmit() {
   }
 }
 
-// 获取统计数据
-onMounted(() => {
-  if (!isCreatorUser.value) return
-
-  // 获取文章数量
+/**
+ * 新文章保存后刷新创作者首页的文章总数。
+ */
+function refreshArticleCount() {
   getCreatorArticlePageList({ current: 1, size: 1 }).then(res => {
     if (res.success) {
       stats.value.articleCount = res.total || 0
     }
   })
+}
+
+// 获取统计数据
+onMounted(() => {
+  if (!isCreatorUser.value) return
+
+  refreshArticleCount()
 
   // 获取知识库数量
   getCreatorWikiPageList({ current: 1, size: 1 }).then(res => {

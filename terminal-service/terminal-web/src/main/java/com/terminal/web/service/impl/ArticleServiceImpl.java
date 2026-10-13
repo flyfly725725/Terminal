@@ -294,20 +294,21 @@ public class ArticleServiceImpl implements ArticleService {
             vo.setNextArticle(nextArticleVO);
         }
 
-        //获取IP
-        String ip = IpUtil.getIpAddress(request);
-        //构建key
-        String key = RedisKeyConstants.buildIpKey(String.valueOf(articleId), ip);
-
-        //判断阅读量是否需要加1
-        boolean isRead = redisUtil.hasKey(key);
-        if (!isRead) {
-            vo.setReadNum(vo.getReadNum() + 1);
-            eventPublisher.publishEvent(new ReadArticleEvent(this, articleId));
+        boolean isManagementPreview = Boolean.TRUE.equals(findArticleDetailReqVO.getPreview())
+                && StpUtil.isLogin()
+                && (StpUtil.hasRole("ADMIN") || (StpUtil.hasRole("CREATOR")
+                && Objects.equals(articleDO.getAuthorId(), StpUtil.getLoginIdAsString())));
+        if (!isManagementPreview) {
+            // 普通阅读保持原有 IP 去重统计，管理预览不占用去重记录。
+            String ip = IpUtil.getIpAddress(request);
+            String key = RedisKeyConstants.buildIpKey(String.valueOf(articleId), ip);
+            boolean isRead = redisUtil.hasKey(key);
+            if (!isRead) {
+                vo.setReadNum(vo.getReadNum() + 1);
+                eventPublisher.publishEvent(new ReadArticleEvent(this, articleId));
+            }
+            redisUtil.set(key, System.currentTimeMillis(), 24, TimeUnit.HOURS);
         }
-
-        //不存在时将key添加到redis 设置过期时间
-        redisUtil.set(key, System.currentTimeMillis(), 24, TimeUnit.HOURS);
         return Result.success(vo);
     }
 

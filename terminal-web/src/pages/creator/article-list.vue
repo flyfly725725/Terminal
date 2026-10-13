@@ -1,7 +1,7 @@
 <template>
-  <div class="creator-article-page" :class="{ 'editor-only': editorOnly }">
+  <div class="creator-article-page">
     <!-- 页面标题和操作栏 -->
-    <div v-if="!editorOnly" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white">文章管理</h1>
         <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">管理您发布的所有文章</p>
@@ -16,7 +16,7 @@
     </div>
 
     <!-- 搜索和筛选栏 -->
-    <div v-if="!editorOnly" class="article-filter-panel">
+    <div class="article-filter-panel">
       <div class="article-filter-grid">
         <el-input
           v-model="searchTitle"
@@ -49,7 +49,7 @@
     </div>
 
     <!-- 文章列表 -->
-    <div v-if="!editorOnly" ref="articleListRef" v-loading="tableLoading" class="creator-article-list">
+    <div ref="articleListRef" v-loading="tableLoading" class="creator-article-list">
       <article v-for="article in tableData" :key="article.id" class="article-item creator-article-item">
         <img v-if="article.cover" class="creator-article-cover" :src="article.cover" :alt="article.title + '封面'" />
         <div v-else class="creator-article-cover creator-article-cover-default" role="img" aria-label="暂无封面">
@@ -91,7 +91,7 @@
     </div>
 
     <!-- 分页固定在文章区下方 -->
-    <div v-if="!editorOnly && total > 0" class="creator-pagination">
+    <div v-if="total > 0" class="creator-pagination">
       <span class="creator-pagination-total">共 {{ total }} 篇</span>
       <div class="creator-pagination-controls">
         <el-select v-model="size" aria-label="每页条数" class="creator-page-size" @change="handleSizeChange">
@@ -109,91 +109,13 @@
       </div>
     </div>
 
-    <!-- 发布/编辑文章弹窗 -->
-    <el-dialog
-      v-model="editorVisible"
-      :fullscreen="true"
-      :show-close="false"
-      :close-on-press-escape="false"
-      @closed="handleEditorClosed"
-    >
-      <template #header>
-        <div class="flex items-center justify-between">
-          <h4 class="font-medium text-lg">{{ isEditing ? '编辑文章' : '写文章' }}</h4>
-          <div class="flex gap-2">
-            <el-button @click="editorVisible = false">取消</el-button>
-            <el-button @click="handleSubmit(0)">草稿</el-button>
-            <el-button type="primary" @click="handleSubmit(1)">发布</el-button>
-          </div>
-        </div>
-      </template>
-      <el-form :model="articleForm" ref="articleFormRef" label-position="top" :rules="formRules">
-        <el-form-item label="标题" prop="title">
-          <el-input v-model="articleForm.title" placeholder="请输入文章标题" maxlength="40" show-word-limit clearable/>
-        </el-form-item>
-        <el-form-item label="内容" prop="content">
-          <MdEditor
-            v-if="editorVisible"
-            v-model="articleForm.content"
-            @onUploadImg="onUploadImg"
-            :editor-id="isEditing ? 'updateEditor' : 'publishEditor'"
-            style="height: 60vh"
-          />
-        </el-form-item>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <el-form-item label="封面" prop="cover">
-            <el-upload
-              class="flex items-center gap-4"
-              action="#"
-              :on-change="handleCoverChange"
-              :auto-upload="false"
-              :show-file-list="false"
-            >
-              <img v-if="articleForm.cover" :src="articleForm.cover" class="w-32 h-20 rounded object-cover"/>
-              <el-icon v-else class="w-32 h-20 border-2 border-dashed border-gray-300 rounded flex items-center justify-center text-gray-400 cursor-pointer hover:border-emerald-500 transition-colors">
-                <Plus/>
-              </el-icon>
-            </el-upload>
-          </el-form-item>
-          <el-form-item label="摘要" prop="summary">
-            <el-input v-model="articleForm.summary" :rows="3" type="textarea" placeholder="请输入文章摘要，不输入则自动生成"/>
-          </el-form-item>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <el-form-item label="分类" prop="categoryId">
-            <el-select v-model="articleForm.categoryId" clearable placeholder="请选择分类" class="w-full">
-              <el-option v-for="item in categories" :key="item.value" :label="item.label" :value="item.value"/>
-            </el-select>
-          </el-form-item>
-          <el-form-item label="标签" prop="tags">
-            <el-select
-              v-model="articleForm.tags"
-              multiple
-              filterable
-              remote
-              reserve-keyword
-              placeholder="请输入文章标签"
-              :remote-method="remoteSearchTags"
-              :loading="tagSelectLoading"
-              class="w-full"
-              allow-create
-              default-first-option
-            >
-              <el-option v-for="item in tags" :key="item.value" :label="item.label" :value="item.value"/>
-            </el-select>
-          </el-form-item>
-        </div>
-      </el-form>
-    </el-dialog>
+    <ArticleEditorDialog ref="articleEditorRef" scope="creator" @saved="loadArticles" />
   </div>
 </template>
 
 <script setup>
-import { computed, ref, reactive } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { defineAsyncComponent } from 'vue'
-const MdEditor = defineAsyncComponent(() => import('md-editor-v3').then((module) => module.MdEditor))
-import 'md-editor-v3/lib/style.css'
 import { RefreshLeft, Search } from '@element-plus/icons-vue'
 import {
   ChevronLeft, ChevronRight, CircleCheck, Eye, FilePenLine,
@@ -201,25 +123,14 @@ import {
 } from 'lucide-vue-next'
 import defaultCover from '@/assets/noimage.png'
 import { showMessage, showModel } from '@/composables/util'
-import { uploadFile } from '@/api/admin/file'
-import { getCategorySelectList } from '@/api/creator/article'
-import { getTagSelectList, searchTags } from '@/api/creator/article'
+import ArticleEditorDialog from '@/components/ArticleEditorDialog.vue'
 import {
   getCreatorArticlePageList,
-  getCreatorArticleDetail,
-  publishCreatorArticle,
-  updateCreatorArticle,
   deleteCreatorArticle
 } from '@/api/creator/article'
 
 const router = useRouter()
-const props = defineProps({
-  editorOnly: {
-    type: Boolean,
-    default: false
-  }
-})
-const emit = defineEmits(['close'])
+const articleEditorRef = ref(null)
 
 // 搜索相关
 const searchTitle = ref('')
@@ -310,121 +221,18 @@ const handleSizeChange = (chooseSize) => {
   loadArticles()
 }
 
-// 编辑器相关
-const editorVisible = ref(props.editorOnly)
-const isEditing = ref(false)
-const articleFormRef = ref(null)
-const articleForm = reactive({
-  id: null,
-  title: '',
-  content: '',
-  cover: '',
-  summary: '',
-  categoryId: null,
-  tags: []
-})
-
-const formRules = {
-  title: [
-    { required: true, message: '请输入文章标题', trigger: 'blur' },
-    { min: 1, max: 40, message: '文章标题要求大于1个字符，小于40个字符', trigger: 'blur' }
-  ],
-  content: [{ required: true, message: '请输入文章内容', trigger: 'blur' }],
-  categoryId: [{ required: true, message: '请选择文章分类', trigger: 'blur' }],
-  tags: [{ required: true, message: '请选择文章标签', trigger: 'blur' }]
-}
-
-// 分类和标签
-const categories = ref([])
-const tags = ref([])
-const tagSelectLoading = ref(false)
-
-// 加载分类和标签
-getCategorySelectList().then((e) => { categories.value = e.data })
-getTagSelectList().then(res => { tags.value = res.data })
-
-// 远程搜索标签
-const remoteSearchTags = (query) => {
-  if (query) {
-    tagSelectLoading.value = true
-    searchTags(query).then((e) => {
-      if (e.success) tags.value = e.data
-    }).finally(() => tagSelectLoading.value = false)
-  }
-}
-
-// 显示发布弹窗
+/**
+ * 从文章管理打开共享的新文章编辑器。
+ */
 const showPublishDialog = () => {
-  isEditing.value = false
-  Object.assign(articleForm, { id: null, title: '', content: '', cover: '', summary: '', categoryId: null, tags: [] })
-  editorVisible.value = true
+  articleEditorRef.value?.openCreate()
 }
 
 /**
- * 独立编辑入口关闭后通知首页卸载编辑弹窗。
+ * 从文章管理打开共享的文章编辑器并加载详情。
  */
-const handleEditorClosed = () => {
-  if (props.editorOnly) emit('close')
-}
-
-// 显示编辑弹窗
 const showUpdateDialog = (row) => {
-  isEditing.value = true
-  getCreatorArticleDetail(row.id).then((res) => {
-    if (res.success) {
-      Object.assign(articleForm, {
-        id: res.data.id,
-        title: res.data.title,
-        cover: res.data.cover,
-        content: res.data.content,
-        categoryId: res.data.categoryId,
-        tags: res.data.tagIds,
-        summary: res.data.summary
-      })
-      editorVisible.value = true
-    }
-  })
-}
-
-// 上传封面
-const handleCoverChange = (file) => {
-  let formData = new FormData()
-  formData.append('file', file.raw)
-  uploadFile(formData).then((e) => {
-    if (e.success) {
-      articleForm.cover = e.data.url
-      showMessage('上传成功')
-    }
-  })
-}
-
-// 上传图片
-const onUploadImg = async (files, callback) => {
-  const res = await Promise.all(files.map((file) => {
-    return new Promise((rev, rej) => {
-      let formData = new FormData()
-      formData.append("file", file)
-      uploadFile(formData).then((res) => {
-        callback([res.data.url])
-      })
-    })
-  }))
-}
-
-// 提交文章
-const handleSubmit = (status) => {
-  articleFormRef.value?.validate((valid) => {
-    if (!valid) return
-
-    const submitFn = isEditing.value ? updateCreatorArticle : publishCreatorArticle
-    submitFn({ ...articleForm, status }).then((res) => {
-      if (res.success) {
-        showMessage(isEditing.value ? '保存成功' : (status === 1 ? '发布成功' : '已保存为草稿'))
-        editorVisible.value = false
-        if (!props.editorOnly) loadArticles()
-      }
-    })
-  })
+  articleEditorRef.value?.openEdit(row.id)
 }
 
 // 删除文章
@@ -441,16 +249,14 @@ const handleDelete = (row) => {
 
 // 预览文章
 const goArticleDetail = (articleId) => {
-  router.push('/article/' + articleId)
+  router.push({ path: '/article/' + articleId, query: { preview: '1' } })
 }
 
 // 初始加载
-if (!props.editorOnly) loadArticles()
+loadArticles()
 </script>
 
 <style scoped>
-:deep(.el-form-item__content) { line-height: normal; }
-:deep(.el-dialog__body) { padding-top: 20px; }
 .creator-article-page {
   display: flex;
   height: 100%;
@@ -458,7 +264,6 @@ if (!props.editorOnly) loadArticles()
   flex-direction: column;
   gap: 16px;
 }
-.creator-article-page.editor-only { display: block; height: auto; }
 .article-filter-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

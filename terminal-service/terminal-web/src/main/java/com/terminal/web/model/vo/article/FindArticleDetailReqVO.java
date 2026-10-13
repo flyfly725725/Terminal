@@ -33,4 +33,9 @@ public class FindArticleDetailReqVO {
      */
     private Boolean markdownOnly;
 
+    /**
+     * 是否从管理列表预览
+     */
+    private Boolean preview;
+
 }
