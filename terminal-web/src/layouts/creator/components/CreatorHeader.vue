@@ -75,7 +75,7 @@ defineEmits(['toggle-mobile-menu'])
 .creator-header-inner {
   display: flex;
   height: 60px;
-  max-width: 1024px;
+  max-width: 1152px;
   margin: 0 auto;
 }
 
@@ -96,7 +96,7 @@ defineEmits(['toggle-mobile-menu'])
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 0 32px;
+  padding: 0 20px 0 32px;
 }
 
 .creator-location {
@@ -191,13 +191,13 @@ defineEmits(['toggle-mobile-menu'])
     width: auto;
     min-width: 0;
     flex: 1;
-    padding: 0 14px;
+    padding: 0 12px;
     border-right: 0;
   }
 
   .creator-header-content {
     flex: 0 0 auto;
-    padding: 0 12px 0 0;
+    padding: 0 8px 0 0;
   }
 }
 </style>

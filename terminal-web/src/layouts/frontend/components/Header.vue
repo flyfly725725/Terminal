@@ -1,13 +1,13 @@
 <template>
   <header class="site-header">
-    <div class="site-header-inner mx-auto flex h-[60px] max-w-5xl items-center justify-between px-5">
+    <div class="site-header-inner mx-auto flex h-[60px] max-w-6xl items-center gap-4 px-4 sm:px-5">
       <!-- 博客 LOGO、博客名称 -->
       <a href="/" class="site-header-logo text-lg font-bold tracking-normal text-gray-900 dark:text-white hover:text-accent transition-colors">
         <SiteBrand :name="blogSettingsStore.blogSettings.name || '终端旁的碎语'" />
       </a>
 
       <!-- 桌面端导航 -->
-      <div class="site-header-nav hidden items-center gap-6 lg:flex">
+      <div class="site-header-nav hidden items-center gap-5 lg:ml-10 lg:flex">
         <a @click="router.push('/')" :class="[currPath == '/' ? 'nav-link active' : 'nav-link']" class="cursor-pointer">首页</a>
         <a @click="router.push('/archive/list')" :class="[currPath == '/archive/list' ? 'nav-link active' : 'nav-link']" class="cursor-pointer">归档</a>
         <a @click="router.push('/wiki/list')" :class="[currPath == '/wiki/list' ? 'nav-link active' : 'nav-link']" class="cursor-pointer">知识库</a>
@@ -30,7 +30,7 @@
       </div>
 
       <!-- 右侧按钮组 -->
-      <div class="flex items-center gap-2">
+      <div class="ml-auto flex shrink-0 items-center gap-2">
         <!-- 搜索按钮 -->
         <button class="search-btn" @click="clickSearchBtn" aria-label="搜索" title="搜索 (Ctrl+K)">
           <Search :size="18" aria-hidden="true" />

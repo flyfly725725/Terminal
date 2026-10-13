@@ -2,37 +2,40 @@
   <Header />
 
   <!-- 主内容区域 -->
-  <main class="flex-1 max-w-5xl mx-auto w-full px-5 py-10">
+  <main class="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-5 py-10">
     <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_17rem] gap-10">
 
       <!-- 左侧：文章列表 -->
       <div>
         <div v-for="article in articles" :key="article.id" class="fade-in">
-          <a @click="goArticleDetailPage(article.id)" class="article-item cursor-pointer">
-            <div class="article-title">
-              {{ article.title }}
-              <svg class="article-arrow w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          <a @click="goArticleDetailPage(article.id)" class="article-item home-article-item cursor-pointer"
+             :class="{ 'has-cover': article.cover }">
+            <div class="home-article-copy">
+              <div class="article-title">
+                <span class="home-article-title-text">{{ article.title }}</span>
+              </div>
+              <div v-if="article.summary" class="article-summary">{{ article.summary }}</div>
+              <div class="article-meta">
+                <span v-if="article.createTime" class="article-date">{{ formatDate(article.createTime) }}</span>
+                <span v-if="article.createTime" class="dot"></span>
+                <span v-if="article.author" class="inline-flex items-center gap-0.5">
+                  <el-icon><User /></el-icon>
+                  {{ article.author }}
+                </span>
+                <span v-if="article.author" class="dot"></span>
+                <!-- <span v-for="tag in article.tags" :key="tag.id" class="mini-tag">{{ tag.name }}</span> -->
+                <span>{{ article.category?.name || '未分类' }}</span>
+                <span v-if="article.wordCount" class="dot"></span>
+                <span v-if="article.wordCount">{{ article.wordCount }} 字</span>
+                <span v-if="article.readNum" class="dot"></span>
+                <span v-if="article.readNum" class="inline-flex items-center gap-0.5">
+                  <el-icon><View /></el-icon>
+                  {{ article.readNum }}
+                </span>
+                <span v-if="article.isTop" class="ml-2 px-2 py-0.5 text-xs bg-red-500 text-white rounded">置顶</span>
+              </div>
             </div>
-            <div v-if="article.summary" class="article-summary">{{ article.summary }}</div>
-            <div class="article-meta">
-              <span v-if="article.createTime" class="article-date">{{ formatDate(article.createTime) }}</span>
-              <span v-if="article.createTime" class="dot"></span>
-              <span v-if="article.author" class="inline-flex items-center gap-0.5">
-                <el-icon><User /></el-icon>
-                {{ article.author }}
-              </span>
-              <span v-if="article.author" class="dot"></span>
-              <!-- <span v-for="tag in article.tags" :key="tag.id" class="mini-tag">{{ tag.name }}</span> -->
-              <span>{{ article.category?.name || '未分类' }}</span>
-              <span v-if="article.wordCount" class="dot"></span>
-              <span v-if="article.wordCount">{{ article.wordCount }} 字</span>
-              <span v-if="article.readNum" class="dot"></span>
-              <span v-if="article.readNum" class="inline-flex items-center gap-0.5">
-                <el-icon><View /></el-icon>
-                {{ article.readNum }}
-              </span>
-              <span v-if="article.isTop" class="ml-2 px-2 py-0.5 text-xs bg-red-500 text-white rounded">置顶</span>
-            </div>
+            <img v-if="article.cover" class="home-article-cover" :src="article.cover" :alt="article.title + '封面'" />
           </a>
         </div>
 
@@ -167,3 +170,29 @@ const goArticleDetailPage = (articleId) => {
   router.push('/article/' + articleId)
 }
 </script>
+
+<style scoped>
+.home-article-item.has-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 132px;
+  align-items: start;
+  gap: 20px;
+}
+.home-article-copy { min-width: 0; }
+.home-article-copy .article-title { align-items: flex-start; }
+.home-article-title-text { min-width: 0; overflow-wrap: anywhere; }
+.home-article-copy .article-summary { max-width: none; }
+.home-article-copy .article-meta { flex-wrap: wrap; gap: 6px 12px; }
+.home-article-cover {
+  width: 132px;
+  height: 92px;
+  border-radius: 5px;
+  background: #f1f5f9;
+  object-fit: cover;
+}
+
+@media (max-width: 640px) {
+  .home-article-item.has-cover { grid-template-columns: minmax(0, 1fr) 96px; gap: 12px; }
+  .home-article-cover { width: 96px; height: 72px; }
+}
+</style>
