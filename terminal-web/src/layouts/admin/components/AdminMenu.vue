@@ -130,6 +130,7 @@ const blogMenus = [
     { name: '碎记管理', icon: 'DocumentCopy', path: '/admin/memory/list' },
     { name: '友链管理', icon: 'Link', path: '/admin/friend-link/list' },
     { name: '互动管理', icon: 'ChatDotRound', path: '/admin/interaction/list' },
+    { name: '反馈中心', icon: 'ChatDotRound', path: '/admin/feedback/list' },
 ]
 
 const systemMenus = [

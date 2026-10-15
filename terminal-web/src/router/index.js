@@ -254,6 +254,16 @@ const routes = [
                 }
             },
             {
+                path: "/admin/feedback/list",
+                name: 'AdminFeedbackList',
+                component: () => import('@/pages/admin/feedback-list.vue'),
+                meta: {
+                    title: '反馈中心',
+                    keepAlive: false,
+                    transition: 'admin-fade'
+                }
+            },
+            {
                 path: "/admin/monitor/performance",
                 name: 'AdminMonitorPerformance',
                 component: () => import('@/pages/admin/monitor/index.vue'),
@@ -341,6 +351,13 @@ const routes = [
                 component: () => import('@/pages/creator/interaction-list.vue'),
                 meta: {
                     title: '互动管理'
+                }
+            },
+            {
+                path: "/creator/feedback/list",
+                component: () => import('@/pages/creator/feedback-list.vue'),
+                meta: {
+                    title: '反馈中心'
                 }
             },
         ]

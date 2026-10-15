@@ -33,7 +33,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { BookOpen, FileText, House, MessageSquare, NotebookPen, X } from 'lucide-vue-next'
+import { BookOpen, FileText, House, MessageSquare, MessageSquarePlus, NotebookPen, X } from 'lucide-vue-next'
 import { preloadRoute } from '@/router'
 import { useFrontendUserStore } from '@/stores/frontend-user'
 
@@ -45,9 +45,10 @@ const creatorMenuItems = [
     { path: '/creator/article/list', title: '文章管理', icon: FileText },
     { path: '/creator/wiki/list', title: '知识库管理', icon: BookOpen },
     { path: '/creator/memory/list', title: '碎记管理', icon: NotebookPen },
-    { path: '/creator/interaction/list', title: '互动管理', icon: MessageSquare }
+    { path: '/creator/interaction/list', title: '互动管理', icon: MessageSquare },
+    { path: '/creator/feedback/list', title: '反馈中心', icon: MessageSquarePlus }
 ]
-const readerMenuPaths = ['/creator/index', '/creator/interaction/list']
+const readerMenuPaths = ['/creator/index', '/creator/interaction/list', '/creator/feedback/list']
 const menuItems = computed(() => frontendUserStore.isCreator
     ? creatorMenuItems
     : creatorMenuItems.filter(item => readerMenuPaths.includes(item.path)))

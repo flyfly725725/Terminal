@@ -12,7 +12,7 @@
 
       <!-- 主内容区 -->
       <main class="creator-main min-w-0 flex-1 overflow-x-hidden px-5 py-8 pb-24 sm:px-8 sm:py-10"
-            :class="{ 'creator-list-main': ['/creator/article/list', '/creator/memory/list'].includes(currentRoute.path) }">
+            :class="{ 'creator-list-main': ['/creator/article/list', '/creator/memory/list', '/creator/feedback/list'].includes(currentRoute.path) }">
         <router-view v-slot="{ Component, route }">
           <component v-if="Component" :is="Component" :key="route.path"></component>
           <div v-else class="animate-pulse space-y-4" aria-busy="true">

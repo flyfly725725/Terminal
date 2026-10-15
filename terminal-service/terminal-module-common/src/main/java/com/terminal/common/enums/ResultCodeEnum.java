@@ -71,6 +71,11 @@ public enum ResultCodeEnum implements BaseExceptionInterface {
     // ----------- 碎记相关状态码 -----------
     MEMORY_NOT_EXIST("20030", "该碎记不存在"),
 
+    // ----------- 反馈相关状态码 -----------
+    FEEDBACK_NOT_EXIST("20070", "该反馈不存在"),
+    FEEDBACK_STATUS_NOT_VALID("20071", "反馈状态不合法"),
+    FEEDBACK_DELETE_NOT_ALLOWED("20072", "反馈仅允许本人删除待处理内容"),
+
     // ----------- 用户相关状态码 -----------
     USER_NOT_FOUND("20040", "用户不存在"),
     USER_NAME_ALREADY_EXISTS("20041", "用户名已存在"),
