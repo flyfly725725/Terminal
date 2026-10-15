@@ -185,8 +185,8 @@ html {
   border-bottom-color: #222;
 }
 
-/* ========== 搜索按钮/主题按钮 ========== */
-.search-btn, .theme-btn {
+/* ========== 主题按钮 ========== */
+.theme-btn {
   width: 36px;
   height: 36px;
   border-radius: 10px;
@@ -199,15 +199,15 @@ html {
   transition: all 0.3s ease;
   color: #888;
 }
-.search-btn:hover, .theme-btn:hover {
+.theme-btn:hover {
   border-color: #10b981;
   color: #10b981;
 }
-.dark .search-btn, .dark .theme-btn {
+.dark .theme-btn {
   background: #141414;
   border-color: #222;
 }
-.dark .search-btn:hover, .dark .theme-btn:hover {
+.dark .theme-btn:hover {
   border-color: #10b981;
   color: #10b981;
 }
@@ -224,7 +224,6 @@ html {
   .site-header .mobile-menu-trigger {
     display: flex;
   }
-  .site-header .search-btn,
   .site-header .mobile-menu-trigger {
     width: 44px;
     height: 44px;
@@ -258,34 +257,6 @@ html {
   .dark .site-header .mobile-site-menu {
     background: #0a0a0a;
   }
-}
-
-/* ========== 搜索弹窗 ========== */
-.search-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: none;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: 15vh;
-  background: rgba(0,0,0,0.5);
-  backdrop-filter: blur(4px);
-}
-.search-modal.active { display: flex; }
-.search-box {
-  width: 90%;
-  max-width: 560px;
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
-  overflow: hidden;
-  animation: slideUp 0.2s ease-out;
-}
-.dark .search-box { background: #1a1a1a; }
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 /* ========== 文章列表行 ========== */

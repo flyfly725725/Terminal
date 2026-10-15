@@ -1,6 +1,6 @@
 <template>
   <header class="site-header">
-    <div class="site-header-inner mx-auto flex h-[60px] max-w-6xl items-center gap-4 px-4 sm:px-5">
+    <div class="site-header-inner mx-auto flex h-[60px] max-w-6xl items-center gap-2 px-4 sm:gap-4 sm:px-5">
       <!-- 博客 LOGO、博客名称 -->
       <a href="/" class="site-header-logo text-lg font-bold tracking-normal text-gray-900 dark:text-white hover:text-accent transition-colors">
         <SiteBrand :name="blogSettingsStore.blogSettings.name || '终端旁的碎语'" />
@@ -30,12 +30,16 @@
       </div>
 
       <!-- 右侧按钮组 -->
-      <div class="ml-auto flex shrink-0 items-center gap-2">
-        <!-- 搜索按钮 -->
-        <button class="search-btn" @click="clickSearchBtn" aria-label="搜索" title="搜索 (Ctrl+K)">
-          <Search :size="18" aria-hidden="true" />
-        </button>
-
+      <div class="ml-auto flex min-w-0 items-center gap-2">
+        <form class="header-search flex h-9 min-w-0 items-center overflow-hidden rounded border border-gray-200 bg-white transition-colors focus-within:border-emerald-500 dark:border-gray-700 dark:bg-gray-900"
+              role="search" @submit.prevent="submitSearch">
+          <input v-model="searchInput" type="search" aria-label="搜索文章" placeholder="搜索文章"
+                 class="header-search-input min-w-0 flex-1 border-0 bg-transparent px-2 text-sm text-gray-800 placeholder-gray-400 dark:text-gray-100">
+          <button type="submit" class="flex h-9 w-9 shrink-0 items-center justify-center text-gray-500 transition-colors hover:text-emerald-600 dark:text-gray-300 dark:hover:text-emerald-400"
+                  aria-label="搜索" title="搜索">
+            <Search :size="18" aria-hidden="true" />
+          </button>
+        </form>
         <!-- 主题切换 -->
         <button class="theme-btn desktop-header-control" @click="toggleDark()" title="切换主题">
           <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
@@ -144,77 +148,25 @@
   <!-- 登录弹窗 -->
   <LoginDialog ref="loginDialogRef" />
 
-  <!-- 站内搜索弹窗 -->
-  <div id="searchModal" class="search-modal" :class="{ active: searchModalOpen }">
-    <div class="search-box">
-      <div class="flex items-center gap-3 px-5 py-4 border-b border-gray-100 dark:border-gray-800">
-        <svg class="w-5 h-5 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-        <input ref="searchInputRef" type="text" v-model="searchWord" placeholder="搜索文章、标签、分类..." class="flex-1 bg-transparent text-gray-900 dark:text-white placeholder-gray-400 outline-none text-base" autocomplete="off">
-        <kbd class="hidden sm:inline-block px-2 py-0.5 text-xs text-gray-400 bg-gray-100 dark:bg-gray-800 rounded">ESC</kbd>
-        <button
-          type="button"
-          class="search-close-btn flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-gray-800 dark:hover:text-white"
-          aria-label="关闭搜索"
-          title="关闭搜索"
-          @click="closeSearchModal"
-        >
-          <X class="h-4 w-4" />
-        </button>
-      </div>
-      <div class="max-h-80 overflow-y-auto p-2">
-        <!-- 搜索结果 -->
-        <div v-if="searchArticles && searchArticles.length > 0">
-          <p class="px-4 py-2 text-sm text-gray-500">共搜索到 {{ total }} 篇相关文章</p>
-          <div v-for="article in searchArticles" :key="article.id" @click="jumpToArticleDetailPage(article.id)" class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer transition-colors">
-            <img class="w-20 h-12 rounded object-cover flex-shrink-0" :src="article.cover || defaultImage">
-            <div class="flex-1 min-w-0">
-              <h2 class="text-sm font-medium text-gray-900 dark:text-white truncate" v-html="article.title"></h2>
-              <span class="text-xs text-gray-400">{{ article.createDate }}</span>
-            </div>
-          </div>
-          <!-- 分页 -->
-          <div class="flex justify-center gap-2 mt-4">
-            <button v-if="current > 1" @click="prePage" class="px-3 py-1 text-xs text-gray-500 bg-gray-100 dark:bg-gray-800 rounded hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">上一页</button>
-            <button v-if="current < pages" @click="nextPage" class="px-3 py-1 text-xs text-gray-500 bg-gray-100 dark:bg-gray-800 rounded hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">下一页</button>
-          </div>
-        </div>
-        <!-- 未搜索到结果 -->
-        <div v-else-if="searchWord && searchArticles && searchArticles.length === 0" class="px-4 py-8 text-center text-sm text-gray-400">
-          未查询到结果，换个姿势搜索吧~
-        </div>
-        <!-- 默认提示 -->
-        <div v-else class="px-4 py-8 text-center text-sm text-gray-400">
-          输入关键词开始搜索...
-        </div>
-      </div>
-      <!-- 底部提示 -->
-      <div class="px-5 py-3 border-t border-gray-100 dark:border-gray-800 text-xs flex items-center text-gray-400">
-        <span class="px-2 py-0.5 border rounded">Esc</span>
-        <span class="ml-2">关闭</span>
-        <span class="ml-auto">基于 <a href="https://lucene.apache.org/" target="_blank" class="underline hover:text-accent">Apache Lucene</a> 全文检索引擎</span>
-      </div>
-    </div>
-  </div>
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch, toRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useBlogSettingsStore } from '@/stores/blogsettings'
 import { useUserStore } from '@/stores/user'
 import { useCreatorStore } from '@/stores/creator'
 import { useFrontendUserStore } from '@/stores/frontend-user'
 import { useRoute, useRouter } from 'vue-router'
 import { showMessage } from '@/composables/util'
-import { getArticleSearchPageList } from "@/api/frontend/search"
 import { useDark, useToggle } from '@vueuse/core'
 import { Bell, LogIn, Menu, Search, UserRound, X } from 'lucide-vue-next'
 import { useMessageStore } from '@/stores/message'
-import defaultImage from '@/assets/no-image.png'
 import SiteBrand from '@/components/SiteBrand.vue'
 import LoginDialog from '@/components/LoginDialog.vue'
 
 const router = useRouter()
 const route = useRoute()
+const searchInput = ref('')
 const blogSettingsStore = useBlogSettingsStore()
 const messageStore = useMessageStore()
 const notificationRef = ref(null)
@@ -274,38 +226,8 @@ const toggleMobileMenu = () => {
   mobileMenuOpen.value = !mobileMenuOpen.value
 }
 
-// 搜索相关
-const searchInputRef = ref(null)
-const searchModalOpen = ref(false)
-let searchTimer = null
-
-const clickSearchBtn = () => {
-  searchModalOpen.value = true
-  setTimeout(() => searchInputRef.value?.focus(), 100)
-}
-
-const closeSearchModal = () => {
-  searchModalOpen.value = false
-  searchInputRef.value?.blur()
-}
-
-// 键盘监听
-const handleKeyDown = (event) => {
-  if (event.ctrlKey && event.key === 'k') {
-    event.preventDefault()
-    searchModalOpen.value = !searchModalOpen.value
-    if (searchModalOpen.value) {
-      setTimeout(() => searchInputRef.value?.focus(), 100)
-    }
-  }
-  if (event.key === 'Escape') {
-    closeSearchModal()
-  }
-}
-
 // 初始化
 onMounted(() => {
-  window.addEventListener('keydown', handleKeyDown)
   window.addEventListener('open-login-dialog', openLoginDialog)
   window.addEventListener('focus', refreshNotifications)
   document.addEventListener('visibilitychange', refreshNotifications)
@@ -315,21 +237,34 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  window.removeEventListener('keydown', handleKeyDown)
   window.removeEventListener('open-login-dialog', openLoginDialog)
   window.removeEventListener('focus', refreshNotifications)
   document.removeEventListener('visibilitychange', refreshNotifications)
   document.removeEventListener('pointerdown', closeNotificationOutside)
   window.clearInterval(notificationTimer)
-  if (searchTimer) {
-    clearTimeout(searchTimer)
-    searchTimer = null
-  }
 })
 
 watch(() => route.path, (newPath) => {
   currPath.value = newPath
 })
+
+watch(() => route.query.q, word => {
+  searchInput.value = typeof word === 'string' ? word.trim() : ''
+}, { immediate: true })
+
+/**
+ * 从前台任意页面提交非空文章关键词，并在重复搜索时刷新首页列表。
+ */
+function submitSearch() {
+  const word = searchInput.value.trim()
+  if (!word) return
+  const currentWord = typeof route.query.q === 'string' ? route.query.q.trim() : ''
+  if (route.path === '/' && word === currentWord) {
+    window.dispatchEvent(new Event('frontend-search-refresh'))
+    return
+  }
+  router.push({ path: '/', query: { q: word } })
+}
 
 // 创作者登录状态（使用 computed 自动响应 store 变化）
 const creatorStore = useCreatorStore()
@@ -360,56 +295,6 @@ const logout = async () => {
   router.push('/')
 }
 
-// 搜索文章
-const searchArticles = ref([])
-const current = ref(1)
-const total = ref(0)
-const size = ref(10)
-const pages = ref(0)
-const searchWord = ref('')
-
-watch(searchWord, (newText, oldText) => {
-  if (searchTimer) {
-    clearTimeout(searchTimer)
-    searchTimer = null
-  }
-
-  if (newText && newText !== oldText) {
-    searchTimer = setTimeout(() => {
-      current.value = 1
-      renderSearchArticles({ current: current.value, size: size.value, word: newText })
-    }, 300)
-  } else if (newText == '') {
-    searchArticles.value = []
-  }
-})
-
-// 请求后台检索接口
-function renderSearchArticles(data) {
-  getArticleSearchPageList(data).then(res => {
-    if (res.success) {
-      searchArticles.value = res.data
-      current.value = res.current
-      size.value = res.size
-      total.value = res.total
-      pages.value = res.pages
-    }
-  })
-}
-
-const nextPage = () => {
-  renderSearchArticles({ current: current.value + 1, size: size.value, word: searchWord.value })
-}
-
-const prePage = () => {
-  renderSearchArticles({ current: current.value - 1, size: size.value, word: searchWord.value })
-}
-
-const jumpToArticleDetailPage = (articleId) => {
-  searchModalOpen.value = false
-  router.push('/article/' + articleId)
-}
-
 // 暗色模式
 const isDark = useDark({
   onChanged(dark) {
@@ -424,6 +309,12 @@ const toggleDark = useToggle(isDark)
 </script>
 
 <style scoped>
+.header-search { width: clamp(120px, 14vw, 210px); flex: 0 1 auto; }
+.header-search-input:focus { outline: none; box-shadow: none; }
+@media (max-width: 1023px) {
+  .site-header-logo { max-width: 120px; }
+  .header-search { width: clamp(96px, 32vw, 240px); }
+}
 .notification-badge {
   position: absolute;
   top: -2px;
