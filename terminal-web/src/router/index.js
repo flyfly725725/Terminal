@@ -85,14 +85,6 @@ const routes = [
             monitorContentParam: 'articleId'
         }
     },
-    {
-        path: '/user/interaction',
-        component: () => import('@/pages/frontend/user-interaction.vue'),
-        meta: {
-            title: '我的互动',
-            monitorPageType: 'USER_INTERACTION'
-        }
-    },
      {
         path: '/wiki/list', // 知识库
          component: () => import('@/pages/frontend/wiki-list.vue'),

@@ -55,17 +55,16 @@
         </button>
         <div v-else class="relative group desktop-header-control">
           <button
-            @click="router.push(frontendUserStore.canEnterCreator ? '/creator/index' : '/user/interaction')"
+            @click="router.push(frontendUserStore.canEnterCreator ? '/creator/index' : '/admin/index')"
             class="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 p-0.5 transition-colors hover:border-emerald-500 dark:border-gray-700"
-            :title="frontendUserStore.canEnterCreator ? '创作者中心' : '我的互动'"
-            :aria-label="frontendUserStore.canEnterCreator ? '进入创作者中心' : '进入我的互动'"
+            :title="frontendUserStore.canEnterCreator ? '创作者中心' : '管理后台'"
+            :aria-label="frontendUserStore.canEnterCreator ? '进入创作者中心' : '进入管理后台'"
           >
             <img v-if="frontendUserStore.userInfo.avatar" class="h-8 w-8 rounded-full object-cover" :src="frontendUserStore.userInfo.avatar" alt="">
             <UserRound v-else :size="22" class="text-gray-600 dark:text-gray-300" aria-hidden="true" />
           </button>
           <div class="absolute right-0 top-full pt-2 hidden group-hover:block z-50">
             <div class="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-lg shadow-lg py-1 min-w-[140px]">
-              <a @click="router.push('/user/interaction')" class="block px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover:text-accent hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">我的互动</a>
               <a v-if="frontendUserStore.canEnterCreator" @click="router.push('/creator/index')" class="block px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover:text-accent hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">创作者中心</a>
               <a v-if="frontendUserStore.isAdmin" @click="router.push('/admin/index')" class="block px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover:text-accent hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">管理后台</a>
               <a @click="logout" class="block px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover:text-accent hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer">退出登录</a>
@@ -105,13 +104,12 @@
       </div>
       <div v-else class="pt-2 border-t border-gray-100 dark:border-gray-800">
         <a
-          @click="router.push(frontendUserStore.canEnterCreator ? '/creator/index' : '/user/interaction'); mobileMenuOpen = false"
+          @click="router.push(frontendUserStore.canEnterCreator ? '/creator/index' : '/admin/index'); mobileMenuOpen = false"
           class="flex items-center gap-2 py-3 text-sm text-emerald-600 dark:text-emerald-400 font-medium cursor-pointer"
         >
           <img v-if="frontendUserStore.userInfo.avatar" class="w-5 h-5 rounded-full object-cover" :src="frontendUserStore.userInfo.avatar" alt="头像">
-          {{ frontendUserStore.canEnterCreator ? '创作者中心' : '我的互动' }}
+          {{ frontendUserStore.canEnterCreator ? '创作者中心' : '管理后台' }}
         </a>
-        <a v-if="frontendUserStore.canEnterCreator" @click="router.push('/user/interaction'); mobileMenuOpen = false" class="block py-3 text-sm text-gray-500 cursor-pointer">我的互动</a>
         <a v-if="frontendUserStore.isAdmin" @click="router.push('/admin/index'); mobileMenuOpen = false" class="block py-3 text-sm text-gray-500 cursor-pointer">管理后台</a>
         <a @click="logout(); mobileMenuOpen = false" class="block py-3 text-sm text-gray-500 hover:text-gray-900 dark:hover:text-white cursor-pointer">退出登录</a>
       </div>
