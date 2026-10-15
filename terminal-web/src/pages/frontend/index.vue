@@ -184,11 +184,11 @@ const goArticleDetailPage = (articleId) => {
 .home-article-copy .article-summary { max-width: none; }
 .home-article-copy .article-meta { flex-wrap: wrap; gap: 6px 12px; }
 .home-article-cover {
-  width: 132px;
-  height: 92px;
+  width: 152px;
+  height: 90px;
   border-radius: 5px;
   background: #f1f5f9;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 @media (max-width: 640px) {
