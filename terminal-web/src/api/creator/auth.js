@@ -37,7 +37,7 @@ export function updateCreatorInfo(data) {
 
 // 上传个人头像
 export function uploadCreatorAvatar(form) {
-    return axios.post("/creator/user/avatar/upload", form, { timeout: 30000 })
+    return axios.post("/creator/user/avatar/upload", form)
 }
 
 // 发送邮箱换绑验证码

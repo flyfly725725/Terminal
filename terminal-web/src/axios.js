@@ -11,7 +11,7 @@ let isRedirectingToLogin = false
 // 创建 Axios 实例
 const instance = axios.create({
     baseURL: "/api", // 你的 API 基础 URL
-    timeout: 7000, // 请求超时时间
+    timeout: 60000, // 请求超时时间：1 分钟
 })
 
 // 添加请求拦截器
