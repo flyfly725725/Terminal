@@ -40,7 +40,7 @@ public class MessageWriteService {
     public void createArticleInteraction(ArticleDO article, String actorUuid, Long sourceId, boolean favorite) {
         if (Objects.equals(article.getAuthorId(), actorUuid) || !receiverExists(article.getAuthorId())) return;
         UserMessageDO message = base(article.getAuthorId(), actorUuid,
-                "LIKE", favorite ? "ARTICLE_FAVORITE" : "ARTICLE_LIKE");
+                favorite ? "FAVORITE" : "LIKE", favorite ? "ARTICLE_FAVORITE" : "ARTICLE_LIKE");
         message.setArticleId(article.getId());
         message.setSourceId(sourceId);
         message.setArticleTitleSnapshot(article.getTitle());

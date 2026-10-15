@@ -15,7 +15,10 @@ public interface UserMessageMapper extends BaseMapper<UserMessageDO> {
     /**
      * 按分类汇总当前接收人的未读消息，避免加载全部消息记录。
      */
-    @Select("SELECT category, COUNT(*) AS total FROM t_user_message "
-            + "WHERE receiver_uuid = #{receiver} AND is_deleted = 0 AND is_read = 0 GROUP BY category")
+    @Select("SELECT CASE WHEN message_type = 'ARTICLE_FAVORITE' THEN 'FAVORITE' "
+            + "WHEN message_type = 'ARTICLE_LIKE' THEN 'LIKE' ELSE category END AS category, COUNT(*) AS total "
+            + "FROM t_user_message WHERE receiver_uuid = #{receiver} AND is_deleted = 0 AND is_read = 0 "
+            + "GROUP BY CASE WHEN message_type = 'ARTICLE_FAVORITE' THEN 'FAVORITE' "
+            + "WHEN message_type = 'ARTICLE_LIKE' THEN 'LIKE' ELSE category END")
     List<Map<String, Object>> selectUnreadSummary(@Param("receiver") String receiver);
 }

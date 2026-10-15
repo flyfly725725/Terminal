@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { getUnreadSummary } from '@/api/frontend/message'
 
 export const useMessageStore = defineStore('message', () => {
-    const unread = ref({ total: 0, like: 0, comment: 0, system: 0 })
+    const unread = ref({ total: 0, like: 0, favorite: 0, comment: 0, system: 0 })
     let requestId = 0
 
     /**
@@ -20,7 +20,7 @@ export const useMessageStore = defineStore('message', () => {
      */
     function clear() {
         requestId++
-        unread.value = { total: 0, like: 0, comment: 0, system: 0 }
+        unread.value = { total: 0, like: 0, favorite: 0, comment: 0, system: 0 }
     }
 
     return { unread, refresh, clear }

@@ -78,6 +78,7 @@ const messageStore = useMessageStore()
 const categories = [
     { value: 'ALL', label: '全部', key: 'total' },
     { value: 'LIKE', label: '点赞', key: 'like' },
+    { value: 'FAVORITE', label: '收藏', key: 'favorite' },
     { value: 'COMMENT', label: '评论', key: 'comment' },
     { value: 'SYSTEM', label: '系统', key: 'system' }
 ]

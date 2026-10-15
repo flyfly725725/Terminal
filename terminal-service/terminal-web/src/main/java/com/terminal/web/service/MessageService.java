@@ -2,6 +2,8 @@ package com.terminal.web.service;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.terminal.common.domain.entity.ArticleCommentDO;
 import com.terminal.common.domain.entity.ArticleDO;
@@ -36,7 +38,7 @@ import java.util.stream.Collectors;
  */
 @Service
 public class MessageService {
-    private static final Set<String> CATEGORIES = Set.of("ALL", "LIKE", "COMMENT", "SYSTEM");
+    private static final Set<String> CATEGORIES = Set.of("ALL", "LIKE", "FAVORITE", "COMMENT", "SYSTEM");
 
     @Resource
     private UserMessageMapper messageMapper;
@@ -53,13 +55,15 @@ public class MessageService {
     public Result<Map<String, Long>> findUnreadSummary() {
         Map<String, Long> summary = new HashMap<>();
         summary.put("like", 0L);
+        summary.put("favorite", 0L);
         summary.put("comment", 0L);
         summary.put("system", 0L);
         for (Map<String, Object> row : messageMapper.selectUnreadSummary(StpUtil.getLoginIdAsString())) {
             String key = String.valueOf(row.get("category")).toLowerCase();
             if (summary.containsKey(key)) summary.put(key, ((Number) row.get("total")).longValue());
         }
-        summary.put("total", summary.get("like") + summary.get("comment") + summary.get("system"));
+        summary.put("total", summary.get("like") + summary.get("favorite")
+                + summary.get("comment") + summary.get("system"));
         return Result.success(summary);
     }
 
@@ -70,13 +74,18 @@ public class MessageService {
         String category = normalizeCategory(req.getCategory());
         if (req.getCurrent() == null || req.getCurrent() < 1 || req.getSize() == null
                 || req.getSize() < 1 || req.getSize() > 50) throw new BizException(ResultCodeEnum.PARAM_NOT_VALID);
-        Page<UserMessageDO> page = messageMapper.selectPage(new Page<>(req.getCurrent(), req.getSize()),
-                Wrappers.<UserMessageDO>lambdaQuery()
-                        .eq(UserMessageDO::getReceiverUuid, StpUtil.getLoginIdAsString())
-                        .eq(UserMessageDO::getIsDeleted, false)
-                        .eq(!"ALL".equals(category), UserMessageDO::getCategory, category)
-                        .eq(Boolean.TRUE.equals(req.getOnlyUnread()), UserMessageDO::getIsRead, false)
-                        .orderByDesc(UserMessageDO::getCreateTime, UserMessageDO::getId));
+        LambdaQueryWrapper<UserMessageDO> query = Wrappers.<UserMessageDO>lambdaQuery()
+                .eq(UserMessageDO::getReceiverUuid, StpUtil.getLoginIdAsString())
+                .eq(UserMessageDO::getIsDeleted, false);
+        if ("LIKE".equals(category) || "FAVORITE".equals(category)) {
+            query.eq(UserMessageDO::getMessageType,
+                    "LIKE".equals(category) ? "ARTICLE_LIKE" : "ARTICLE_FAVORITE");
+        } else if (!"ALL".equals(category)) {
+            query.eq(UserMessageDO::getCategory, category);
+        }
+        query.eq(Boolean.TRUE.equals(req.getOnlyUnread()), UserMessageDO::getIsRead, false)
+                .orderByDesc(UserMessageDO::getCreateTime, UserMessageDO::getId);
+        Page<UserMessageDO> page = messageMapper.selectPage(new Page<>(req.getCurrent(), req.getSize()), query);
         List<Long> commentIds = page.getRecords().stream().map(UserMessageDO::getCommentId)
                 .filter(Objects::nonNull).distinct().collect(Collectors.toList());
         Map<Long, ArticleCommentDO> comments = commentIds.isEmpty() ? Collections.emptyMap()
@@ -123,11 +132,17 @@ public class MessageService {
      */
     public Result<Void> readAll(String selectedCategory) {
         String category = normalizeCategory(selectedCategory);
-        messageMapper.update(null, Wrappers.<UserMessageDO>lambdaUpdate()
+        LambdaUpdateWrapper<UserMessageDO> update = Wrappers.<UserMessageDO>lambdaUpdate()
                 .set(UserMessageDO::getIsRead, true).set(UserMessageDO::getReadTime, LocalDateTime.now())
                 .eq(UserMessageDO::getReceiverUuid, StpUtil.getLoginIdAsString())
-                .eq(UserMessageDO::getIsDeleted, false).eq(UserMessageDO::getIsRead, false)
-                .eq(!"ALL".equals(category), UserMessageDO::getCategory, category));
+                .eq(UserMessageDO::getIsDeleted, false).eq(UserMessageDO::getIsRead, false);
+        if ("LIKE".equals(category) || "FAVORITE".equals(category)) {
+            update.eq(UserMessageDO::getMessageType,
+                    "LIKE".equals(category) ? "ARTICLE_LIKE" : "ARTICLE_FAVORITE");
+        } else if (!"ALL".equals(category)) {
+            update.eq(UserMessageDO::getCategory, category);
+        }
+        messageMapper.update(null, update);
         return Result.success();
     }
 
@@ -170,7 +185,9 @@ public class MessageService {
                 && Objects.equals(article.getStatus(), ArticleStatusEnum.ARTICLE_STATUS_PUBLISHED.getCode())
                 && (comment.getRootId() == null || comment.getRootId() == 0
                 || root != null && Objects.equals(root.getStatus(), CommentStatusEnum.NORMAL.getCode()));
-        return MessageItemRspVO.builder().id(message.getId()).category(message.getCategory())
+        String category = "ARTICLE_FAVORITE".equals(message.getMessageType()) ? "FAVORITE"
+                : "ARTICLE_LIKE".equals(message.getMessageType()) ? "LIKE" : message.getCategory();
+        return MessageItemRspVO.builder().id(message.getId()).category(category)
                 .messageType(message.getMessageType()).displayText(display)
                 .senderUuid(message.getSenderUuid()).senderNickname(message.getSenderNicknameSnapshot())
                 .senderAvatar(senderAvatars.get(message.getSenderUuid()))
