@@ -221,6 +221,7 @@
           <div ref="commentSectionRef" class="article-comment-anchor">
             <CommentSection
               :article-id="route.params.articleId"
+              :target-comment-id="route.query.commentId"
               :comment-count="Number(article.commentNum || 0)"
               @count-change="changeCommentCount"
               @focus-change="commentFocused = $event"

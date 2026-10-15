@@ -1,5 +1,12 @@
 import axios from '@/axios'
 
+/**
+ * 获取通知目标评论在根评论与回复分页中的位置。
+ */
+export function getCommentLocation(articleId, commentId) {
+  return axios.post('/comment/location', { articleId, commentId })
+}
+
 export function getCommentPageList(data) {
   return axios.post('/comment/list', data)
 }

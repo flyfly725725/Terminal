@@ -18,7 +18,8 @@ router.beforeEach((to, from, next) => {
     const userStore = useUserStore()
 
     // 未登录访问后台 → 跳转登录页
-    if (!token && (to.path.startsWith('/admin') || to.path.startsWith('/creator'))) {
+    if (!token && (to.path.startsWith('/admin') || to.path.startsWith('/creator')
+        || to.path === '/user/message')) {
         showMessage('请先登录', 'warning')
         next({path: '/login'})
         return

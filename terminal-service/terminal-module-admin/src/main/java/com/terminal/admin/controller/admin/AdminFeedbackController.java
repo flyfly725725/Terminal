@@ -2,6 +2,7 @@ package com.terminal.admin.controller.admin;
 
 import cn.dev33.satoken.annotation.SaCheckRole;
 import com.terminal.admin.model.vo.feedback.DeleteFeedbackReqVO;
+import com.terminal.admin.model.vo.feedback.AddFeedbackReqVO;
 import com.terminal.admin.model.vo.feedback.FeedbackStatusSummaryRspVO;
 import com.terminal.admin.model.vo.feedback.FindFeedbackDetailReqVO;
 import com.terminal.admin.model.vo.feedback.FindFeedbackDetailRspVO;
@@ -33,6 +34,16 @@ public class AdminFeedbackController {
 
     @Resource
     private AdminFeedbackService adminFeedbackService;
+
+    /**
+     * 允许管理员与普通用户按同一规则提交反馈。
+     */
+    @PostMapping("/add")
+    @ApiOperation(value = "管理员提交反馈")
+    @ApiOperationLog(description = "管理员提交反馈")
+    public Result<Void> addFeedback(@RequestBody @Validated AddFeedbackReqVO reqVO) {
+        return adminFeedbackService.addFeedback(reqVO);
+    }
 
     /**
      * 查询全部反馈

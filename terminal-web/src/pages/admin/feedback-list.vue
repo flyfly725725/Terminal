@@ -17,6 +17,7 @@
                                :value="item.value" />
                 </el-select>
                 <div class="feedback-admin-filter-actions">
+                    <el-button type="primary" @click="editorRef?.open()">提交反馈</el-button>
                     <el-button type="primary" :icon="Search" :loading="tableLoading" @click="search">查询</el-button>
                     <el-button :icon="RefreshLeft" @click="reset">重置</el-button>
                 </div>
@@ -68,6 +69,7 @@
 
         <FeedbackDetailDialog v-model="detailVisible" :feedback="selectedFeedback" :loading="detailLoading"
                               @delete="deleteFeedback" />
+        <FeedbackEditorDialog ref="editorRef" admin @saved="refreshFeedback" />
     </div>
 </template>
 
@@ -75,6 +77,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { RefreshLeft, Search } from '@element-plus/icons-vue'
 import FeedbackDetailDialog from '@/components/FeedbackDetailDialog.vue'
+import FeedbackEditorDialog from '@/components/FeedbackEditorDialog.vue'
 import { showMessage, showModel } from '@/composables/util'
 import {
     deleteAdminFeedback,
@@ -107,8 +110,16 @@ const {
     searchParams: () => ({ title: filters.title, status: filters.status })
 })
 const detailVisible = ref(false)
+const editorRef = ref(null)
 const detailLoading = ref(false)
 const selectedFeedback = ref(null)
+
+/**
+ * 新反馈提交后刷新管理员列表与状态汇总。
+ */
+function refreshFeedback() {
+    return Promise.all([loadSummary(), getTableData()])
+}
 
 /**
  * 加载管理员页面上的反馈状态汇总。

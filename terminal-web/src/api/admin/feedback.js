@@ -1,6 +1,13 @@
 import axios from '@/axios'
 
 /**
+ * 允许仅持有管理员角色的用户提交反馈。
+ */
+export function addAdminFeedback(data) {
+    return axios.post('/admin/feedback/add', data)
+}
+
+/**
  * 查询管理员反馈分页数据
  *
  * @param {Object} data 分页和筛选参数

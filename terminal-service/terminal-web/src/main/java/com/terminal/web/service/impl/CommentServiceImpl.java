@@ -1,6 +1,7 @@
 package com.terminal.web.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.terminal.common.domain.entity.ArticleCommentDO;
 import com.terminal.common.domain.entity.ArticleDO;
@@ -8,6 +9,7 @@ import com.terminal.common.domain.entity.SysUserDO;
 import com.terminal.common.domain.mapper.ArticleCommentMapper;
 import com.terminal.common.domain.mapper.ArticleMapper;
 import com.terminal.common.domain.mapper.SysUserMapper;
+import com.terminal.common.service.MessageWriteService;
 import com.terminal.common.enums.ResultCodeEnum;
 import com.terminal.common.enums.article.ArticleStatusEnum;
 import com.terminal.common.enums.auth.StateEnum;
@@ -18,6 +20,8 @@ import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.comment.AddCommentReqVO;
 import com.terminal.web.model.vo.comment.DeleteCommentReqVO;
+import com.terminal.web.model.vo.comment.CommentLocationReqVO;
+import com.terminal.web.model.vo.comment.CommentLocationRspVO;
 import com.terminal.web.model.vo.comment.FindCommentPageListReqVO;
 import com.terminal.web.model.vo.comment.FindCommentPageListRspVO;
 import com.terminal.web.model.vo.comment.FindCommentReplyPageListReqVO;
@@ -52,7 +56,50 @@ public class CommentServiceImpl implements CommentService {
     private SysUserMapper sysUserMapper;
 
     @Resource
+    private MessageWriteService messageWriteService;
+
+    @Resource
     private HttpServletRequest request;
+
+    /**
+     * 按公开列表相同的过滤与排序计算评论页码，不暴露隐藏评论的位置。
+     */
+    @Override
+    public Result<CommentLocationRspVO> findCommentLocation(CommentLocationReqVO reqVO) {
+        validateArticle(reqVO.getArticleId());
+        ArticleCommentDO target = articleCommentMapper.selectById(reqVO.getCommentId());
+        if (target == null || !Objects.equals(target.getArticleId(), reqVO.getArticleId())
+                || Boolean.TRUE.equals(target.getIsDeleted())
+                || !Objects.equals(target.getStatus(), CommentStatusEnum.NORMAL.getCode())) {
+            throw new BizException(ResultCodeEnum.COMMENT_NOT_EXIST);
+        }
+        boolean reply = target.getRootId() != null && target.getRootId() > 0;
+        ArticleCommentDO root = reply ? articleCommentMapper.selectById(target.getRootId()) : target;
+        if (root == null || !Objects.equals(root.getStatus(), CommentStatusEnum.NORMAL.getCode())
+                || (Boolean.TRUE.equals(root.getIsDeleted()) && (root.getReplyNum() == null
+                || root.getReplyNum() <= 0))) throw new BizException(ResultCodeEnum.COMMENT_NOT_EXIST);
+        Long precedingRoots = articleCommentMapper.selectCount(Wrappers.<ArticleCommentDO>lambdaQuery()
+                .eq(ArticleCommentDO::getArticleId, reqVO.getArticleId())
+                .eq(ArticleCommentDO::getRootId, 0L)
+                .eq(ArticleCommentDO::getStatus, CommentStatusEnum.NORMAL.getCode())
+                .and(w -> w.eq(ArticleCommentDO::getIsDeleted, false).or().gt(ArticleCommentDO::getReplyNum, 0))
+                .and(w -> w.gt(ArticleCommentDO::getCreateTime, root.getCreateTime())
+                        .or().eq(ArticleCommentDO::getCreateTime, root.getCreateTime())
+                        .gt(ArticleCommentDO::getId, root.getId())));
+        Long replyPage = null;
+        if (reply) {
+            Long precedingReplies = articleCommentMapper.selectCount(Wrappers.<ArticleCommentDO>lambdaQuery()
+                    .eq(ArticleCommentDO::getRootId, root.getId())
+                    .eq(ArticleCommentDO::getStatus, CommentStatusEnum.NORMAL.getCode())
+                    .eq(ArticleCommentDO::getIsDeleted, false)
+                    .and(w -> w.lt(ArticleCommentDO::getCreateTime, target.getCreateTime())
+                            .or().eq(ArticleCommentDO::getCreateTime, target.getCreateTime())
+                            .lt(ArticleCommentDO::getId, target.getId())));
+            replyPage = precedingReplies / 10 + 1;
+        }
+        return Result.success(CommentLocationRspVO.builder().rootCommentId(root.getId())
+                .rootPage(precedingRoots / 10 + 1).replyPage(replyPage).build());
+    }
 
     @Override
     public PageResult<FindCommentPageListRspVO> findCommentPageList(FindCommentPageListReqVO reqVO) {
@@ -116,6 +163,7 @@ public class CommentServiceImpl implements CommentService {
             articleCommentMapper.increaseReplyNum(rootId);
         }
         articleMapper.increaseCommentNum(reqVO.getArticleId(), 1);
+        messageWriteService.createComment(articleMapper.selectById(reqVO.getArticleId()), comment);
         return Result.success();
     }
 

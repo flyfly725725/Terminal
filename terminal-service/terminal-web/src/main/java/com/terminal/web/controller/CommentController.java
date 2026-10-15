@@ -7,6 +7,8 @@ import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.comment.AddCommentReqVO;
 import com.terminal.web.model.vo.comment.DeleteCommentReqVO;
+import com.terminal.web.model.vo.comment.CommentLocationReqVO;
+import com.terminal.web.model.vo.comment.CommentLocationRspVO;
 import com.terminal.web.model.vo.comment.FindCommentPageListReqVO;
 import com.terminal.web.model.vo.comment.FindCommentPageListRspVO;
 import com.terminal.web.model.vo.comment.FindCommentReplyPageListReqVO;
@@ -31,6 +33,16 @@ public class CommentController {
 
     @Resource
     private CommentService commentService;
+
+    /**
+     * 为站内评论通知定位目标评论所在的分页。
+     */
+    @PostMapping("/location")
+    @ApiOperation(value = "定位评论")
+    @ApiOperationLog(description = "定位评论")
+    public Result<CommentLocationRspVO> findCommentLocation(@RequestBody @Validated CommentLocationReqVO reqVO) {
+        return commentService.findCommentLocation(reqVO);
+    }
 
     @PostMapping("/list")
     @ApiOperation(value = "获取评论列表")

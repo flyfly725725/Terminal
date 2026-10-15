@@ -1,6 +1,7 @@
 package com.terminal.web.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.terminal.common.domain.entity.ArticleDO;
 import com.terminal.common.domain.entity.ArticleFavoriteDO;
 import com.terminal.common.domain.entity.ArticleLikeDO;
@@ -9,6 +10,7 @@ import com.terminal.common.domain.mapper.ArticleFavoriteMapper;
 import com.terminal.common.domain.mapper.ArticleLikeMapper;
 import com.terminal.common.domain.mapper.ArticleMapper;
 import com.terminal.common.domain.mapper.SysUserMapper;
+import com.terminal.common.service.MessageWriteService;
 import com.terminal.common.enums.ResultCodeEnum;
 import com.terminal.common.enums.article.ArticleStatusEnum;
 import com.terminal.common.enums.auth.StateEnum;
@@ -43,6 +45,9 @@ public class ArticleInteractionServiceImpl implements ArticleInteractionService 
     @Resource
     private SysUserMapper sysUserMapper;
 
+    @Resource
+    private MessageWriteService messageWriteService;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Result<ArticleInteractionStateRspVO> updateLike(UpdateArticleLikeReqVO reqVO) {
@@ -63,6 +68,12 @@ public class ArticleInteractionServiceImpl implements ArticleInteractionService 
             }
         }
         ArticleDO article = articleMapper.selectById(reqVO.getArticleId());
+        if (Boolean.TRUE.equals(reqVO.getIsLiked()) && changed > 0) {
+            ArticleLikeDO like = articleLikeMapper.selectOne(Wrappers.<ArticleLikeDO>lambdaQuery()
+                    .eq(ArticleLikeDO::getArticleId, article.getId())
+                    .eq(ArticleLikeDO::getUserUuid, userUuid));
+            messageWriteService.createArticleInteraction(article, userUuid, like.getId(), false);
+        }
         return Result.success(ArticleInteractionStateRspVO.builder()
                 .active(Boolean.TRUE.equals(reqVO.getIsLiked()))
                 .count(defaultCount(article.getLikeNum()))
@@ -89,6 +100,12 @@ public class ArticleInteractionServiceImpl implements ArticleInteractionService 
             }
         }
         ArticleDO article = articleMapper.selectById(reqVO.getArticleId());
+        if (Boolean.TRUE.equals(reqVO.getIsFavorited()) && changed > 0) {
+            ArticleFavoriteDO favorite = articleFavoriteMapper.selectOne(Wrappers.<ArticleFavoriteDO>lambdaQuery()
+                    .eq(ArticleFavoriteDO::getArticleId, article.getId())
+                    .eq(ArticleFavoriteDO::getUserUuid, userUuid));
+            messageWriteService.createArticleInteraction(article, userUuid, favorite.getId(), true);
+        }
         return Result.success(ArticleInteractionStateRspVO.builder()
                 .active(Boolean.TRUE.equals(reqVO.getIsFavorited()))
                 .count(defaultCount(article.getFavoriteNum()))

@@ -1,5 +1,4 @@
 <template>
-  <Header />
 
   <!-- 主内容区域 -->
   <main class="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-5 py-10">
@@ -72,7 +71,6 @@
 </template>
 
 <script setup>
-import Header from '@/layouts/frontend/components/Header.vue'
 import ScrollToTopButton from '@/layouts/frontend/components/ScrollToTopButton.vue'
 import { onMounted, onUnmounted, ref } from 'vue'
 import { User } from '@element-plus/icons-vue'

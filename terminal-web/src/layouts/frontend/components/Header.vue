@@ -42,6 +42,31 @@
           <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
         </button>
 
+        <div v-if="isFrontendLogined" ref="notificationRef" class="relative"
+             @mouseenter="notificationOpen = true" @mouseleave="notificationOpen = false"
+             @focusout="closeNotificationFocus" @keydown.esc.stop="notificationOpen = false">
+          <button type="button" class="theme-btn relative flex h-10 w-10 items-center justify-center"
+                  :aria-label="`通知，${messageStore.unread.total} 条未读`"
+                  :aria-expanded="notificationOpen" title="通知"
+                  @keydown.enter.prevent="notificationOpen = true"
+                  @keydown.down.prevent="notificationOpen = true"
+                  @keydown.esc="notificationOpen = false">
+            <Bell :size="19" aria-hidden="true" />
+            <span v-if="messageStore.unread.total" class="notification-badge">
+              {{ messageStore.unread.total > 99 ? '99+' : messageStore.unread.total }}
+            </span>
+          </button>
+          <div v-if="notificationOpen" class="notification-menu" role="menu" aria-label="通知分类">
+            <button v-for="item in notificationCategories" :key="item.value" type="button" role="menuitem"
+                    @click="openMessageCategory(item.value)">
+              <span>{{ item.label }}</span>
+              <span v-if="messageStore.unread[item.key]" class="notification-menu-count">
+                {{ messageStore.unread[item.key] }}
+              </span>
+            </button>
+          </div>
+        </div>
+
         <!-- 登录/进入后台 -->
         <button
           v-if="!isFrontendLogined"
@@ -182,7 +207,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { showMessage } from '@/composables/util'
 import { getArticleSearchPageList } from "@/api/frontend/search"
 import { useDark, useToggle } from '@vueuse/core'
-import { LogIn, Menu, Search, UserRound, X } from 'lucide-vue-next'
+import { Bell, LogIn, Menu, Search, UserRound, X } from 'lucide-vue-next'
+import { useMessageStore } from '@/stores/message'
 import defaultImage from '@/assets/no-image.png'
 import SiteBrand from '@/components/SiteBrand.vue'
 import LoginDialog from '@/components/LoginDialog.vue'
@@ -190,6 +216,47 @@ import LoginDialog from '@/components/LoginDialog.vue'
 const router = useRouter()
 const route = useRoute()
 const blogSettingsStore = useBlogSettingsStore()
+const messageStore = useMessageStore()
+const notificationRef = ref(null)
+const notificationOpen = ref(false)
+const notificationCategories = [
+  { value: 'ALL', label: '全部消息', key: 'total' },
+  { value: 'LIKE', label: '点赞', key: 'like' },
+  { value: 'COMMENT', label: '评论', key: 'comment' },
+  { value: 'SYSTEM', label: '系统', key: 'system' }
+]
+let notificationTimer = null
+
+/**
+ * 进入单个消息中心并预选用户点击的分类。
+ */
+function openMessageCategory(category) {
+  notificationOpen.value = false
+  router.push({ path: '/user/message', query: { category } })
+}
+
+/**
+ * 仅在登录且页面可见时刷新服务端未读数。
+ */
+function refreshNotifications() {
+  if (isFrontendLogined.value && document.visibilityState === 'visible') {
+    messageStore.refresh().catch(() => {})
+  }
+}
+
+/**
+ * 点击通知菜单之外的区域时收起菜单。
+ */
+function closeNotificationOutside(event) {
+  if (!notificationRef.value?.contains(event.target)) notificationOpen.value = false
+}
+
+/**
+ * 键盘焦点离开通知按钮和菜单后收起分类列表。
+ */
+function closeNotificationFocus(event) {
+  if (!notificationRef.value?.contains(event.relatedTarget)) notificationOpen.value = false
+}
 
 // 当前路由地址
 const currPath = ref(route.path)
@@ -240,11 +307,20 @@ const handleKeyDown = (event) => {
 onMounted(() => {
   window.addEventListener('keydown', handleKeyDown)
   window.addEventListener('open-login-dialog', openLoginDialog)
+  window.addEventListener('focus', refreshNotifications)
+  document.addEventListener('visibilitychange', refreshNotifications)
+  document.addEventListener('pointerdown', closeNotificationOutside)
+  notificationTimer = window.setInterval(refreshNotifications, 60000)
+  refreshNotifications()
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', handleKeyDown)
   window.removeEventListener('open-login-dialog', openLoginDialog)
+  window.removeEventListener('focus', refreshNotifications)
+  document.removeEventListener('visibilitychange', refreshNotifications)
+  document.removeEventListener('pointerdown', closeNotificationOutside)
+  window.clearInterval(notificationTimer)
   if (searchTimer) {
     clearTimeout(searchTimer)
     searchTimer = null
@@ -259,6 +335,14 @@ watch(() => route.path, (newPath) => {
 const creatorStore = useCreatorStore()
 const frontendUserStore = useFrontendUserStore()
 const isFrontendLogined = computed(() => frontendUserStore.isLoggedIn)
+
+watch(isFrontendLogined, (loggedIn) => {
+  if (loggedIn) refreshNotifications()
+  else {
+    notificationOpen.value = false
+    messageStore.clear()
+  }
+}, { immediate: true })
 
 // 登录弹窗
 const loginDialogRef = ref(null)
@@ -338,3 +422,48 @@ const isDark = useDark({
 })
 const toggleDark = useToggle(isDark)
 </script>
+
+<style scoped>
+.notification-badge {
+  position: absolute;
+  top: -2px;
+  right: -6px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 3px;
+  border-radius: 9px;
+  background: #dc2626;
+  color: white;
+  font-size: 10px;
+  line-height: 17px;
+  text-align: center;
+}
+.notification-menu {
+  position: absolute;
+  z-index: 60;
+  top: 100%;
+  right: 0;
+  width: 176px;
+  padding: 5px;
+  border: 1px solid var(--el-border-color-light);
+  border-radius: 6px;
+  background: var(--el-bg-color-overlay);
+  box-shadow: var(--el-box-shadow-light);
+}
+.notification-menu button {
+  display: flex;
+  width: 100%;
+  min-height: 38px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 9px;
+  border-radius: 4px;
+  color: var(--el-text-color-primary);
+  font-size: 13px;
+  text-align: left;
+}
+.notification-menu button:hover, .notification-menu button:focus-visible {
+  background: var(--el-fill-color-light);
+}
+.notification-menu-count { color: #dc2626; font-weight: 600; }
+</style>

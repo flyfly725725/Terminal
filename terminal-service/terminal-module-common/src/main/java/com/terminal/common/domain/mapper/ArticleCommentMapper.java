@@ -24,7 +24,7 @@ public interface ArticleCommentMapper extends BaseMapper<ArticleCommentDO> {
                 .eq(ArticleCommentDO::getStatus, CommentStatusEnum.NORMAL.getCode())
                 .and(wrapper -> wrapper.eq(ArticleCommentDO::getIsDeleted, false)
                         .or().gt(ArticleCommentDO::getReplyNum, 0))
-                .orderByDesc(ArticleCommentDO::getCreateTime));
+                .orderByDesc(ArticleCommentDO::getCreateTime, ArticleCommentDO::getId));
     }
 
     default Page<ArticleCommentDO> selectReplyPage(Long current, Long size, Long rootId) {
@@ -33,7 +33,7 @@ public interface ArticleCommentMapper extends BaseMapper<ArticleCommentDO> {
                 .eq(ArticleCommentDO::getRootId, rootId)
                 .eq(ArticleCommentDO::getStatus, CommentStatusEnum.NORMAL.getCode())
                 .eq(ArticleCommentDO::getIsDeleted, false)
-                .orderByAsc(ArticleCommentDO::getCreateTime));
+                .orderByAsc(ArticleCommentDO::getCreateTime, ArticleCommentDO::getId));
     }
 
     default Page<ArticleCommentDO> selectManagePage(Long current, Long size, List<Long> articleIds,

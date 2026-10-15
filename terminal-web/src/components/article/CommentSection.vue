@@ -57,7 +57,7 @@
     <div v-if="loading" class="comment-state">正在加载评论</div>
     <div v-else-if="!comments.length" class="comment-state">暂时没有评论</div>
     <div v-else class="comment-list">
-      <article v-for="comment in comments" :key="comment.id" class="comment-item">
+      <article v-for="comment in comments" :id="`comment-${comment.id}`" :key="comment.id" class="comment-item">
         <div class="comment-row">
           <img v-if="comment.avatar" :src="comment.avatar" alt="头像" class="comment-avatar">
           <span v-else class="comment-avatar comment-avatar-fallback">{{ initial(comment.nickname) }}</span>
@@ -73,7 +73,8 @@
         <div v-if="comment.replyNum > 0" class="reply-area">
           <button v-if="!replyState[comment.id]?.open" type="button" class="reply-toggle" @click="loadReplies(comment)">查看 {{ comment.replyNum }} 条回复</button>
           <template v-else>
-            <div v-for="reply in replyState[comment.id].items" :key="reply.id" class="comment-row reply-row">
+            <div v-for="reply in replyState[comment.id].items" :id="`comment-${reply.id}`"
+                 :key="reply.id" class="comment-row reply-row">
               <img v-if="reply.avatar" :src="reply.avatar" alt="头像" class="comment-avatar small">
               <span v-else class="comment-avatar comment-avatar-fallback small">{{ initial(reply.nickname) }}</span>
               <div class="comment-content">
@@ -85,8 +86,10 @@
                 </div>
               </div>
             </div>
+            <button v-if="replyState[comment.id].current > 1 && replyState[comment.id].items.length <= 10"
+                    type="button" class="reply-toggle" @click="loadReplies(comment)">查看前面的回复</button>
             <button v-if="replyState[comment.id].loading" type="button" class="reply-toggle" disabled>正在加载回复</button>
-            <button v-else-if="replyState[comment.id].items.length < replyState[comment.id].total" type="button"
+            <button v-else-if="replyState[comment.id].current * 10 < replyState[comment.id].total" type="button"
                     class="reply-toggle" @click="loadReplies(comment, true)">加载更多回复</button>
             <button type="button" class="reply-toggle muted" @click="replyState[comment.id].open = false">收起回复</button>
           </template>
@@ -111,10 +114,14 @@ import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from
 import { ElMessageBox } from 'element-plus'
 import { Smile } from 'lucide-vue-next'
 import { useFrontendUserStore } from '@/stores/frontend-user'
-import { addComment, deleteComment, getCommentPageList, getCommentReplyPageList } from '@/api/frontend/comment'
+import { addComment, deleteComment, getCommentLocation, getCommentPageList, getCommentReplyPageList } from '@/api/frontend/comment'
 import { showMessage } from '@/composables/util'
 
-const props = defineProps({ articleId: { type: [String, Number], required: true }, commentCount: { type: Number, default: 0 } })
+const props = defineProps({
+  articleId: { type: [String, Number], required: true },
+  commentCount: { type: Number, default: 0 },
+  targetCommentId: { type: [String, Number], default: null }
+})
 const emit = defineEmits(['count-change', 'focus-change'])
 const MAX_COMMENT_LENGTH = 1000
 const emojiOptions = [
@@ -330,13 +337,39 @@ async function removeComment(comment, root = null) {
 function initial(name) { return String(name || '匿').slice(0, 1).toUpperCase() }
 function formatTime(value) { return value ? String(value).replace('T', ' ').slice(0, 16) : '' }
 
-watch(() => props.articleId, () => {
+/**
+ * 从消息通知定位到评论所在页，回复直接加载其所在页并滚动到目标。
+ */
+async function loadInitialComments() {
   current.value = 1
   Object.keys(replyState).forEach(key => delete replyState[key])
-  fetchComments()
-})
+  if (!props.targetCommentId) return fetchComments()
+  try {
+    const result = await getCommentLocation(Number(props.articleId), Number(props.targetCommentId))
+    if (!result.success) throw new Error('评论不可用')
+    const location = result.data
+    current.value = location.rootPage
+    await fetchComments()
+    if (location.replyPage) {
+      const root = comments.value.find(item => item.id === location.rootCommentId)
+      if (root) {
+        const replies = await getCommentReplyPageList({ rootId: root.id, current: location.replyPage, size: 10 })
+        replyState[root.id] = { open: true, current: location.replyPage, total: replies.total || 0,
+          items: replies.data || [], loading: false }
+      }
+    }
+    await nextTick()
+    document.getElementById(`comment-${props.targetCommentId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  } catch {
+    showMessage('评论已不可用', 'warning')
+    current.value = 1
+    await fetchComments()
+  }
+}
+
+watch(() => [props.articleId, props.targetCommentId], loadInitialComments)
 onMounted(() => {
-  fetchComments()
+  loadInitialComments()
   document.addEventListener('pointerdown', handleDocumentPointerDown)
   document.addEventListener('keydown', handleDocumentKeyDown)
 })

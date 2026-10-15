@@ -16,6 +16,16 @@ import java.util.Objects;
 public interface FeedbackMapper extends BaseMapper<FeedbackDO> {
 
     /**
+     * 锁定未删除反馈，统一串行化删除与状态处理。
+     */
+    default FeedbackDO selectNotDeletedForUpdate(Long id) {
+        return selectOne(Wrappers.<FeedbackDO>lambdaQuery()
+                .eq(FeedbackDO::getId, id)
+                .eq(FeedbackDO::getIsDeleted, ConstantEnum.DATABASE_NOT_DELETE.getCode())
+                .last("FOR UPDATE"));
+    }
+
+    /**
      * 查询未删除反馈分页数据
      *
      * @param current 当前页码

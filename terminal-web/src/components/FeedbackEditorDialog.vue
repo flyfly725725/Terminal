@@ -38,9 +38,11 @@ import { defineAsyncComponent, reactive, ref } from 'vue'
 import { Close } from '@element-plus/icons-vue'
 import 'md-editor-v3/lib/style.css'
 import { addCreatorFeedback } from '@/api/creator/feedback'
+import { addAdminFeedback } from '@/api/admin/feedback'
 import { showMessage } from '@/composables/util'
 
 const MdEditor = defineAsyncComponent(() => import('md-editor-v3').then((module) => module.MdEditor))
+const props = defineProps({ admin: { type: Boolean, default: false } })
 const emit = defineEmits(['saved'])
 const visible = ref(false)
 const submitting = ref(false)
@@ -87,7 +89,7 @@ async function submit() {
 
     submitting.value = true
     try {
-        const result = await addCreatorFeedback({ ...form })
+        const result = await (props.admin ? addAdminFeedback({ ...form }) : addCreatorFeedback({ ...form }))
         if (!result.success) return
         showMessage('反馈提交成功')
         visible.value = false

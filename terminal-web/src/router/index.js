@@ -3,12 +3,20 @@ import { createRouter, createWebHistory } from 'vue-router'
 // 统一在这里声明所有路由
 const routes = [
     {
-        path: '/', // 路由地址，首页
-        component: () => import('@/pages/frontend/index.vue'), // 对应组件
-        meta: { // meta 信息
-            title: '首页', // 页面标题
-            monitorPageType: 'HOME'
-        }
+        path: '/',
+        component: () => import('@/layouts/frontend/message-layout.vue'),
+        children: [
+            {
+                path: '',
+                component: () => import('@/pages/frontend/index.vue'),
+                meta: { title: '首页', monitorPageType: 'HOME' }
+            },
+            {
+                path: 'user/message',
+                component: () => import('@/pages/frontend/user-message.vue'),
+                meta: { title: '消息中心', monitorPageType: 'USER_MESSAGE' }
+            }
+        ]
     },
     {
         path: '/login', // 登录页
