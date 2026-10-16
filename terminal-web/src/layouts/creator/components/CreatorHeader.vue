@@ -132,10 +132,11 @@ defineEmits(['toggle-mobile-menu'])
   height: 36px;
   align-items: center;
   justify-content: center;
-  border: 1px solid transparent;
-  border-radius: 6px;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  background: #fff;
   color: #777;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition: border-color 150ms ease, color 150ms ease;
 }
 
 .creator-tool-button {
@@ -143,7 +144,7 @@ defineEmits(['toggle-mobile-menu'])
 }
 
 .creator-tool-button:hover {
-  background: #eef8f3;
+  border-color: #10b981;
   color: #059669;
 }
 
@@ -165,6 +166,11 @@ defineEmits(['toggle-mobile-menu'])
   color: #a5b0b8;
 }
 
+:global(.dark .creator-tool-button) {
+  border-color: #222;
+  background: #141414;
+}
+
 :global(.dark .creator-location strong) {
   color: #edf1f2;
 }
@@ -174,7 +180,7 @@ defineEmits(['toggle-mobile-menu'])
 }
 
 :global(.dark .creator-tool-button:hover) {
-  background: #303a40;
+  border-color: #10b981;
   color: #74e0b7;
 }
 

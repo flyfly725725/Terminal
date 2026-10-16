@@ -71,6 +71,20 @@
           </div>
         </div>
 
+        <div v-if="canWrite" ref="writeRef" class="relative"
+             @mouseenter="writeOpen = true" @mouseleave="writeOpen = false"
+             @focusout="closeWriteFocus" @keydown.esc.stop="writeOpen = false">
+          <button type="button" class="theme-btn flex h-10 w-10 items-center justify-center"
+                  aria-label="写作" title="写作" :aria-expanded="writeOpen"
+                  @keydown.enter.prevent="writeOpen = true" @keydown.down.prevent="writeOpen = true">
+            <SquarePen :size="19" aria-hidden="true" />
+          </button>
+          <div v-if="writeOpen" class="notification-menu write-menu" role="menu" aria-label="写作选项">
+            <button type="button" role="menuitem" @click="openArticleEditor">写文章</button>
+            <button type="button" role="menuitem" @click="openMemoryEditor">写碎记</button>
+          </div>
+        </div>
+
         <!-- 登录/进入后台 -->
         <button
           v-if="!isFrontendLogined"
@@ -132,6 +146,12 @@
         <a @click="openLoginDialog(); mobileMenuOpen = false" class="block py-3 text-sm text-emerald-500 font-medium cursor-pointer">登录 / 注册</a>
       </div>
       <div v-else class="pt-2 border-t border-gray-100 dark:border-gray-800">
+        <div v-if="canWrite" class="border-b border-gray-100 pb-2 dark:border-gray-800">
+          <button type="button" class="block w-full py-3 text-left text-sm text-gray-500 dark:text-gray-300"
+                  @click="openArticleEditor">写文章</button>
+          <button type="button" class="block w-full py-3 text-left text-sm text-gray-500 dark:text-gray-300"
+                  @click="openMemoryEditor">写碎记</button>
+        </div>
         <a
           @click="router.push(frontendUserStore.canEnterCreator ? '/creator/index' : '/admin/index'); mobileMenuOpen = false"
           class="flex items-center gap-2 py-3 text-sm text-emerald-600 dark:text-emerald-400 font-medium cursor-pointer"
@@ -147,6 +167,8 @@
 
   <!-- 登录弹窗 -->
   <LoginDialog ref="loginDialogRef" />
+  <ArticleEditorDialog v-if="canWrite" ref="articleEditorRef" :scope="writeScope" />
+  <MemoryEditorDialog v-if="canWrite" ref="memoryEditorRef" :scope="writeScope" />
 
 </template>
 
@@ -159,10 +181,12 @@ import { useFrontendUserStore } from '@/stores/frontend-user'
 import { useRoute, useRouter } from 'vue-router'
 import { showMessage } from '@/composables/util'
 import { useDark, useToggle } from '@vueuse/core'
-import { Bell, LogIn, Menu, Search, UserRound, X } from 'lucide-vue-next'
+import { Bell, LogIn, Menu, Search, SquarePen, UserRound, X } from 'lucide-vue-next'
 import { useMessageStore } from '@/stores/message'
 import SiteBrand from '@/components/SiteBrand.vue'
 import LoginDialog from '@/components/LoginDialog.vue'
+import ArticleEditorDialog from '@/components/ArticleEditorDialog.vue'
+import MemoryEditorDialog from '@/components/MemoryEditorDialog.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -171,6 +195,10 @@ const blogSettingsStore = useBlogSettingsStore()
 const messageStore = useMessageStore()
 const notificationRef = ref(null)
 const notificationOpen = ref(false)
+const writeRef = ref(null)
+const writeOpen = ref(false)
+const articleEditorRef = ref(null)
+const memoryEditorRef = ref(null)
 const notificationCategories = [
   { value: 'ALL', label: '全部消息', key: 'total' },
   { value: 'LIKE', label: '点赞', key: 'like' },
@@ -211,6 +239,38 @@ function closeNotificationFocus(event) {
   if (!notificationRef.value?.contains(event.relatedTarget)) notificationOpen.value = false
 }
 
+/**
+ * 关闭离开写作入口的键盘焦点对应的菜单。
+ */
+function closeWriteFocus(event) {
+  if (!writeRef.value?.contains(event.relatedTarget)) writeOpen.value = false
+}
+
+/**
+ * 从首页 Header 直接打开当前身份对应的文章编辑器。
+ */
+function openArticleEditor() {
+  writeOpen.value = false
+  mobileMenuOpen.value = false
+  articleEditorRef.value?.openCreate()
+}
+
+/**
+ * 从首页 Header 直接打开当前身份对应的碎记编辑器。
+ */
+function openMemoryEditor() {
+  writeOpen.value = false
+  mobileMenuOpen.value = false
+  memoryEditorRef.value?.openCreate()
+}
+
+/**
+ * 点击写作菜单之外的区域时收起菜单。
+ */
+function closeWriteOutside(event) {
+  if (!writeRef.value?.contains(event.target)) writeOpen.value = false
+}
+
 // 当前路由地址
 const currPath = ref(route.path)
 const aboutPath = computed(() => {
@@ -233,6 +293,7 @@ onMounted(() => {
   window.addEventListener('focus', refreshNotifications)
   document.addEventListener('visibilitychange', refreshNotifications)
   document.addEventListener('pointerdown', closeNotificationOutside)
+  document.addEventListener('pointerdown', closeWriteOutside)
   notificationTimer = window.setInterval(refreshNotifications, 60000)
   refreshNotifications()
 })
@@ -242,6 +303,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('focus', refreshNotifications)
   document.removeEventListener('visibilitychange', refreshNotifications)
   document.removeEventListener('pointerdown', closeNotificationOutside)
+  document.removeEventListener('pointerdown', closeWriteOutside)
   window.clearInterval(notificationTimer)
 })
 
@@ -271,11 +333,14 @@ function submitSearch() {
 const creatorStore = useCreatorStore()
 const frontendUserStore = useFrontendUserStore()
 const isFrontendLogined = computed(() => frontendUserStore.isLoggedIn)
+const canWrite = computed(() => isFrontendLogined.value && (frontendUserStore.isCreator || frontendUserStore.isAdmin))
+const writeScope = computed(() => frontendUserStore.isAdmin ? 'admin' : 'creator')
 
 watch(isFrontendLogined, (loggedIn) => {
   if (loggedIn) refreshNotifications()
   else {
     notificationOpen.value = false
+    writeOpen.value = false
     messageStore.clear()
   }
 }, { immediate: true })
@@ -310,7 +375,7 @@ const toggleDark = useToggle(isDark)
 </script>
 
 <style scoped>
-.header-search { width: clamp(120px, 14vw, 210px); flex: 0 1 auto; }
+.header-search { width: clamp(120px, 14vw, 210px); flex: 0 1 auto; border-radius: 10px; }
 .header-search-input:focus { outline: none; box-shadow: none; }
 @media (max-width: 1023px) {
   .site-header-logo { max-width: 120px; }
@@ -348,6 +413,7 @@ const toggleDark = useToggle(isDark)
   min-height: 38px;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   padding: 0 9px;
   border-radius: 4px;
   color: var(--el-text-color-primary);
@@ -358,4 +424,5 @@ const toggleDark = useToggle(isDark)
   background: var(--el-fill-color-light);
 }
 .notification-menu-count { color: #dc2626; font-weight: 600; }
+.write-menu { width: 106px; }
 </style>
