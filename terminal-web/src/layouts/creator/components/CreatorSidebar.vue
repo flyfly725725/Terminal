@@ -1,12 +1,28 @@
 <template>
   <aside class="creator-sidebar hidden md:block">
     <nav class="creator-nav" aria-label="创作者导航">
-      <router-link v-for="item in menuItems" :key="item.path" :to="item.path"
-                   class="creator-nav-link" :class="{ active: currPath === item.path }"
-                   @mouseenter="preloadRoute(item.path)" @focus="preloadRoute(item.path)">
-        <component :is="item.icon" :size="17" aria-hidden="true" />
-        <span>{{ item.title }}</span>
+      <router-link to="/creator/index" class="creator-nav-link" :class="{ active: currPath === '/creator/index' }"
+                   @mouseenter="preloadRoute('/creator/index')" @focus="preloadRoute('/creator/index')">
+        <House :size="17" aria-hidden="true" />
+        <span>首页</span>
       </router-link>
+      <div v-for="group in menuGroups" :key="group.key" class="creator-nav-group">
+        <button type="button" class="creator-group-toggle" :aria-expanded="expanded[group.key]"
+                :aria-controls="`creator-desktop-${group.key}`" @click="toggleGroup(group.key)">
+          <component :is="group.icon" :size="17" aria-hidden="true" />
+          <span>{{ group.title }}</span>
+          <ChevronDown :size="15" class="creator-group-chevron" :class="{ collapsed: !expanded[group.key] }"
+                       aria-hidden="true" />
+        </button>
+        <div v-show="expanded[group.key]" :id="`creator-desktop-${group.key}`" class="creator-subnav">
+          <router-link v-for="item in group.items" :key="item.path" :to="item.path"
+                       class="creator-nav-link creator-subnav-link" :class="{ active: currPath === item.path }"
+                       @mouseenter="preloadRoute(item.path)" @focus="preloadRoute(item.path)">
+            <component :is="item.icon" :size="16" aria-hidden="true" />
+            <span>{{ item.title }}</span>
+          </router-link>
+        </div>
+      </div>
     </nav>
   </aside>
   <div v-if="mobileMenuOpen" class="creator-mobile-menu md:hidden">
@@ -19,39 +35,72 @@
         </button>
       </div>
       <nav class="creator-nav">
-        <router-link v-for="item in menuItems" :key="item.path" :to="item.path"
-                     class="creator-nav-link" :class="{ active: currPath === item.path }"
-                     @focus="preloadRoute(item.path)" @click="$emit('close-mobile-menu')">
-          <component :is="item.icon" :size="18" aria-hidden="true" />
-          <span>{{ item.title }}</span>
+        <router-link to="/creator/index" class="creator-nav-link" :class="{ active: currPath === '/creator/index' }"
+                     @focus="preloadRoute('/creator/index')" @click="$emit('close-mobile-menu')">
+          <House :size="18" aria-hidden="true" />
+          <span>首页</span>
         </router-link>
+        <div v-for="group in menuGroups" :key="group.key" class="creator-nav-group">
+          <button type="button" class="creator-group-toggle" :aria-expanded="expanded[group.key]"
+                  :aria-controls="`creator-mobile-${group.key}`" @click="toggleGroup(group.key)">
+            <component :is="group.icon" :size="18" aria-hidden="true" />
+            <span>{{ group.title }}</span>
+            <ChevronDown :size="15" class="creator-group-chevron" :class="{ collapsed: !expanded[group.key] }"
+                         aria-hidden="true" />
+          </button>
+          <div v-show="expanded[group.key]" :id="`creator-mobile-${group.key}`" class="creator-subnav">
+            <router-link v-for="item in group.items" :key="item.path" :to="item.path"
+                         class="creator-nav-link creator-subnav-link" :class="{ active: currPath === item.path }"
+                         @focus="preloadRoute(item.path)" @click="$emit('close-mobile-menu')">
+              <component :is="item.icon" :size="18" aria-hidden="true" />
+              <span>{{ item.title }}</span>
+            </router-link>
+          </div>
+        </div>
       </nav>
     </aside>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, reactive } from 'vue'
 import { useRoute } from 'vue-router'
-import { BookOpen, FileText, House, MessageSquare, MessageSquarePlus, NotebookPen, X } from 'lucide-vue-next'
+import {
+    BookOpen, ChevronDown, CircleHelp, FileText, FolderOpen, House,
+    MessageSquare, MessageSquarePlus, NotebookPen, X
+} from 'lucide-vue-next'
 import { preloadRoute } from '@/router'
 import { useFrontendUserStore } from '@/stores/frontend-user'
 
 const route = useRoute()
 const frontendUserStore = useFrontendUserStore()
 const currPath = computed(() => route.path)
-const creatorMenuItems = [
-    { path: '/creator/index', title: '首页', icon: House },
-    { path: '/creator/article/list', title: '文章管理', icon: FileText },
-    { path: '/creator/wiki/list', title: '知识库管理', icon: BookOpen },
-    { path: '/creator/memory/list', title: '碎记管理', icon: NotebookPen },
-    { path: '/creator/interaction/list', title: '互动管理', icon: MessageSquare },
-    { path: '/creator/feedback/list', title: '反馈中心', icon: MessageSquarePlus }
+const expanded = reactive({ content: true, help: true })
+const groups = [
+    {
+        key: 'content', title: '内容管理', icon: FolderOpen, creatorOnly: true,
+        items: [
+            { path: '/creator/article/list', title: '文章管理', icon: FileText },
+            { path: '/creator/memory/list', title: '碎记管理', icon: NotebookPen },
+            { path: '/creator/wiki/list', title: '知识库管理', icon: BookOpen }
+        ]
+    },
+    {
+        key: 'help', title: '帮助中心', icon: CircleHelp,
+        items: [
+            { path: '/creator/interaction/list', title: '互动中心', icon: MessageSquare },
+            { path: '/creator/feedback/list', title: '反馈中心', icon: MessageSquarePlus }
+        ]
+    }
 ]
-const readerMenuPaths = ['/creator/index', '/creator/interaction/list', '/creator/feedback/list']
-const menuItems = computed(() => frontendUserStore.isCreator
-    ? creatorMenuItems
-    : creatorMenuItems.filter(item => readerMenuPaths.includes(item.path)))
+const menuGroups = computed(() => groups.filter(group => !group.creatorOnly || frontendUserStore.isCreator))
+
+/**
+ * 手动切换创作者导航分组的展开状态，首次进入时两个分组均展开。
+ */
+function toggleGroup(key) {
+    expanded[key] = !expanded[key]
+}
 
 defineProps({
     mobileMenuOpen: { type: Boolean, default: false }
@@ -62,14 +111,34 @@ defineEmits(['close-mobile-menu'])
 <style scoped>
 .creator-sidebar {
   position: sticky;
-  top: 61px;
+  top: 81px;
   width: 184px;
-  height: calc(100vh - 61px);
   flex: 0 0 184px;
-  padding: 31px 16px 24px 0;
-  border-right: 1px solid #eee;
+  padding: 10px;
+  border: 1px solid #e9edeb;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 5px 16px rgba(22, 49, 35, .05);
 }
 .creator-nav { display: grid; align-content: start; gap: 4px; }
+.creator-nav-group { margin-top: 12px; }
+.creator-group-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 42px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  border-radius: 6px;
+  color: #444;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+.creator-group-toggle:hover, .creator-group-toggle:focus-visible { background: #f3f7f5; color: #047857; }
+.creator-group-chevron { margin-left: auto; transition: transform 150ms ease; }
+.creator-group-chevron.collapsed { transform: rotate(-90deg); }
+.creator-subnav { display: grid; gap: 2px; padding: 2px 0 0 12px; }
 .creator-nav-link {
   display: flex;
   min-height: 42px;
@@ -82,8 +151,8 @@ defineEmits(['close-mobile-menu'])
   text-decoration: none;
   transition: color 150ms ease, background-color 150ms ease;
 }
-.creator-nav-link:hover, .creator-nav-link.active { background: #eef8f3; color: #059669; }
-.creator-nav-link.active { font-weight: 600; }
+.creator-nav-link:hover, .creator-nav-link.active { background: #edf7f2; color: #047857; }
+.creator-nav-link.active { font-weight: 600; box-shadow: inset 3px 0 #10b981; }
 .creator-mobile-menu { position: fixed; inset: 0; z-index: 50; }
 .creator-menu-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, .45); }
 .creator-mobile-panel {
@@ -92,7 +161,7 @@ defineEmits(['close-mobile-menu'])
   width: min(280px, 85vw);
   padding: 16px;
   overflow-y: auto;
-  background: #fafafa;
+  background: #fff;
 }
 .creator-mobile-heading {
   display: flex;
@@ -110,12 +179,17 @@ defineEmits(['close-mobile-menu'])
   align-items: center;
   justify-content: center;
 }
-:global(.dark) .creator-sidebar { border-color: #252525; }
+:global(.dark) .creator-sidebar { border-color: #29312d; background: #171b19; }
+:global(.dark) .creator-group-toggle { color: #d1d5d3; }
+:global(.dark) .creator-group-toggle:hover, :global(.dark) .creator-group-toggle:focus-visible {
+  background: #1d3027;
+  color: #34d399;
+}
 :global(.dark) .creator-nav-link { color: #aaa; }
 :global(.dark) .creator-nav-link:hover, :global(.dark) .creator-nav-link.active {
   background: #123428;
   color: #34d399;
 }
-:global(.dark) .creator-mobile-panel { background: #0a0a0a; }
+:global(.dark) .creator-mobile-panel { background: #171b19; }
 :global(.dark) .creator-mobile-heading { color: #e5e5e5; }
 </style>

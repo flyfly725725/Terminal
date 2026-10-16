@@ -350,7 +350,7 @@ const routes = [
                 path: "/creator/interaction/list",
                 component: () => import('@/pages/creator/interaction-list.vue'),
                 meta: {
-                    title: '互动管理'
+                    title: '互动中心'
                 }
             },
             {

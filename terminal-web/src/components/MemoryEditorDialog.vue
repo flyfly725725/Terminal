@@ -18,7 +18,7 @@
                         <h5>{{ isEditing ? '编辑碎记' : '写碎记' }}</h5>
                         <el-tooltip content="返回" placement="bottom">
                             <el-button text circle aria-label="返回" :disabled="submitting" @click="visible = false">
-                                <el-icon><ArrowLeft /></el-icon>
+                                <el-icon><ArrowLeft /></el-icon>返回
                             </el-button>
                         </el-tooltip>
                     </div>

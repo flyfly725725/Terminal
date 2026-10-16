@@ -40,7 +40,7 @@ const currentRoute = useRoute()
 <style>
 .creator-shell {
   min-height: 100vh;
-  background: #fafafa;
+  background: #f4f6f5;
   color: #1a1a1a;
   --el-color-primary: #10b981;
   --el-color-primary-light-3: #34d399;
@@ -49,10 +49,18 @@ const currentRoute = useRoute()
 
 .creator-workspace {
   min-height: calc(100vh - 61px);
+  align-items: flex-start;
+  gap: 24px;
+  padding-top: 20px;
+}
+
+.creator-main {
+  min-height: calc(100vh - 81px);
+  background: #fff;
 }
 
 .creator-main.creator-list-main {
-  height: calc(100dvh - 61px);
+  height: calc(100dvh - 81px);
   min-height: 0;
   overflow: hidden;
   padding-bottom: 24px;
@@ -87,9 +95,13 @@ const currentRoute = useRoute()
 }
 
 .dark .creator-shell {
-  background: #0a0a0a;
+  background: #101412;
   color: #e5e5e5;
   --el-color-primary-light-9: #123428;
+}
+
+.dark .creator-main {
+  background: #171b19;
 }
 
 .dark .creator-main .dark\:bg-gray-800 {
@@ -109,6 +121,15 @@ const currentRoute = useRoute()
 @media (max-width: 767px) {
   .creator-workspace {
     display: block;
+    padding-top: 0;
+  }
+
+  .creator-main {
+    min-height: calc(100vh - 61px);
+  }
+
+  .creator-main.creator-list-main {
+    height: calc(100dvh - 61px);
   }
 }
 </style>

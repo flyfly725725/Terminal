@@ -6,12 +6,7 @@
       </router-link>
 
       <div class="creator-header-content">
-        <div class="creator-location hidden md:flex" aria-label="当前位置">
-          <span>创作者中心</span>
-          <span class="creator-location-divider">/</span>
-          <strong>{{ route.meta.title || '首页' }}</strong>
-        </div>
-
+        <strong>创作者中心</strong>
         <div class="creator-header-actions">
           <el-tooltip content="返回前台" placement="bottom">
             <button class="creator-tool-button creator-desktop-only" type="button" aria-label="返回前台"
