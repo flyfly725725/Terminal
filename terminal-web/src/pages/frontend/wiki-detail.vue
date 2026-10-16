@@ -1,5 +1,5 @@
 <template>
-  <div class="main min-h-screen flex flex-col">
+  <div class="main min-h-screen flex flex-col" :class="{ 'wiki-dark': isDark }">
     <Header></Header>
     <main
       class="flex-1 container max-w-screen-3xl mx-auto px-4 sm:px-6 md:px-8 py-4"
@@ -518,7 +518,7 @@ getWikiCatalogs(route.params.wikiId).then(res => {
   background-color: #fafafa;
 }
 
-.dark .main {
+.main.wiki-dark {
   background-color: #0a0a0a;
 }
 
@@ -532,7 +532,7 @@ getWikiCatalogs(route.params.wikiId).then(res => {
   padding-bottom: 10px;
   border-bottom: 1px solid #f0f0f0;
 }
-.dark ::v-deep(.article-content h2) {
+.wiki-dark ::v-deep(.article-content h2) {
   color: #e5e5e5;
   border-bottom-color: #222;
 }
@@ -544,7 +544,7 @@ getWikiCatalogs(route.params.wikiId).then(res => {
   margin-top: 28px;
   margin-bottom: 12px;
 }
-.dark ::v-deep(.article-content h3) { color: #e5e5e5; }
+.wiki-dark ::v-deep(.article-content h3) { color: #e5e5e5; }
 
 ::v-deep(.article-content h4) {
   font-size: 16px;
@@ -553,7 +553,7 @@ getWikiCatalogs(route.params.wikiId).then(res => {
   margin-top: 24px;
   margin-bottom: 10px;
 }
-.dark ::v-deep(.article-content h4) { color: #e5e5e5; }
+.wiki-dark ::v-deep(.article-content h4) { color: #e5e5e5; }
 
 ::v-deep(.article-content p) {
   font-size: 15px;
@@ -561,7 +561,7 @@ getWikiCatalogs(route.params.wikiId).then(res => {
   color: #555;
   margin-bottom: 16px;
 }
-.dark ::v-deep(.article-content p) { color: #aaa; }
+.wiki-dark ::v-deep(.article-content p) { color: #aaa; }
 
 ::v-deep(.article-content a) {
   color: #10b981;
@@ -581,7 +581,7 @@ getWikiCatalogs(route.params.wikiId).then(res => {
   padding: 2px 6px;
   border-radius: 4px;
 }
-.dark ::v-deep(.article-content code:not(pre code)) {
+.wiki-dark ::v-deep(.article-content code:not(pre code)) {
   background: #1a1a1a;
 }
 
@@ -594,7 +594,7 @@ getWikiCatalogs(route.params.wikiId).then(res => {
   font-style: italic;
   color: #555;
 }
-.dark ::v-deep(.article-content blockquote) {
+.wiki-dark ::v-deep(.article-content blockquote) {
   background: rgba(16,185,129,0.05);
   color: #aaa;
 }
@@ -610,7 +610,7 @@ getWikiCatalogs(route.params.wikiId).then(res => {
   font-size: 15px;
   color: #555;
 }
-.dark ::v-deep(.article-content ul li) { color: #aaa; }
+.wiki-dark ::v-deep(.article-content ul li) { color: #aaa; }
 
 ::v-deep(.article-content ol) {
   list-style-type: decimal;
@@ -623,7 +623,7 @@ getWikiCatalogs(route.params.wikiId).then(res => {
   font-size: 15px;
   color: #555;
 }
-.dark ::v-deep(.article-content ol li) { color: #aaa; }
+.wiki-dark ::v-deep(.article-content ol li) { color: #aaa; }
 
 ::v-deep(.article-content img) {
   max-width: 100%;
@@ -642,8 +642,8 @@ getWikiCatalogs(route.params.wikiId).then(res => {
   padding: 8px 12px;
   border: 1px solid #e5e7eb;
 }
-.dark ::v-deep(.article-content table th),
-.dark ::v-deep(.article-content table td) {
+.wiki-dark ::v-deep(.article-content table th),
+.wiki-dark ::v-deep(.article-content table td) {
   border-color: #333;
 }
 
@@ -651,7 +651,7 @@ getWikiCatalogs(route.params.wikiId).then(res => {
   background: #f9fafb;
   font-weight: 600;
 }
-.dark ::v-deep(.article-content table th) {
+.wiki-dark ::v-deep(.article-content table th) {
   background: #1a1a1a;
 }
 

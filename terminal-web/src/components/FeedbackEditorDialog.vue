@@ -20,7 +20,7 @@
             </el-form-item>
             <el-form-item label="内容" prop="content" class="feedback-content-field">
                 <MdEditor v-if="visible" v-model="form.content" editor-id="creatorFeedbackEditor"
-                          class="feedback-editor-content" />
+                          class="feedback-editor-content" :theme="isDark ? 'dark' : 'light'" />
             </el-form-item>
         </el-form>
 
@@ -35,6 +35,7 @@
 
 <script setup>
 import { defineAsyncComponent, reactive, ref } from 'vue'
+import { useDark } from '@vueuse/core'
 import { Close } from '@element-plus/icons-vue'
 import 'md-editor-v3/lib/style.css'
 import { addCreatorFeedback } from '@/api/creator/feedback'
@@ -42,6 +43,7 @@ import { addAdminFeedback } from '@/api/admin/feedback'
 import { showMessage } from '@/composables/util'
 
 const MdEditor = defineAsyncComponent(() => import('md-editor-v3').then((module) => module.MdEditor))
+const isDark = useDark()
 const props = defineProps({ admin: { type: Boolean, default: false } })
 const emit = defineEmits(['saved'])
 const visible = ref(false)

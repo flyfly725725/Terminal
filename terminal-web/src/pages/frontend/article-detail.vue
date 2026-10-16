@@ -5,7 +5,7 @@
     <span :style="{ width: `${readingProgress}%` }"></span>
   </div>
 
-  <main class="article-page">
+  <main class="article-page" :class="{ 'article-page-dark': isDark }">
     <div v-if="loading" class="article-state" aria-busy="true">
       <span class="article-state-spinner"></span>
       <span>正在加载文章</span>
@@ -793,15 +793,15 @@ refreshArticleDetail(route.params.articleId)
   color: var(--detail-ink);
 }
 
-:global(.dark) .article-page {
-  --detail-surface: #141414;
-  --detail-surface-muted: #1a1a1a;
-  --detail-ink: #e5e5e5;
-  --detail-muted: #aaaaaa;
-  --detail-subtle: #737373;
-  --detail-line: #222222;
+.article-page-dark {
+  --detail-surface: #171b19;
+  --detail-surface-muted: #202822;
+  --detail-ink: #edf2ee;
+  --detail-muted: #b7c2bb;
+  --detail-subtle: #94a39a;
+  --detail-line: #303c34;
   --detail-accent-deep: #6ee7b7;
-  --detail-accent-soft: rgba(16, 185, 129, 0.08);
+  --detail-accent-soft: rgba(16, 185, 129, 0.12);
   --detail-quote-line: #34d399;
   --detail-warm: #fbbf24;
 }
@@ -1189,9 +1189,10 @@ refreshArticleDetail(route.params.articleId)
 
 .article-body :deep(.md-editor) {
   --md-bk-color: var(--detail-surface);
+  --md-color: var(--detail-ink);
 }
 
-:global(.dark) .article-body {
+:global(.dark .article-body) {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
 }
 
@@ -1606,14 +1607,14 @@ refreshArticleDetail(route.params.articleId)
   transform: translateY(-2px);
 }
 
-:global(.dark) .back-to-top-button {
+:global(.dark .back-to-top-button) {
   color: #6ee7b7;
   background: #1a1a1a;
   border-color: #2a3b35;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
 }
 
-:global(.dark) .back-to-top-button:hover {
+:global(.dark .back-to-top-button:hover) {
   color: #ffffff;
   background: #10b981;
   border-color: #10b981;
@@ -1710,7 +1711,7 @@ refreshArticleDetail(route.params.articleId)
     box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.07);
   }
 
-  :global(.dark) .mobile-action-bar {
+  :global(.dark .mobile-action-bar) {
     --detail-surface: #141414;
     --detail-ink: #e5e5e5;
     --detail-muted: #aaaaaa;
@@ -1744,12 +1745,12 @@ refreshArticleDetail(route.params.articleId)
     background: #fffbeb;
   }
 
-  :global(.dark) .mobile-action-bar button.active {
+  :global(.dark .mobile-action-bar button.active) {
     color: #6ee7b7;
     background: rgba(16, 185, 129, 0.12);
   }
 
-  :global(.dark) .mobile-action-bar .favorite-action.active {
+  :global(.dark .mobile-action-bar .favorite-action.active) {
     color: #fbbf24;
     background: rgba(251, 191, 36, 0.12);
   }
@@ -1860,7 +1861,7 @@ refreshArticleDetail(route.params.articleId)
     transition: transform 180ms ease;
   }
 
-  :global(.dark) .toc-drawer {
+  :global(.dark .toc-drawer) {
     --detail-surface: #141414;
     --detail-ink: #e5e5e5;
     --detail-muted: #aaaaaa;

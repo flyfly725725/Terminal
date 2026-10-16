@@ -181,10 +181,10 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
 
 <style scoped>
 .metric-panel { min-height: 104px; padding: 18px 20px; border: 1px solid #e5e7eb; border-radius: 8px; background: white; }
-:global(.dark) .metric-panel { border-color: #374151; background: #1f2937; }
+:global(.dark .metric-panel) { border-color: #374151; background: #1f2937; }
 .metric-panel span, .metric-panel small { display: block; color: #9ca3af; font-size: 12px; }
 .metric-panel strong { display: block; margin: 6px 0 2px; color: #111827; font-size: 26px; line-height: 1; }
-:global(.dark) .metric-panel strong { color: #f3f4f6; }
+:global(.dark .metric-panel strong) { color: #f3f4f6; }
 .filter-card { container-type: inline-size; }
 .filter-card :deep(.el-card__body) { padding: 16px 18px 18px; }
 .interaction-options { display: inline-grid; grid-template-columns: repeat(3, minmax(108px, 1fr)); gap: 4px; padding: 4px; border: 1px solid #e5e7eb; border-radius: 7px; background: #f3f4f6; }
@@ -201,11 +201,11 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
 .filter-grid :deep(.el-range-input) { min-width: 0; }
 .filter-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; }
 .filter-actions :deep(.el-button) { min-width: 0; margin-left: 0; }
-:global(.dark) .interaction-options { border-color: #374151; background: #111827; }
-:global(.dark) .interaction-option:hover { color: #e5e7eb; background: rgb(55 65 81 / 55%); }
-:global(.dark) .interaction-option.active { color: #93c5fd; background: #374151; box-shadow: none; }
-:global(.dark) .interaction-option strong { color: #9ca3af; background: #4b5563; }
-:global(.dark) .interaction-option.active strong { color: #bfdbfe; background: #1e3a8a; }
+:global(.dark .interaction-options) { border-color: #374151; background: #111827; }
+:global(.dark .interaction-option:hover) { color: #e5e7eb; background: rgb(55 65 81 / 55%); }
+:global(.dark .interaction-option.active) { color: #93c5fd; background: #374151; box-shadow: none; }
+:global(.dark .interaction-option strong) { color: #9ca3af; background: #4b5563; }
+:global(.dark .interaction-option.active strong) { color: #bfdbfe; background: #1e3a8a; }
 .article-link { max-width: 100%; overflow: hidden; color: #2563eb; background: none; border: 0; cursor: pointer; text-overflow: ellipsis; white-space: nowrap; }
 
 @container (max-width: 600px) {

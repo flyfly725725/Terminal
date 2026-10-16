@@ -368,15 +368,18 @@ watch(() => route.query.action, action => {
 .memory-pagination-controls button:hover:not(:disabled) { border-color: #10b981; color: #059669; }
 .memory-pagination-controls button:disabled { opacity: .4; cursor: not-allowed; }
 .memory-page-number { min-width: 48px; text-align: center; white-space: nowrap; }
-:global(.dark) .memory-filter-panel,
-:global(.dark) .memory-pagination { border-color: #252525; }
-:global(.dark) .memory-item-title { color: #e5e5e5; }
-:global(.dark) .memory-item-title:hover { color: #34d399; }
-:global(.dark) .memory-type.daily { color: #34d399; }
-:global(.dark) .memory-type.cooking { color: #fbbf24; }
-:global(.dark) .memory-item-actions button:hover { background: #123428; color: #34d399; }
-:global(.dark) .memory-item-actions button.danger:hover { background: #3b1717; color: #f87171; }
-:global(.dark) .memory-pagination-controls button { border-color: #333; color: #aaa; }
+:global(.dark .memory-filter-panel),
+:global(.dark .memory-pagination) { border-color: #252525; }
+:global(.dark .memory-item-title) { color: #e5e5e5; }
+:global(.dark .memory-item-title:hover) { color: #34d399; }
+:global(.dark .memory-item-date),
+:global(.dark .memory-item-actions button),
+:global(.dark .memory-pagination) { color: #a6b2a9; }
+:global(.dark .memory-type.daily) { color: #34d399; }
+:global(.dark .memory-type.cooking) { color: #fbbf24; }
+:global(.dark .memory-item-actions button:hover) { background: #123428; color: #34d399; }
+:global(.dark .memory-item-actions button.danger:hover) { background: #3b1717; color: #f87171; }
+:global(.dark .memory-pagination-controls button) { border-color: #333; color: #aaa; }
 
 @container (max-width: 440px) {
   .memory-filter-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }

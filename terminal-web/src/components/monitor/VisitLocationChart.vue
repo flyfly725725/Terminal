@@ -90,5 +90,5 @@ function updateChart() {
 .location-chart-wrap { position: relative; height: 400px; }
 .location-chart { width: 100%; height: 100%; }
 .chart-empty { position: absolute; inset: 0; background: rgb(255 255 255 / 88%); }
-:global(.dark) .chart-empty { background: rgb(31 41 55 / 88%); }
+:global(.dark .chart-empty) { background: rgb(31 41 55 / 88%); }
 </style>

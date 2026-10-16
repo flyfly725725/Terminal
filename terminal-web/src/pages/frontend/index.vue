@@ -236,6 +236,7 @@ const goArticleDetailPage = (articleId) => {
   background: #f1f5f9;
   object-fit: contain;
 }
+:global(.dark .home-article-cover) { background: #202822; }
 
 @media (max-width: 640px) {
   .home-article-item.has-cover { grid-template-columns: minmax(0, 1fr) 96px; gap: 12px; }

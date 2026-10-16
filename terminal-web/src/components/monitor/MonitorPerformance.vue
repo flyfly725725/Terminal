@@ -144,18 +144,18 @@ function formatMetric(value, unit = '') {
     border-radius: 6px; overflow: hidden; }
 .metric-item { min-width: 0; padding: 16px; border-right: 1px solid #e5e7eb; background: #f9fafb; }
 .metric-item:last-child { border-right: 0; }
-:global(.dark) .section-title { color: #e5e7eb; }
-:global(.dark) .metric-code, :global(.dark) .metric-name { color: #9ca3af; }
-:global(.dark) .metric-help { color: #6b7280; }
-:global(.dark) .metric-grid { border-color: #374151; }
-:global(.dark) .metric-item { border-color: #374151; background: #111827; }
+:global(.dark .section-title) { color: #e5e7eb; }
+:global(.dark .metric-code), :global(.dark .metric-name) { color: #9ca3af; }
+:global(.dark .metric-help) { color: #6b7280; }
+:global(.dark .metric-grid) { border-color: #374151; }
+:global(.dark .metric-item) { border-color: #374151; background: #111827; }
 
 @media (max-width: 900px) {
     .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .metric-item { border-bottom: 1px solid #e5e7eb; }
     .metric-item:nth-child(2n) { border-right: 0; }
     .metric-item:last-child { border-bottom: 0; }
-    :global(.dark) .metric-item { border-bottom-color: #374151; }
+    :global(.dark .metric-item) { border-bottom-color: #374151; }
 }
 
 @media (max-width: 520px) {

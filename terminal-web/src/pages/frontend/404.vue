@@ -114,7 +114,7 @@ const router = useRouter()
     max-width: 400px;
     width: 100%;
 }
-.dark .terminal-404 {
+:global(.dark .terminal-404) {
     background: #1e1e1e;
     border-color: #374151;
 }
@@ -169,14 +169,14 @@ const router = useRouter()
     background: #ffffff;
     border-color: #f0f0f0;
 }
-.dark .terminal-404 {
+:global(.dark .terminal-404) {
     background: #1e1e1e;
     border-color: #222;
 }
 .terminal-404-body .cmd {
     color: #4c4e4d;
 }
-.dark .terminal-404-body .cmd {
+:global(.dark .terminal-404-body .cmd) {
     color: #e5e7eb;
 }
 </style>

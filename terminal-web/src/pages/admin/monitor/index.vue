@@ -360,13 +360,13 @@ function hasRequestDetail(detail) {
 .visit-log-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .visit-table-panel { min-width: 0; }
 .section-title { margin-bottom: 12px; color: #374151; font-size: 14px; font-weight: 600; }
-:global(.dark) .section-title { color: #e5e7eb; }
+:global(.dark .section-title) { color: #e5e7eb; }
 .detail-section-title { margin-bottom: 10px; color: #374151; font-size: 14px; font-weight: 600; }
 .error-stack { max-height: 360px; margin: 0; padding: 14px; overflow: auto; color: #374151; background: #f3f4f6;
     border: 1px solid #e5e7eb; border-radius: 6px; font-size: 12px; line-height: 1.65; white-space: pre-wrap;
     overflow-wrap: anywhere; }
-:global(.dark) .detail-section-title { color: #e5e7eb; }
-:global(.dark) .error-stack { color: #d1d5db; background: #111827; border-color: #374151; }
+:global(.dark .detail-section-title) { color: #e5e7eb; }
+:global(.dark .error-stack) { color: #d1d5db; background: #111827; border-color: #374151; }
 
 @media (max-width: 900px) {
     .filter-grid { grid-template-columns: 160px minmax(0, 1fr); }

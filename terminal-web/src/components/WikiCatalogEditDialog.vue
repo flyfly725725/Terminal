@@ -33,7 +33,7 @@
         <!-- 一级目录 -->
         <button
           type="button"
-          class="hover:bg-gray-100 py-3 px-3 rounded-lg flex items-center w-full font-medium rtl:text-right text-gray-500 dark:border-gray-700 dark:text-gray-400"
+          class="hover:bg-gray-100 dark:hover:bg-gray-800 py-3 px-3 rounded-lg flex items-center w-full font-medium rtl:text-right text-gray-500 dark:border-gray-700 dark:text-gray-400"
           data-accordion-target="#accordion-flush-body-1"
           aria-expanded="true"
           aria-controls="accordion-flush-body-1"
@@ -70,7 +70,7 @@
             />
           </span>
           <!-- 右侧竖着的三个点：操作图标 -->
-          <div class="hover:bg-gray-200 rounded py-2 px-2">
+          <div class="hover:bg-gray-200 dark:hover:bg-gray-700 rounded py-2 px-2">
             <el-dropdown @command="handleCommand">
               <span class="el-dropdown-link">
                 <svg
@@ -178,7 +178,7 @@
             <li
               v-for="(childCatalog, index2) in catalog.children"
               :key="index2"
-              class="flex items-center ps-10 py-2 pe-3 rounded-lg hover:bg-gray-100"
+              class="flex items-center ps-10 py-2 pe-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
             >
               <!-- 二级标题 -->
               <span class="w-full">
@@ -199,7 +199,7 @@
               </span>
               <span class="grow"></span>
               <!-- 重命名 -->
-              <span class="hover:bg-gray-200 rounded py-2 px-2 ml-2 mr-2">
+              <span class="hover:bg-gray-200 dark:hover:bg-gray-700 rounded py-2 px-2 ml-2 mr-2">
                 <svg
                   t="1705474417719"
                   class="icon w-4 h-4"
@@ -225,7 +225,7 @@
                 placement="right"
               >
                 <span
-                  class="hover:bg-gray-200 rounded py-2 px-2"
+                  class="hover:bg-gray-200 dark:hover:bg-gray-700 rounded py-2 px-2"
                   @click="removeArticleFromCatalog(childCatalog.id)"
                 >
                   <svg

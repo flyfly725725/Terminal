@@ -421,16 +421,18 @@ onMounted(() => refreshData())
 }
 .feedback-pagination-controls button:hover:not(:disabled) { border-color: #10b981; color: #059669; }
 .feedback-pagination-controls button:disabled { opacity: .4; cursor: not-allowed; }
-:global(.dark) .feedback-page-heading h1, :global(.dark) .feedback-item-title { color: #e5e5e5; }
-:global(.dark) .feedback-page-heading p, :global(.dark) .feedback-item-meta { color: #999; }
-:global(.dark) .feedback-filter-panel,
-:global(.dark) .feedback-pagination,
-:global(.dark) .feedback-item { border-color: #252525; }
-:global(.dark) .feedback-status-tabs strong { color: #aaa; background: #222; }
-:global(.dark) .feedback-status-tabs button.active strong { color: #6ee7b7; background: #123428; }
-:global(.dark) .feedback-item-actions button:hover { color: #34d399; background: #123428; }
-:global(.dark) .feedback-item-actions button.danger:hover { color: #f87171; background: #3b1717; }
-:global(.dark) .feedback-pagination-controls button { border-color: #333; color: #aaa; }
+:global(.dark .feedback-page-heading h1), :global(.dark .feedback-item-title) { color: #e5e5e5; }
+:global(.dark .feedback-page-heading p), :global(.dark .feedback-item-meta) { color: #999; }
+:global(.dark .feedback-item-actions button),
+:global(.dark .feedback-pagination) { color: #a6b2a9; }
+:global(.dark .feedback-filter-panel),
+:global(.dark .feedback-pagination),
+:global(.dark .feedback-item) { border-color: #252525; }
+:global(.dark .feedback-status-tabs strong) { color: #aaa; background: #222; }
+:global(.dark .feedback-status-tabs button.active strong) { color: #6ee7b7; background: #123428; }
+:global(.dark .feedback-item-actions button:hover) { color: #34d399; background: #123428; }
+:global(.dark .feedback-item-actions button.danger:hover) { color: #f87171; background: #3b1717; }
+:global(.dark .feedback-pagination-controls button) { border-color: #333; color: #aaa; }
 @container (max-width: 500px) {
     .feedback-filter-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .feedback-filter-actions { width: 100%; }

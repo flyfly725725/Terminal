@@ -400,16 +400,19 @@ loadArticles()
 .creator-pagination-controls button:hover:not(:disabled) { border-color: #10b981; color: #059669; }
 .creator-pagination-controls button:disabled { opacity: .4; cursor: not-allowed; }
 .creator-page-number { min-width: 48px; text-align: center; white-space: nowrap; }
-:global(.dark) .article-filter-panel,
-:global(.dark) .creator-pagination { border-color: #252525; }
-:global(.dark) .article-status.published { color: #34d399; }
-:global(.dark) .article-status.draft { color: #fbbf24; }
-:global(.dark) .creator-article-cover { background: #1e293b; }
-:global(.dark) .creator-article-cover-default { border-color: #34443a; background: #202b24; }
-:global(.dark) .creator-article-stats { color: #9ca3af; }
-:global(.dark) .creator-article-actions button:hover { background: #123428; color: #34d399; }
-:global(.dark) .creator-article-actions button.danger:hover { background: #3b1717; color: #f87171; }
-:global(.dark) .creator-pagination-controls button { border-color: #333; color: #aaa; }
+:global(.dark .article-filter-panel),
+:global(.dark .creator-pagination) { border-color: #252525; }
+:global(.dark .article-status.published) { color: #34d399; }
+:global(.dark .article-status.draft) { color: #fbbf24; }
+:global(.dark .creator-article-cover) { background: #1e293b; }
+:global(.dark .creator-article-cover-default) { border-color: #34443a; background: #202b24; }
+:global(.dark .creator-article-stats) { color: #9ca3af; }
+:global(.dark .creator-article-meta .article-date),
+:global(.dark .creator-article-actions button),
+:global(.dark .creator-pagination) { color: #a6b2a9; }
+:global(.dark .creator-article-actions button:hover) { background: #123428; color: #34d399; }
+:global(.dark .creator-article-actions button.danger:hover) { background: #3b1717; color: #f87171; }
+:global(.dark .creator-pagination-controls button) { border-color: #333; color: #aaa; }
 
 @container (max-width: 700px) {
   .article-filter-grid { grid-template-columns: minmax(0, 1fr) auto; }

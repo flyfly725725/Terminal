@@ -659,10 +659,10 @@ onBeforeUnmount(() => {
   font-size: 27px;
 }
 
-:global(.dark) .creator-welcome,
-:global(.dark) .creator-profile,
-:global(.dark) .creator-quick-actions,
-:global(.dark) .creator-stats > div {
+:global(.dark .creator-welcome),
+:global(.dark .creator-profile),
+:global(.dark .creator-quick-actions),
+:global(.dark .creator-stats > div) {
   border-color: #252525;
 }
 

@@ -388,11 +388,12 @@ onUnmounted(() => {
 .comment-composer { margin-bottom: 30px; }
 .comment-avatar { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%; object-fit: cover; }
 .comment-avatar.small { width: 30px; height: 30px; flex-basis: 30px; font-size: 12px; }
-.comment-avatar-fallback { display: inline-flex; align-items: center; justify-content: center; color: #047857; background: #d1fae5; font-weight: 700; }
+.comment-avatar-fallback { display: inline-flex; align-items: center; justify-content: center; color: var(--detail-accent-deep); background: var(--detail-accent-soft); font-weight: 700; }
 .composer-main, .comment-content { min-width: 0; flex: 1; }
 .composer-main { overflow: visible; border: 1px solid var(--detail-line); border-radius: 8px; background: var(--detail-surface); }
 .composer-main:focus-within { border-color: var(--detail-accent); }
 .composer-main textarea { display: block; width: 100%; min-height: 96px; resize: vertical; padding: 13px 14px; color: var(--detail-ink); background: transparent; border: 0; outline: 0; font-size: 14px; line-height: 1.7; }
+.composer-main textarea::placeholder { color: var(--detail-subtle); }
 .composer-actions { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-top: 1px solid var(--detail-line); }
 .composer-action-tools { display: flex; align-items: center; gap: 8px; }
 .composer-action-tools > span { color: var(--detail-subtle); font-size: 11px; }

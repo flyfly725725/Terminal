@@ -46,14 +46,14 @@ function formatPercent(value) {
     border-radius: 6px; overflow: hidden; }
 .overview-item { min-width: 0; padding: 18px; border-right: 1px solid #e5e7eb; background: #f9fafb; }
 .overview-item:last-child { border-right: 0; }
-:global(.dark) .overview-grid { border-color: #374151; }
-:global(.dark) .overview-item { border-color: #374151; background: #111827; }
+:global(.dark .overview-grid) { border-color: #374151; }
+:global(.dark .overview-item) { border-color: #374151; background: #111827; }
 
 @media (max-width: 1100px) {
     .overview-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .overview-item:nth-child(3) { border-right: 0; }
     .overview-item:nth-child(-n + 3) { border-bottom: 1px solid #e5e7eb; }
-    :global(.dark) .overview-item:nth-child(-n + 3) { border-bottom-color: #374151; }
+    :global(.dark .overview-item:nth-child(-n + 3)) { border-bottom-color: #374151; }
 }
 
 @media (max-width: 640px) {
@@ -62,7 +62,7 @@ function formatPercent(value) {
     .overview-item:nth-child(odd) { border-right: 1px solid #e5e7eb; }
     .overview-item:nth-child(2n) { border-right: 0; }
     .overview-item:nth-last-child(-n + 2) { border-bottom: 0; }
-    :global(.dark) .overview-item { border-color: #374151; }
-    :global(.dark) .overview-item:nth-child(odd) { border-right-color: #374151; }
+    :global(.dark .overview-item) { border-color: #374151; }
+    :global(.dark .overview-item:nth-child(odd)) { border-right-color: #374151; }
 }
 </style>

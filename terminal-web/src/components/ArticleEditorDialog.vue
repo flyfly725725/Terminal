@@ -11,7 +11,8 @@
                     </el-form-item>
                     <el-form-item prop="content" class="article-content-field">
                         <MdEditor v-if="visible" v-model="form.content" :editor-id="`${scope}ArticleEditor`"
-                                  class="article-editor-content" @onUploadImg="uploadImages" />
+                                  class="article-editor-content" :theme="isDark ? 'dark' : 'light'"
+                                  @onUploadImg="uploadImages" />
                     </el-form-item>
                 </div>
                 <aside class="article-editor-settings">
@@ -75,6 +76,7 @@
 
 <script setup>
 import { defineAsyncComponent, reactive, ref } from 'vue'
+import { useDark } from '@vueuse/core'
 import { ArrowLeft, Plus } from '@element-plus/icons-vue'
 import 'md-editor-v3/lib/style.css'
 import { showMessage } from '@/composables/util'
@@ -91,6 +93,7 @@ import {
 } from '@/api/creator/article'
 
 const MdEditor = defineAsyncComponent(() => import('md-editor-v3').then((module) => module.MdEditor))
+const isDark = useDark()
 const props = defineProps({
     scope: { type: String, required: true, validator: (value) => ['admin', 'creator'].includes(value) }
 })

@@ -179,17 +179,18 @@ defineEmits(['close-mobile-menu'])
   align-items: center;
   justify-content: center;
 }
-:global(.dark) .creator-sidebar { border-color: #29312d; background: #171b19; }
-:global(.dark) .creator-group-toggle { color: #d1d5d3; }
-:global(.dark) .creator-group-toggle:hover, :global(.dark) .creator-group-toggle:focus-visible {
+:global(.dark .creator-sidebar) { border-color: #29312d; background: #171b19; box-shadow: 0 5px 16px rgba(0, 0, 0, .18); }
+:global(.dark .creator-group-toggle) { color: #d1d5d3; }
+:global(.dark .creator-group-toggle:hover), :global(.dark .creator-group-toggle:focus-visible) {
   background: #1d3027;
   color: #34d399;
 }
-:global(.dark) .creator-nav-link { color: #aaa; }
-:global(.dark) .creator-nav-link:hover, :global(.dark) .creator-nav-link.active {
+:global(.dark .creator-nav-link) { color: #b6bfba; }
+:global(.dark .creator-nav-link:hover), :global(.dark .creator-nav-link.active) {
   background: #123428;
-  color: #34d399;
+  color: #6ee7b7;
 }
-:global(.dark) .creator-mobile-panel { background: #171b19; }
-:global(.dark) .creator-mobile-heading { color: #e5e5e5; }
+:global(.dark .creator-mobile-panel) { background: #171b19; }
+:global(.dark .creator-mobile-heading) { color: #e5e5e5; }
+:global(.dark .creator-mobile-heading button) { color: #d1d5d3; }
 </style>

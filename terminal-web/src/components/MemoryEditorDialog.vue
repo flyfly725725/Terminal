@@ -10,7 +10,8 @@
                     </el-form-item>
                     <el-form-item prop="content" class="memory-content-field">
                         <MdEditor v-if="visible" v-model="form.content" :editor-id="`${scope}MemoryEditor`"
-                                  class="memory-markdown-editor" @onUploadImg="uploadImages" />
+                                  class="memory-markdown-editor" :theme="isDark ? 'dark' : 'light'"
+                                  @onUploadImg="uploadImages" />
                     </el-form-item>
                 </div>
                 <aside class="memory-workspace-settings">
@@ -45,6 +46,7 @@
 
 <script setup>
 import { defineAsyncComponent, reactive, ref } from 'vue'
+import { useDark } from '@vueuse/core'
 import { ArrowLeft } from '@element-plus/icons-vue'
 import 'md-editor-v3/lib/style.css'
 import { uploadFile } from '@/api/admin/file'
@@ -53,6 +55,7 @@ import { addMemory, getMemoryDetail, updateMemory } from '@/api/admin/memory'
 import { addCreatorMemory, getCreatorMemoryDetail, updateCreatorMemory } from '@/api/creator/memory'
 
 const MdEditor = defineAsyncComponent(() => import('md-editor-v3').then(module => module.MdEditor))
+const isDark = useDark()
 const props = defineProps({
     scope: { type: String, required: true, validator: value => ['admin', 'creator'].includes(value) }
 })

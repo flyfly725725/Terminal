@@ -276,8 +276,8 @@ function handleSelect(path) {
     content: '';
 }
 
-:global(.dark) .el-menu-item.is-active,
-:global(.dark) :deep(.el-sub-menu .el-menu-item.is-active) {
+:global(.dark .admin-menu .el-menu-item.is-active),
+:global(.dark .admin-menu .el-sub-menu .el-menu-item.is-active) {
     background: #273850;
     color: #b9d0ff;
 }

@@ -402,19 +402,19 @@ function formatTrendTime(value) {
 .target-metrics { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; color: #6b7280; font-size: 12px; }
 .target-metrics b { margin-left: 3px; color: #374151; font-weight: 600; }
 .failure-pagination { display: flex; justify-content: flex-end; margin-top: 16px; }
-:global(.dark) .uptime-stat-card, :global(.dark) .uptime-section { border-color: #374151; background: #1f2937; }
-:global(.dark) .stat-icon-success { color: #6ee7b7; background: rgba(6, 78, 59, 0.45); }
-:global(.dark) .stat-icon-primary { color: #93c5fd; background: rgba(30, 64, 175, 0.45); }
-:global(.dark) .stat-icon-warning { color: #fcd34d; background: rgba(120, 53, 15, 0.45); }
-:global(.dark) .stat-icon-danger { color: #fca5a5; background: rgba(127, 29, 29, 0.45); }
-:global(.dark) .stat-label, :global(.dark) .section-heading p, :global(.dark) .stat-note,
-:global(.dark) .timeline-legend, :global(.dark) .timeline-footer, :global(.dark) .target-metrics { color: #9ca3af; }
-:global(.dark) .stat-value, :global(.dark) .section-heading h3, :global(.dark) .target-name-wrap strong,
-:global(.dark) .target-metrics b { color: #f3f4f6; }
-:global(.dark) .target-item { border-color: #374151; background: #111827; }
-:global(.dark) .chart-empty { background: rgb(31 41 55 / 88%); }
-:global(.dark) .text-warning { color: #fbbf24; }
-:global(.dark) .text-danger { color: #fca5a5; }
+:global(.dark .uptime-stat-card), :global(.dark .uptime-section) { border-color: #374151; background: #1f2937; }
+:global(.dark .stat-icon-success) { color: #6ee7b7; background: rgba(6, 78, 59, 0.45); }
+:global(.dark .stat-icon-primary) { color: #93c5fd; background: rgba(30, 64, 175, 0.45); }
+:global(.dark .stat-icon-warning) { color: #fcd34d; background: rgba(120, 53, 15, 0.45); }
+:global(.dark .stat-icon-danger) { color: #fca5a5; background: rgba(127, 29, 29, 0.45); }
+:global(.dark .stat-label), :global(.dark .section-heading p), :global(.dark .stat-note),
+:global(.dark .timeline-legend), :global(.dark .timeline-footer), :global(.dark .target-metrics) { color: #9ca3af; }
+:global(.dark .stat-value), :global(.dark .section-heading h3), :global(.dark .target-name-wrap strong),
+:global(.dark .target-metrics b) { color: #f3f4f6; }
+:global(.dark .target-item) { border-color: #374151; background: #111827; }
+:global(.dark .chart-empty) { background: rgb(31 41 55 / 88%); }
+:global(.dark .text-warning) { color: #fbbf24; }
+:global(.dark .text-danger) { color: #fca5a5; }
 
 @media (max-width: 1100px) {
     .uptime-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

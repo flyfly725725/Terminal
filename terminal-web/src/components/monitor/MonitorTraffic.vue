@@ -201,9 +201,9 @@ function updateHourlyChart() {
 .chart-wrap { position: relative; min-height: 340px; }
 .traffic-hourly-chart-wrap { height: 340px; }
 .chart-empty { position: absolute; inset: 0; background: rgb(255 255 255 / 88%); }
-:global(.dark) .section-title { color: #e5e7eb; }
-:global(.dark) .traffic-secondary-card { border-color: #374151; background: #1f2937; }
-:global(.dark) .chart-empty { background: rgb(31 41 55 / 88%); }
+:global(.dark .section-title) { color: #e5e7eb; }
+:global(.dark .traffic-secondary-card) { border-color: #374151; background: #1f2937; }
+:global(.dark .chart-empty) { background: rgb(31 41 55 / 88%); }
 @media (max-width: 1279px) {
     .traffic-secondary-grid { grid-template-columns: 1fr; }
 }

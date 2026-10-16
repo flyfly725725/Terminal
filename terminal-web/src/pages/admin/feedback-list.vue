@@ -25,7 +25,7 @@
         </el-card>
 
         <el-card shadow="never" class="!border-gray-200 dark:!border-gray-700">
-            <el-table :data="tableData" stripe v-loading="tableLoading">
+            <el-table class="feedback-admin-table" :data="tableData" stripe v-loading="tableLoading">
                 <el-table-column prop="title" label="反馈标题" min-width="220" show-overflow-tooltip>
                     <template #default="scope">
                         <button type="button" class="feedback-title-link" @click="openDetail(scope.row)">
@@ -207,9 +207,9 @@ onMounted(() => Promise.all([loadSummary(), getTableData()]))
     font-weight: 600;
     line-height: 1;
 }
-:global(.dark) .feedback-metric { border-color: #374151; background: #1f2937; }
-:global(.dark) .feedback-metric span { color: #9ca3af; }
-:global(.dark) .feedback-metric strong { color: #f3f4f6; }
+:global(.dark .feedback-metric) { border-color: #374151; background: #1f2937; }
+:global(.dark .feedback-metric span) { color: #9ca3af; }
+:global(.dark .feedback-metric strong) { color: #f3f4f6; }
 .feedback-admin-filter {
     display: grid;
     grid-template-columns: minmax(180px, 1fr) 160px auto;
@@ -234,7 +234,7 @@ onMounted(() => Promise.all([loadSummary(), getTableData()]))
 .feedback-title-link:hover { color: #1d4ed8; text-decoration: underline; }
 .feedback-status-select { width: 112px; }
 :deep(.el-table) { --el-table-header-bg-color: #fff; --el-table-tr-bg-color: #fff; }
-:global(.dark) :deep(.el-table) { --el-table-header-bg-color: #1f2937; --el-table-tr-bg-color: #1f2937; }
+:global(.dark .feedback-admin-table) { --el-table-header-bg-color: #1f2937; --el-table-tr-bg-color: #1f2937; }
 @media (max-width: 760px) {
     .feedback-admin-filter { grid-template-columns: minmax(0, 1fr); }
     .feedback-admin-filter-actions { width: 100%; }

@@ -1,5 +1,5 @@
 <template>
-    <div class="flex h-screen relative bg-gray-900">
+    <div class="admin-login-page flex h-screen relative bg-gray-900" :class="{ 'admin-login-dark': isDark }">
         <!-- ==================== 左侧面板：终端主题品牌区 ==================== -->
         <div
             ref="leftPanelRef"
@@ -375,16 +375,16 @@ const toggleDark = useToggle(isDark)
 }
 
 /* 暗色模式输入框 */
-.dark :deep(.el-input__wrapper) {
+.admin-login-dark :deep(.el-input__wrapper) {
     background: #282828 !important;
     border-color: #374151 !important;
 }
-.dark :deep(.el-input__wrapper.is-focus) {
+.admin-login-dark :deep(.el-input__wrapper.is-focus) {
     border-color: #10b981 !important;
     background: #1e1e1e !important;
     box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
 }
-.dark :deep(.el-input__inner) {
+.admin-login-dark :deep(.el-input__inner) {
     color: #e5e7eb !important;
 }
 

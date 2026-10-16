@@ -96,6 +96,7 @@ function statusType(status) {
 .feedback-detail-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .feedback-detail-heading { min-width: 0; }
 .feedback-detail-kicker { display: block; margin-bottom: 5px; color: #059669; font-size: 11px; letter-spacing: .08em; }
+:global(.dark .feedback-detail-kicker) { color: #6ee7b7; }
 .feedback-detail-heading h3 {
     margin: 0;
     overflow: hidden;

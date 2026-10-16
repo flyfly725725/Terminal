@@ -64,18 +64,18 @@ const { menuStore, activeTab, tabList, tabChange, removeTab, handleCloseTab } = 
     border: 0;
 }
 
-:global(.dark) .admin-tag-tabs :deep(.el-tabs__item.is-active) {
+:global(.dark .admin-tag-tabs .el-tabs__item.is-active) {
     background: #273850;
     color: #b9d0ff;
 }
 
-:global(.dark) .admin-tag-tabs :deep(.el-tabs__nav-prev),
-:global(.dark) .admin-tag-tabs :deep(.el-tabs__nav-next) {
+:global(.dark .admin-tag-tabs .el-tabs__nav-prev),
+:global(.dark .admin-tag-tabs .el-tabs__nav-next) {
     color: #fff;
 }
 
-:global(.dark) .admin-tag-tabs :deep(.el-tabs__nav-prev:hover),
-:global(.dark) .admin-tag-tabs :deep(.el-tabs__nav-next:hover) {
+:global(.dark .admin-tag-tabs .el-tabs__nav-prev:hover),
+:global(.dark .admin-tag-tabs .el-tabs__nav-next:hover) {
     color: var(--el-color-primary);
 }
 
@@ -120,7 +120,7 @@ const { menuStore, activeTab, tabList, tabChange, removeTab, handleCloseTab } = 
     }
 }
 
-:global(.dark) .admin-tag-tabs :deep(.is-disabled) {
+:global(.dark .admin-tag-tabs .is-disabled) {
     color: #79858d;
 }
 
