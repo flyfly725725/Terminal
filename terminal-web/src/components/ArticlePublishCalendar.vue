@@ -1,6 +1,8 @@
 <template>
-  <!-- 日历热点图容器 -->
-  <div ref="calendarRef" class="overflow-x-auto w-full h-60"></div>
+  <div class="w-full overflow-x-auto">
+    <div ref="calendarRef" class="w-full" :class="months >= 12 ? 'h-44' : 'h-60'"
+         :style="{ minWidth: months >= 12 ? '840px' : '600px' }"></div>
+  </div>
 </template>
 
 <script setup>
@@ -9,7 +11,7 @@ import { CalendarComponent, TooltipComponent, VisualMapComponent } from 'echarts
 import { CanvasRenderer } from 'echarts/renderers'
 import { init, use } from 'echarts/core'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { format, subMonths } from 'date-fns'
+import { eachDayOfInterval, format, subMonths } from 'date-fns'
 import { useDark } from '@vueuse/core'
 
 use([CalendarComponent, TooltipComponent, VisualMapComponent, HeatmapChart, CanvasRenderer])
@@ -21,27 +23,35 @@ const props = defineProps({
   value: {
     type: Object,
     default: null
+  },
+  months: {
+    type: Number,
+    default: 6
   }
 })
 
 const calendarRef = ref(null)
 let myChart = null
+let resizeObserver = null
 
-// 当前日期
-const currentDate = new Date()
-// 半年前
-const sixMonthsAgo = subMonths(currentDate, 6)
-
-// 格式化后的开始、结束日期
-const startDate = format(sixMonthsAgo, 'yyyy-MM-dd')
-const endDate = format(currentDate, 'yyyy-MM-dd')
-
+/**
+ * 将范围内没有发文的日期补为零，保证日历每天都有颜色与提示。
+ */
 function buildCalendarData() {
   const map = props.value || {}
-  return Object.keys(map).map((key) => [key, map[key]])
+  const endDate = new Date()
+  const startDate = subMonths(endDate, props.months)
+  return eachDayOfInterval({ start: startDate, end: endDate }).map(date => {
+    const key = format(date, 'yyyy-MM-dd')
+    return [key, Number(map[key] || 0)]
+  })
 }
 
+/**
+ * 按当前主题与日期范围生成文章发布日历配置。
+ */
 function getOption() {
+  const data = buildCalendarData()
   return {
     tooltip: {
       position: 'top',
@@ -58,15 +68,15 @@ function getOption() {
     visualMap: {
       show: false,
       min: 0,
-      max: 10,
+      max: Math.max(4, ...data.map(item => item[1])),
       inRange: {
         color: isDark.value
-          ? ['#1a1a2e', '#16213e', '#0f3460', '#533483', '#e94560']
+          ? ['#26312b', '#1b5f45', '#21845a', '#31a56b', '#6ee7a8']
           : ['#ebedf0', '#9be9a8', '#40c463', '#30a14e', '#216e39']
       }
     },
     calendar: {
-      range: [startDate, endDate],
+      range: [data[0][0], data[data.length - 1][0]],
       left: 40,
       right: 20,
       top: 30,
@@ -90,17 +100,19 @@ function getOption() {
     series: {
       type: 'heatmap',
       coordinateSystem: 'calendar',
-      data: buildCalendarData()
+      data
     }
   }
 }
 
-// 初始化日历热点图
+/**
+ * 初始化或刷新文章发布日历，并复用已创建的图表实例。
+ */
 function initCalendar() {
   if (!calendarRef.value) return
 
   if (!myChart) {
-    myChart = init(calendarRef.value, null, { width: 600 })
+    myChart = init(calendarRef.value)
   }
 
   myChart.setOption(getOption(), true)
@@ -108,13 +120,17 @@ function initCalendar() {
 
 onMounted(() => {
   initCalendar()
+  resizeObserver = new ResizeObserver(() => myChart?.resize())
+  resizeObserver.observe(calendarRef.value)
 })
 
 // 侦听属性变化
 watch(() => props.value, () => initCalendar())
+watch(() => props.months, () => initCalendar())
 watch(isDark, () => initCalendar())
 
 onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
   if (myChart) {
     myChart.dispose()
     myChart = null

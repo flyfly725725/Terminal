@@ -62,7 +62,7 @@ router.beforeEach((to, from, next) => {
     if (token && to.path.startsWith('/creator')) {
         const creatorStore = useCreatorStore()
         const frontendUserStore = useFrontendUserStore()
-        const allowedReaderPaths = ['/creator/index', '/creator/interaction/list', '/creator/feedback/list']
+        const allowedReaderPaths = ['/creator/index', '/creator/profile', '/creator/interaction/list', '/creator/feedback/list']
         const userInfoPromise = frontendUserStore.userInfo?.uuid
             ? Promise.resolve(frontendUserStore.userInfo)
             : frontendUserStore.fetchUserInfo({ skipAuthRedirect: true })

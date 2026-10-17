@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.terminal.common.domain.entity.ArticleDO;
 import com.terminal.common.domain.entity.ArticlePublishCountDO;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 import java.time.LocalDate;
@@ -162,6 +163,23 @@ public interface ArticleMapper extends BaseMapper<ArticleDO> {
         return selectList(Wrappers.<ArticleDO>lambdaQuery()
                 .select(ArticleDO::getReadNum));
     }
+
+    /**
+     * 汇总指定作者未删除文章的浏览量，空结果返回零。
+     */
+    @Select("SELECT COALESCE(SUM(read_num), 0) FROM t_article WHERE author_id = #{authorId} AND is_deleted = 0")
+    Long selectTotalReadNumByAuthorId(@Param("authorId") String authorId);
+
+    /**
+     * 按创建日期统计指定作者在区间内仍处于发布状态的文章。
+     */
+    @Select("SELECT DATE(create_time) AS date, COUNT(*) AS count FROM t_article " +
+            "WHERE author_id = #{authorId} AND is_deleted = 0 AND status = #{status} " +
+            "AND create_time >= #{startDate} AND create_time < #{endDate} " +
+            "GROUP BY DATE(create_time)")
+    List<ArticlePublishCountDO> selectAuthorPublishCountByDate(@Param("authorId") String authorId,
+            @Param("status") Integer status, @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate);
 
     /**
      * 按日分组，并统计每日发布的文章数�?

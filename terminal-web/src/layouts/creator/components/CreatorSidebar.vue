@@ -1,10 +1,16 @@
 <template>
   <aside class="creator-sidebar hidden md:block">
     <nav class="creator-nav" aria-label="创作者导航">
-      <router-link to="/creator/index" class="creator-nav-link" :class="{ active: currPath === '/creator/index' }"
+      <router-link to="/creator/index" class="creator-nav-link"
+                   :class="{ active: currPath === '/creator/index' }"
                    @mouseenter="preloadRoute('/creator/index')" @focus="preloadRoute('/creator/index')">
-        <House :size="17" aria-hidden="true" />
-        <span>首页</span>
+        <LayoutDashboard :size="17" aria-hidden="true" />
+        <span>数据看板</span>
+      </router-link>
+      <router-link to="/creator/profile" class="creator-nav-link" :class="{ active: currPath === '/creator/profile' }"
+                   @mouseenter="preloadRoute('/creator/profile')" @focus="preloadRoute('/creator/profile')">
+        <UserRound :size="17" aria-hidden="true" />
+        <span>个人信息</span>
       </router-link>
       <div v-for="group in menuGroups" :key="group.key" class="creator-nav-group">
         <button type="button" class="creator-group-toggle" :aria-expanded="expanded[group.key]"
@@ -35,10 +41,17 @@
         </button>
       </div>
       <nav class="creator-nav">
-        <router-link to="/creator/index" class="creator-nav-link" :class="{ active: currPath === '/creator/index' }"
+        <router-link to="/creator/index" class="creator-nav-link"
+                     :class="{ active: currPath === '/creator/index' }"
                      @focus="preloadRoute('/creator/index')" @click="$emit('close-mobile-menu')">
-          <House :size="18" aria-hidden="true" />
-          <span>首页</span>
+          <LayoutDashboard :size="18" aria-hidden="true" />
+          <span>数据看板</span>
+        </router-link>
+        <router-link to="/creator/profile" class="creator-nav-link"
+                     :class="{ active: currPath === '/creator/profile' }"
+                     @focus="preloadRoute('/creator/profile')" @click="$emit('close-mobile-menu')">
+          <UserRound :size="18" aria-hidden="true" />
+          <span>个人信息</span>
         </router-link>
         <div v-for="group in menuGroups" :key="group.key" class="creator-nav-group">
           <button type="button" class="creator-group-toggle" :aria-expanded="expanded[group.key]"
@@ -66,8 +79,8 @@
 import { computed, reactive } from 'vue'
 import { useRoute } from 'vue-router'
 import {
-    BookOpen, ChevronDown, CircleHelp, FileText, FolderOpen, House,
-    MessageSquare, MessageSquarePlus, NotebookPen, X
+    BookOpen, ChevronDown, CircleHelp, FileText, FolderOpen, LayoutDashboard,
+    MessageSquare, MessageSquarePlus, NotebookPen, UserRound, X
 } from 'lucide-vue-next'
 import { preloadRoute } from '@/router'
 import { useFrontendUserStore } from '@/stores/frontend-user'
@@ -151,6 +164,7 @@ defineEmits(['close-mobile-menu'])
   text-decoration: none;
   transition: color 150ms ease, background-color 150ms ease;
 }
+.creator-nav > .creator-nav-link { color: #444; font-weight: 600; }
 .creator-nav-link:hover, .creator-nav-link.active { background: #edf7f2; color: #047857; }
 .creator-nav-link.active { font-weight: 600; box-shadow: inset 3px 0 #10b981; }
 .creator-mobile-menu { position: fixed; inset: 0; z-index: 50; }
@@ -186,6 +200,7 @@ defineEmits(['close-mobile-menu'])
   color: #34d399;
 }
 :global(.dark .creator-nav-link) { color: #b6bfba; }
+:global(.dark .creator-nav > .creator-nav-link) { color: #d1d5d3; }
 :global(.dark .creator-nav-link:hover), :global(.dark .creator-nav-link.active) {
   background: #123428;
   color: #6ee7b7;

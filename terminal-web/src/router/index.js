@@ -322,7 +322,14 @@ const routes = [
                 path: "/creator/index",
                 component: () => import('@/pages/creator/index.vue'),
                 meta: {
-                    title: '创作者中心'
+                    title: '数据看板'
+                }
+            },
+            {
+                path: "/creator/profile",
+                component: () => import('@/pages/creator/profile.vue'),
+                meta: {
+                    title: '个人信息'
                 }
             },
             {
