@@ -8,12 +8,6 @@
       <div class="creator-header-content">
         <strong>创作者中心</strong>
         <div class="creator-header-actions">
-          <el-tooltip content="返回前台" placement="bottom">
-            <button class="creator-tool-button creator-desktop-only" type="button" aria-label="返回前台"
-                    @click="router.push('/')">
-              <Home :size="18" />
-            </button>
-          </el-tooltip>
           <el-tooltip content="切换主题" placement="bottom">
             <button class="creator-tool-button" type="button" aria-label="切换主题" @click="toggleDark()">
               <Sun v-if="isDark" :size="18" />
@@ -31,14 +25,11 @@
 </template>
 
 <script setup>
-import { useRoute, useRouter } from 'vue-router'
-import { Home, Menu, Moon, Sun } from 'lucide-vue-next'
+import { Menu, Moon, Sun } from 'lucide-vue-next'
 import { useBlogSettingsStore } from '@/stores/blogsettings'
 import { useDark, useToggle } from '@vueuse/core'
 import SiteBrand from '@/components/SiteBrand.vue'
 
-const router = useRouter()
-const route = useRoute()
 const blogSettingsStore = useBlogSettingsStore()
 
 // 暗色模式
@@ -180,10 +171,6 @@ defineEmits(['toggle-mobile-menu'])
 }
 
 @media (max-width: 767px) {
-  .creator-desktop-only {
-    display: none;
-  }
-
   .creator-mobile-only {
     display: inline-flex;
   }
