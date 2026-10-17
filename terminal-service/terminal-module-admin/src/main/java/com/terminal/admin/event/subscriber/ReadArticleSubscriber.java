@@ -3,6 +3,7 @@ package com.terminal.admin.event.subscriber;
 import com.terminal.common.event.ReadArticleEvent;
 import com.terminal.common.domain.mapper.ArticleMapper;
 import com.terminal.common.domain.mapper.StatisticsArticlePVMapper;
+import com.terminal.common.domain.mapper.StatisticsCreatorArticlePVMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationListener;
@@ -28,6 +29,8 @@ public class ReadArticleSubscriber implements ApplicationListener<ReadArticleEve
     private ArticleMapper articleMapper;
     @Autowired
     private StatisticsArticlePVMapper articlePVMapper;
+    @Autowired
+    private StatisticsCreatorArticlePVMapper creatorArticlePVMapper;
 
 
     @Override
@@ -53,5 +56,10 @@ public class ReadArticleSubscriber implements ApplicationListener<ReadArticleEve
         LocalDate currDate = LocalDate.now();
         articlePVMapper.increasePVCount(currDate);
         log.info("==> 当日文章 PV 访问次数+1 操作成功，date: {}", currDate);
+
+        if (event.getAuthorId() != null && !event.getAuthorId().isBlank()) {
+            creatorArticlePVMapper.increasePVCount(event.getAuthorId(), currDate);
+            log.info("==> 作者文章 PV 访问次数+1，authorId: {}, date: {}", event.getAuthorId(), currDate);
+        }
     }
 }

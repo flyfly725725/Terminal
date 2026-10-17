@@ -163,7 +163,7 @@ public class MpArticleServiceImpl implements MpArticleService {
                 // 未阅读过，阅读量 +1
                 readNum = readNum + 1;
                 // 发布阅读事件
-                eventPublisher.publishEvent(new ReadArticleEvent(this, articleId));
+                eventPublisher.publishEvent(new ReadArticleEvent(this, articleId, article.getAuthorId()));
             }
 
             // 记录该用户已阅读（过期时间 24 小时）

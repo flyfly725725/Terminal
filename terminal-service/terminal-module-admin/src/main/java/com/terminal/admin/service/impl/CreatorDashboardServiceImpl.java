@@ -2,14 +2,18 @@ package com.terminal.admin.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.terminal.admin.model.vo.dashboard.FindCreatorStatisticsRspVO;
+import com.terminal.admin.model.vo.dashboard.FindDashboardPVStatisticsInfoRspVO;
 import com.terminal.admin.service.CreatorDashboardService;
 import com.terminal.admin.utils.PermissionUtil;
+import com.terminal.common.constant.Constants;
 import com.terminal.common.domain.entity.ArticleDO;
 import com.terminal.common.domain.entity.ArticlePublishCountDO;
 import com.terminal.common.domain.entity.MemoryDO;
+import com.terminal.common.domain.entity.StatisticsCreatorArticlePVDO;
 import com.terminal.common.domain.entity.WikiDO;
 import com.terminal.common.domain.mapper.ArticleMapper;
 import com.terminal.common.domain.mapper.MemoryMapper;
+import com.terminal.common.domain.mapper.StatisticsCreatorArticlePVMapper;
 import com.terminal.common.domain.mapper.WikiMapper;
 import com.terminal.common.enums.ConstantEnum;
 import com.terminal.common.enums.article.ArticleStatusEnum;
@@ -18,6 +22,7 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +42,9 @@ public class CreatorDashboardServiceImpl implements CreatorDashboardService {
 
     @Resource
     private MemoryMapper memoryMapper;
+
+    @Resource
+    private StatisticsCreatorArticlePVMapper creatorArticlePVMapper;
 
     @Resource
     private PermissionUtil permissionUtil;
@@ -69,12 +77,30 @@ public class CreatorDashboardServiceImpl implements CreatorDashboardService {
             publishCalendar.put(date.toString(), countsByDate.getOrDefault(date, 0L));
         }
 
+        LocalDate pvStartDate = today.minusDays(6);
+        List<StatisticsCreatorArticlePVDO> dailyPV = creatorArticlePVMapper.selectDailyCounts(authorId,
+                pvStartDate, today);
+        Map<LocalDate, Long> pvByDate = dailyPV.stream()
+                .collect(Collectors.toMap(StatisticsCreatorArticlePVDO::getPvDate,
+                        StatisticsCreatorArticlePVDO::getPvCount));
+        List<String> pvDates = new ArrayList<>(7);
+        List<Long> pvCounts = new ArrayList<>(7);
+        for (LocalDate date = pvStartDate; !date.isAfter(today); date = date.plusDays(1)) {
+            pvDates.add(date.format(Constants.MONTH_DAY_FORMATTER));
+            pvCounts.add(pvByDate.getOrDefault(date, 0L));
+        }
+        FindDashboardPVStatisticsInfoRspVO pvStatistics = FindDashboardPVStatisticsInfoRspVO.builder()
+                .pvDates(pvDates)
+                .pvCounts(pvCounts)
+                .build();
+
         FindCreatorStatisticsRspVO statistics = FindCreatorStatisticsRspVO.builder()
                 .articleCount(articleCount)
                 .wikiCount(wikiCount)
                 .memoryCount(memoryCount)
                 .viewCount(viewCount)
                 .publishCalendar(publishCalendar)
+                .pvStatistics(pvStatistics)
                 .build();
         return Result.success(statistics);
     }

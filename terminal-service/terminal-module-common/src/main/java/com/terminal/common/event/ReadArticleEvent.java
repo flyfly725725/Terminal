@@ -20,8 +20,14 @@ public class ReadArticleEvent extends ApplicationEvent {
      */
     private Long articleId;
 
-    public ReadArticleEvent(Object source, Long articleId) {
+    /**
+     * 阅读时文章作者 UUID
+     */
+    private String authorId;
+
+    public ReadArticleEvent(Object source, Long articleId, String authorId) {
         super(source);
         this.articleId = articleId;
+        this.authorId = authorId;
     }
 }

@@ -8,7 +8,7 @@ import com.terminal.common.utils.Result;
 public interface CreatorDashboardService {
 
     /**
-     * 统计当前创作者的内容数量、文章浏览量及近一年每日发文量。
+     * 统计当前创作者的内容数量、近一年每日发文量及近一周文章 PV。
      */
     Result findCreatorStatistics();
 }

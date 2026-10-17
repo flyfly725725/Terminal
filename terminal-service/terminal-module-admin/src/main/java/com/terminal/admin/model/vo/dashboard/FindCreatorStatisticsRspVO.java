@@ -27,4 +27,6 @@ public class FindCreatorStatisticsRspVO {
     private Long viewCount;
 
     private Map<String, Long> publishCalendar;
+
+    private FindDashboardPVStatisticsInfoRspVO pvStatistics;
 }

@@ -25,7 +25,7 @@ public class CreatorDashboardController {
     private CreatorDashboardService creatorDashboardService;
 
     /**
-     * 返回当前创作者的内容数量、文章总浏览量和发文日历。
+     * 返回当前创作者的内容数量、发文日历和近一周文章 PV。
      */
     @PostMapping("/statistics")
     @ApiOperation(value = "创作者首页统计")

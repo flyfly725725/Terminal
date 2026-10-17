@@ -305,7 +305,7 @@ public class ArticleServiceImpl implements ArticleService {
             boolean isRead = redisUtil.hasKey(key);
             if (!isRead) {
                 vo.setReadNum(vo.getReadNum() + 1);
-                eventPublisher.publishEvent(new ReadArticleEvent(this, articleId));
+                eventPublisher.publishEvent(new ReadArticleEvent(this, articleId, articleDO.getAuthorId()));
             }
             redisUtil.set(key, System.currentTimeMillis(), 24, TimeUnit.HOURS);
         }

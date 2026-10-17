@@ -67,6 +67,8 @@ function getOption() {
     },
     yAxis: {
       type: 'value',
+      min: 0,
+      minInterval: 1,
       axisLine: { show: false },
       axisLabel: {
         color: isDark.value ? '#9ca3af' : '#6b7280',

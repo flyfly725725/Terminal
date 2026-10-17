@@ -325,7 +325,7 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
                 .build();
 
         // 发布文章阅读事件
-        eventPublisher.publishEvent(new ReadArticleEvent(this, articleDO.getId()));
+        eventPublisher.publishEvent(new ReadArticleEvent(this, articleDO.getId(), articleDO.getAuthorId()));
 
         return Result.success(rspVOBuilder);
     }

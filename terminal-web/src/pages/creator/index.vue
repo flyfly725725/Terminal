@@ -42,18 +42,6 @@
       </div>
     </div>
 
-    <section class="dashboard-calendar">
-      <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
-        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">近一年文章发布</h2>
-        <div class="calendar-legend" aria-label="颜色越深，发布文章越多">
-          <span>少</span>
-          <i v-for="level in 5" :key="level" :class="`legend-level-${level}`"></i>
-          <span>多</span>
-        </div>
-      </div>
-      <ArticlePublishCalendar :value="stats.publishCalendar" :months="12" />
-    </section>
-
     <section v-if="frontendUserStore.isCreator" class="dashboard-actions">
       <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">快捷操作</h2>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -71,6 +59,23 @@
         </router-link>
       </div>
     </section>
+
+    <section class="dashboard-calendar">
+      <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">近一年文章发布</h2>
+        <div class="calendar-legend" aria-label="颜色越深，发布文章越多">
+          <span>少</span>
+          <i v-for="level in 5" :key="level" :class="`legend-level-${level}`"></i>
+          <span>多</span>
+        </div>
+      </div>
+      <ArticlePublishCalendar :value="stats.publishCalendar" :months="12" />
+    </section>
+
+    <section class="dashboard-pv">
+      <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">近一周文章访问 PV</h2>
+      <ArticlePVLineChat :value="stats.pvStatistics" />
+    </section>
   </div>
 
   <ArticleEditorDialog v-if="frontendUserStore.isCreator" ref="articleEditorRef" scope="creator"
@@ -81,15 +86,36 @@
 import { defineAsyncComponent, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { BookOpen, Eye, FileText, NotebookPen, Plus } from 'lucide-vue-next'
+import { format, subDays } from 'date-fns'
 import { useFrontendUserStore } from '@/stores/frontend-user'
 import { getCreatorStatistics } from '@/api/creator/dashboard'
 import ArticleEditorDialog from '@/components/ArticleEditorDialog.vue'
 
 const ArticlePublishCalendar = defineAsyncComponent(() => import('@/components/ArticlePublishCalendar.vue'))
+const ArticlePVLineChat = defineAsyncComponent(() => import('@/components/ArticlePVLineChat.vue'))
 const frontendUserStore = useFrontendUserStore()
 const router = useRouter()
 const articleEditorRef = ref(null)
-const stats = ref({ articleCount: 0, wikiCount: 0, memoryCount: 0, viewCount: 0, publishCalendar: {} })
+
+/**
+ * 为没有创作权限的用户生成最近七天的零值 PV 曲线。
+ */
+function createEmptyPVStatistics() {
+  const today = new Date()
+  return {
+    pvDates: Array.from({ length: 7 }, (_, index) => format(subDays(today, 6 - index), 'MM-dd')),
+    pvCounts: Array(7).fill(0)
+  }
+}
+
+const stats = ref({
+  articleCount: 0,
+  wikiCount: 0,
+  memoryCount: 0,
+  viewCount: 0,
+  publishCalendar: {},
+  pvStatistics: createEmptyPVStatistics()
+})
 
 /**
  * 读取当前创作者的内容统计，文章保存后同步刷新看板。
@@ -119,6 +145,7 @@ onMounted(refreshStatistics)
 .stat-icon { display: flex; width: 48px; height: 48px; align-items: center; justify-content: center; border-radius: 6px; }
 .stat-value { margin-bottom: 4px; color: #111827; font-size: 27px; font-weight: 700; }
 .dashboard-calendar { padding-bottom: 24px; border-bottom: 1px solid #eaeaea; }
+.dashboard-pv { padding-bottom: 24px; }
 .calendar-legend { display: flex; align-items: center; gap: 4px; color: #9ca3af; font-size: 11px; }
 .calendar-legend i { width: 12px; height: 12px; border-radius: 2px; }
 .legend-level-1 { background: #ebedf0; }
