@@ -3,7 +3,7 @@
         <div class="feedback-page-heading">
             <div>
                 <h1>反馈中心</h1>
-                <p>提交问题、建议或使用体验，所有反馈都会公开展示</p>
+                <p>提交问题、建议或使用体验，所有反馈都会公开展示；状态变更后仅管理员可删除</p>
             </div>
             <button type="button" class="feedback-submit-button" @click="editorRef?.open()">
                 <Plus :size="16" aria-hidden="true" />
@@ -261,7 +261,7 @@ async function openDetail(row) {
 }
 
 /**
- * 删除本人仍处于待处理状态的反馈。
+ * 按后端返回的权限删除本人状态从未变更的待处理反馈。
  */
 async function deleteFeedback(row) {
     if (!row?.canDelete) return

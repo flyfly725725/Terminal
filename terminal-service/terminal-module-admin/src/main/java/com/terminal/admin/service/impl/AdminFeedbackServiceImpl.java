@@ -113,7 +113,7 @@ public class AdminFeedbackServiceImpl implements AdminFeedbackService {
     }
 
     /**
-     * 按管理员或本人待处理条件逻辑删除反馈
+     * 管理员可删除任意反馈，提交人仅可删除状态从未变更的待处理反馈
      *
      * @param reqVO 删除请求
      * @return 操作结果
@@ -122,9 +122,7 @@ public class AdminFeedbackServiceImpl implements AdminFeedbackService {
     @Transactional(rollbackFor = Exception.class)
     public Result<Void> deleteFeedback(DeleteFeedbackReqVO reqVO) {
         FeedbackDO feedback = findFeedbackForUpdate(reqVO.getId());
-        boolean ownerCanDelete = Objects.equals(feedback.getUserUuid(), permissionUtil.getCurrentUserId())
-                && Objects.equals(feedback.getStatus(), FeedbackStatusEnum.PENDING.getCode());
-        if (!permissionUtil.isAdmin() && !ownerCanDelete) {
+        if (!canDelete(feedback)) {
             throw new BizException(ResultCodeEnum.FEEDBACK_DELETE_NOT_ALLOWED);
         }
         feedback.setIsDeleted(ConstantEnum.DATABASE_IS_DELETE.getCode());
@@ -152,13 +150,8 @@ public class AdminFeedbackServiceImpl implements AdminFeedbackService {
         feedback.setStatus(reqVO.getStatus());
         feedback.setUpdateBy(permissionUtil.getCurrentUserId());
         feedback.setUpdateTime(now);
-        if (Objects.equals(reqVO.getStatus(), FeedbackStatusEnum.PENDING.getCode())) {
-            feedback.setHandleBy(null);
-            feedback.setHandleTime(null);
-        } else {
-            feedback.setHandleBy(permissionUtil.getCurrentUserId());
-            feedback.setHandleTime(now);
-        }
+        feedback.setHandleBy(permissionUtil.getCurrentUserId());
+        feedback.setHandleTime(now);
         feedbackMapper.update(null, Wrappers.<FeedbackDO>lambdaUpdate()
                 .set(FeedbackDO::getStatus, feedback.getStatus())
                 .set(FeedbackDO::getHandleBy, feedback.getHandleBy())
@@ -279,7 +272,7 @@ public class AdminFeedbackServiceImpl implements AdminFeedbackService {
     }
 
     /**
-     * 判断当前用户是否可以删除反馈
+     * 统一反馈展示和删除权限，状态回退为待处理也不恢复提交人的删除权限
      *
      * @param feedback 反馈实体
      * @return 是否允许删除
@@ -287,7 +280,8 @@ public class AdminFeedbackServiceImpl implements AdminFeedbackService {
     private boolean canDelete(FeedbackDO feedback) {
         return permissionUtil.isAdmin()
                 || (Objects.equals(feedback.getUserUuid(), permissionUtil.getCurrentUserId())
-                && Objects.equals(feedback.getStatus(), FeedbackStatusEnum.PENDING.getCode()));
+                && Objects.equals(feedback.getStatus(), FeedbackStatusEnum.PENDING.getCode())
+                && feedback.getHandleBy() == null && feedback.getHandleTime() == null);
     }
 
     /**

@@ -74,7 +74,7 @@ public enum ResultCodeEnum implements BaseExceptionInterface {
     // ----------- 反馈相关状态码 -----------
     FEEDBACK_NOT_EXIST("20070", "该反馈不存在"),
     FEEDBACK_STATUS_NOT_VALID("20071", "反馈状态不合法"),
-    FEEDBACK_DELETE_NOT_ALLOWED("20072", "反馈仅允许本人删除待处理内容"),
+    FEEDBACK_DELETE_NOT_ALLOWED("20072", "仅管理员或提交人可删除反馈，提交人仅可删除状态从未变更的待处理反馈"),
 
     // ----------- 用户相关状态码 -----------
     USER_NOT_FOUND("20040", "用户不存在"),
