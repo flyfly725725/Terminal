@@ -14,8 +14,10 @@
       </button>
 
       <div class="admin-header-actions">
-        <el-tooltip content="切换主题" placement="bottom">
-          <button class="admin-tool-button" type="button" aria-label="切换主题" @click="toggleDark()">
+        <span class="admin-header-date">{{ currentDate }}</span>
+        <el-tooltip :content="isDark ? '切换到白天模式' : '切换到黑夜模式'" placement="bottom">
+          <button class="admin-tool-button" type="button" :aria-pressed="isDark"
+                  :aria-label="isDark ? '切换到白天模式' : '切换到黑夜模式'" @click="toggleDark()">
             <el-icon>
               <Moon v-if="!isDark" />
               <Sunny v-else />
@@ -51,9 +53,11 @@
 
         <el-dropdown @command="handleCommand" trigger="click">
           <button class="admin-user-menu" type="button" aria-label="账户菜单">
-            <el-avatar :size="28" :src="blogSettingsStore.blogSettings.avatar"/>
+            <el-avatar :size="30" :src="userStore.userInfo.avatar">
+              {{ accountName.slice(0, 1).toUpperCase() }}
+            </el-avatar>
             <span class="admin-user-name hidden sm:inline">
-              {{ userStore.userInfo.username }}
+              {{ accountName }}
             </span>
             <el-icon><ArrowDown/></el-icon>
           </button>
@@ -88,11 +92,10 @@
 </template>
 
 <script setup>
-import {reactive, ref, watch} from 'vue'
+import {computed, reactive, ref, watch} from 'vue'
 import {useMenuStore} from '@/stores/menu'
 import {useUserStore} from '@/stores/user'
-import {useBlogSettingsStore} from '@/stores/blogsettings'
-import {useDark, useToggle, useFullscreen} from '@vueuse/core'
+import {useDark, useToggle, useFullscreen, useNow} from '@vueuse/core'
 import {updateAdminPassword} from '@/api/admin/user'
 import {showMessage, showModel} from '@/composables/util'
 import {useRouter} from 'vue-router'
@@ -100,9 +103,13 @@ import {useRouter} from 'vue-router'
 defineProps({ isMobile: Boolean, mobileOpen: Boolean })
 const emit = defineEmits(['toggle-menu', 'refresh'])
 const router = useRouter()
+const now = useNow({ interval: 60000 })
+const currentDate = computed(() => now.value.toLocaleDateString('zh-CN', {
+  year: 'numeric', month: 'long', day: 'numeric'
+}))
 const menuStore = useMenuStore()
 const userStore = useUserStore()
-const blogSettingsStore = useBlogSettingsStore()
+const accountName = computed(() => userStore.userInfo.nickName || userStore.userInfo.username || '管理员')
 
 const {isFullscreen, toggle} = useFullscreen()
 
@@ -117,6 +124,9 @@ const toggleDark = useToggle(isDark)
 const dialogVisible = ref(false)
 const isLoggingOut = ref(false)
 
+/**
+ * 统一处理后台各账号入口的修改密码与退出登录操作。
+ */
 const handleCommand = (command) => {
   if (command === 'updatePassword') {
     dialogVisible.value = true
@@ -124,6 +134,8 @@ const handleCommand = (command) => {
     logout()
   }
 }
+
+defineExpose({ handleCommand })
 
 const logout = () => {
   showModel('确定要退出登录吗？').then(async () => {
@@ -179,18 +191,20 @@ const onSubmit = () => {
 <style scoped>
 .admin-header {
   display: flex;
-  height: 60px;
+  height: var(--admin-header-height);
   align-items: center;
-  padding: 0 16px;
+  padding: 0 28px;
   background: var(--admin-surface);
 }
 
 .admin-header-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   margin-left: auto;
 }
+
+.admin-header-date { margin-right: 14px; font-size: 12px; color: var(--admin-secondary); white-space: nowrap; }
 
 .admin-tool-button {
   display: grid;
@@ -201,7 +215,7 @@ const onSubmit = () => {
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--admin-muted);
+  color: var(--admin-secondary);
   cursor: pointer;
   font-size: 18px;
 }
@@ -216,7 +230,7 @@ const onSubmit = () => {
 
 .admin-tool-button:focus-visible,
 .admin-user-menu:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--admin-accent);
   outline-offset: 2px;
 }
 
@@ -250,5 +264,13 @@ const onSubmit = () => {
   .admin-tool-button.is-desktop-only {
     display: none;
   }
+  .admin-header-date { display: none; }
+  .admin-user-name { display: none; }
+  .admin-header-actions { gap: 0; }
+  .admin-user-menu { padding-left: 4px; padding-right: 4px; }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  .admin-header-date { display: none; }
 }
 </style>

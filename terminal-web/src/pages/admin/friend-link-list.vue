@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-4">
     <el-card shadow="never" class="!border-gray-200">
-      <div class="flex items-center gap-4 flex-wrap">
+      <div class="admin-filter-bar">
         <el-input v-model="searchName" placeholder="搜索友链名称" clearable class="!w-52" @keyup.enter="searchTableData">
           <template #prefix>
             <el-icon><Search /></el-icon>

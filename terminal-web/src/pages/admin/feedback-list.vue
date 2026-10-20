@@ -8,7 +8,7 @@
         </div>
 
         <el-card shadow="never" class="!border-gray-200 dark:!border-gray-700">
-            <div class="feedback-admin-filter">
+            <div class="feedback-admin-filter admin-filter-bar">
                 <el-input v-model="filters.title" placeholder="搜索反馈标题" clearable @keyup.enter="search">
                     <template #prefix><el-icon><Search /></el-icon></template>
                 </el-input>

@@ -4,7 +4,6 @@ import {showMessage} from '@/composables/util'
 import {showPageLoading, hidePageLoading} from '@/composables/util'
 import { useBlogSettingsStore } from '@/stores/blogsettings'
 import { useUserStore } from '@/stores/user'
-import { getUserInfo } from '@/api/admin/user'
 import { getUserInfo as getCreatorInfo } from '@/api/creator/auth'
 import { useCreatorStore } from '@/stores/creator'
 import { useFrontendUserStore } from '@/stores/frontend-user'
@@ -34,16 +33,19 @@ router.beforeEach((to, from, next) => {
 
     // 访问后台路由且已登录
     if (token && to.path.startsWith('/admin')) {
-        // 如果用户信息已存在，直接放行（不阻塞）
-        if (userStore.userInfo && userStore.userInfo.username) {
+        // 当前 Token 已在本次运行中验证过时直接放行，不重复请求用户资料。
+        if (userStore.isSessionVerified()) {
             next()
             return
         }
 
         // 首次访问或刷新页面，需要验证 token
-        getUserInfo().then(res => {
+        userStore.setUserInfo().then(res => {
+            if (token !== getToken()) {
+                next(false)
+                return
+            }
             if (res.success) {
-                userStore.userInfo = res.data
                 next()
             } else {
                 // token 无效
@@ -52,6 +54,10 @@ router.beforeEach((to, from, next) => {
                 next({path: '/login'})
             }
         }).catch(() => {
+            if (token !== getToken()) {
+                next(false)
+                return
+            }
             userStore.clearSession()
             showMessage('登录已过期，请重新登录', 'warning')
             next({path: '/login'})

@@ -19,7 +19,7 @@
         </button>
       </div>
 
-      <div class="filter-grid" :class="{ 'has-status': activeTab === 'comment' }">
+      <div class="filter-grid" :class="{ 'has-status': activeTab === 'comment', 'admin-filter-bar': scope === 'admin' }">
         <el-input v-model="filters.articleTitle" placeholder="搜索文章标题" clearable class="filter-control"
           @clear="search" @keyup.enter="search">
           <template #prefix><el-icon><Document /></el-icon></template>

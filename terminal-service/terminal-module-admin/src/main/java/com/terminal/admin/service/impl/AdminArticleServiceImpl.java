@@ -49,6 +49,9 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
     @Autowired
     private ArticleMapper articleMapper;
 
+    @Resource
+    private SysUserMapper sysUserMapper;
+
     @Autowired
     private ArticleContentMapper articleContentMapper;
 
@@ -265,6 +268,13 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
         List<FindArticlePageListRspVO> vos = null;
 
         if (!CollectionUtils.isEmpty(articleDOList)) {
+            Set<String> creatorIds = articleDOList.stream()
+                    .map(ArticleDO::getCreateBy)
+                    .filter(StringUtils::isNotBlank)
+                    .collect(Collectors.toSet());
+            Map<String, SysUserDO> creatorMap = creatorIds.isEmpty() ? Collections.emptyMap()
+                    : sysUserMapper.selectBatchIds(creatorIds).stream()
+                            .collect(Collectors.toMap(SysUserDO::getUuid, user -> user, (left, right) -> left));
             vos = articleDOList.stream()
                     .sorted(Comparator.comparing(ArticleDO::getWeight).reversed())
                     .sorted(Comparator.comparing(ArticleDO::getStatus))
@@ -272,6 +282,8 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
                             .id(articleDO.getId())
                             .title(articleDO.getTitle())
                             .cover(articleDO.getCover())
+                            .creatorNickName(Optional.ofNullable(creatorMap.get(articleDO.getCreateBy()))
+                                    .map(SysUserDO::getNickName).orElse(null))
                             .readNum(articleDO.getReadNum())
                             .likeNum(articleDO.getLikeNum())
                             .commentNum(articleDO.getCommentNum())

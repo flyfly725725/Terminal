@@ -2,7 +2,7 @@
   <div class="space-y-4">
     <!-- 搜索栏 -->
     <el-card shadow="never" class="!border-gray-200">
-      <div class="flex items-center gap-4 flex-wrap">
+      <div class="admin-filter-bar">
         <el-input v-model="searchRoleKey" placeholder="搜索角色标识" clearable class="!w-52"
                   @clear="searchTableData" @keyup.enter="searchTableData">
           <template #prefix>

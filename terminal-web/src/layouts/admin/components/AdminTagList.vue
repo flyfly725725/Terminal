@@ -1,6 +1,5 @@
 <template>
-    <div class="admin-tag-bar fixed top-[60px] right-0 z-40 flex h-[44px] min-w-0 items-center overflow-hidden px-3"
-         :style="{left: menuStore.menuWidth}">
+    <div class="admin-tag-bar sticky top-0 z-40 flex h-[44px] min-w-0 items-center overflow-hidden px-3">
         <el-tabs :model-value="activeTab" :before-leave="tabChange" type="card"
                  class="admin-tag-tabs min-w-0 flex-1" @tab-remove="removeTab">
             <el-tab-pane v-for="item in tabList" :key="item.path" :label="item.title" :name="item.path"
@@ -20,13 +19,12 @@
             </template>
         </el-dropdown>
     </div>
-    <div class="h-[44px]"></div>
 </template>
 
 <script setup>
 import { useTabList } from '@/composables/useTagList.js'
 
-const { menuStore, activeTab, tabList, tabChange, removeTab, handleCloseTab } = useTabList()
+const { activeTab, tabList, tabChange, removeTab, handleCloseTab } = useTabList()
 </script>
 
 <style scoped>

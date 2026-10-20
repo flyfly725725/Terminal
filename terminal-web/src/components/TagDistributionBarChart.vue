@@ -25,6 +25,9 @@ const chartRef = ref(null)
 let myChart = null
 let resizeObserver = null
 
+/**
+ * 用横向条形图展示真实标签及文章数量，给标签名称保留完整空间。
+ */
 function getOption() {
   const names = props.value?.name || []
   const counts = props.value?.count || []
@@ -49,14 +52,14 @@ function getOption() {
     grid: {
       left: '3%',
       right: '4%',
-      bottom: '15%',
+      bottom: '8%',
       top: '10%',
       outerBoundsMode: 'same',
       outerBoundsContain: 'axisLabel'
     },
     xAxis: {
-      type: 'category',
-      data: names,
+      type: 'value',
+      minInterval: 1,
       axisLine: {
         lineStyle: {
           color: isDark.value ? '#4b5563' : '#d1d5db'
@@ -64,14 +67,15 @@ function getOption() {
       },
       axisLabel: {
         color: isDark.value ? '#9ca3af' : '#6b7280',
-        fontSize: 10,
-        rotate: 45,
+        fontSize: 11,
         interval: 0
       },
       axisTick: { show: false }
     },
     yAxis: {
-      type: 'value',
+      type: 'category',
+      data: names,
+      inverse: true,
       axisLine: { show: false },
       axisLabel: {
         color: isDark.value ? '#9ca3af' : '#6b7280',
@@ -88,15 +92,15 @@ function getOption() {
       {
         data: counts,
         type: 'bar',
-        barWidth: '50%',
+        barMaxWidth: 12,
         itemStyle: {
-          borderRadius: [4, 4, 0, 0],
+          borderRadius: [0, 4, 4, 0],
           color: {
             type: 'linear',
             x: 0, y: 0, x2: 0, y2: 1,
             colorStops: [
-              { offset: 0, color: '#767BFA' },
-              { offset: 1, color: '#ABAFD1' }
+              { offset: 0, color: '#4666d9' },
+              { offset: 1, color: '#8099e6' }
             ]
           }
         },
@@ -119,6 +123,9 @@ function getOption() {
   }
 }
 
+/**
+ * 复用标签图表实例，在数据或主题变化时重绘。
+ */
 function initBarChart() {
   if (!chartRef.value) return
 

@@ -1,7 +1,7 @@
 <template>
     <main class="space-y-4">
         <el-card shadow="never" class="monitor-filter-card !border-gray-200 dark:!border-gray-700">
-            <div class="filter-grid">
+            <div class="filter-grid admin-filter-bar">
                 <el-select v-model="period" class="period-filter" aria-label="查询时间范围"
                            @change="handlePeriodChange">
                     <el-option label="今天" value="today"/>

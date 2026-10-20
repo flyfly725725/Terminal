@@ -12,7 +12,7 @@ import { CanvasRenderer } from 'echarts/renderers'
 import { init, use } from 'echarts/core'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { eachDayOfInterval, format, subMonths } from 'date-fns'
-import { useDark } from '@vueuse/core'
+import { useDark, useThrottleFn } from '@vueuse/core'
 
 use([CalendarComponent, TooltipComponent, VisualMapComponent, HeatmapChart, CanvasRenderer])
 
@@ -120,7 +120,7 @@ function initCalendar() {
 
 onMounted(() => {
   initCalendar()
-  resizeObserver = new ResizeObserver(() => myChart?.resize())
+  resizeObserver = new ResizeObserver(useThrottleFn(() => myChart?.resize(), 180, true))
   resizeObserver.observe(calendarRef.value)
 })
 

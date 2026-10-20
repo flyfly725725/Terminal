@@ -26,8 +26,11 @@ let myChart = null
 let resizeObserver = null
 
 // 项目主题色系
-const colors = ['#FF7744', '#767BFA', '#40c463', '#FCC625', '#FF5FB7', '#27C18F', '#ABAFD1', '#FFB89A']
+const colors = ['#4666d9', '#8099e6', '#adc0f1', '#5eaaa0', '#d0b478', '#a798c5', '#88accc', '#c4cfdf']
 
+/**
+ * 根据真实分类统计生成适配明暗主题的环形图。
+ */
 function getOption() {
   return {
     tooltip: {
@@ -46,7 +49,7 @@ function getOption() {
       top: 'center',
       textStyle: {
         color: isDark.value ? '#d1d5db' : '#4b5563',
-        fontSize: 11
+        fontSize: 12
       },
       itemWidth: 10,
       itemHeight: 10,
@@ -80,6 +83,9 @@ function getOption() {
   }
 }
 
+/**
+ * 复用分类图表实例，更新数据与主题。
+ */
 function initPieChart() {
   if (!chartRef.value) return
 

@@ -39,6 +39,11 @@ public class FindArticlePageListRspVO {
     private String cover;
 
     /**
+     * 创建者昵称
+     */
+    private String creatorNickName;
+
+    /**
      * 浏览量
      */
     private Long readNum;

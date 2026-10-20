@@ -2,7 +2,7 @@
   <div class="space-y-4">
     <!-- 搜索栏 -->
     <el-card shadow="never" class="!border-gray-200">
-      <div class="flex items-center gap-4 flex-wrap">
+      <div class="admin-filter-bar">
         <el-input v-model="searchWikiTitle" placeholder="搜索知识库标题" clearable class="!w-52"
                   @keyup.enter="searchTableData">
           <template #prefix>
