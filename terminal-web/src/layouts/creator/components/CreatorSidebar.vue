@@ -1,6 +1,11 @@
 <template>
   <aside class="creator-sidebar hidden md:block">
     <nav class="creator-nav" aria-label="创作者导航">
+      <router-link to="/" class="creator-nav-link"
+                   @mouseenter="preloadRoute('/')" @focus="preloadRoute('/')">
+        <Home :size="17" aria-hidden="true" />
+        <span>首页</span>
+      </router-link>
       <router-link to="/creator/index" class="creator-nav-link"
                    :class="{ active: currPath === '/creator/index' }"
                    @mouseenter="preloadRoute('/creator/index')" @focus="preloadRoute('/creator/index')">
@@ -41,6 +46,11 @@
         </button>
       </div>
       <nav class="creator-nav">
+        <router-link to="/" class="creator-nav-link"
+                     @focus="preloadRoute('/')" @click="$emit('close-mobile-menu')">
+          <Home :size="18" aria-hidden="true" />
+          <span>首页</span>
+        </router-link>
         <router-link to="/creator/index" class="creator-nav-link"
                      :class="{ active: currPath === '/creator/index' }"
                      @focus="preloadRoute('/creator/index')" @click="$emit('close-mobile-menu')">
@@ -79,7 +89,7 @@
 import { computed, reactive } from 'vue'
 import { useRoute } from 'vue-router'
 import {
-    BookOpen, ChevronDown, CircleHelp, FileText, FolderOpen, LayoutDashboard,
+    BookOpen, ChevronDown, CircleHelp, FileText, FolderOpen, Home, LayoutDashboard,
     MessageSquare, MessageSquarePlus, NotebookPen, UserRound, X
 } from 'lucide-vue-next'
 import { preloadRoute } from '@/router'

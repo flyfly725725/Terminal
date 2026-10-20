@@ -62,7 +62,7 @@
                     </div>
                     <div class="article-settings-footer">
                         <el-button :loading="submitting && submitStatus === 0" :disabled="submitting && submitStatus !== 0"
-                                   @click="submit(0)">草稿</el-button>
+                                   @click="submit(0)">保存草稿</el-button>
                         <el-button type="primary" :loading="submitting && submitStatus === 1"
                                    :disabled="submitting && submitStatus !== 1" @click="submit(1)">
                             {{ isEditing ? '保存' : '发布' }}

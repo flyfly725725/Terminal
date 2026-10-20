@@ -112,10 +112,20 @@ public class ArticleInteractionServiceImpl implements ArticleInteractionService 
                 .build());
     }
 
+    /**
+     * 校验互动所属文章的访问权限，草稿仅向管理员或创作者本人开放。
+     */
     private void validateArticle(Long articleId) {
         ArticleDO article = articleMapper.selectById(articleId);
-        if (article == null || Boolean.TRUE.equals(article.getIsDeleted())
-                || !Objects.equals(article.getStatus(), ArticleStatusEnum.ARTICLE_STATUS_PUBLISHED.getCode())) {
+        if (article == null || Boolean.TRUE.equals(article.getIsDeleted())) {
+            throw new BizException(ResultCodeEnum.ARTICLE_NOT_AVAILABLE);
+        }
+        boolean canAccessDraft = Objects.equals(article.getStatus(), ArticleStatusEnum.ARTICLE_STATUS_DRAFT.getCode())
+                && StpUtil.isLogin()
+                && (StpUtil.hasRole("ADMIN") || (StpUtil.hasRole("CREATOR")
+                && Objects.equals(article.getAuthorId(), StpUtil.getLoginIdAsString())));
+        if (!Objects.equals(article.getStatus(), ArticleStatusEnum.ARTICLE_STATUS_PUBLISHED.getCode())
+                && !canAccessDraft) {
             throw new BizException(ResultCodeEnum.ARTICLE_NOT_AVAILABLE);
         }
     }

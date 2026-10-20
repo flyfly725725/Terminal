@@ -1,7 +1,7 @@
 <template>
   <header class="creator-header">
     <div class="creator-header-inner">
-      <router-link class="creator-brand" to="/creator/index">
+      <router-link class="creator-brand" to="/" aria-label="返回首页">
         <SiteBrand :name="blogSettingsStore.blogSettings.name || '终端旁的碎语'" />
       </router-link>
 

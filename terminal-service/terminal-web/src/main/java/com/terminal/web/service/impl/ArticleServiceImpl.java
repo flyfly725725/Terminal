@@ -208,8 +208,20 @@ public class ArticleServiceImpl implements ArticleService {
         ArticleDO articleDO = articleMapper.selectById(articleId);
 
         // 判断文章是否存在
-        if (Objects.isNull(articleDO) || Boolean.TRUE.equals(articleDO.getIsDeleted())
-                || !Objects.equals(articleDO.getStatus(), ArticleStatusEnum.ARTICLE_STATUS_PUBLISHED.getCode())) {
+        if (Objects.isNull(articleDO) || Boolean.TRUE.equals(articleDO.getIsDeleted())) {
+            log.warn("==> 该文章不存在, articleId: {}", articleId);
+            throw new BizException(ResultCodeEnum.ARTICLE_NOT_EXIST);
+        }
+
+        // 管理预览先核验权限，仅管理员或创作者本人可查看草稿。
+        boolean isManagementPreview = Boolean.TRUE.equals(findArticleDetailReqVO.getPreview())
+                && StpUtil.isLogin()
+                && (StpUtil.hasRole("ADMIN") || (StpUtil.hasRole("CREATOR")
+                && Objects.equals(articleDO.getAuthorId(), StpUtil.getLoginIdAsString())));
+        boolean isDraftPreview = isManagementPreview
+                && Objects.equals(articleDO.getStatus(), ArticleStatusEnum.ARTICLE_STATUS_DRAFT.getCode());
+        if (!Objects.equals(articleDO.getStatus(), ArticleStatusEnum.ARTICLE_STATUS_PUBLISHED.getCode())
+                && !isDraftPreview) {
             log.warn("==> 该文章不存在, articleId: {}", articleId);
             throw new BizException(ResultCodeEnum.ARTICLE_NOT_EXIST);
         }
@@ -294,10 +306,6 @@ public class ArticleServiceImpl implements ArticleService {
             vo.setNextArticle(nextArticleVO);
         }
 
-        boolean isManagementPreview = Boolean.TRUE.equals(findArticleDetailReqVO.getPreview())
-                && StpUtil.isLogin()
-                && (StpUtil.hasRole("ADMIN") || (StpUtil.hasRole("CREATOR")
-                && Objects.equals(articleDO.getAuthorId(), StpUtil.getLoginIdAsString())));
         if (!isManagementPreview) {
             // 普通阅读保持原有 IP 去重统计，管理预览不占用去重记录。
             String ip = IpUtil.getIpAddress(request);

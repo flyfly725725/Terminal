@@ -48,16 +48,29 @@
                 </el-menu-item>
             </el-sub-menu>
 
-            <!-- 博客设置 -->
-            <el-menu-item index="/admin/blog/setting" @mouseenter="scheduleRoutePreload('/admin/blog/setting')"
-                          @mouseleave="cancelRoutePreload('/admin/blog/setting')"
-                          @focus="scheduleRoutePreload('/admin/blog/setting')"
-                          @blur="cancelRoutePreload('/admin/blog/setting')">
-                <el-icon><Setting /></el-icon>
+            <!-- 站点管理 -->
+            <el-sub-menu index="/admin/site">
                 <template #title>
-                    <span>博客设置</span>
+                    <el-icon><Globe /></el-icon>
+                    <span>站点管理</span>
                 </template>
-            </el-menu-item>
+                <el-menu-item
+                    v-for="item in siteMenus"
+                    :key="item.path"
+                    :index="item.path"
+                    @mouseenter="scheduleRoutePreload(item.path)"
+                    @mouseleave="cancelRoutePreload(item.path)"
+                    @focus="scheduleRoutePreload(item.path)"
+                    @blur="cancelRoutePreload(item.path)"
+                >
+                    <el-icon>
+                        <component :is="item.icon"></component>
+                    </el-icon>
+                    <template #title>
+                        <span>{{ item.name }}</span>
+                    </template>
+                </el-menu-item>
+            </el-sub-menu>
 
             <!-- 系统管理 -->
             <el-sub-menu index="/admin/system">
@@ -109,6 +122,7 @@
 import { computed, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { DataLine, Stopwatch, Tickets, TrendCharts, Warning } from '@element-plus/icons-vue'
+import { Globe } from 'lucide-vue-next'
 import { useMenuStore } from '@/stores/menu'
 import { preloadRoute } from '@/router'
 
@@ -126,11 +140,15 @@ const blogMenus = [
     { name: '文章管理', icon: 'Document', path: '/admin/article/list' },
     { name: '分类管理', icon: 'FolderOpened', path: '/admin/category/list' },
     { name: '标签管理', icon: 'PriceTag', path: '/admin/tag/list' },
-    { name: '知识库', icon: 'Collection', path: '/admin/wiki/list' },
+    { name: '知识库管理', icon: 'Collection', path: '/admin/wiki/list' },
+]
+
+const siteMenus = [
     { name: '碎记管理', icon: 'DocumentCopy', path: '/admin/memory/list' },
     { name: '友链管理', icon: 'Link', path: '/admin/friend-link/list' },
     { name: '互动管理', icon: 'ChatDotRound', path: '/admin/interaction/list' },
     { name: '反馈中心', icon: 'ChatDotRound', path: '/admin/feedback/list' },
+    { name: '博客设置', icon: 'Setting', path: '/admin/blog/setting' },
 ]
 
 const systemMenus = [

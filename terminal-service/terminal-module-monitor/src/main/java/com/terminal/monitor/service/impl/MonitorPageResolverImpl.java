@@ -38,6 +38,7 @@ public class MonitorPageResolverImpl implements MonitorPageResolver {
             Map.entry("SEARCH", "搜索"),
             Map.entry("LOGIN", "登录"),
             Map.entry("USER_INTERACTION", "我的互动"),
+            Map.entry("USER_MESSAGE", "消息中心"),
             Map.entry("ADMIN", "管理后台"),
             Map.entry("CREATOR", "创作者中心"),
             Map.entry("NOT_FOUND", "404"),

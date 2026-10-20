@@ -170,7 +170,7 @@ public class MessageService {
             case "ARTICLE_COMMENT": display = name + "评论了您的文章《" + title + "》"; break;
             case "COMMENT_REPLY": display = name + "回复了您在《" + title + "》下的评论"; break;
             case "FEEDBACK_SUBMITTED": display = name + "提交了反馈《" + feedbackTitle + "》"; break;
-            case "FEEDBACK_STATUS_CHANGED": display = "您的反馈《" + feedbackTitle + "》已更新为"
+            case "FEEDBACK_STATUS_CHANGED": display = "您反馈的《" + feedbackTitle + "》状态已修改为："
                     + feedbackStatus(message.getFeedbackStatusSnapshot()); break;
             default: display = "新消息";
         }

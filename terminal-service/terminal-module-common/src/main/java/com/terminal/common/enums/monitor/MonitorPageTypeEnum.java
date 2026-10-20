@@ -14,6 +14,7 @@ public enum MonitorPageTypeEnum {
     SEARCH,
     LOGIN,
     USER_INTERACTION,
+    USER_MESSAGE,
     ADMIN,
     CREATOR,
     NOT_FOUND,
