@@ -130,37 +130,7 @@
       </el-form>
     </FormDialog>
 
-    <!-- 目录管理弹窗 -->
-    <el-dialog v-model="catalogDialogVisible" title="目录管理" width="600px" :close-on-click-modal="false">
-      <div class="space-y-4">
-        <div class="flex justify-end">
-          <el-button type="primary" size="small" @click="addCatalogItem">添加一级目录</el-button>
-        </div>
-        <div v-if="catalogList.length === 0" class="text-center text-gray-400 py-8">
-          暂无目录，请点击上方按钮添加
-        </div>
-        <div v-else class="space-y-2">
-          <div v-for="(item, index) in catalogList" :key="index" class="border border-gray-200 dark:border-gray-600 rounded-lg p-3">
-            <div class="flex items-center gap-2">
-              <el-input v-model="item.title" placeholder="目录标题" size="small" class="flex-1"/>
-              <el-button type="danger" size="small" link @click="removeCatalogItem(index)">删除</el-button>
-              <el-button type="primary" size="small" link @click="addSubCatalogItem(index)">添加子目录</el-button>
-            </div>
-            <!-- 子目录 -->
-            <div v-if="item.children && item.children.length > 0" class="ml-6 mt-2 space-y-2">
-              <div v-for="(child, childIndex) in item.children" :key="childIndex" class="flex items-center gap-2">
-                <el-input v-model="child.title" placeholder="子目录标题" size="small" class="flex-1"/>
-                <el-button type="danger" size="small" link @click="removeSubCatalogItem(index, childIndex)">删除</el-button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <template #footer>
-        <el-button @click="catalogDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="saveCatalog" :loading="catalogSaving">保存</el-button>
-      </template>
-    </el-dialog>
+    <CreatorWikiCatalogDialog ref="catalogDialogRef" @saved="loadWikis"/>
   </div>
 </template>
 
@@ -170,14 +140,13 @@ import { format } from 'date-fns'
 import { showMessage, showModel } from '@/composables/util'
 import { uploadFile } from '@/api/admin/file'
 import FormDialog from '@/components/FormDialog.vue'
+import CreatorWikiCatalogDialog from '@/components/CreatorWikiCatalogDialog.vue'
 import {
   getCreatorWikiPageList,
   addCreatorWiki,
   updateCreatorWiki,
   deleteCreatorWiki,
-  updateCreatorWikiPublishStatus,
-  getCreatorWikiCatalogList,
-  updateCreatorWikiCatalog
+  updateCreatorWikiPublishStatus
 } from '@/api/creator/wiki'
 
 // 搜索相关
@@ -324,68 +293,15 @@ const handlePublishStatusChange = (row) => {
   })
 }
 
-// 目录管理相关
-const catalogDialogVisible = ref(false)
-const catalogSaving = ref(false)
-const catalogList = ref([])
-const currentWikiId = ref(null)
+const catalogDialogRef = ref(null)
 
-// 显示目录管理弹窗
+/**
+ * 打开创作者专用的文章选择与知识库目录整理弹窗。
+ */
 const showCatalogDialog = (row) => {
-  currentWikiId.value = row.id
-  catalogDialogVisible.value = true
-  // 加载目录
-  getCreatorWikiCatalogList(row.id).then((res) => {
-    if (res.success) {
-      catalogList.value = res.data || []
-    }
-  })
+    catalogDialogRef.value.open(row)
 }
 
-// 添加一级目录
-const addCatalogItem = () => {
-  catalogList.value.push({
-    title: '',
-    sort: catalogList.value.length + 1,
-    children: []
-  })
-}
-
-// 添加子目录
-const addSubCatalogItem = (index) => {
-  if (!catalogList.value[index].children) {
-    catalogList.value[index].children = []
-  }
-  catalogList.value[index].children.push({
-    title: '',
-    sort: catalogList.value[index].children.length + 1
-  })
-}
-
-// 删除一级目录
-const removeCatalogItem = (index) => {
-  catalogList.value.splice(index, 1)
-}
-
-// 删除子目录
-const removeSubCatalogItem = (parentIndex, childIndex) => {
-  catalogList.value[parentIndex].children.splice(childIndex, 1)
-}
-
-// 保存目录
-const saveCatalog = () => {
-  catalogSaving.value = true
-  updateCreatorWikiCatalog(currentWikiId.value, catalogList.value).then((res) => {
-    if (res.success) {
-      showMessage('目录保存成功')
-      catalogDialogVisible.value = false
-    }
-  }).finally(() => {
-    catalogSaving.value = false
-  })
-}
-
-// 初始加载
 loadWikis()
 </script>
 

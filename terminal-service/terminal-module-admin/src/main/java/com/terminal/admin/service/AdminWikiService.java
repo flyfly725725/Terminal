@@ -32,6 +32,11 @@ public interface AdminWikiService {
     Result updateWikiCatalogs(UpdateWikiCatalogReqVO updateWikiCatalogReqVO);
 
     /**
+     * 分页查询当前创作者可加入知识库的文章，排除编辑中已选文章。
+     */
+    PageResult findMyWikiArticlePageList(FindWikiArticlePageListReqVO reqVO);
+
+    /**
      * 创作者知识库列表（只查自己的）
      */
     PageResult findMyWikiPageList(FindWikiPageListReqVO findWikiPageListReqVO);

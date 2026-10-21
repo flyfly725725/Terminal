@@ -1,6 +1,8 @@
 package com.terminal.admin.service.impl;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.terminal.admin.model.vo.article.FindArticlePageListRspVO;
 import com.terminal.admin.model.vo.wiki.*;
 import com.terminal.admin.service.AdminWikiService;
 import com.terminal.common.domain.entity.ArticleDO;
@@ -10,6 +12,7 @@ import com.terminal.common.domain.mapper.ArticleMapper;
 import com.terminal.common.domain.mapper.WikiCatalogMapper;
 import com.terminal.common.domain.mapper.WikiMapper;
 import com.terminal.common.enums.article.ArticleTypeEnum;
+import com.terminal.common.enums.article.ArticleStatusEnum;
 import com.terminal.common.enums.ResultCodeEnum;
 import com.terminal.common.enums.wiki.WikiCatalogLevelEnum;
 import com.terminal.common.exception.BizException;
@@ -22,9 +25,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -245,6 +252,7 @@ public class AdminWikiServiceImpl implements AdminWikiService {
     @Override
     public Result findWikiCatalogList(FindWikiCatalogListReqVO findWikiCatalogListReqVO) {
         Long wikiId = findWikiCatalogListReqVO.getId();
+        checkWikiOwnership(wikiId);
 
         //根据知识库查询目录
         List<WikiCatalogDO> wikiCatalogDOS = wikiCatalogMapper.selectByWikiId(wikiId);
@@ -309,94 +317,128 @@ public class AdminWikiServiceImpl implements AdminWikiService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Result updateWikiCatalogs(UpdateWikiCatalogReqVO updateWikiCatalogReqVO) {
-        // 知识�?ID
         Long wikiId = updateWikiCatalogReqVO.getId();
-        // 目录
+        checkWikiOwnership(wikiId);
         List<UpdateWikiCatalogItemReqVO> catalogs = updateWikiCatalogReqVO.getCatalogs();
+        List<Long> selectedIds = validateCatalogArticles(wikiId, catalogs);
+        List<Long> previousIds = wikiCatalogMapper.selectByWikiId(wikiId).stream()
+                .map(WikiCatalogDO::getArticleId).filter(Objects::nonNull).distinct().collect(Collectors.toList());
 
-        // 1. 先将此知识库中的所有文章类型更新为普通文章类型
-        // 查出�?wiki 下所有的文章 ID
-        List<WikiCatalogDO> wikiCatalogDOS = wikiCatalogMapper.selectByWikiId(wikiId);
-        List<Long> articleIds = wikiCatalogDOS.stream()
-                .filter(wikiCatalogDO -> Objects.nonNull(wikiCatalogDO.getArticleId()))
-                .map(WikiCatalogDO::getArticleId).collect(Collectors.toList());
-
-        // 更新为普通文章类型
-        if (!CollectionUtils.isEmpty(articleIds)) {
-            articleMapper.updateByIds(ArticleDO.builder()
-                    .type(ArticleTypeEnum.NORMAL.getValue()).build(), articleIds);
-        }
-
-        // 2. 先删除所有此知识库下所有目�?
+        // 校验通过后才替换目录，目录和文章类型在同一个事务中更新。
         wikiCatalogMapper.deleteByWikiId(wikiId);
-
-        // 3. 再重新插入新的目录数
-        // 若入参传入的目录不为空
+        if (!CollectionUtils.isEmpty(previousIds)) {
+            articleMapper.updateByIds(ArticleDO.builder().type(ArticleTypeEnum.NORMAL.getValue()).build(), previousIds);
+        }
         if (!CollectionUtils.isEmpty(catalogs)) {
-            // 重新设置 sort 排序字段的值
-            // 一级目录
             for (int i = 0; i < catalogs.size(); i++) {
-                UpdateWikiCatalogItemReqVO vo = catalogs.get(i);
-                List<UpdateWikiCatalogItemReqVO> children = vo.getChildren();
-                vo.setSort(i + 1);
-                if (!CollectionUtils.isEmpty(children)) {
-                    for (int j = 0; j < children.size(); j++) {
-                        children.get(j).setSort(j + 1);
-                    }
+                UpdateWikiCatalogItemReqVO catalog = catalogs.get(i);
+                WikiCatalogDO parent = WikiCatalogDO.builder()
+                        .wikiId(wikiId).title(catalog.getTitle().trim())
+                        .level(WikiCatalogLevelEnum.ONE.getValue()).sort(i + 1)
+                        .isDeleted(false).createTime(LocalDateTime.now()).updateTime(LocalDateTime.now()).build();
+                wikiCatalogMapper.insert(parent);
+                List<UpdateWikiCatalogItemReqVO> children = catalog.getChildren();
+                if (CollectionUtils.isEmpty(children)) {
+                    continue;
+                }
+                for (int j = 0; j < children.size(); j++) {
+                    UpdateWikiCatalogItemReqVO child = children.get(j);
+                    wikiCatalogMapper.insert(WikiCatalogDO.builder()
+                            .wikiId(wikiId).parentId(parent.getId()).articleId(child.getArticleId())
+                            .title(child.getTitle().trim()).level(WikiCatalogLevelEnum.TWO.getValue()).sort(j + 1)
+                            .isDeleted(false).createTime(LocalDateTime.now()).updateTime(LocalDateTime.now()).build());
                 }
             }
-
-            // VO --> WikiCatalogDO
-            catalogs.forEach(catalog -> {
-                // 一级目录
-                WikiCatalogDO wikiCatalogDO = WikiCatalogDO.builder()
-                        .wikiId(wikiId)
-                        .title(catalog.getTitle())
-                        .level(WikiCatalogLevelEnum.ONE.getValue())
-                        .sort(catalog.getSort())
-                        .build();
-                // 添加一级目录
-                wikiCatalogMapper.insert(wikiCatalogDO);
-
-                // 一级目录ID
-                Long catalogId = wikiCatalogDO.getId();
-
-                // 获取下面的二级目录
-                List<UpdateWikiCatalogItemReqVO> children = catalog.getChildren();
-                // 需要被更新 type 字段的所有文�?ID
-                List<Long> updateArticleIds = Lists.newArrayList();
-                if (!CollectionUtils.isEmpty(children)) {
-                    List<WikiCatalogDO> level2Catalogs = Lists.newArrayList();
-                    // VO --> WikiCatalogDO
-                    children.forEach(child -> {
-                        level2Catalogs.add(WikiCatalogDO.builder()
-                                .wikiId(wikiId)
-                                .title(child.getTitle())
-                                .level(WikiCatalogLevelEnum.TWO.getValue())
-                                .sort(child.getSort())
-                                .articleId(child.getArticleId())
-                                .parentId(catalogId)
-                                .createTime(LocalDateTime.now())
-                                .updateTime(LocalDateTime.now())
-                                .isDeleted(Boolean.FALSE)
-                                .build());
-
-                        updateArticleIds.add(child.getArticleId());
-                    });
-
-                    // 批量插入二级目录数据
-                    for (WikiCatalogDO level2Catalog : level2Catalogs) {
-                        wikiCatalogMapper.insert(level2Catalog);
-                    }
-
-                    // 更新相关文章类型 字段，知识库类型
-                    articleMapper.updateByIds(ArticleDO.builder()
-                            .type(ArticleTypeEnum.WIKI.getValue()).build(), updateArticleIds);
-                }
-            });
         }
-
+        if (!selectedIds.isEmpty()) {
+            articleMapper.updateByIds(ArticleDO.builder().type(ArticleTypeEnum.WIKI.getValue()).build(), selectedIds);
+        }
+        log.info("更新知识库目录，wikiId: {}，文章数量: {}", wikiId, selectedIds.size());
         return Result.success();
+    }
+
+    /**
+     * 校验知识库存在、未删除且属于当前可操作用户。
+     */
+    private void checkWikiOwnership(Long wikiId) {
+        WikiDO wiki = wikiMapper.selectById(wikiId);
+        if (wiki == null || Boolean.TRUE.equals(wiki.getIsDeleted())) {
+            throw new BizException(ResultCodeEnum.WIKI_NOT_FOUND);
+        }
+        permissionUtil.checkOwnership(wiki.getAuthorId());
+    }
+
+    /**
+     * 批量校验目录结构、文章归属和收录状态，禁止重复收录或覆盖其他知识库。
+     */
+    private List<Long> validateCatalogArticles(Long wikiId, List<UpdateWikiCatalogItemReqVO> catalogs) {
+        Set<Long> articleIds = new HashSet<>();
+        if (catalogs == null) {
+            throw new BizException(ResultCodeEnum.PARAM_NOT_VALID);
+        }
+        for (UpdateWikiCatalogItemReqVO catalog : catalogs) {
+            if (catalog == null || !StringUtils.hasText(catalog.getTitle()) || catalog.getArticleId() != null) {
+                throw new BizException(ResultCodeEnum.PARAM_NOT_VALID);
+            }
+            if (CollectionUtils.isEmpty(catalog.getChildren())) {
+                continue;
+            }
+            for (UpdateWikiCatalogItemReqVO child : catalog.getChildren()) {
+                if (child == null || child.getArticleId() == null || !StringUtils.hasText(child.getTitle())
+                        || !CollectionUtils.isEmpty(child.getChildren()) || !articleIds.add(child.getArticleId())) {
+                    throw new BizException(ResultCodeEnum.PARAM_NOT_VALID);
+                }
+            }
+        }
+        if (articleIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<ArticleDO> articles = articleMapper.selectBatchIds(articleIds);
+        if (articles.size() != articleIds.size()
+                || articles.stream().anyMatch(article -> Boolean.TRUE.equals(article.getIsDeleted()))) {
+            throw new BizException(ResultCodeEnum.ARTICLE_NOT_EXIST);
+        }
+        if (!permissionUtil.isAdmin() && articles.stream()
+                .anyMatch(article -> !Objects.equals(article.getAuthorId(), permissionUtil.getCurrentUserId()))) {
+            throw new BizException(ResultCodeEnum.FORBIDDEN);
+        }
+        Long otherCatalogCount = wikiCatalogMapper.selectCount(Wrappers.<WikiCatalogDO>lambdaQuery()
+                .in(WikiCatalogDO::getArticleId, articleIds).ne(WikiCatalogDO::getWikiId, wikiId)
+                .eq(WikiCatalogDO::getIsDeleted, false));
+        if (otherCatalogCount > 0) {
+            throw new BizException(ResultCodeEnum.PARAM_NOT_VALID);
+        }
+        return new ArrayList<>(articleIds);
+    }
+
+    /**
+     * 只查询当前用户可收录的文章，在数据库分页前排除编辑中的已选文章。
+     */
+    @Override
+    public PageResult findMyWikiArticlePageList(FindWikiArticlePageListReqVO reqVO) {
+        checkWikiOwnership(reqVO.getId());
+        if (reqVO.getCurrent() == null || reqVO.getCurrent() < 1 || reqVO.getSize() == null
+                || reqVO.getSize() < 1 || reqVO.getSize() > 50) {
+            throw new BizException(ResultCodeEnum.PARAM_NOT_VALID);
+        }
+        List<Long> currentIds = wikiCatalogMapper.selectByWikiId(reqVO.getId()).stream()
+                .map(WikiCatalogDO::getArticleId).filter(Objects::nonNull).distinct().collect(Collectors.toList());
+        Page<ArticleDO> page = articleMapper.selectPage(new Page<>(reqVO.getCurrent(), reqVO.getSize()),
+                Wrappers.<ArticleDO>lambdaQuery()
+                        .eq(ArticleDO::getAuthorId, permissionUtil.getCurrentUserId())
+                        .eq(ArticleDO::getIsDeleted, false)
+                        .like(StringUtils.hasText(reqVO.getTitle()), ArticleDO::getTitle, reqVO.getTitle())
+                        .notIn(!CollectionUtils.isEmpty(reqVO.getExcludedArticleIds()),
+                                ArticleDO::getId, reqVO.getExcludedArticleIds())
+                        .and(query -> query.eq(ArticleDO::getType, ArticleTypeEnum.NORMAL.getValue())
+                                .or(!currentIds.isEmpty()).in(!currentIds.isEmpty(), ArticleDO::getId, currentIds))
+                        .orderByDesc(ArticleDO::getCreateTime).orderByDesc(ArticleDO::getId));
+        List<FindArticlePageListRspVO> articles = page.getRecords().stream()
+                .map(article -> FindArticlePageListRspVO.builder()
+                        .id(article.getId()).title(article.getTitle()).createTime(article.getCreateTime())
+                        .isPublish(ArticleStatusEnum.ARTICLE_STATUS_PUBLISHED.getCode().equals(article.getStatus()))
+                        .build()).collect(Collectors.toList());
+        return PageResult.success(page, articles);
     }
 
     /**

@@ -93,6 +93,16 @@ public class CreatorWikiController {
     }
 
     /**
+     * 提供仅含当前用户文章的知识库整理候选列表。
+     */
+    @PostMapping("/article/list")
+    @ApiOperation(value = "查询知识库可选文章")
+    @ApiOperationLog(description = "查询知识库可选文章")
+    public PageResult findMyWikiArticlePageList(@RequestBody @Validated FindWikiArticlePageListReqVO reqVO) {
+        return adminWikiService.findMyWikiArticlePageList(reqVO);
+    }
+
+    /**
      * 更新知识库目录
      */
     @PostMapping("/catalog/update")

@@ -7,7 +7,6 @@ import lombok.NoArgsConstructor;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
 import java.util.List;
 
 /**
@@ -29,7 +28,6 @@ public class UpdateWikiCatalogItemReqVO {
     /**
      * 目录 ID
      */
-    @NotNull(message = "目录 ID 不能为空")
     private Long id;
 
     private Long articleId;

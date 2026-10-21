@@ -34,3 +34,10 @@ export function getCreatorWikiCatalogList(id) {
 export function updateCreatorWikiCatalog(id, catalogs) {
     return axios.post("/creator/wiki/catalog/update", { id, catalogs })
 }
+
+/**
+ * 分页获取当前用户可加入知识库的文章，排除编辑中已经选入目录的文章。
+ */
+export function getCreatorWikiArticlePageList(data) {
+    return axios.post('/creator/wiki/article/list', data)
+}

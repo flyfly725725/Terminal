@@ -20,10 +20,9 @@ spring:
 sa-token:
   token-name: Authorization
   token-prefix: Bearer
-  timeout: 86400          # 24小时（秒）
+  timeout: 7776000        # 三个月（秒）
   is-concurrent: true     # 允许同一账号并发登录
   is-read-cookie: false   # 前后端分离，不读 cookie
-  jwt-secret-key: xFuJ83HdXz5T6SmQVGRIC1FZW2rUvjHGGD7peQHFa47FKrUqmaPEtlZYNLGjAIbsheTc2WcuWMwRngoFbbszKA     # 复用现有密钥
 
 #=================================================================
 # 用户访问监控
