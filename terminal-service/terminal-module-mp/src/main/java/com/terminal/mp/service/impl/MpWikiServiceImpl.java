@@ -29,6 +29,11 @@ public class MpWikiServiceImpl implements MpWikiService {
     @Resource
     private WikiCatalogMapper wikiCatalogMapper;
 
+    /**
+     * 获取知识库列表。
+     *
+     * @return 响应参数工具类
+     */
     @Override
     public Result findWikiList() {
         // 获取已发布知识库
@@ -62,6 +67,12 @@ public class MpWikiServiceImpl implements MpWikiService {
         return Result.success(vos);
     }
 
+    /**
+     * 获取知识库目录列表。
+     *
+     * @param reqVO 小程序知识库目录列表请求 VO
+     * @return 响应参数工具类
+     */
     @Override
     public Result findWikiCatalogList(MpWikiCatalogListReqVO reqVO) {
         Long wikiId = reqVO.getId();
@@ -116,6 +127,12 @@ public class MpWikiServiceImpl implements MpWikiService {
         return Result.success(vos);
     }
 
+    /**
+     * 获取知识库文章上下篇。
+     *
+     * @param reqVO 小程序知识库文章上下篇请求 VO
+     * @return 响应参数工具类
+     */
     @Override
     public Result findWikiArticlePreNext(MpWikiArticlePreNextReqVO reqVO) {
         Long wikiId = reqVO.getId();

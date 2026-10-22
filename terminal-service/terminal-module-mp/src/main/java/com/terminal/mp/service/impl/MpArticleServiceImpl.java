@@ -60,6 +60,12 @@ public class MpArticleServiceImpl implements MpArticleService {
     @Resource
     private ApplicationEventPublisher eventPublisher;
 
+    /**
+     * 查询文章分页列表。
+     *
+     * @param reqVO 小程序文章列表请求 VO
+     * @return 响应参数工具类
+     */
     @Override
     public Result findArticlePageList(MpArticleListReqVO reqVO) {
         // 1. 查询文章
@@ -121,6 +127,12 @@ public class MpArticleServiceImpl implements MpArticleService {
         return PageResult.success(page, vos);
     }
 
+    /**
+     * 获取文章详情。
+     *
+     * @param reqVO 小程序文章详情请求 VO
+     * @return 响应参数工具类
+     */
     @Override
     public Result findArticleDetail(MpArticleDetailReqVO reqVO) {
         Long articleId = reqVO.getArticleId();

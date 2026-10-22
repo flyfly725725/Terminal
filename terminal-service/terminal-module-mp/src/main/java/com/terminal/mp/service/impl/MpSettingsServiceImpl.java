@@ -21,6 +21,11 @@ public class MpSettingsServiceImpl implements MpSettingsService {
     @Resource
     private BlogSettingsMapper blogSettingsMapper;
 
+    /**
+     * 获取博客设置详情。
+     *
+     * @return 响应参数工具类
+     */
     @Override
     public Result findDetail() {
         BlogSettingsDO settings = blogSettingsMapper.selectById(1L);

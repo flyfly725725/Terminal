@@ -8,7 +8,7 @@ import com.terminal.common.utils.Result;
 public interface MpSettingsService {
 
     /**
-     * 获取博客设置详情
+     * 获取博客设置详情。
      *
      * @return 博客设置
      */

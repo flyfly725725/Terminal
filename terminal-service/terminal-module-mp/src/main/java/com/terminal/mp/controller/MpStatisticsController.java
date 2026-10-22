@@ -22,7 +22,9 @@ public class MpStatisticsController {
     private MpStatisticsService mpStatisticsService;
 
     /**
-     * 统计信息
+     * 统计信息。
+     *
+     * @return 响应参数工具类
      */
     @PostMapping("/statistics/info")
     @ApiOperation("统计信息")

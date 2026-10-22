@@ -16,7 +16,10 @@ import org.springframework.security.web.SecurityFilterChain;
 public class MpSecurityConfig {
 
     /**
-     * 关闭 Spring Security 默认认证，所有请求放行
+     * 关闭 Spring Security 默认认证，所有请求放行。
+     *
+     * @param http HTTP安全配置
+     * @return HTTP安全过滤器链
      */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {

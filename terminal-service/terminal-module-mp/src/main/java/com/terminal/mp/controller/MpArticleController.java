@@ -26,7 +26,10 @@ public class MpArticleController {
     private MpArticleService mpArticleService;
 
     /**
-     * 文章列表
+     * 文章列表。
+     *
+     * @param reqVO 小程序文章列表请求 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/article/list")
     @ApiOperation("文章列表")
@@ -35,7 +38,10 @@ public class MpArticleController {
     }
 
     /**
-     * 文章详情
+     * 文章详情。
+     *
+     * @param reqVO 小程序文章详情请求 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/article/detail")
     @ApiOperation("文章详情")

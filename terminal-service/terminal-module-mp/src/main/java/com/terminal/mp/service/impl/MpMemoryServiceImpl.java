@@ -28,6 +28,12 @@ public class MpMemoryServiceImpl implements MpMemoryService {
     @Resource
     private MemoryMapper memoryMapper;
 
+    /**
+     * 获取碎记分页列表。
+     *
+     * @param reqVO 小程序碎记列表请求 VO
+     * @return 响应参数工具类
+     */
     @Override
     public Result findMemoryPageList(MpMemoryListReqVO reqVO) {
         Page<MemoryDO> page = memoryMapper.selectPageList(
@@ -62,6 +68,12 @@ public class MpMemoryServiceImpl implements MpMemoryService {
         return PageResult.success(page, vos);
     }
 
+    /**
+     * 获取碎记详情。
+     *
+     * @param reqVO 小程序碎记详情请求 VO
+     * @return 响应参数工具类
+     */
     @Override
     public Result findMemoryDetail(MpMemoryDetailReqVO reqVO) {
         String id = reqVO.getId();

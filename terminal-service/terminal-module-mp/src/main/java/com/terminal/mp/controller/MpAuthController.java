@@ -29,7 +29,10 @@ public class MpAuthController {
     private MpAuthService mpAuthService;
 
     /**
-     * 小程序登录
+     * 小程序登录。
+     *
+     * @param reqVO 小程序登录请求 VO
+     * @return 小程序登录响应 VO
      */
     @PostMapping("/auth/login")
     @ApiOperation("小程序登录")
@@ -38,7 +41,9 @@ public class MpAuthController {
     }
 
     /**
-     * 获取当前用户信息
+     * 获取当前用户信息。
+     *
+     * @return 小程序用户信息响应 VO
      */
     @PostMapping("/auth/userInfo")
     @ApiOperation("获取用户信息")

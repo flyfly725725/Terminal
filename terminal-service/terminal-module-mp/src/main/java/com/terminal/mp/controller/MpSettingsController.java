@@ -22,7 +22,9 @@ public class MpSettingsController {
     private MpSettingsService mpSettingsService;
 
     /**
-     * 博客设置详情
+     * 博客设置详情。
+     *
+     * @return 响应参数工具类
      */
     @PostMapping("/settings/detail")
     @ApiOperation("博客设置详情")

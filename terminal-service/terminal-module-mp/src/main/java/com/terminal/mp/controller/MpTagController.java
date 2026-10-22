@@ -25,7 +25,9 @@ public class MpTagController {
     private MpTagService mpTagService;
 
     /**
-     * 标签列表
+     * 标签列表。
+     *
+     * @return 响应参数工具类
      */
     @PostMapping("/tag/list")
     @ApiOperation("标签列表")
@@ -34,7 +36,10 @@ public class MpTagController {
     }
 
     /**
-     * 标签下文章列表
+     * 标签下文章列表。
+     *
+     * @param reqVO 小程序标签文章列表请求 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/tag/article/list")
     @ApiOperation("标签文章列表")

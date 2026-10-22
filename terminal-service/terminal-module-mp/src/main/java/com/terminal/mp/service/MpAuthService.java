@@ -11,15 +11,15 @@ import com.terminal.mp.model.vo.auth.MpUserInfoRspVO;
 public interface MpAuthService {
 
     /**
-     * 小程序登录
+     * 小程序登录。
      *
-     * @param reqVO 登录请求
+     * @param reqVO 小程序登录请求 VO
      * @return 登录响应（token + 用户信息）
      */
     Result<MpLoginRspVO> login(MpLoginReqVO reqVO);
 
     /**
-     * 获取当前登录用户信息
+     * 获取当前登录用户信息。
      *
      * @return 用户信息
      */

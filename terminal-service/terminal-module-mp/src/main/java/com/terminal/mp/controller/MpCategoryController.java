@@ -25,7 +25,9 @@ public class MpCategoryController {
     private MpCategoryService mpCategoryService;
 
     /**
-     * 分类列表
+     * 分类列表。
+     *
+     * @return 响应参数工具类
      */
     @PostMapping("/category/list")
     @ApiOperation("分类列表")
@@ -34,7 +36,10 @@ public class MpCategoryController {
     }
 
     /**
-     * 分类下文章列表
+     * 分类下文章列表。
+     *
+     * @param reqVO 小程序分类文章列表请求 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/category/article/list")
     @ApiOperation("分类文章列表")

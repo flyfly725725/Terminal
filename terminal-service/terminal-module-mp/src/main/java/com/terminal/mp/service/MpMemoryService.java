@@ -10,17 +10,17 @@ import com.terminal.mp.model.vo.memory.MpMemoryListReqVO;
 public interface MpMemoryService {
 
     /**
-     * 获取碎记分页列表
+     * 获取碎记分页列表。
      *
-     * @param reqVO 查询参数
+     * @param reqVO 小程序碎记列表请求 VO
      * @return 碎记列表
      */
     Result findMemoryPageList(MpMemoryListReqVO reqVO);
 
     /**
-     * 获取碎记详情
+     * 获取碎记详情。
      *
-     * @param reqVO 查询参数
+     * @param reqVO 小程序碎记详情请求 VO
      * @return 碎记详情
      */
     Result findMemoryDetail(MpMemoryDetailReqVO reqVO);

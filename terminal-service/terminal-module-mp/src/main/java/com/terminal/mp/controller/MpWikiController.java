@@ -26,7 +26,9 @@ public class MpWikiController {
     private MpWikiService mpWikiService;
 
     /**
-     * 知识库列表
+     * 知识库列表。
+     *
+     * @return 响应参数工具类
      */
     @PostMapping("/wiki/list")
     @ApiOperation("知识库列表")
@@ -35,7 +37,10 @@ public class MpWikiController {
     }
 
     /**
-     * 知识库目录列表
+     * 知识库目录列表。
+     *
+     * @param reqVO 小程序知识库目录列表请求 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/wiki/catalog/list")
     @ApiOperation("知识库目录列表")
@@ -44,7 +49,10 @@ public class MpWikiController {
     }
 
     /**
-     * 知识库文章上下篇
+     * 知识库文章上下篇。
+     *
+     * @param reqVO 小程序知识库文章上下篇请求 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/wiki/article/preNext")
     @ApiOperation("知识库文章上下篇")

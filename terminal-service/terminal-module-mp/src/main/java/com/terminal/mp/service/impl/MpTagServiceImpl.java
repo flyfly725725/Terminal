@@ -37,6 +37,11 @@ public class MpTagServiceImpl implements MpTagService {
     @Resource
     private ArticleTagRelMapper articleTagRelMapper;
 
+    /**
+     * 获取标签列表。
+     *
+     * @return 响应参数工具类
+     */
     @Override
     public Result findTagList() {
         LambdaQueryWrapper<TagDO> wrapper = new LambdaQueryWrapper<>();
@@ -61,6 +66,12 @@ public class MpTagServiceImpl implements MpTagService {
         return Result.success(vos);
     }
 
+    /**
+     * 获取标签下文章列表。
+     *
+     * @param reqVO 小程序标签文章列表请求 VO
+     * @return 响应参数工具类
+     */
     @Override
     public Result findTagArticlePageList(MpTagArticleListReqVO reqVO) {
         Long tagId = reqVO.getId();

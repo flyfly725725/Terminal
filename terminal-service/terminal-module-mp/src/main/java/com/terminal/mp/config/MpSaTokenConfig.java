@@ -15,6 +15,11 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class MpSaTokenConfig implements WebMvcConfigurer {
 
+    /**
+     * 注册接口登录校验拦截器，按当前模块配置的路径校验会话。
+     *
+     * @param registry MVC拦截器注册器
+     */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         // 小程序端拦截器

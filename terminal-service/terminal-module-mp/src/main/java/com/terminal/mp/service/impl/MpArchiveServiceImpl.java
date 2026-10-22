@@ -26,6 +26,12 @@ public class MpArchiveServiceImpl implements MpArchiveService {
     @Resource
     private ArticleMapper articleMapper;
 
+    /**
+     * 获取归档分页列表。
+     *
+     * @param reqVO 小程序归档列表请求 VO
+     * @return 响应参数工具类
+     */
     @Override
     public Result findArchivePageList(MpArchiveListReqVO reqVO) {
         // 查询所有文章

@@ -29,11 +29,22 @@ public class MpAuthServiceImpl implements MpAuthService {
     @Resource
     private PasswordEncoder passwordEncoder;
 
+    /**
+     * 获取当前登录用户信息。
+     *
+     * @return 小程序用户信息响应 VO
+     */
     @Override
     public Result<MpUserInfoRspVO> getUserInfo() {
         return null;
     }
 
+    /**
+     * 小程序登录。
+     *
+     * @param reqVO 小程序登录请求 VO
+     * @return 小程序登录响应 VO
+     */
     @Override
     public Result<MpLoginRspVO> login(MpLoginReqVO reqVO) {
         return null;

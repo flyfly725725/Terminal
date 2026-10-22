@@ -26,7 +26,10 @@ public class MpMemoryController {
     private MpMemoryService mpMemoryService;
 
     /**
-     * 碎记列表
+     * 碎记列表。
+     *
+     * @param reqVO 小程序碎记列表请求 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/memory/list")
     @ApiOperation("碎记列表")
@@ -35,7 +38,10 @@ public class MpMemoryController {
     }
 
     /**
-     * 碎记详情
+     * 碎记详情。
+     *
+     * @param reqVO 小程序碎记详情请求 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/memory/detail")
     @ApiOperation("碎记详情")

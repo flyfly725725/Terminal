@@ -38,6 +38,11 @@ public class MpCategoryServiceImpl implements MpCategoryService {
     @Resource
     private ArticleMapper articleMapper;
 
+    /**
+     * 获取分类列表。
+     *
+     * @return 响应参数工具类
+     */
     @Override
     public Result findCategoryList() {
         LambdaQueryWrapper<CategoryDO> wrapper = new LambdaQueryWrapper<>();
@@ -66,6 +71,12 @@ public class MpCategoryServiceImpl implements MpCategoryService {
         return Result.success(vos);
     }
 
+    /**
+     * 获取分类下文章列表。
+     *
+     * @param reqVO 小程序分类文章列表请求 VO
+     * @return 响应参数工具类
+     */
     @Override
     public Result findCategoryArticlePageList(MpCategoryArticleListReqVO reqVO) {
         Long categoryId = reqVO.getId();

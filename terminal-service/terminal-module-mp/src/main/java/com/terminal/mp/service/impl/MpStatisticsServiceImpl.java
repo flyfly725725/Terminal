@@ -37,6 +37,11 @@ public class MpStatisticsServiceImpl implements MpStatisticsService {
     @Resource
     private StatisticsArticlePVMapper articlePVMapper;
 
+    /**
+     * 获取统计信息。
+     *
+     * @return 响应参数工具类
+     */
     @Override
     public Result findInfo() {
         // 查询文章总数

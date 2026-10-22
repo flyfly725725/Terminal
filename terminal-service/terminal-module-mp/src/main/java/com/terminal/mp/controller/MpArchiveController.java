@@ -24,7 +24,10 @@ public class MpArchiveController {
     private MpArchiveService mpArchiveService;
 
     /**
-     * 归档列表
+     * 归档列表。
+     *
+     * @param reqVO 小程序归档列表请求 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/archive/list")
     @ApiOperation("归档列表")

@@ -8,7 +8,7 @@ import com.terminal.common.utils.Result;
 public interface MpStatisticsService {
 
     /**
-     * 获取统计信息
+     * 获取统计信息。
      *
      * @return 统计信息
      */
