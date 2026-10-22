@@ -30,8 +30,9 @@ public class StatisticsController {
     private StatisticsService statisticsService;
 
     /**
-     * 获取相关统计数据
-     * @return
+     * 获取相关统计数据。
+     *
+     * @return 响应参数工具类
      */
     @PostMapping("/info")
     @ApiOperation(value = "前台获取统计信息")

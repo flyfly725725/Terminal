@@ -32,6 +32,12 @@ public class ArchiveController {
     @Autowired
     private ArchiveService archiveService;
 
+    /**
+     * 获取文章归档分页数据。
+     *
+     * @param findArchiveArticlePageListReqVO 文章归档分页 VO
+     * @return 响应参数工具类
+     */
     @PostMapping("/list")
     @ApiOperation(value = "获取文章归档分页数据")
     @ApiOperationLog(description = "获取文章归档分页数据")

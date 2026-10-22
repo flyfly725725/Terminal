@@ -13,5 +13,10 @@ import com.terminal.common.utils.Result;
  */
 public interface BlogSettingsService {
 
+    /**
+     * 获取博客设置详情。
+     *
+     * @return 响应参数工具类
+     */
     Result findDetail();
 }

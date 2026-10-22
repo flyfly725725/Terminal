@@ -14,7 +14,18 @@ import com.terminal.web.model.vo.tag.FindTagArticlePageListReqVO;
  */
 public interface TagService {
 
+    /**
+     * 获取标签列表。
+     *
+     * @return 响应参数工具类
+     */
     Result findTagList();
 
+    /**
+     * 获取标签文章列表。
+     *
+     * @param findTagArticlePageListReqVO 标签文章分页请求
+     * @return 响应参数工具类
+     */
     Result findTagPageList(FindTagArticlePageListReqVO findTagArticlePageListReqVO);
 }

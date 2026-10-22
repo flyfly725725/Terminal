@@ -6,12 +6,10 @@ import lombok.Builder;
 import lombok.Data;
 
 /**
- * ClassName: FindArchiveArticlePageListReqVO
- * Package: com.terminal.weblog.web.model.vo.archive
- * Description:
+ * 文章归档分页 VO。
  *
- * @Author: Smile
- * @Create: 25-8-23 10:26
+ * @Author : Smile
+ * @Create : 25-8-23 10:26
  * @Version 1.0
  */
 @Data

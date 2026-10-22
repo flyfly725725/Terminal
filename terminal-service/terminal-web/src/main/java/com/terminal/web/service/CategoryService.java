@@ -14,7 +14,18 @@ import com.terminal.web.model.vo.category.FindCategoryArticlePageListReqVO;
  */
 public interface CategoryService {
 
+    /**
+     * 获取分类列表。
+     *
+     * @return 响应参数工具类
+     */
     Result findCategoryList();
 
+    /**
+     * 查询分类文章分页数据。
+     *
+     * @param findCategoryArticlePageListReqVO 分类文章分页请求
+     * @return 响应参数工具类
+     */
     Result findCategoryArticlePageList(FindCategoryArticlePageListReqVO findCategoryArticlePageListReqVO);
 }

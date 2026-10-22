@@ -20,10 +20,10 @@ public class MarkdownStatsUtil {
     private static final int WORDS_READ_PRE_MINUTE = 300;
 
     /**
-     * 计算 markdown 字数
+     * 计算 markdown 字数。
      *
-     * @param markdown
-     * @return
+     * @param markdown Markdown内容
+     * @return Markdown字数
      */
     public static int calculateWordCount(String markdown) {
         // 将 markdown 中连续的空白字符（包括空格、制表符、换行符等）替换成一个空格
@@ -49,10 +49,10 @@ public class MarkdownStatsUtil {
     }
 
     /**
-     * 计算阅读时长
+     * 计算阅读时长。
      *
-     * @param wordCount
-     * @return
+     * @param wordCount 字数
+     * @return 格式化的预计阅读时长
      */
     public static String calculateReadingTime(int wordCount) {
         // 判断总字数是否大于一分钟阅读字数

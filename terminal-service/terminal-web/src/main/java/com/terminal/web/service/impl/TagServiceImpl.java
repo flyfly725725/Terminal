@@ -49,9 +49,9 @@ public class TagServiceImpl implements TagService {
     private ArticleTagRelMapper articleTagRelMapper;
 
     /**
-     * 获取标签列表
+     * 获取标签列表。
      *
-     * @return
+     * @return 响应参数工具类
      */
     @Override
     public Result findTagList() {
@@ -74,10 +74,10 @@ public class TagServiceImpl implements TagService {
     }
 
     /**
-     * 获取标签文章列表
+     * 获取标签文章列表。
      *
-     * @param findTagArticlePageListReqVO
-     * @return
+     * @param findTagArticlePageListReqVO 标签文章分页请求
+     * @return 响应参数工具类
      */
     @Override
     public Result findTagPageList(FindTagArticlePageListReqVO findTagArticlePageListReqVO) {

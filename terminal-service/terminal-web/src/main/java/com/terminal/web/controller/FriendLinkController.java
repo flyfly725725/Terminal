@@ -33,9 +33,9 @@ public class FriendLinkController {
     FriendLinkService friendLinkService;
 
     /**
-     * 获取友链
+     * 获取友链。
      *
-     * @return R
+     * @return 响应参数工具类
      */
     @PostMapping("/list")
     @ApiOperation(value = "获取友链列表")
@@ -46,10 +46,10 @@ public class FriendLinkController {
     }
 
     /**
-     * 添加友链
+     * 添加友链。
      *
-     * @param addFriendLinkReqVO
-     * @return R
+     * @param addFriendLinkReqVO 添加分类VO
+     * @return 响应参数工具类
      */
     @PostMapping("/addLink")
     @ApiOperation(value = "添加友链")

@@ -36,6 +36,9 @@ public class CommentController {
 
     /**
      * 为站内评论通知定位目标评论所在的分页。
+     *
+     * @param reqVO 通知目标评论定位请求
+     * @return 根评论和回复所在页
      */
     @PostMapping("/location")
     @ApiOperation(value = "定位评论")
@@ -44,6 +47,12 @@ public class CommentController {
         return commentService.findCommentLocation(reqVO);
     }
 
+    /**
+     * 获取评论列表。
+     *
+     * @param reqVO 评论分页请求
+     * @return 评论分页响应
+     */
     @PostMapping("/list")
     @ApiOperation(value = "获取评论列表")
     @ApiOperationLog(description = "获取评论列表")
@@ -52,6 +61,12 @@ public class CommentController {
         return commentService.findCommentPageList(reqVO);
     }
 
+    /**
+     * 获取评论回复列表。
+     *
+     * @param reqVO 评论回复分页请求
+     * @return 评论分页响应
+     */
     @PostMapping("/reply/list")
     @ApiOperation(value = "获取评论回复列表")
     @ApiOperationLog(description = "获取评论回复列表")
@@ -60,6 +75,12 @@ public class CommentController {
         return commentService.findCommentReplyPageList(reqVO);
     }
 
+    /**
+     * 发表评论。
+     *
+     * @param reqVO 新增评论请求
+     * @return 操作结果
+     */
     @PostMapping("/add")
     @SaCheckLogin
     @RateLimiter(key = "comment:add", time = 60, count = 10, failOpen = false)
@@ -69,6 +90,12 @@ public class CommentController {
         return commentService.addComment(reqVO);
     }
 
+    /**
+     * 删除评论。
+     *
+     * @param reqVO 删除评论请求
+     * @return 操作结果
+     */
     @PostMapping("/delete")
     @SaCheckLogin
     @ApiOperation(value = "删除评论")

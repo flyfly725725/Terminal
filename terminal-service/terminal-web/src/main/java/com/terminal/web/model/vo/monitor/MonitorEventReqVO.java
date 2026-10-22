@@ -9,6 +9,9 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Size;
 import java.math.BigDecimal;
 
+/**
+ * 监控事件上报请求。
+ */
 @Data
 @ApiModel(value = "监控事件上报请求")
 public class MonitorEventReqVO {

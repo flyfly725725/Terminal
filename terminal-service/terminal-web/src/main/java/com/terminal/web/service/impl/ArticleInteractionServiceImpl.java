@@ -48,6 +48,12 @@ public class ArticleInteractionServiceImpl implements ArticleInteractionService 
     @Resource
     private MessageWriteService messageWriteService;
 
+    /**
+     * 切换当前用户的点赞状态，仅在状态实际变化时更新计数和发送通知。
+     *
+     * @param reqVO 更新文章点赞状态请求
+     * @return 文章互动状态响应
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Result<ArticleInteractionStateRspVO> updateLike(UpdateArticleLikeReqVO reqVO) {
@@ -80,6 +86,12 @@ public class ArticleInteractionServiceImpl implements ArticleInteractionService 
                 .build());
     }
 
+    /**
+     * 切换当前用户的收藏状态，仅在状态实际变化时更新计数和发送通知。
+     *
+     * @param reqVO 更新文章收藏状态请求
+     * @return 文章互动状态响应
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Result<ArticleInteractionStateRspVO> updateFavorite(UpdateArticleFavoriteReqVO reqVO) {
@@ -113,7 +125,9 @@ public class ArticleInteractionServiceImpl implements ArticleInteractionService 
     }
 
     /**
-     * 校验互动所属文章的访问权限，草稿仅向管理员或创作者本人开放。
+     * 校验文章是否存在、未删除且允许当前用户访问，草稿仅向管理员或创作者本人开放。
+     *
+     * @param articleId 文章ID
      */
     private void validateArticle(Long articleId) {
         ArticleDO article = articleMapper.selectById(articleId);
@@ -130,6 +144,11 @@ public class ArticleInteractionServiceImpl implements ArticleInteractionService 
         }
     }
 
+    /**
+     * 获取当前登录用户，并拒绝冻结或已删除的账号参与互动。
+     *
+     * @return 当前登录用户UUID
+     */
     private String getNormalUserUuid() {
         String userUuid = StpUtil.getLoginIdAsString();
         SysUserDO user = sysUserMapper.selectById(userUuid);
@@ -140,6 +159,12 @@ public class ArticleInteractionServiceImpl implements ArticleInteractionService 
         return userUuid;
     }
 
+    /**
+     * 将未初始化的互动计数转换为零，供响应使用。
+     *
+     * @param count 互动计数
+     * @return 非空互动计数
+     */
     private Long defaultCount(Long count) {
         return count == null ? 0L : count;
     }

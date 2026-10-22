@@ -38,10 +38,10 @@ public class ArchiveServiceImpl implements ArchiveService {
     private ArticleMapper articleMapper;
 
     /**
-     * 获取文章归档分页数据
+     * 获取文章归档分页数据。
      *
-     * @param findArchiveArticlePageListReqVO
-     * @return
+     * @param findArchiveArticlePageListReqVO 文章归档分页 VO
+     * @return 响应参数工具类
      */
     @Override
     public Result findArchivePageList(FindArchiveArticlePageListReqVO findArchiveArticlePageListReqVO) {

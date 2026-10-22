@@ -41,6 +41,10 @@ public class MonitorReportServiceImpl implements MonitorReportService {
 
     /**
      * 校验上报来源并将请求转换为内部异步采集命令。
+     *
+     * @param reqVO 监控批量上报请求
+     * @param request HTTP请求
+     * @return 响应参数工具类
      */
     @Override
     public Result reportBatch(MonitorBatchReportReqVO reqVO, HttpServletRequest request) {
@@ -59,6 +63,9 @@ public class MonitorReportServiceImpl implements MonitorReportService {
 
     /**
      * 批量转换前端事件请求对象。
+     *
+     * @param events 监控事件上报请求列表
+     * @return 监控事件采集命令列表
      */
     private List<MonitorEventCommand> toCommands(List<MonitorEventReqVO> events) {
         return events.stream().map(this::toCommand).collect(Collectors.toList());
@@ -66,6 +73,9 @@ public class MonitorReportServiceImpl implements MonitorReportService {
 
     /**
      * 将单个前端事件复制为内部采集命令。
+     *
+     * @param reqVO 监控事件上报请求
+     * @return 监控事件采集命令
      */
     private MonitorEventCommand toCommand(MonitorEventReqVO reqVO) {
         MonitorEventCommand command = new MonitorEventCommand();
@@ -75,6 +85,8 @@ public class MonitorReportServiceImpl implements MonitorReportService {
 
     /**
      * 校验 Origin 或 Referer，拒绝非受信站点的监控上报。
+     *
+     * @param request HTTP请求
      */
     private void validateOrigin(HttpServletRequest request) {
         String origin = request.getHeader("Origin");
@@ -97,6 +109,10 @@ public class MonitorReportServiceImpl implements MonitorReportService {
 
     /**
      * 判断来源是否与当前请求服务器同源。
+     *
+     * @param source 请求来源地址
+     * @param request HTTP请求
+     * @return 来源是否与当前请求服务器同源
      */
     private boolean sameRequestOrigin(String source, HttpServletRequest request) {
         try {
@@ -109,6 +125,10 @@ public class MonitorReportServiceImpl implements MonitorReportService {
 
     /**
      * 判断来源是否匹配配置的受信来源。
+     *
+     * @param source 请求来源地址
+     * @param allowed 受信来源地址
+     * @return 来源是否满足同源条件
      */
     private boolean sameOrigin(String source, String allowed) {
         if (allowed == null || allowed.isBlank()) {
@@ -125,6 +145,12 @@ public class MonitorReportServiceImpl implements MonitorReportService {
 
     /**
      * 按协议、主机和有效端口执行同源比较。
+     *
+     * @param source 请求来源地址
+     * @param scheme 协议
+     * @param host 主机名
+     * @param port 端口
+     * @return 来源是否满足同源条件
      */
     private boolean sameOrigin(URI source, String scheme, String host, int port) {
         if (source.getHost() == null || host == null || !isHttpScheme(source.getScheme()) || !isHttpScheme(scheme)) {
@@ -136,6 +162,9 @@ public class MonitorReportServiceImpl implements MonitorReportService {
 
     /**
      * 获取 URI 显式端口或协议默认端口。
+     *
+     * @param uri URI地址
+     * @return 显式端口或协议默认端口
      */
     private int effectivePort(URI uri) {
         return uri.getPort() < 0 ? defaultPort(uri.getScheme()) : uri.getPort();
@@ -143,6 +172,9 @@ public class MonitorReportServiceImpl implements MonitorReportService {
 
     /**
      * 限制来源协议为 HTTP 或 HTTPS。
+     *
+     * @param scheme 协议
+     * @return 是否为HTTP或HTTPS协议
      */
     private boolean isHttpScheme(String scheme) {
         return "http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme);
@@ -150,6 +182,9 @@ public class MonitorReportServiceImpl implements MonitorReportService {
 
     /**
      * 返回 HTTP 协议族的默认端口。
+     *
+     * @param scheme 协议
+     * @return 协议默认端口
      */
     private int defaultPort(String scheme) {
         return "https".equalsIgnoreCase(scheme) ? 443 : 80;
@@ -157,6 +192,10 @@ public class MonitorReportServiceImpl implements MonitorReportService {
 
     /**
      * 按数据库字段上限截断请求头文本。
+     *
+     * @param value 待处理值
+     * @param maxLength 最大字符数
+     * @return 按请求头容量截断后的文本
      */
     private String truncate(String value, int maxLength) {
         return value == null || value.length() <= maxLength ? value : value.substring(0, maxLength);

@@ -9,6 +9,9 @@ import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.Size;
 import java.util.List;
 
+/**
+ * 监控批量上报请求。
+ */
 @Data
 @ApiModel(value = "监控批量上报请求")
 public class MonitorBatchReportReqVO {

@@ -28,6 +28,10 @@ public class MonitorReportController {
 
     /**
      * 接收前端批量监控上报并返回已受理事件数。
+     *
+     * @param reqVO 监控批量上报请求
+     * @param request HTTP请求
+     * @return 响应参数工具类
      */
     @PostMapping("/batch")
     @ApiOperation(value = "批量上报前端监控事件")

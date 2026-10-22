@@ -9,12 +9,10 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotNull;
 
 /**
- * ClassName: FindCategoryArticlePageListReqVO
- * Package: com.terminal.weblog.web.model.vo.category
- * Description:
+ * 分类文章分页请求。
  *
- * @Author: Smile
- * @Create: 25-8-24 20:48
+ * @Author : Smile
+ * @Create : 25-8-24 20:48
  * @Version 1.0
  */
 

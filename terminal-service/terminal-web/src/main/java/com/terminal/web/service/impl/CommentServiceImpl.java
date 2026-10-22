@@ -63,6 +63,9 @@ public class CommentServiceImpl implements CommentService {
 
     /**
      * 按公开列表相同的过滤与排序计算评论页码，不暴露隐藏评论的位置。
+     *
+     * @param reqVO 通知目标评论定位请求
+     * @return 根评论和回复所在页
      */
     @Override
     public Result<CommentLocationRspVO> findCommentLocation(CommentLocationReqVO reqVO) {
@@ -101,6 +104,12 @@ public class CommentServiceImpl implements CommentService {
                 .rootPage(precedingRoots / 10 + 1).replyPage(replyPage).build());
     }
 
+    /**
+     * 查询文章可展示的顶级评论，保留仍有回复的已删除楼层。
+     *
+     * @param reqVO 评论分页请求
+     * @return 评论分页响应
+     */
     @Override
     public PageResult<FindCommentPageListRspVO> findCommentPageList(FindCommentPageListReqVO reqVO) {
         validateArticle(reqVO.getArticleId());
@@ -109,6 +118,12 @@ public class CommentServiceImpl implements CommentService {
         return PageResult.success(page, convertComments(page.getRecords()));
     }
 
+    /**
+     * 校验楼层所属文章后，分页查询其中未删除且正常的回复。
+     *
+     * @param reqVO 评论回复分页请求
+     * @return 评论分页响应
+     */
     @Override
     public PageResult<FindCommentPageListRspVO> findCommentReplyPageList(FindCommentReplyPageListReqVO reqVO) {
         ArticleCommentDO root = articleCommentMapper.selectById(reqVO.getRootId());
@@ -122,6 +137,12 @@ public class CommentServiceImpl implements CommentService {
         return PageResult.success(page, convertComments(page.getRecords()));
     }
 
+    /**
+     * 新增评论或回复，同步文章和楼层计数，并通知相关用户。
+     *
+     * @param reqVO 新增评论请求
+     * @return 操作结果
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Result<Void> addComment(AddCommentReqVO reqVO) {
@@ -168,6 +189,12 @@ public class CommentServiceImpl implements CommentService {
         return Result.success();
     }
 
+    /**
+     * 软删除当前用户的评论，同步扣减正常评论及回复计数。
+     *
+     * @param reqVO 删除评论请求
+     * @return 操作结果
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Result<Void> deleteComment(DeleteCommentReqVO reqVO) {
@@ -196,6 +223,12 @@ public class CommentServiceImpl implements CommentService {
         return Result.success();
     }
 
+    /**
+     * 批量补充评论用户信息，并隐藏已删除评论的正文和身份信息。
+     *
+     * @param comments 文章评论实体列表
+     * @return 评论分页响应列表
+     */
     private List<FindCommentPageListRspVO> convertComments(List<ArticleCommentDO> comments) {
         if (CollectionUtils.isEmpty(comments)) {
             return new ArrayList<>();
@@ -236,6 +269,8 @@ public class CommentServiceImpl implements CommentService {
 
     /**
      * 校验评论所属文章的访问权限，草稿仅向管理员或创作者本人开放。
+     *
+     * @param articleId 文章ID
      */
     private void validateArticle(Long articleId) {
         ArticleDO article = articleMapper.selectById(articleId);
@@ -252,6 +287,11 @@ public class CommentServiceImpl implements CommentService {
         }
     }
 
+    /**
+     * 获取当前登录用户，并拒绝冻结或已删除的账号发表评论。
+     *
+     * @return 当前登录用户UUID
+     */
     private String getNormalUserUuid() {
         String userUuid = StpUtil.getLoginIdAsString();
         SysUserDO user = sysUserMapper.selectById(userUuid);
@@ -262,6 +302,12 @@ public class CommentServiceImpl implements CommentService {
         return userUuid;
     }
 
+    /**
+     * 确认回复目标属于当前文章且仍可见，避免挂到失效楼层。
+     *
+     * @param parent 文章评论实体
+     * @param articleId 文章ID
+     */
     private void validateReplyParent(ArticleCommentDO parent, Long articleId) {
         if (parent == null || !Objects.equals(parent.getArticleId(), articleId)
                 || Boolean.TRUE.equals(parent.getIsDeleted())

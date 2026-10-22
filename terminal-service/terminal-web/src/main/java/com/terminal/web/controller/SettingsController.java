@@ -31,8 +31,9 @@ public class SettingsController {
     private BlogSettingsService blogSettingsService;
 
     /**
-     * 前台获取博客详情
-     * @return
+     * 前台获取博客详情。
+     *
+     * @return 响应参数工具类
      */
     @PostMapping("/detail")
     @ApiOperation(value = "前台获取博客详情")

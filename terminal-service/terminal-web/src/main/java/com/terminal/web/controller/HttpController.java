@@ -24,6 +24,12 @@ public class HttpController {
     @Autowired
     private HttpUtil httpUtil;
 
+    /**
+     * 转发外部 KFC 文案接口的响应，并记录请求来源IP。
+     *
+     * @param request HTTP请求
+     * @return 外部接口返回的KFC文案
+     */
     @GetMapping("/kfc/vivo")
     @RateLimiter(key = "http:kfc:vivo", time = 60, count = 10, failOpen = false)
     public String kfcVivo(HttpServletRequest request) throws IOException {
@@ -36,6 +42,12 @@ public class HttpController {
         return result;
     }
 
+    /**
+     * 转发外部文案接口的响应，并记录请求来源IP。
+     *
+     * @param request HTTP请求
+     * @return 外部接口返回的文案
+     */
     @GetMapping("/dog")
     @RateLimiter(key = "http:dog", time = 60, count = 10, failOpen = false)
     public String dog(HttpServletRequest request) throws IOException {
@@ -49,6 +61,12 @@ public class HttpController {
         return result;
     }
 
+    /**
+     * 读取外部图片并以图片响应返回前台。
+     *
+     * @param request HTTP请求
+     * @return 包含图片字节和响应头的HTTP响应
+     */
     @GetMapping("/black/stocking")
     @RateLimiter(key = "http:black:stocking", time = 60, count = 10, failOpen = false)
     public ResponseEntity<byte[]> blackStocking(HttpServletRequest request) {

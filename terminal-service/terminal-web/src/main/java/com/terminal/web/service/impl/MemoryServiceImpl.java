@@ -31,6 +31,12 @@ public class MemoryServiceImpl implements MemoryService {
     @Autowired
     private MemoryMapper memoryMapper;
 
+    /**
+     * 获取碎记分页列表。
+     *
+     * @param findMemoryPageListReqVO 查询碎记分页 VO
+     * @return 响应参数工具类
+     */
     @Override
     public Result findMemoryPageList(FindMemoryPageListReqVO findMemoryPageListReqVO) {
         Long current = findMemoryPageListReqVO.getCurrent();
@@ -64,6 +70,12 @@ public class MemoryServiceImpl implements MemoryService {
         return PageResult.success(memoryDOPage, vos);
     }
 
+    /**
+     * 获取碎记详情。
+     *
+     * @param findMemoryDetailReqVO 查询碎记详情 VO
+     * @return 响应参数工具类
+     */
     @Override
     public Result findMemoryDetail(FindMemoryDetailReqVO findMemoryDetailReqVO) {
         String id = findMemoryDetailReqVO.getId();

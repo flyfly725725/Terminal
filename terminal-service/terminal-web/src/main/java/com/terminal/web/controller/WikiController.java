@@ -34,9 +34,9 @@ public class WikiController {
     private WikiService wikiService;
 
     /**
-     * 获取知识库列表
+     * 获取知识库列表。
      *
-     * @return R
+     * @return 响应参数工具类
      */
     @PostMapping("/list")
     @ApiOperation("获取知识库列表")
@@ -47,10 +47,10 @@ public class WikiController {
     }
 
     /**
-     * 获取知识库目录列表
+     * 获取知识库目录列表。
      *
-     * @param findWikiCatalogListReqVO
-     * @return R
+     * @param findWikiCatalogListReqVO 知识库目录查询请求
+     * @return 响应参数工具类
      */
     @PostMapping("/catalog/list")
     @ApiOperation("获取知识库目录列表")
@@ -62,10 +62,10 @@ public class WikiController {
     }
 
     /**
-     * 获取知识库文章上下篇
+     * 获取知识库文章上下篇。
      *
-     * @param findWikiArticlePreNextReqVO
-     * @return R
+     * @param findWikiArticlePreNextReqVO 知识库文章上下篇查询请求
+     * @return 响应参数工具类
      */
     @PostMapping("/article/preNext")
     @ApiOperation("获取知识库文章上下篇")

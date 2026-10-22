@@ -10,12 +10,10 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotBlank;
 
 /**
- * ClassName: SearchArticlePageListReqVO
- * Package: com.terminal.web.model.vo.search
- * Description:
+ * 文章搜索 VO。
  *
- * @Author: Smile
- * @Create: 25-9-15 21:53
+ * @Author : Smile
+ * @Create : 25-9-15 21:53
  * @Version 1.0
  */
 @Data

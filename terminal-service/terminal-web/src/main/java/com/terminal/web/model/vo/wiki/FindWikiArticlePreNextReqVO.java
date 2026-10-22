@@ -8,12 +8,10 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotNull;
 
 /**
- * ClassName: FindWikiArticlePreNextReqVO
- * Package: com.terminal.web.model.vo.wiki
- * Description:
+ * 知识库文章上下篇查询请求。
  *
- * @Author: Smile
- * @Create: 26-1-25 21:37
+ * @Author : Smile
+ * @Create : 26-1-25 21:37
  * @Version 1.0
  */
 

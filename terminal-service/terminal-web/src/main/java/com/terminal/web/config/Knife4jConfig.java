@@ -28,6 +28,11 @@ import springfox.documentation.swagger2.annotations.EnableSwagger2WebMvc;
 @Profile("dev") // 只在 dev 环境中开启
 public class Knife4jConfig {
 
+    /**
+     * 注册接口文档分组，供调试和查看所属模块的接口。
+     *
+     * @return 接口文档分组配置
+     */
     @Bean("webApi")
     public Docket createApiDoc() {
         Docket docket = new Docket(DocumentationType.SWAGGER_2)
@@ -44,8 +49,9 @@ public class Knife4jConfig {
     }
 
     /**
-     * 构建 API 信息
-     * @return
+     * 配置接口文档的标题、说明和版本信息。
+     *
+     * @return 接口文档基础信息
      */
     private ApiInfo buildApiInfo() {
         return new ApiInfoBuilder()

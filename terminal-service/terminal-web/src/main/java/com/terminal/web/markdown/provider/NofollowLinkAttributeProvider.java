@@ -22,6 +22,13 @@ public class NofollowLinkAttributeProvider implements AttributeProvider {
      */
     private final static String DOMAIN = "www.terminal.com";
 
+    /**
+     * 为 Markdown 链接补充 nofollow 等属性，控制渲染后的链接行为。
+     *
+     * @param node Markdown节点
+     * @param tagName 标签名称
+     * @param attributes HTML属性映射
+     */
     @Override
     public void setAttributes(Node node, String tagName, Map<String, String> attributes) {
         if (node instanceof Link) {

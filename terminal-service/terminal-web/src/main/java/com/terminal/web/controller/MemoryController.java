@@ -34,10 +34,10 @@ public class MemoryController {
     private MemoryService memoryService;
 
     /**
-     * 获取碎记分页列表
+     * 获取碎记分页列表。
      *
-     * @param findMemoryPageListReqVO 查询vo
-     * @return R
+     * @param findMemoryPageListReqVO 查询碎记分页 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/list")
     @ApiOperation(value = "获取碎记分页列表")
@@ -48,10 +48,10 @@ public class MemoryController {
     }
 
     /**
-     * 获取碎记详情
+     * 获取碎记详情。
      *
-     * @param findMemoryDetailReqVO 查询详情vo
-     * @return R
+     * @param findMemoryDetailReqVO 查询碎记详情 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/detail")
     @ApiOperation(value = "获取碎记详情")
@@ -62,9 +62,9 @@ public class MemoryController {
     }
 
     /**
-     * 获取碎记类型
+     * 获取碎记类型。
      *
-     * @return R
+     * @return 响应参数工具类
      */
     @PostMapping("/type")
     @ApiOperation(value = "获取碎记类型")

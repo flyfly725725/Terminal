@@ -81,10 +81,10 @@ public class ArticleServiceImpl implements ArticleService {
     private RedisUtil redisUtil;
 
     /**
-     * 查询文章分页列表
+     * 查询文章分页列表。
      *
-     * @param findIndexArticlePageListReqVO
-     * @return R
+     * @param findIndexArticlePageListReqVO 首页查询文章分页 VO
+     * @return 响应参数工具类
      */
     @Override
     public Result findArticlePageList(FindIndexArticlePageListReqVO findIndexArticlePageListReqVO) {
@@ -197,11 +197,11 @@ public class ArticleServiceImpl implements ArticleService {
     }
 
     /**
-     * 获取文章详情
+     * 获取文章详情。
      *
-     * @param findArticleDetailReqVO
-     * @param request
-     * @return
+     * @param findArticleDetailReqVO 查询文章详情 VO
+     * @param request HTTP请求
+     * @return 响应参数工具类
      */
     @Override
     public Result findArticleDetail(FindArticleDetailReqVO findArticleDetailReqVO, HttpServletRequest request) {
@@ -322,6 +322,12 @@ public class ArticleServiceImpl implements ArticleService {
         return Result.success(vo);
     }
 
+    /**
+     * 将未初始化的互动计数转换为零，供响应使用。
+     *
+     * @param count 数量
+     * @return 非空互动计数
+     */
     private Long defaultCount(Long count) {
         return count == null ? 0L : count;
     }

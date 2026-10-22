@@ -34,6 +34,13 @@ public class WebAuthController {
     @Resource
     private AuthService authService;
 
+    /**
+     * 前台登录。
+     *
+     * @param reqVO 前台登录请求
+     * @param request HTTP请求
+     * @return 前台登录响应
+     */
     @PostMapping("/login")
     @RateLimiter(key = "web:auth:login", time = 60, count = 10, failOpen = false)
     @ApiOperation(value = "前台登录")
@@ -49,6 +56,13 @@ public class WebAuthController {
         return Result.success(new WebLoginRspVO(authService.login(loginRequest)));
     }
 
+    /**
+     * 前台注册。
+     *
+     * @param reqVO 前台注册请求
+     * @param request HTTP请求
+     * @return 响应参数工具类
+     */
     @PostMapping("/register")
     @RateLimiter(key = "web:auth:register", time = 600, count = 5, failOpen = false)
     @ApiOperation(value = "前台注册")
@@ -64,6 +78,12 @@ public class WebAuthController {
         return authService.register(registerDTO);
     }
 
+    /**
+     * 发送前台注册验证码。
+     *
+     * @param reqVO 前台发送验证码请求
+     * @return 响应参数工具类
+     */
     @PostMapping("/code/send")
     @RateLimiter(key = "web:auth:code:send", time = 600, count = 5, failOpen = false)
     @ApiOperation(value = "发送前台注册验证码")
@@ -76,6 +96,11 @@ public class WebAuthController {
         return authService.sendCode(sendCodeDTO);
     }
 
+    /**
+     * 前台退出登录。
+     *
+     * @return 退出登录结果
+     */
     @PostMapping("/logout")
     @ApiOperation(value = "前台退出登录")
     @ApiOperationLog(description = "前台退出登录")

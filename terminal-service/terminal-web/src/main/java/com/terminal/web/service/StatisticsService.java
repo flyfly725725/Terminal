@@ -13,5 +13,10 @@ import com.terminal.common.utils.Result;
  */
 public interface StatisticsService {
 
+    /**
+     * 获取统计信息。
+     *
+     * @return 响应参数工具类
+     */
     Result findInfo();
 }

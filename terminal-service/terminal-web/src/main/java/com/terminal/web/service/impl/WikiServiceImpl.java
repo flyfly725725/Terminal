@@ -37,9 +37,9 @@ public class WikiServiceImpl implements WikiService {
     private WikiCatalogMapper wikiCatalogMapper;
 
     /**
-     * 获取知识库列表
+     * 获取知识库列表。
      *
-     * @return R
+     * @return 响应参数工具类
      */
     @Override
     public Result findWikiList() {
@@ -70,6 +70,12 @@ public class WikiServiceImpl implements WikiService {
         return Result.success(vos);
     }
 
+    /**
+     * 获取知识库目录列表。
+     *
+     * @param findWikiCatalogListReqVO 知识库目录查询请求
+     * @return 响应参数工具类
+     */
     @Override
     public Result findWikiCatalogList(FindWikiCatalogListReqVO findWikiCatalogListReqVO) {
         //获取知识库id
@@ -127,6 +133,12 @@ public class WikiServiceImpl implements WikiService {
         return Result.success(vos);
     }
 
+    /**
+     * 读取知识库当前文章前后的相邻目录文章。
+     *
+     * @param findWikiArticlePreNextReqVO 知识库文章上下篇查询请求
+     * @return 响应参数工具类
+     */
     @Override
     public Result findWikiArticlePreNext(FindWikiArticlePreNextReqVO findWikiArticlePreNextReqVO) {
         // 知识库ID

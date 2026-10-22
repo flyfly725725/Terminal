@@ -32,6 +32,11 @@ public class TagController {
     @Autowired
     private TagService tagService;
 
+    /**
+     * 前台获取标签列表。
+     *
+     * @return 响应参数工具类
+     */
     @PostMapping("/list")
     @ApiOperation(value = "前台获取标签列表")
     @ApiOperationLog(description = "前台获取标签列表")
@@ -40,6 +45,12 @@ public class TagController {
         return tagService.findTagList();
     }
 
+    /**
+     * 前台获取标签下文章分页列表。
+     *
+     * @param findTagArticlePageListReqVO 标签文章分页请求
+     * @return 响应参数工具类
+     */
     @PostMapping("/article/list")
     @ApiOperation(value = "前台获取标签下文章分页列表")
     @ApiOperationLog(description = "前台获取标签下文章分页列表")

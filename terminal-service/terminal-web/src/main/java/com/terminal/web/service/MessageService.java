@@ -51,6 +51,8 @@ public class MessageService {
 
     /**
      * 一次查询全部展示分类的未读数。
+     *
+     * @return 一次查询全部展示分类的未读数结果
      */
     public Result<Map<String, Long>> findUnreadSummary() {
         Map<String, Long> summary = new HashMap<>();
@@ -69,6 +71,9 @@ public class MessageService {
 
     /**
      * 按接收人与分类分页，并批量读取仍可见的评论正文。
+     *
+     * @param req 当前用户消息分页筛选
+     * @return 消息中心列表项
      */
     public PageResult<MessageItemRspVO> findPageList(MessagePageReqVO req) {
         String category = normalizeCategory(req.getCategory());
@@ -118,6 +123,9 @@ public class MessageService {
 
     /**
      * 只允许消息所属的接收人将其标记为已读。
+     *
+     * @param id 消息ID
+     * @return 操作结果
      */
     public Result<Void> readMessage(Long id) {
         messageMapper.update(null, Wrappers.<UserMessageDO>lambdaUpdate()
@@ -129,6 +137,9 @@ public class MessageService {
 
     /**
      * 一次更新当前用户指定分类的全部未读消息。
+     *
+     * @param selectedCategory 选中的消息分类
+     * @return 操作结果
      */
     public Result<Void> readAll(String selectedCategory) {
         String category = normalizeCategory(selectedCategory);
@@ -148,6 +159,9 @@ public class MessageService {
 
     /**
      * 拒绝未知分类，ALL 仅用于查询条件。
+     *
+     * @param category 分类
+     * @return 有效的消息分类编码
      */
     private String normalizeCategory(String category) {
         String normalized = category == null || category.isBlank() ? "ALL" : category;
@@ -157,6 +171,13 @@ public class MessageService {
 
     /**
      * 组装不包含评论历史正文的消息展示内容。
+     *
+     * @param message 每个接收人独立保存的站内消息
+     * @param comments 评论实体映射
+     * @param roots 顶级评论实体映射
+     * @param articles 文章实体映射
+     * @param senderAvatars 发送人头像映射
+     * @return 消息中心列表项
      */
     private MessageItemRspVO toItem(UserMessageDO message, Map<Long, ArticleCommentDO> comments,
             Map<Long, ArticleCommentDO> roots, Map<Long, ArticleDO> articles, Map<String, String> senderAvatars) {
@@ -202,6 +223,9 @@ public class MessageService {
 
     /**
      * 将处理状态快照转为可读文案。
+     *
+     * @param status 状态编码
+     * @return 反馈处理状态的展示文案
      */
     private String feedbackStatus(Integer status) {
         if (Objects.equals(status, 1)) return "待处理";

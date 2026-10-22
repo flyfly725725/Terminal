@@ -31,6 +31,12 @@ public class SearchController {
     @Autowired
     private SearchService searchService;
 
+    /**
+     * 文章搜索。
+     *
+     * @param searchArticlePageListReqVO 文章搜索 VO
+     * @return 响应参数工具类
+     */
     @PostMapping("/article/search")
     @ApiOperation(value = "文章搜索")
     @ApiOperationLog(description = "文章搜索")

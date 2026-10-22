@@ -36,6 +36,11 @@ public class FriendLinkServiceImpl implements FriendLinkService {
     @Autowired
     private MailUtil mailUtil;
 
+    /**
+     * 获取友链列表。
+     *
+     * @return 响应参数工具类
+     */
     @Override
     public Result findFriendLinkList() {
 
@@ -74,6 +79,12 @@ public class FriendLinkServiceImpl implements FriendLinkService {
         return Result.success(vos);
     }
 
+    /**
+     * 添加友链。
+     *
+     * @param addFriendLinkReqVO 添加分类VO
+     * @return 响应参数工具类
+     */
     @Override
     public Result addLink(AddFriendLinkReqVO addFriendLinkReqVO) {
         String name = addFriendLinkReqVO.getName();
@@ -103,7 +114,7 @@ public class FriendLinkServiceImpl implements FriendLinkService {
     }
 
     /**
-     * 异步发送邮件
+     * 异步发送邮件。
      */
     @Async("asyncServiceExecutor")
     public void sendMail() {

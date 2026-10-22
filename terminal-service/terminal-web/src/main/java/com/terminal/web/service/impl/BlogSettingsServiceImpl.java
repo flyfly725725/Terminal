@@ -31,6 +31,11 @@ public class BlogSettingsServiceImpl implements BlogSettingsService {
     @Autowired
     private SysUserMapper sysUserMapper;
 
+    /**
+     * 获取博客设置详情。
+     *
+     * @return 响应参数工具类
+     */
     @Override
     public Result findDetail() {
         BlogSettingsDO blogSettingsDO = blogSettingsMapper.selectById(1L);

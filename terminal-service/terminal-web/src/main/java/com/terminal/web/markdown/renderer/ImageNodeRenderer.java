@@ -40,12 +40,22 @@ public class ImageNodeRenderer implements NodeRenderer {
         this.html = context.getWriter();
     }
 
+    /**
+     * 声明由当前渲染器处理的 Markdown 图片节点。
+     *
+     * @return 当前渲染器处理的图片节点类型集合
+     */
     @Override
     public Set<Class<? extends Node>> getNodeTypes() {
         // 指定想要自定义渲染的节点，这里指定为图片 Image
         return Collections.singleton(Image.class);
     }
 
+    /**
+     * 将 Markdown 图片节点渲染为带尺寸和说明的 HTML。
+     *
+     * @param node Markdown节点
+     */
     @Override
     public void render(Node node) {
         // We only handle one type as per getNodeTypes, so we can just cast it here.

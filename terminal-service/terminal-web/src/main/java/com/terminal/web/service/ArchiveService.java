@@ -15,9 +15,10 @@ import com.terminal.web.model.vo.archive.FindArchiveArticlePageListReqVO;
 public interface ArchiveService {
 
     /**
-     * 获取文章归档分页数据
-     * @param findArchiveArticlePageListReqVO
-     * @return
+     * 获取文章归档分页数据。
+     *
+     * @param findArchiveArticlePageListReqVO 文章归档分页 VO
+     * @return 响应参数工具类
      */
     Result findArchivePageList(FindArchiveArticlePageListReqVO findArchiveArticlePageListReqVO);
 }

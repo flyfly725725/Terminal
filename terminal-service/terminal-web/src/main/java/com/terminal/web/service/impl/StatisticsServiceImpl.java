@@ -41,9 +41,9 @@ public class StatisticsServiceImpl implements StatisticsService {
     private StatisticsArticlePVMapper articlePVMapper;
 
     /**
-     * 获取统计信息
+     * 获取统计信息。
      *
-     * @return R
+     * @return 响应参数工具类
      */
     @Override
     public Result findInfo() {

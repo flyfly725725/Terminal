@@ -7,12 +7,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * ClassName: FindArticleDetailReqVO
- * Package: com.terminal.weblog.web.model.vo.article
- * Description:
+ * 查询文章详情 VO。
  *
- * @Author: Smile
- * @Create: 25-8-24 23:42
+ * @Author : Smile
+ * @Create : 25-8-24 23:42
  * @Version 1.0
  */
 

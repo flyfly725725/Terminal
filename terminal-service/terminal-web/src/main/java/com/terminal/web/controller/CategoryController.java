@@ -32,6 +32,11 @@ public class CategoryController {
     @Autowired
     private CategoryService categoryService;
 
+    /**
+     * 前台获取分类列表。
+     *
+     * @return 响应参数工具类
+     */
     @PostMapping("/list")
     @ApiOperation(value = "前台获取分类列表")
     @ApiOperationLog(description = "前台获取分类列表")
@@ -40,6 +45,12 @@ public class CategoryController {
         return categoryService.findCategoryList();
     }
 
+    /**
+     * 前台获取分类下文章分页列表。
+     *
+     * @param findCategoryArticlePageListReqVO 分类文章分页请求
+     * @return 响应参数工具类
+     */
     @PostMapping("/article/list")
     @ApiOperation(value = "前台获取分类下文章分页列表")
     @ApiOperationLog(description = "前台获取分类下文章分页列表")

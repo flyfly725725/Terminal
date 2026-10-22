@@ -59,6 +59,12 @@ public class SearchServiceImpl implements SearchService {
     @Autowired
     private ArticleMapper articleMapper;
 
+    /**
+     * 关键词分页搜索文章。
+     *
+     * @param searchArticlePageListReqVO 文章搜索 VO
+     * @return 响应参数工具类
+     */
     @Override
     public Result searchArticlePageList(SearchArticlePageListReqVO searchArticlePageListReqVO) {
         int current = Math.toIntExact(searchArticlePageListReqVO.getCurrent());

@@ -33,6 +33,8 @@ public class MessageController {
 
     /**
      * 查询头像通知入口所需的分类未读数。
+     *
+     * @return 头像通知入口所需的分类未读数结果
      */
     @PostMapping("/unread/summary")
     @ApiOperation(value = "查询消息未读数")
@@ -43,6 +45,9 @@ public class MessageController {
 
     /**
      * 查询当前用户可见的消息分页。
+     *
+     * @param reqVO 当前用户消息分页筛选
+     * @return 消息中心列表项
      */
     @PostMapping("/page")
     @ApiOperation(value = "查询消息列表")
@@ -53,6 +58,9 @@ public class MessageController {
 
     /**
      * 标记当前用户的一条消息为已读。
+     *
+     * @param reqVO 单条消息已读请求
+     * @return 操作结果
      */
     @PostMapping("/read")
     @ApiOperation(value = "标记消息已读")
@@ -63,6 +71,9 @@ public class MessageController {
 
     /**
      * 标记当前用户指定分类的全部消息为已读。
+     *
+     * @param reqVO 当前用户分类消息已读请求
+     * @return 操作结果
      */
     @PostMapping("/read/all")
     @ApiOperation(value = "标记分类消息已读")

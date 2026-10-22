@@ -35,10 +35,10 @@ public class ArticleController {
     private ArticleService articleService;
 
     /**
-     * 获取首页文章分页数据
+     * 获取首页文章分页数据。
      *
-     * @param findIndexArticlePageListReqVO
-     * @return R
+     * @param findIndexArticlePageListReqVO 首页查询文章分页 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/list")
     @ApiOperation(value = "获取首页文章分页数据")
@@ -49,10 +49,11 @@ public class ArticleController {
     }
 
     /**
-     * 获取文章详情
+     * 获取文章详情。
      *
-     * @param findArticleDetailReqVO
-     * @return R
+     * @param findArticleDetailReqVO 查询文章详情 VO
+     * @param request HTTP请求
+     * @return 响应参数工具类
      */
     @PostMapping("/detail")
     @ApiOperation(value = "获取文章详情")

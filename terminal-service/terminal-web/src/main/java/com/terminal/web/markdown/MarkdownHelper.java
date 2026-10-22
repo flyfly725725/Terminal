@@ -61,7 +61,8 @@ public class MarkdownHelper {
 
 
     /**
-     * Markdown 转换为 HTML
+     * Markdown 转换为 HTML。
+     *
      * @param markdown Markdown 字符串
      * @return HTML 字符串
      */
@@ -71,6 +72,11 @@ public class MarkdownHelper {
     }
 
 
+    /**
+     * 在本地运行 Markdown 内容渲染示例。
+     *
+     * @param args 启动参数
+     */
     public static void main(String[] args) {
         String markdown = "This is *Sparta*";
         System.out.println(MarkdownHelper.convertMarkdown2Html(markdown));

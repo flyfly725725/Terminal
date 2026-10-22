@@ -17,7 +17,20 @@ import javax.servlet.http.HttpServletRequest;
  */
 public interface ArticleService {
 
+    /**
+     * 查询文章分页列表。
+     *
+     * @param findIndexArticlePageListReqVO 首页查询文章分页 VO
+     * @return 响应参数工具类
+     */
     Result findArticlePageList(FindIndexArticlePageListReqVO findIndexArticlePageListReqVO);
 
+    /**
+     * 获取文章详情。
+     *
+     * @param findArticleDetailReqVO 查询文章详情 VO
+     * @param request HTTP请求
+     * @return 响应参数工具类
+     */
     Result findArticleDetail(FindArticleDetailReqVO findArticleDetailReqVO, HttpServletRequest request);
 }

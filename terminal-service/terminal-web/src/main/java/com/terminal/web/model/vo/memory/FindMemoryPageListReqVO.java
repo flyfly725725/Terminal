@@ -10,6 +10,8 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotNull;
 
 /**
+ * 查询碎记分页 VO。
+ *
  * @author smile
  * @create 26-6-18 00:00
  */

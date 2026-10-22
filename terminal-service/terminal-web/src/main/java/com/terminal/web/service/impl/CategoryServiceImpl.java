@@ -51,9 +51,9 @@ public class CategoryServiceImpl implements CategoryService {
     private ArticleMapper articleMapper;
 
     /**
-     * 查询分类列表
+     * 查询分类列表。
      *
-     * @return
+     * @return 响应参数工具类
      */
     @Override
     public Result findCategoryList() {
@@ -83,10 +83,10 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     /**
-     * 查询分类文章分页数据
+     * 查询分类文章分页数据。
      *
-     * @param findCategoryArticlePageListReqVO
-     * @return
+     * @param findCategoryArticlePageListReqVO 分类文章分页请求
+     * @return 响应参数工具类
      */
     @Override
     public Result findCategoryArticlePageList(FindCategoryArticlePageListReqVO findCategoryArticlePageListReqVO) {

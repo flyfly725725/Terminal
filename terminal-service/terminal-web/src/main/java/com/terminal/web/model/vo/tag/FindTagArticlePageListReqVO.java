@@ -9,12 +9,10 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotNull;
 
 /**
- * ClassName: FindTagArticlePageListReqVO
- * Package: com.terminal.weblog.web.model.vo.tag
- * Description:
+ * 标签文章分页请求。
  *
- * @Author: Smile
- * @Create: 25-8-24 22:05
+ * @Author : Smile
+ * @Create : 25-8-24 22:05
  * @Version 1.0
  */
 

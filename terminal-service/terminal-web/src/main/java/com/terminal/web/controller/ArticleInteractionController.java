@@ -29,6 +29,12 @@ public class ArticleInteractionController {
     @Resource
     private ArticleInteractionService articleInteractionService;
 
+    /**
+     * 更新文章点赞状态。
+     *
+     * @param reqVO 更新文章点赞状态请求
+     * @return 文章互动状态响应
+     */
     @PostMapping("/article/like/update")
     @SaCheckLogin
     @RateLimiter(key = "article:like:update", time = 60, count = 60, failOpen = false)
@@ -39,6 +45,12 @@ public class ArticleInteractionController {
         return articleInteractionService.updateLike(reqVO);
     }
 
+    /**
+     * 更新文章收藏状态。
+     *
+     * @param reqVO 更新文章收藏状态请求
+     * @return 文章互动状态响应
+     */
     @PostMapping("/article/favorite/update")
     @SaCheckLogin
     @RateLimiter(key = "article:favorite:update", time = 60, count = 60, failOpen = false)

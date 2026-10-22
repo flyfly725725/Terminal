@@ -32,6 +32,11 @@ public class WebUserController {
     @Resource
     private SysUserRoleMapper sysUserRoleMapper;
 
+    /**
+     * 获取前台用户信息。
+     *
+     * @return 前台用户信息响应
+     */
     @PostMapping("/info")
     @SaCheckLogin
     @ApiOperation(value = "获取前台用户信息")
