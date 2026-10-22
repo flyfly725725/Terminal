@@ -44,9 +44,9 @@ public class LuceneHelper {
     private LuceneProperties properties;
 
     /**
-     * 创建索引
+     * 创建索引。
      *
-     * @param index     索引名称
+     * @param index 索引名称
      * @param documents 文档
      */
     public void createIndex(String index, List<Document> documents) {
@@ -91,12 +91,12 @@ public class LuceneHelper {
     }
 
     /**
-     * 关键词搜索查询数据量
+     * 关键词搜索查询数据量。
      *
-     * @param index   索引名称
-     * @param word    查询关键词
-     * @param columns 需要搜索的字段
-     * @return
+     * @param index 索引名称
+     * @param word 搜索关键字
+     * @param columns 检索字段名称数组
+     * @return 符合查询条件的文档数量
      */
     public long searchTotal(String index, String word, String[] columns) {
         return searchTotal(index, word, columns, null);
@@ -104,6 +104,12 @@ public class LuceneHelper {
 
     /**
      * 在可见文档范围内统计关键词命中数，保证总数与分页使用相同的权限过滤。
+     *
+     * @param index 索引位置
+     * @param word 搜索关键字
+     * @param columns 检索字段名称数组
+     * @param filter 搜索可见性过滤条件
+     * @return 符合查询条件的文档数量
      */
     public long searchTotal(String index, String word, String[] columns, Query filter) {
         try {
@@ -136,14 +142,14 @@ public class LuceneHelper {
     }
 
     /**
-     * 关键词搜索查询文档
+     * 关键词搜索查询文档。
      *
-     * @param index   索引名称
-     * @param word    查询关键词
-     * @param columns 被搜索的字段
+     * @param index 索引名称
+     * @param word 搜索关键字
+     * @param columns 检索字段名称数组
      * @param current 当前页码
-     * @param size    每页数据量
-     * @return
+     * @param size 每页数据量
+     * @return 关键词搜索查询文档集合
      */
     public List<Document> search(String index, String word, String[] columns, int current, int size) {
         return search(index, word, columns, current, size, null);
@@ -151,6 +157,14 @@ public class LuceneHelper {
 
     /**
      * 在分页前限制可见文档，避免隐藏文章占用搜索结果的分页位置。
+     *
+     * @param index 索引位置
+     * @param word 搜索关键字
+     * @param columns 检索字段名称数组
+     * @param current 当前页码
+     * @param size 每页数量
+     * @param filter 搜索可见性过滤条件
+     * @return 在分页前限制可见文档集合
      */
     public List<Document> search(String index, String word, String[] columns, int current, int size, Query filter) {
         try {
@@ -199,11 +213,11 @@ public class LuceneHelper {
 
 
     /**
-     * 添加文档
+     * 添加文档。
      *
-     * @param index    索引名称
+     * @param index 索引名称
      * @param document 新的文档
-     * @return
+     * @return 索引更新序列号
      */
     public long addDocument(String index, Document document) {
         try {
@@ -231,10 +245,11 @@ public class LuceneHelper {
     }
 
     /**
-     * 删除文档
+     * 删除文档。
      *
-     * @param index     索引名称
+     * @param index 索引名称
      * @param condition 删除条件
+     * @return 索引更新序列号
      */
     public long deleteDocument(String index, Term condition) {
         try {
@@ -261,12 +276,12 @@ public class LuceneHelper {
     }
 
     /**
-     * 更新文档
+     * 更新文档。
      *
-     * @param index     索引名称
-     * @param document  文档
+     * @param index 索引名称
+     * @param document 文档
      * @param condition 条件
-     * @return
+     * @return 索引更新序列号
      */
     public long updateDocument(String index, Document document, Term condition) {
         try {

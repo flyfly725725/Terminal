@@ -46,6 +46,11 @@ public class InitLuceneIndexRunner implements CommandLineRunner {
     @Autowired
     private ArticleContentMapper articleContentMapper;
 
+    /**
+     * 应用启动时以已发布且未删除的文章重建 Lucene 索引。
+     *
+     * @param args 启动参数
+     */
     @Override
     public void run(String... args) throws Exception {
         log.info("====> 开始初始化 Lucene 索引...<====");
