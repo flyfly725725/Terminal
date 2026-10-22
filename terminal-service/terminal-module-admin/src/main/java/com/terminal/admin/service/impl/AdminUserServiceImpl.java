@@ -68,9 +68,9 @@ public class AdminUserServiceImpl implements AdminUserService {
     private MailUtil mailUtil;
 
     /**
-     * 获取当前登录用户信息
+     * 获取当前登录用户信息。
      *
-     * @return Result
+     * @return 响应参数工具类
      */
     @Override
     public Result findUserInfo() {
@@ -89,10 +89,10 @@ public class AdminUserServiceImpl implements AdminUserService {
     }
 
     /**
-     * 用户分页列表
+     * 用户分页列表。
      *
-     * @param reqVO 分页查询参数
-     * @return PageResult
+     * @param reqVO 用户分页查询请求
+     * @return 分页查询响应参数工具类
      */
     @Override
     public PageResult findUserPageList(FindUserPageListReqVO reqVO) {
@@ -144,10 +144,10 @@ public class AdminUserServiceImpl implements AdminUserService {
     }
 
     /**
-     * 用户详情
+     * 用户详情。
      *
      * @param uuid 用户UUID
-     * @return Result
+     * @return 响应参数工具类
      */
     @Override
     public Result findUserDetail(String uuid) {
@@ -181,10 +181,10 @@ public class AdminUserServiceImpl implements AdminUserService {
     }
 
     /**
-     * 新增用户
+     * 新增用户。
      *
-     * @param reqVO 新增用户参数
-     * @return Result
+     * @param reqVO 新增用户请求
+     * @return 响应参数工具类
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -240,10 +240,10 @@ public class AdminUserServiceImpl implements AdminUserService {
     }
 
     /**
-     * 更新用户
+     * 更新用户。
      *
-     * @param reqVO 更新用户参数
-     * @return Result
+     * @param reqVO 更新用户请求
+     * @return 响应参数工具类
      */
     @Override
     public Result updateUser(UpdateUserReqVO reqVO) {
@@ -287,10 +287,10 @@ public class AdminUserServiceImpl implements AdminUserService {
     }
 
     /**
-     * 删除用户（逻辑删除）
+     * 删除用户（逻辑删除）。
      *
-     * @param reqVO 删除用户参数
-     * @return Result
+     * @param reqVO 删除用户请求
+     * @return 响应参数工具类
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -329,10 +329,10 @@ public class AdminUserServiceImpl implements AdminUserService {
     }
 
     /**
-     * 更新用户状态（冻结/解冻）
+     * 更新用户状态（冻结/解冻）。
      *
-     * @param reqVO 更新用户状态参数
-     * @return Result
+     * @param reqVO 更新用户状态请求（冻结/解冻）
+     * @return 响应参数工具类
      */
     @Override
     public Result updateUserState(UpdateUserStateReqVO reqVO) {
@@ -354,10 +354,10 @@ public class AdminUserServiceImpl implements AdminUserService {
     }
 
     /**
-     * 发送创作者邮箱换绑验证码
+     * 发送创作者邮箱换绑验证码。
      *
-     * @param reqVO 新邮箱参数
-     * @return Result
+     * @param reqVO 创作者发送邮箱换绑验证码请求
+     * @return 响应参数工具类
      */
     @Override
     public Result sendCreatorEmailChangeCode(SendCreatorEmailCodeReqVO reqVO) {
@@ -397,10 +397,10 @@ public class AdminUserServiceImpl implements AdminUserService {
     }
 
     /**
-     * 创作者修改用户信息
+     * 创作者修改用户信息。
      *
-     * @param reqVO 修改用户参数
-     * @return Result
+     * @param reqVO 创作者修改用户信息请求
+     * @return 响应参数工具类
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -461,10 +461,10 @@ public class AdminUserServiceImpl implements AdminUserService {
     }
 
     /**
-     * 创作者修改密码
+     * 创作者修改密码。
      *
-     * @param reqVO 修改密码参数
-     * @return Result
+     * @param reqVO 创作者修改密码请求
+     * @return 响应参数工具类
      */
     @Override
     public Result updateCreatorUserPassword(UpdateCreatorUserPasswordReqVO reqVO) {

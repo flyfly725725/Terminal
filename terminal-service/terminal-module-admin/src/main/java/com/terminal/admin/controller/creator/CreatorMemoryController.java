@@ -32,7 +32,10 @@ public class CreatorMemoryController {
     private AdminMemoryService adminMemoryService;
 
     /**
-     * 我的碎记列表（只看自己的）
+     * 我的碎记列表（只看自己的）。
+     *
+     * @param reqVO 分页查询
+     * @return 响应参数工具类
      */
     @PostMapping("/list")
     @ApiOperation(value = "我的碎记列表")
@@ -42,7 +45,10 @@ public class CreatorMemoryController {
     }
 
     /**
-     * 查询详情
+     * 读取指定碎记的编辑详情。
+     *
+     * @param reqVO 查询碎记详情 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/detail")
     @ApiOperation(value = "查询详情")
@@ -52,7 +58,10 @@ public class CreatorMemoryController {
     }
 
     /**
-     * 新增碎记
+     * 保存新建碎记。
+     *
+     * @param reqVO 添加碎记入参
+     * @return 响应参数工具类
      */
     @PostMapping("/add")
     @ApiOperation(value = "新增碎记")
@@ -63,7 +72,10 @@ public class CreatorMemoryController {
     }
 
     /**
-     * 更新碎记
+     * 保存碎记修改内容。
+     *
+     * @param reqVO 更新VO
+     * @return 响应参数工具类
      */
     @PostMapping("/update")
     @ApiOperation(value = "更新碎记")
@@ -74,7 +86,10 @@ public class CreatorMemoryController {
     }
 
     /**
-     * 删除碎记
+     * 删除指定碎记。
+     *
+     * @param reqVO 删除VO
+     * @return 响应参数工具类
      */
     @PostMapping("/delete")
     @ApiOperation(value = "删除碎记")

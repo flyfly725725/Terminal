@@ -10,8 +10,10 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Size;
 
 /**
- * @author: Smile
- * @create: 26-4-8 17:09
+ * 添加友链入参VO。
+ *
+ * @author : Smile
+ * @create : 26-4-8 17:09
  */
 @Data
 @AllArgsConstructor

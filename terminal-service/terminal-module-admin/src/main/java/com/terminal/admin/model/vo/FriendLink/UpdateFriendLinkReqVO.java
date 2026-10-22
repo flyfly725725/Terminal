@@ -11,12 +11,10 @@ import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 
 /**
- * ClassName: AddFriendLinkReqVO
- * Package: com.terminal.web.model.vo.FriendLink
- * Description:
+ * 更新友链入参VO。
  *
- * @Author: Smile
- * @Create: 26-4-8 17:09
+ * @Author : Smile
+ * @Create : 26-4-8 17:09
  * @Version 1.0
  */
 

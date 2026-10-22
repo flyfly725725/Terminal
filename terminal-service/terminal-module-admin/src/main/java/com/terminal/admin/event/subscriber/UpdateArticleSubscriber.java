@@ -39,6 +39,11 @@ public class UpdateArticleSubscriber implements ApplicationListener<UpdateArticl
     @Autowired
     private ArticleContentMapper articleContentMapper;
 
+    /**
+     * 接收文章更新事件，同步搜索文档或移除不再公开的文章索引。
+     *
+     * @param event 文章更新事件
+     */
     @Override
     @Async("threadPoolTaskExecutor")
     public void onApplicationEvent(UpdateArticleEvent event) {

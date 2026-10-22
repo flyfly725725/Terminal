@@ -28,10 +28,10 @@ public class AdminFriendLinkController {
     private AdminFriendLinkService friendLinkService;
 
     /**
-     * 友链列表
+     * 友链列表。
      *
-     * @param friendLinkPageListReqVO 入参
-     * @return R
+     * @param friendLinkPageListReqVO 查询友链分页数据入参 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/list")
     @ApiOperation(value = "友链列表")
@@ -41,10 +41,10 @@ public class AdminFriendLinkController {
     }
 
     /**
-     * 添加友链
+     * 添加友链。
      *
-     * @param addFriendLinkReqVO 入参
-     * @return R
+     * @param addFriendLinkReqVO 添加友链入参VO
+     * @return 响应参数工具类
      */
     @PostMapping("/addLink")
     @ApiOperation(value = "添加友链")
@@ -54,10 +54,10 @@ public class AdminFriendLinkController {
     }
 
     /**
-     * 删除友链
+     * 删除友链。
      *
-     * @param deleteFriendLinkReqVO 入参
-     * @return R
+     * @param deleteFriendLinkReqVO 删除友链入参VO
+     * @return 响应参数工具类
      */
     @PostMapping("/delete")
     @ApiOperation(value = "删除友链")
@@ -66,10 +66,11 @@ public class AdminFriendLinkController {
         return friendLinkService.delete(deleteFriendLinkReqVO);
     }
 
-    /***
-     * 修改友链
-     * @param updateFriendLinkReqVO 入参
-     * @return R
+    /**
+     * 修改友链。
+     *
+     * @param updateFriendLinkReqVO 更新友链入参VO
+     * @return 响应参数工具类
      */
     @PostMapping("/update")
     @ApiOperation(value = "更新友链")
@@ -79,9 +80,10 @@ public class AdminFriendLinkController {
     }
 
     /**
-     * 友链审核
-     * @param auditFriendLinkReqVO R
-     * @return R
+     * 友链审核。
+     *
+     * @param auditFriendLinkReqVO 友链审核请求
+     * @return 响应参数工具类
      */
     @PostMapping("/audit")
     @ApiOperation(value = "友链审核")

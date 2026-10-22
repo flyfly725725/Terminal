@@ -44,10 +44,10 @@ public class AdminRoleServiceImpl implements AdminRoleService {
     private SysUserRoleMapper sysUserRoleMapper;
 
     /**
-     * 角色分页列表
+     * 角色分页列表。
      *
-     * @param reqVO 分页查询参数
-     * @return PageResult
+     * @param reqVO 角色分页查询请求
+     * @return 分页查询响应参数工具类
      */
     @Override
     public PageResult findRolePageList(FindRolePageListReqVO reqVO) {
@@ -76,10 +76,10 @@ public class AdminRoleServiceImpl implements AdminRoleService {
     }
 
     /**
-     * 角色详情
+     * 角色详情。
      *
-     * @param id 角色ID
-     * @return Result
+     * @param id 记录ID
+     * @return 响应参数工具类
      */
     @Override
     public Result findRoleDetail(String id) {
@@ -109,10 +109,10 @@ public class AdminRoleServiceImpl implements AdminRoleService {
     }
 
     /**
-     * 新增角色
+     * 新增角色。
      *
-     * @param reqVO 新增角色参数
-     * @return Result
+     * @param reqVO 新增角色请求
+     * @return 响应参数工具类
      */
     @Override
     public Result addRole(AddRoleReqVO reqVO) {
@@ -138,10 +138,10 @@ public class AdminRoleServiceImpl implements AdminRoleService {
     }
 
     /**
-     * 更新角色
+     * 更新角色。
      *
-     * @param reqVO 更新角色参数
-     * @return Result
+     * @param reqVO 更新角色请求
+     * @return 响应参数工具类
      */
     @Override
     public Result updateRole(UpdateRoleReqVO reqVO) {
@@ -176,10 +176,10 @@ public class AdminRoleServiceImpl implements AdminRoleService {
     }
 
     /**
-     * 删除角色（逻辑删除）
+     * 删除角色（逻辑删除）。
      *
-     * @param reqVO 删除角色参数
-     * @return Result
+     * @param reqVO 删除角色请求
+     * @return 响应参数工具类
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -207,10 +207,10 @@ public class AdminRoleServiceImpl implements AdminRoleService {
     }
 
     /**
-     * 分配角色给用户
+     * 分配角色给用户。
      *
-     * @param reqVO 分配角色参数
-     * @return Result
+     * @param reqVO 分配角色请求
+     * @return 响应参数工具类
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -258,10 +258,10 @@ public class AdminRoleServiceImpl implements AdminRoleService {
     }
 
     /**
-     * 移除用户角色
+     * 移除用户角色。
      *
-     * @param reqVO 移除角色参数
-     * @return Result
+     * @param reqVO 移除角色请求
+     * @return 响应参数工具类
      */
     @Override
     public Result removeRoleFromUser(RemoveRoleReqVO reqVO) {

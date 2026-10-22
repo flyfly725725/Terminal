@@ -6,6 +6,9 @@ import lombok.Data;
 
 import javax.validation.constraints.NotNull;
 
+/**
+ * 监控详情查询请求。
+ */
 @Data
 @ApiModel(value = "监控详情查询请求")
 public class FindMonitorDetailReqVO {

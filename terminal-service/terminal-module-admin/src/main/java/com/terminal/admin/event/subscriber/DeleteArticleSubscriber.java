@@ -26,6 +26,11 @@ public class DeleteArticleSubscriber implements ApplicationListener<DeleteArticl
     @Autowired
     private LuceneHelper luceneHelper;
 
+    /**
+     * 接收文章删除事件，移除对应的 Lucene 搜索文档。
+     *
+     * @param event 文章删除事件
+     */
     @Override
     @Async("threadPoolTaskExecutor")
     public void onApplicationEvent(DeleteArticleEvent event) {

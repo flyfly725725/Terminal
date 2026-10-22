@@ -29,6 +29,9 @@ public class AdminMonitorController {
 
     /**
      * 提供监控核心指标概览接口。
+     *
+     * @param reqVO 监控查询请求
+     * @return 响应参数工具类
      */
     @PostMapping("/overview")
     @ApiOperation(value = "获取监控概览")
@@ -39,6 +42,9 @@ public class AdminMonitorController {
 
     /**
      * 提供访问趋势和热门页面接口。
+     *
+     * @param reqVO 监控查询请求
+     * @return 响应参数工具类
      */
     @PostMapping("/traffic")
     @ApiOperation(value = "获取监控流量数据")
@@ -49,6 +55,9 @@ public class AdminMonitorController {
 
     /**
      * 提供 Web Vitals 和慢页面接口。
+     *
+     * @param reqVO 监控查询请求
+     * @return 响应参数工具类
      */
     @PostMapping("/performance")
     @ApiOperation(value = "获取监控性能数据")
@@ -59,6 +68,9 @@ public class AdminMonitorController {
 
     /**
      * 提供前端错误日志分页接口。
+     *
+     * @param reqVO 监控查询请求
+     * @return 分页查询响应参数工具类
      */
     @PostMapping("/error/page/list")
     @ApiOperation(value = "获取监控错误分页")
@@ -69,6 +81,9 @@ public class AdminMonitorController {
 
     /**
      * 提供前端错误日志详情接口。
+     *
+     * @param reqVO 监控详情查询请求
+     * @return 响应参数工具类
      */
     @PostMapping("/error/detail")
     @ApiOperation(value = "获取监控错误详情")
@@ -79,6 +94,9 @@ public class AdminMonitorController {
 
     /**
      * 提供站点可用性查询接口。
+     *
+     * @param reqVO 监控查询请求
+     * @return 响应参数工具类
      */
     @PostMapping("/uptime")
     @ApiOperation(value = "获取站点可用性")
@@ -89,6 +107,9 @@ public class AdminMonitorController {
 
     /**
      * 提供可用性页面图表与故障数据接口。
+     *
+     * @param reqVO 监控查询请求
+     * @return 响应参数工具类
      */
     @PostMapping("/uptime/dashboard")
     @ApiOperation(value = "获取可用性页面数据")
@@ -99,6 +120,9 @@ public class AdminMonitorController {
 
     /**
      * 提供用户访问明细分页接口。
+     *
+     * @param reqVO 监控查询请求
+     * @return 分页查询响应参数工具类
      */
     @PostMapping("/visit/page/list")
     @ApiOperation(value = "获取访问明细分页")
@@ -109,6 +133,9 @@ public class AdminMonitorController {
 
     /**
      * 提供访问明细页面的逐小时趋势接口。
+     *
+     * @param reqVO 监控查询请求
+     * @return 响应参数工具类
      */
     @PostMapping("/visit/hourly/trend")
     @ApiOperation(value = "获取逐小时访问趋势")
@@ -119,6 +146,9 @@ public class AdminMonitorController {
 
     /**
      * 提供访问归属地统计接口。
+     *
+     * @param reqVO 监控查询请求
+     * @return 响应参数工具类
      */
     @PostMapping("/visit/location/stats")
     @ApiOperation(value = "获取访问归属地统计")

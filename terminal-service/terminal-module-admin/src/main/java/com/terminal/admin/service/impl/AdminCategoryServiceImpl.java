@@ -48,10 +48,10 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
     private ArticleCategoryRelMapper articleCategoryRelMapper;
 
     /**
-     * 新增分类
+     * 新增分类。
      *
-     * @param addCategoryReqVO
-     * @return R
+     * @param addCategoryReqVO 添加分类VO
+     * @return 响应参数工具类
      */
     @Override
     public Result addCategory(AddCategoryReqVO addCategoryReqVO) {
@@ -71,6 +71,12 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
         return Result.success();
     }
 
+    /**
+     * 分类分页数据查询。
+     *
+     * @param findCategoryPageListReqVO 分页查询入参OV
+     * @return 分页查询响应参数工具类
+     */
     @Override
     public PageResult findCategoryList(FindCategoryPageListReqVO findCategoryPageListReqVO) {
         // 获取当前页、以及每页需要展示的数据数量
@@ -114,6 +120,12 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
         return PageResult.success(categoryDOPage, vos);
     }
 
+    /**
+     * 删除分类。
+     *
+     * @param deleteCategoryReqVO 删除分类入参VO
+     * @return 响应参数工具类
+     */
     @Override
     public Result deleteCategory(DeleteCategoryReqVO deleteCategoryReqVO) {
         Long id = deleteCategoryReqVO.getId();
@@ -140,6 +152,11 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
         return Result.success();
     }
 
+    /**
+     * 分类 Select 下拉列表数据查询。
+     *
+     * @return 响应参数工具类
+     */
     @Override
     public Result findCategorySelectList() {
         LambdaQueryWrapper<CategoryDO> wrapper = new LambdaQueryWrapper<>();

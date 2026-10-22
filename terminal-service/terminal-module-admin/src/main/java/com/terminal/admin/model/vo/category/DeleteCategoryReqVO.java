@@ -9,12 +9,10 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotNull;
 
 /**
- * ClassName: DeleteCategoryReqVO
- * Package: com.terminal.weblog.admin.model.vo.category
- * Description:
+ * 删除分类入参VO。
  *
- * @Author: Smile
- * @Create: 25-7-21 21:24
+ * @Author : Smile
+ * @Create : 25-7-21 21:24
  * @Version 1.0
  */
 

@@ -55,9 +55,9 @@ public class AdminFeedbackServiceImpl implements AdminFeedbackService {
     private MessageWriteService messageWriteService;
 
     /**
-     * 保存当前登录用户提交的 Markdown 反馈
+     * 保存当前登录用户提交的 Markdown 反馈。
      *
-     * @param reqVO 新增请求
+     * @param reqVO 新增反馈请求
      * @return 操作结果
      */
     @Override
@@ -81,9 +81,9 @@ public class AdminFeedbackServiceImpl implements AdminFeedbackService {
     }
 
     /**
-     * 查询全部未删除反馈并批量补充提交人和处理人昵称
+     * 查询全部未删除反馈并批量补充提交人和处理人昵称。
      *
-     * @param reqVO 分页查询请求
+     * @param reqVO 反馈分页查询请求
      * @return 反馈分页数据
      */
     @Override
@@ -100,9 +100,9 @@ public class AdminFeedbackServiceImpl implements AdminFeedbackService {
     }
 
     /**
-     * 查询反馈详情并渲染所需的权限信息
+     * 查询反馈详情并渲染所需的权限信息。
      *
-     * @param reqVO 详情查询请求
+     * @param reqVO 查询反馈详情请求
      * @return 反馈详情
      */
     @Override
@@ -113,9 +113,9 @@ public class AdminFeedbackServiceImpl implements AdminFeedbackService {
     }
 
     /**
-     * 管理员可删除任意反馈，提交人仅可删除状态从未变更的待处理反馈
+     * 管理员可删除任意反馈，提交人仅可删除状态从未变更的待处理反馈。
      *
-     * @param reqVO 删除请求
+     * @param reqVO 删除反馈请求
      * @return 操作结果
      */
     @Override
@@ -133,9 +133,9 @@ public class AdminFeedbackServiceImpl implements AdminFeedbackService {
     }
 
     /**
-     * 更新反馈状态并记录管理员处理信息
+     * 更新反馈状态并记录管理员处理信息。
      *
-     * @param reqVO 状态更新请求
+     * @param reqVO 更新反馈状态请求
      * @return 操作结果
      */
     @Override
@@ -165,7 +165,7 @@ public class AdminFeedbackServiceImpl implements AdminFeedbackService {
     }
 
     /**
-     * 汇总全部未删除反馈的处理状态
+     * 汇总全部未删除反馈的处理状态。
      *
      * @return 状态汇总
      */
@@ -186,9 +186,9 @@ public class AdminFeedbackServiceImpl implements AdminFeedbackService {
     }
 
     /**
-     * 查询未删除反馈，不存在时统一抛出业务异常
+     * 查询未删除反馈，不存在时统一抛出业务异常。
      *
-     * @param id 反馈 ID
+     * @param id 记录ID
      * @return 反馈实体
      */
     private FeedbackDO findFeedback(Long id) {
@@ -201,6 +201,9 @@ public class AdminFeedbackServiceImpl implements AdminFeedbackService {
 
     /**
      * 为互斥的删除和状态变更锁定仍有效的反馈。
+     *
+     * @param id 反馈ID
+     * @return 用户反馈实体
      */
     private FeedbackDO findFeedbackForUpdate(Long id) {
         FeedbackDO feedback = feedbackMapper.selectNotDeletedForUpdate(id);
@@ -209,7 +212,7 @@ public class AdminFeedbackServiceImpl implements AdminFeedbackService {
     }
 
     /**
-     * 批量读取反馈关联用户，避免列表循环查询
+     * 批量读取反馈关联用户，避免列表循环查询。
      *
      * @param userUuids 用户 UUID 列表
      * @return 用户映射
@@ -227,9 +230,9 @@ public class AdminFeedbackServiceImpl implements AdminFeedbackService {
     }
 
     /**
-     * 组装反馈分页项
+     * 组装反馈分页项。
      *
-     * @param feedback 反馈实体
+     * @param feedback 用户反馈实体
      * @param userMap 用户映射
      * @return 分页响应
      */
@@ -249,9 +252,9 @@ public class AdminFeedbackServiceImpl implements AdminFeedbackService {
     }
 
     /**
-     * 组装反馈详情
+     * 组装反馈详情。
      *
-     * @param feedback 反馈实体
+     * @param feedback 用户反馈实体
      * @param userMap 用户映射
      * @return 详情响应
      */
@@ -272,10 +275,10 @@ public class AdminFeedbackServiceImpl implements AdminFeedbackService {
     }
 
     /**
-     * 统一反馈展示和删除权限，状态回退为待处理也不恢复提交人的删除权限
+     * 统一反馈展示和删除权限，状态回退为待处理也不恢复提交人的删除权限。
      *
-     * @param feedback 反馈实体
-     * @return 是否允许删除
+     * @param feedback 用户反馈实体
+     * @return 当前用户是否有权删除该反馈
      */
     private boolean canDelete(FeedbackDO feedback) {
         return permissionUtil.isAdmin()
@@ -285,9 +288,9 @@ public class AdminFeedbackServiceImpl implements AdminFeedbackService {
     }
 
     /**
-     * 获取用户昵称并处理用户已删除场景
+     * 获取用户昵称并处理用户已删除场景。
      *
-     * @param user 用户实体
+     * @param user 用户信息实体类
      * @return 展示昵称
      */
     private String findNickname(SysUserDO user) {

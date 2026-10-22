@@ -7,12 +7,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * ClassName: SearchTagReqVO
- * Package: com.terminal.weblog.admin.model.vo.tag
- * Description:
+ * 模糊查询标签下拉列表数据获取入参VO。
  *
- * @Author: Smile
- * @Create: 25-8-4 21:19
+ * @Author : Smile
+ * @Create : 25-8-4 21:19
  * @Version 1.0
  */
 

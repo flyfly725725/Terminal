@@ -11,12 +11,10 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 
 /**
- * ClassName: UpdateWikiReqVO
- * Package: com.terminal.admin.model.vo.wiki
- * Description:
+ * 更新知识库请求参数。
  *
- * @Author: Smile
- * @Create: 25-12-17 20:50
+ * @Author : Smile
+ * @Create : 25-12-17 20:50
  * @Version 1.0
  */
 

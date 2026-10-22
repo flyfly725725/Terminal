@@ -9,6 +9,8 @@ public interface CreatorDashboardService {
 
     /**
      * 统计当前创作者的内容数量、近一年每日发文量及近一周文章 PV。
+     *
+     * @return 响应参数工具类
      */
     Result findCreatorStatistics();
 }

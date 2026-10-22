@@ -32,6 +32,9 @@ public class AdminMonitorServiceImpl implements AdminMonitorService {
 
     /**
      * 查询并包装监控概览数据。
+     *
+     * @param reqVO 监控查询请求
+     * @return 响应参数工具类
      */
     @Override
     public Result findMonitorOverview(FindMonitorReqVO reqVO) {
@@ -40,6 +43,9 @@ public class AdminMonitorServiceImpl implements AdminMonitorService {
 
     /**
      * 查询并包装流量分析数据。
+     *
+     * @param reqVO 监控查询请求
+     * @return 响应参数工具类
      */
     @Override
     public Result findMonitorTraffic(FindMonitorReqVO reqVO) {
@@ -48,6 +54,9 @@ public class AdminMonitorServiceImpl implements AdminMonitorService {
 
     /**
      * 查询并包装性能指标数据。
+     *
+     * @param reqVO 监控查询请求
+     * @return 响应参数工具类
      */
     @Override
     public Result findMonitorPerformance(FindMonitorReqVO reqVO) {
@@ -56,6 +65,9 @@ public class AdminMonitorServiceImpl implements AdminMonitorService {
 
     /**
      * 分页查询错误日志。
+     *
+     * @param reqVO 监控查询请求
+     * @return 分页查询响应参数工具类
      */
     @Override
     public PageResult findMonitorErrorPage(FindMonitorReqVO reqVO) {
@@ -64,6 +76,9 @@ public class AdminMonitorServiceImpl implements AdminMonitorService {
 
     /**
      * 查询指定错误日志详情。
+     *
+     * @param reqVO 监控详情查询请求
+     * @return 响应参数工具类
      */
     @Override
     public Result findMonitorErrorDetail(FindMonitorDetailReqVO reqVO) {
@@ -72,6 +87,9 @@ public class AdminMonitorServiceImpl implements AdminMonitorService {
 
     /**
      * 查询站点可用性汇总。
+     *
+     * @param reqVO 监控查询请求
+     * @return 响应参数工具类
      */
     @Override
     public Result findMonitorUptime(FindMonitorReqVO reqVO) {
@@ -80,6 +98,9 @@ public class AdminMonitorServiceImpl implements AdminMonitorService {
 
     /**
      * 查询并包装可用性页面的图表与故障数据。
+     *
+     * @param reqVO 监控查询请求
+     * @return 响应参数工具类
      */
     @Override
     public Result findMonitorUptimeDashboard(FindMonitorReqVO reqVO) {
@@ -88,6 +109,9 @@ public class AdminMonitorServiceImpl implements AdminMonitorService {
 
     /**
      * 分页查询访问明细并返回完整客户端 IP。
+     *
+     * @param reqVO 监控查询请求
+     * @return 访问明细查询结果分页结果
      */
     @Override
     public PageResult<MonitorVisitResult> findMonitorVisitPage(FindMonitorReqVO reqVO) {
@@ -106,6 +130,9 @@ public class AdminMonitorServiceImpl implements AdminMonitorService {
 
     /**
      * 查询访问明细页独立的逐小时访问趋势。
+     *
+     * @param reqVO 监控查询请求
+     * @return 响应参数工具类
      */
     @Override
     public Result findMonitorVisitHourlyTrend(FindMonitorReqVO reqVO) {
@@ -114,6 +141,9 @@ public class AdminMonitorServiceImpl implements AdminMonitorService {
 
     /**
      * 识别常见桌面及移动浏览器，优先识别内置浏览器标识。
+     *
+     * @param userAgent 客户端User-Agent
+     * @return 客户端浏览器名称
      */
     private String browserType(String userAgent) {
         if (userAgent == null || userAgent.isBlank()) {
@@ -132,6 +162,9 @@ public class AdminMonitorServiceImpl implements AdminMonitorService {
 
     /**
      * 识别已保存的中文归属地，英文历史值需要重新解析。
+     *
+     * @param location IP归属地文本
+     * @return 归属地是否已包含中文描述
      */
     private boolean isChineseLocation(String location) {
         return location != null && location.codePoints().anyMatch(codePoint ->
@@ -142,6 +175,9 @@ public class AdminMonitorServiceImpl implements AdminMonitorService {
 
     /**
      * 查询筛选范围内的访问归属地统计。
+     *
+     * @param reqVO 监控查询请求
+     * @return 响应参数工具类
      */
     @Override
     public Result findMonitorVisitLocationStats(FindMonitorReqVO reqVO) {
@@ -150,6 +186,9 @@ public class AdminMonitorServiceImpl implements AdminMonitorService {
 
     /**
      * 统一监控查询时间、分页边界和筛选条件。
+     *
+     * @param reqVO 监控查询请求
+     * @return 统一监控查询时间、分页边界和筛选条件
      */
     private MonitorQuery toQuery(FindMonitorReqVO reqVO) {
         LocalDateTime endTime = reqVO.getEndTime() == null ? LocalDateTime.now() : reqVO.getEndTime();

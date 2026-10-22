@@ -34,6 +34,11 @@ public class AdminInteractionController {
     @Resource
     private AdminInteractionService adminInteractionService;
 
+    /**
+     * 获取全部互动概览。
+     *
+     * @return 互动数据概览
+     */
     @PostMapping("/overview")
     @ApiOperation(value = "获取全部互动概览")
     @ApiOperationLog(description = "获取全部互动概览")
@@ -41,6 +46,12 @@ public class AdminInteractionController {
         return adminInteractionService.findAdminOverview();
     }
 
+    /**
+     * 获取全部评论列表。
+     *
+     * @param reqVO 评论管理分页请求
+     * @return 评论管理分页响应
+     */
     @PostMapping("/comment/list")
     @ApiOperation(value = "获取全部评论列表")
     @ApiOperationLog(description = "获取全部评论列表")
@@ -49,6 +60,12 @@ public class AdminInteractionController {
         return adminInteractionService.findAdminCommentPageList(reqVO);
     }
 
+    /**
+     * 更新评论状态。
+     *
+     * @param reqVO 更新评论状态请求
+     * @return 操作结果
+     */
     @PostMapping("/comment/status/update")
     @ApiOperation(value = "更新评论状态")
     @ApiOperationLog(description = "更新评论状态")
@@ -56,6 +73,12 @@ public class AdminInteractionController {
         return adminInteractionService.updateAdminCommentStatus(reqVO);
     }
 
+    /**
+     * 删除评论。
+     *
+     * @param reqVO 管理端删除评论请求
+     * @return 操作结果
+     */
     @PostMapping("/comment/delete")
     @ApiOperation(value = "删除评论")
     @ApiOperationLog(description = "删除评论")
@@ -63,6 +86,12 @@ public class AdminInteractionController {
         return adminInteractionService.deleteAdminComment(reqVO);
     }
 
+    /**
+     * 获取全部点赞列表。
+     *
+     * @param reqVO 互动记录分页请求
+     * @return 互动记录分页响应
+     */
     @PostMapping("/like/list")
     @ApiOperation(value = "获取全部点赞列表")
     @ApiOperationLog(description = "获取全部点赞列表")
@@ -71,6 +100,12 @@ public class AdminInteractionController {
         return adminInteractionService.findAdminLikePageList(reqVO);
     }
 
+    /**
+     * 获取全部收藏列表。
+     *
+     * @param reqVO 互动记录分页请求
+     * @return 互动记录分页响应
+     */
     @PostMapping("/favorite/list")
     @ApiOperation(value = "获取全部收藏列表")
     @ApiOperationLog(description = "获取全部收藏列表")

@@ -37,7 +37,9 @@ public class AdminUserController {
     private AdminUserService userService;
 
     /**
-     * 获取当前登录用户信息
+     * 获取当前登录用户信息。
+     *
+     * @return 响应参数工具类
      */
     @PostMapping("/user/info")
     @ApiOperation(value = "获取用户信息")
@@ -47,7 +49,10 @@ public class AdminUserController {
     }
 
     /**
-     * 用户分页列表
+     * 用户分页列表。
+     *
+     * @param reqVO 用户分页查询请求
+     * @return 分页查询响应参数工具类
      */
     @PostMapping("/user/list")
     @ApiOperation(value = "用户分页列表")
@@ -57,7 +62,10 @@ public class AdminUserController {
     }
 
     /**
-     * 用户详情
+     * 用户详情。
+     *
+     * @param reqVO 删除用户请求
+     * @return 响应参数工具类
      */
     @PostMapping("/user/detail")
     @ApiOperation(value = "用户详情")
@@ -67,7 +75,10 @@ public class AdminUserController {
     }
 
     /**
-     * 新增用户
+     * 新增用户。
+     *
+     * @param reqVO 新增用户请求
+     * @return 响应参数工具类
      */
     @PostMapping("/user/add")
     @ApiOperation(value = "新增用户")
@@ -77,7 +88,10 @@ public class AdminUserController {
     }
 
     /**
-     * 更新用户
+     * 更新用户。
+     *
+     * @param reqVO 更新用户请求
+     * @return 响应参数工具类
      */
     @PostMapping("/user/update")
     @ApiOperation(value = "更新用户")
@@ -87,7 +101,10 @@ public class AdminUserController {
     }
 
     /**
-     * 删除用户
+     * 删除用户。
+     *
+     * @param reqVO 删除用户请求
+     * @return 响应参数工具类
      */
     @PostMapping("/user/delete")
     @ApiOperation(value = "删除用户")
@@ -97,7 +114,10 @@ public class AdminUserController {
     }
 
     /**
-     * 更新用户状态（冻结/解冻）
+     * 更新用户状态（冻结/解冻）。
+     *
+     * @param reqVO 更新用户状态请求（冻结/解冻）
+     * @return 响应参数工具类
      */
     @PostMapping("/user/state/update")
     @ApiOperation(value = "更新用户状态")

@@ -64,47 +64,99 @@ public class AdminInteractionServiceImpl implements AdminInteractionService {
     @Resource
     private PermissionUtil permissionUtil;
 
+    /**
+     * 查询全站评论，允许管理员查看审核和用户信息。
+     *
+     * @param reqVO 评论管理分页请求
+     * @return 评论管理分页响应
+     */
     @Override
     public PageResult<FindCommentPageListRspVO> findAdminCommentPageList(FindCommentPageListReqVO reqVO) {
         return findCommentPageList(reqVO, null);
     }
 
+    /**
+     * 将评论查询限制在当前创作者的文章范围内。
+     *
+     * @param reqVO 评论管理分页请求
+     * @return 评论管理分页响应
+     */
     @Override
     public PageResult<FindCommentPageListRspVO> findCreatorCommentPageList(FindCommentPageListReqVO reqVO) {
         return findCommentPageList(reqVO, permissionUtil.getCurrentUserId());
     }
 
+    /**
+     * 查询全站有效点赞记录。
+     *
+     * @param reqVO 互动记录分页请求
+     * @return 互动记录分页响应
+     */
     @Override
     public PageResult<FindInteractionPageListRspVO> findAdminLikePageList(FindInteractionPageListReqVO reqVO) {
         return findLikePageList(reqVO, null);
     }
 
+    /**
+     * 查询当前创作者文章下的有效点赞记录。
+     *
+     * @param reqVO 互动记录分页请求
+     * @return 互动记录分页响应
+     */
     @Override
     public PageResult<FindInteractionPageListRspVO> findCreatorLikePageList(FindInteractionPageListReqVO reqVO) {
         return findLikePageList(reqVO, permissionUtil.getCurrentUserId());
     }
 
+    /**
+     * 查询全站有效收藏记录。
+     *
+     * @param reqVO 互动记录分页请求
+     * @return 互动记录分页响应
+     */
     @Override
     public PageResult<FindInteractionPageListRspVO> findAdminFavoritePageList(FindInteractionPageListReqVO reqVO) {
         return findFavoritePageList(reqVO, null);
     }
 
+    /**
+     * 查询当前创作者文章下的有效收藏记录。
+     *
+     * @param reqVO 互动记录分页请求
+     * @return 互动记录分页响应
+     */
     @Override
     public PageResult<FindInteractionPageListRspVO> findCreatorFavoritePageList(
             FindInteractionPageListReqVO reqVO) {
         return findFavoritePageList(reqVO, permissionUtil.getCurrentUserId());
     }
 
+    /**
+     * 汇总全站互动总量和近七日新增量。
+     *
+     * @return 互动数据概览
+     */
     @Override
     public Result<InteractionOverviewRspVO> findAdminOverview() {
         return Result.success(buildOverview(null));
     }
 
+    /**
+     * 汇总当前创作者文章的互动总量和近七日新增量。
+     *
+     * @return 互动数据概览
+     */
     @Override
     public Result<InteractionOverviewRspVO> findCreatorOverview() {
         return Result.success(buildOverview(permissionUtil.getCurrentUserId()));
     }
 
+    /**
+     * 审核评论状态，并在同一事务内更新可见评论计数。
+     *
+     * @param reqVO 更新评论状态请求
+     * @return 操作结果
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Result<Void> updateAdminCommentStatus(UpdateCommentStatusReqVO reqVO) {
@@ -112,6 +164,12 @@ public class AdminInteractionServiceImpl implements AdminInteractionService {
         return Result.success();
     }
 
+    /**
+     * 软删除评论，并在同一事务内更新文章与楼层计数。
+     *
+     * @param reqVO 管理端删除评论请求
+     * @return 操作结果
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Result<Void> deleteAdminComment(DeleteManageCommentReqVO reqVO) {
@@ -133,6 +191,13 @@ public class AdminInteractionServiceImpl implements AdminInteractionService {
         return Result.success();
     }
 
+    /**
+     * 按文章和用户条件筛选评论，再批量组装文章与评论人信息。
+     *
+     * @param reqVO 评论管理分页请求
+     * @param authorId 作者UUID，为空值时查询全站
+     * @return 评论管理分页响应
+     */
     private PageResult<FindCommentPageListRspVO> findCommentPageList(FindCommentPageListReqVO reqVO,
             String authorId) {
         List<Long> articleIds = findArticleIds(authorId, reqVO.getArticleTitle());
@@ -170,6 +235,13 @@ public class AdminInteractionServiceImpl implements AdminInteractionService {
         return PageResult.success(page, list);
     }
 
+    /**
+     * 按文章归属和用户条件筛选点赞，管理员可查看额外用户信息。
+     *
+     * @param reqVO 互动记录分页请求
+     * @param authorId 作者UUID，为空值时查询全站
+     * @return 互动记录分页响应
+     */
     private PageResult<FindInteractionPageListRspVO> findLikePageList(FindInteractionPageListReqVO reqVO,
             String authorId) {
         List<Long> articleIds = findArticleIds(authorId, reqVO.getArticleTitle());
@@ -186,6 +258,13 @@ public class AdminInteractionServiceImpl implements AdminInteractionService {
         return PageResult.success(page, list);
     }
 
+    /**
+     * 按文章归属和用户条件筛选收藏，管理员可查看额外用户信息。
+     *
+     * @param reqVO 互动记录分页请求
+     * @param authorId 作者UUID，为空值时查询全站
+     * @return 互动记录分页响应
+     */
     private PageResult<FindInteractionPageListRspVO> findFavoritePageList(FindInteractionPageListReqVO reqVO,
             String authorId) {
         List<Long> articleIds = findArticleIds(authorId, reqVO.getArticleTitle());
@@ -202,6 +281,13 @@ public class AdminInteractionServiceImpl implements AdminInteractionService {
         return PageResult.success(page, list);
     }
 
+    /**
+     * 批量补齐互动关联的文章与用户资料，并按权限控制邮箱展示。
+     *
+     * @param records 互动记录行，用于统一组装点赞和收藏列表列表
+     * @param showSensitive 是否展示用户邮箱
+     * @return 互动记录分页响应列表
+     */
     private List<FindInteractionPageListRspVO> convertInteractionList(List<InteractionRow> records,
             boolean showSensitive) {
         Map<Long, ArticleDO> articleMap = findArticleMap(records.stream()
@@ -224,6 +310,12 @@ public class AdminInteractionServiceImpl implements AdminInteractionService {
         }).collect(Collectors.toList());
     }
 
+    /**
+     * 汇总指定作者或全站的有效互动记录与近七日新增量。
+     *
+     * @param authorId 作者UUID，为空值时统计全站
+     * @return 互动数据概览
+     */
     private InteractionOverviewRspVO buildOverview(String authorId) {
         List<Long> articleIds = findArticleIds(authorId, null);
         if (authorId != null && articleIds.isEmpty()) {
@@ -245,6 +337,12 @@ public class AdminInteractionServiceImpl implements AdminInteractionService {
                 .build();
     }
 
+    /**
+     * 切换评论审核状态，按楼层和回复的可见范围调整对应计数。
+     *
+     * @param reqVO 更新评论状态请求
+     * @param authorId 作者UUID，为空值时由管理员管理
+     */
     private void updateCommentStatus(UpdateCommentStatusReqVO reqVO, String authorId) {
         if (!CommentStatusEnum.isManageable(reqVO.getStatus())) {
             throw new BizException(ResultCodeEnum.COMMENT_STATUS_NOT_VALID);
@@ -277,6 +375,13 @@ public class AdminInteractionServiceImpl implements AdminInteractionService {
         articleCommentMapper.updateById(comment);
     }
 
+    /**
+     * 查找待管理评论，并在指定作者时核对文章归属。
+     *
+     * @param commentId 评论ID
+     * @param authorId 作者UUID，为空值时不限制作者
+     * @return 文章评论实体
+     */
     private ArticleCommentDO findComment(Long commentId, String authorId) {
         ArticleCommentDO comment = articleCommentMapper.selectById(commentId);
         if (comment == null) {
@@ -291,6 +396,13 @@ public class AdminInteractionServiceImpl implements AdminInteractionService {
         return comment;
     }
 
+    /**
+     * 按作者和标题收集未删除文章 ID，供互动查询限定范围。
+     *
+     * @param authorId 作者UUID，为空值时不限制作者
+     * @param articleTitle 文章标题关键字
+     * @return 匹配的文章ID列表
+     */
     private List<Long> findArticleIds(String authorId, String articleTitle) {
         if (authorId == null && !StringUtils.hasText(articleTitle)) {
             return null;
@@ -304,6 +416,12 @@ public class AdminInteractionServiceImpl implements AdminInteractionService {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * 按昵称或邮箱收集未删除用户 ID，供互动查询筛选。
+     *
+     * @param keyword 用户关键字
+     * @return 匹配的用户UUID列表
+     */
     private List<String> findUserUuids(String keyword) {
         if (!StringUtils.hasText(keyword)) {
             return null;
@@ -317,6 +435,12 @@ public class AdminInteractionServiceImpl implements AdminInteractionService {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * 批量读取互动关联文章，避免分页结果逐条查库。
+     *
+     * @param ids 文章ID列表
+     * @return 按文章ID索引的文章实体
+     */
     private Map<Long, ArticleDO> findArticleMap(List<Long> ids) {
         List<Long> distinctIds = ids.stream().distinct().collect(Collectors.toList());
         if (distinctIds.isEmpty()) {
@@ -326,6 +450,12 @@ public class AdminInteractionServiceImpl implements AdminInteractionService {
                 .collect(Collectors.toMap(ArticleDO::getId, Function.identity(), (left, right) -> left));
     }
 
+    /**
+     * 批量读取互动用户资料，避免分页结果逐条查库。
+     *
+     * @param ids 用户UUID列表
+     * @return 按用户UUID索引的用户实体
+     */
     private Map<String, SysUserDO> findUserMap(List<String> ids) {
         List<String> distinctIds = ids.stream().filter(Objects::nonNull).distinct().collect(Collectors.toList());
         if (distinctIds.isEmpty()) {
@@ -335,19 +465,47 @@ public class AdminInteractionServiceImpl implements AdminInteractionService {
                 .collect(Collectors.toMap(SysUserDO::getUuid, Function.identity(), (left, right) -> left));
     }
 
+    /**
+     * 判断文章条件是否匹配不到记录，防止空列表被当作全站查询。
+     *
+     * @param articleIds 匹配的文章ID列表
+     * @param authorId 作者UUID
+     * @param articleTitle 文章标题关键字
+     * @return 是否存在空文章查询范围
+     */
     private boolean isEmptyScope(List<Long> articleIds, String authorId, String articleTitle) {
         return articleIds != null && articleIds.isEmpty()
                 && (authorId != null || StringUtils.hasText(articleTitle));
     }
 
+    /**
+     * 判断用户关键字是否匹配不到记录，防止空列表被当作全员查询。
+     *
+     * @param userUuids 匹配的用户UUID列表
+     * @param keyword 用户关键字
+     * @return 是否存在空用户查询范围
+     */
     private boolean isEmptyUserScope(List<String> userUuids, String keyword) {
         return userUuids != null && userUuids.isEmpty() && StringUtils.hasText(keyword);
     }
 
+    /**
+     * 为无匹配范围的查询返回保持分页参数的空结果。
+     *
+     * @param current 当前页码
+     * @param size 每页数量
+     * @param <T> 分页记录类型
+     * @return 空分页结果
+     */
     private <T> PageResult<T> emptyPage(Long current, Long size) {
         return PageResult.success(0L, current, size, new ArrayList<>());
     }
 
+    /**
+     * 为没有文章的创作者返回零值互动统计。
+     *
+     * @return 零值互动数据概览
+     */
     private InteractionOverviewRspVO emptyOverview() {
         return InteractionOverviewRspVO.builder()
                 .commentTotal(0L)
@@ -359,10 +517,19 @@ public class AdminInteractionServiceImpl implements AdminInteractionService {
                 .build();
     }
 
+    /**
+     * 将未初始化的回复计数转换为零，供审核计数使用。
+     *
+     * @param count 回复计数
+     * @return 非空回复计数
+     */
     private long defaultCount(Integer count) {
         return count == null ? 0L : count.longValue();
     }
 
+    /**
+     * 互动记录行，用于统一组装点赞和收藏列表。
+     */
     private static class InteractionRow {
 
         private final Long id;
@@ -377,18 +544,38 @@ public class AdminInteractionServiceImpl implements AdminInteractionService {
             this.createTime = createTime;
         }
 
+        /**
+         * 提供原始互动记录 ID，供管理列表回填。
+         *
+         * @return 互动记录ID
+         */
         public Long getId() {
             return id;
         }
 
+        /**
+         * 提供互动所属文章 ID，供批量查询文章信息。
+         *
+         * @return 文章ID
+         */
         public Long getArticleId() {
             return articleId;
         }
 
+        /**
+         * 提供互动用户 ID，供批量查询用户资料。
+         *
+         * @return 用户UUID
+         */
         public String getUserUuid() {
             return userUuid;
         }
 
+        /**
+         * 提供互动创建时间，供管理列表展示。
+         *
+         * @return 创建时间
+         */
         public LocalDateTime getCreateTime() {
             return createTime;
         }

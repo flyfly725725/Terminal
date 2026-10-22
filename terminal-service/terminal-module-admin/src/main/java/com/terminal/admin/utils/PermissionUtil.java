@@ -13,28 +13,34 @@ import org.springframework.stereotype.Component;
 public class PermissionUtil {
 
     /**
-     * 判断当前用户是否是管理员
+     * 判断当前用户是否是管理员。
+     *
+     * @return 当前用户是否具有管理员角色
      */
     public boolean isAdmin() {
         return StpUtil.hasRole("ADMIN");
     }
 
     /**
-     * 判断当前用户是否是创作者
+     * 判断当前用户是否是创作者。
+     *
+     * @return 当前用户是否具有创作者角色
      */
     public boolean isCreator() {
         return StpUtil.hasRole("CREATOR");
     }
 
     /**
-     * 获取当前用户UUID
+     * 获取当前用户UUID。
+     *
+     * @return 当前用户UUID
      */
     public String getCurrentUserId() {
         return StpUtil.getLoginIdAsString();
     }
 
     /**
-     * 校验数据归属（非管理员只能操作自己的内容）
+     * 校验数据归属（非管理员只能操作自己的内容）。
      *
      * @param ownerId 数据所有者ID
      */

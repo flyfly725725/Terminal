@@ -63,10 +63,10 @@ public class AdminWikiServiceImpl implements AdminWikiService {
     private PermissionUtil permissionUtil;
 
     /**
-     * 新增知识库
+     * 新增知识库。
      *
-     * @param addWikiReqVO
-     * @return R
+     * @param addWikiReqVO 新增知识库VO
+     * @return 响应参数工具类
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -93,10 +93,10 @@ public class AdminWikiServiceImpl implements AdminWikiService {
     }
 
     /**
-     * 删除知识库
+     * 删除知识库。
      *
-     * @param deleteWikiReqVO
-     * @return R
+     * @param deleteWikiReqVO 新增知识库VO
+     * @return 响应参数工具类
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -140,10 +140,10 @@ public class AdminWikiServiceImpl implements AdminWikiService {
     }
 
     /**
-     * 知识库分页查询
+     * 知识库分页查询。
      *
-     * @param findWikiPageListReqVO
-     * @return R
+     * @param findWikiPageListReqVO 查询知识库分页列表VO
+     * @return 分页查询响应参数工具类
      */
     @Override
     public PageResult findWikiPageList(FindWikiPageListReqVO findWikiPageListReqVO) {
@@ -180,10 +180,10 @@ public class AdminWikiServiceImpl implements AdminWikiService {
     }
 
     /**
-     * 更新知识库置顶
+     * 更新知识库置顶。
      *
-     * @param updateWikiIsTopReqVO
-     * @return R
+     * @param updateWikiIsTopReqVO 更新知识库置顶请求参数
+     * @return 响应参数工具类
      */
     @Override
     public Result updateIsTop(UpdateWikiIsTopReqVO updateWikiIsTopReqVO) {
@@ -202,10 +202,10 @@ public class AdminWikiServiceImpl implements AdminWikiService {
     }
 
     /**
-     * 更新知识库发布状态
+     * 更新知识库发布状态。
      *
-     * @param updateWikiIsPublishReqVO
-     * @return R
+     * @param updateWikiIsPublishReqVO 更新知识库发布状态 VO
+     * @return 响应参数工具类
      */
     @Override
     public Result updateIsPublish(UpdateWikiIsPublishReqVO updateWikiIsPublishReqVO) {
@@ -218,10 +218,10 @@ public class AdminWikiServiceImpl implements AdminWikiService {
     }
 
     /**
-     * 更新知识库
+     * 更新知识库。
      *
-     * @param updateWikiReqVO
-     * @return R
+     * @param updateWikiReqVO 更新知识库请求参数
+     * @return 响应参数工具类
      */
     @Override
     public Result updateWiki(UpdateWikiReqVO updateWikiReqVO) {
@@ -244,10 +244,10 @@ public class AdminWikiServiceImpl implements AdminWikiService {
     }
 
     /**
-     * 查询知识库目�?
+     * 查询知识库目录列表。
      *
-     * @param findWikiCatalogListReqVO
-     * @return R
+     * @param findWikiCatalogListReqVO 查询知识库目录列表请求参数
+     * @return 响应参数工具类
      */
     @Override
     public Result findWikiCatalogList(FindWikiCatalogListReqVO findWikiCatalogListReqVO) {
@@ -309,10 +309,10 @@ public class AdminWikiServiceImpl implements AdminWikiService {
     }
 
     /**
-     * 更新知识库目�?
+     * 更新知识库目录。
      *
-     * @param updateWikiCatalogReqVO
-     * @return R
+     * @param updateWikiCatalogReqVO 更新知识库目录数据请求VO
+     * @return 响应参数工具类
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -359,6 +359,8 @@ public class AdminWikiServiceImpl implements AdminWikiService {
 
     /**
      * 校验知识库存在、未删除且属于当前可操作用户。
+     *
+     * @param wikiId 知识库ID
      */
     private void checkWikiOwnership(Long wikiId) {
         WikiDO wiki = wikiMapper.selectById(wikiId);
@@ -370,6 +372,10 @@ public class AdminWikiServiceImpl implements AdminWikiService {
 
     /**
      * 批量校验目录结构、文章归属和收录状态，禁止重复收录或覆盖其他知识库。
+     *
+     * @param wikiId 知识库ID
+     * @param catalogs 知识库目录项列表
+     * @return 批量校验目录结构、文章归属和收录状态集合
      */
     private List<Long> validateCatalogArticles(Long wikiId, List<UpdateWikiCatalogItemReqVO> catalogs) {
         Set<Long> articleIds = new HashSet<>();
@@ -413,6 +419,9 @@ public class AdminWikiServiceImpl implements AdminWikiService {
 
     /**
      * 只查询当前用户可收录的文章，在数据库分页前排除编辑中的已选文章。
+     *
+     * @param reqVO 创作者整理知识库时查询尚未选入目录的文章
+     * @return 分页查询响应参数工具类
      */
     @Override
     public PageResult findMyWikiArticlePageList(FindWikiArticlePageListReqVO reqVO) {
@@ -442,7 +451,10 @@ public class AdminWikiServiceImpl implements AdminWikiService {
     }
 
     /**
-     * 创作者知识库列表（只查自己的）
+     * 创作者知识库列表（只查自己的）。
+     *
+     * @param findWikiPageListReqVO 查询知识库分页列表VO
+     * @return 分页查询响应参数工具类
      */
     @Override
     public PageResult findMyWikiPageList(FindWikiPageListReqVO findWikiPageListReqVO) {

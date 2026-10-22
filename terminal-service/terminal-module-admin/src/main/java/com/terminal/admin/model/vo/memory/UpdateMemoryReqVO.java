@@ -11,6 +11,8 @@ import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 
 /**
+ * 更新VO。
+ *
  * @author smile
  * @create 26-5-26 15:14
  */

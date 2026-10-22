@@ -27,6 +27,9 @@ public class InitPVRecordScheduledTask {
     @Autowired
     private StatisticsArticlePVMapper articlePVMapper;
 
+    /**
+     * 预先创建次日的文章访问量统计记录，初始访问量为零。
+     */
     @Scheduled(cron = "0 0 23 * * ?") // 每天晚间 23 点执行
     public void execute() {
         // 定时任务执行的业务逻辑

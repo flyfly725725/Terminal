@@ -13,12 +13,10 @@ import javax.validation.constraints.NotNull;
 import java.util.List;
 
 /**
- * ClassName: UpdateArticleReqVO
- * Package: com.terminal.weblog.admin.model.vo.article
- * Description:
+ * 更新文章请求参数。
  *
- * @Author: Smile
- * @Create: 25-8-17 11:18
+ * @Author : Smile
+ * @Create : 25-8-17 11:18
  * @Version 1.0
  */
 

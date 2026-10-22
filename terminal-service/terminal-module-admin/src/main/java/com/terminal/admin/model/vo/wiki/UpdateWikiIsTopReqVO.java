@@ -9,12 +9,10 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotNull;
 
 /**
- * ClassName: UpdateWikiIsTopReqVO
- * Package: com.terminal.admin.model.vo.wiki
- * Description:
+ * 更新知识库置顶请求参数。
  *
- * @Author: Smile
- * @Create: 25-12-16 15:53
+ * @Author : Smile
+ * @Create : 25-12-16 15:53
  * @Version 1.0
  */
 @Data

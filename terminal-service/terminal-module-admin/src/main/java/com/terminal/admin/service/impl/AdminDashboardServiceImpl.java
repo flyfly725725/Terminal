@@ -50,9 +50,9 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
     private ArticleTagRelMapper articleTagRelMapper;
 
     /**
-     * 获取仪表盘基础统计信息
+     * 获取仪表盘基础统计信息。
      *
-     * @return
+     * @return 响应参数工具类
      */
     @Override
     public Result findDashboardStatistics() {
@@ -86,9 +86,9 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
     }
 
     /**
-     * 获取文章发布统计信息
+     * 获取文章发布统计信息。
      *
-     * @return
+     * @return 响应参数工具类
      */
     @Override
     public Result findDashboardPublishArticleStatistics() {
@@ -123,9 +123,9 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
     }
 
     /**
-     * 获取文章最近一周 PV 访问量统计信息
+     * 获取文章最近一周 PV 访问量统计信息。
      *
-     * @return
+     * @return 响应参数工具类
      */
     @Override
     public Result findDashboardPVStatistics() {
@@ -166,6 +166,11 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
         return Result.success(vo);
     }
 
+    /**
+     * 获取文章分类统计信息。
+     *
+     * @return 响应参数工具类
+     */
     @Override
     public Result findDashboardCategory() {
         //查询所有分类
@@ -187,6 +192,11 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
         return Result.success(vos);
     }
 
+    /**
+     * 获取文章标签统计信息。
+     *
+     * @return 响应参数工具类
+     */
     @Override
     public Result findDashboardTag() {
         //获取标签数据

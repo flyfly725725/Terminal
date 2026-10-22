@@ -11,6 +11,8 @@ import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 
 /**
+ * 添加碎记入参。
+ *
  * @author smile
  * @create 26-5-26 14:24
  */

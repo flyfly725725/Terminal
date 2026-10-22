@@ -39,6 +39,12 @@ public class AdminFriendLinkImpl implements AdminFriendLinkService {
     @Autowired
     private MailUtil mailUtil;
 
+    /**
+     * 友链列表。
+     *
+     * @param friendLinkPageListReqVO 查询友链分页数据入参 VO
+     * @return 响应参数工具类
+     */
     @Override
     public Result list(FindFriendLinkPageListReqVO friendLinkPageListReqVO) {
         String name = friendLinkPageListReqVO.getName();
@@ -51,6 +57,12 @@ public class AdminFriendLinkImpl implements AdminFriendLinkService {
         return Result.success(page);
     }
 
+    /**
+     * 添加友链。
+     *
+     * @param addFriendLinkReqVO 添加友链入参VO
+     * @return 响应参数工具类
+     */
     @Override
     public Result addLink(AddFriendLinkReqVO addFriendLinkReqVO) {
         LambdaQueryWrapper<FriendLinkDO> wrapper = new LambdaQueryWrapper<>();
@@ -76,6 +88,12 @@ public class AdminFriendLinkImpl implements AdminFriendLinkService {
         return Result.success();
     }
 
+    /**
+     * 删除友链。
+     *
+     * @param deleteFriendLinkReqVO 删除友链入参VO
+     * @return 响应参数工具类
+     */
     @Override
     public Result delete(DeleteFriendLinkReqVO deleteFriendLinkReqVO) {
         FriendLinkDO friendLinkDO = friendLinkMapper.selectById(deleteFriendLinkReqVO.getId());
@@ -89,6 +107,12 @@ public class AdminFriendLinkImpl implements AdminFriendLinkService {
         return Result.success();
     }
 
+    /**
+     * 修改友链。
+     *
+     * @param updateFriendLinkReqVO 更新友链入参VO
+     * @return 响应参数工具类
+     */
     @Override
     public Result update(UpdateFriendLinkReqVO updateFriendLinkReqVO) {
         FriendLinkDO friendLinkDO = friendLinkMapper.selectById(updateFriendLinkReqVO.getId());
@@ -103,6 +127,12 @@ public class AdminFriendLinkImpl implements AdminFriendLinkService {
         return Result.success();
     }
 
+    /**
+     * 友链审核。
+     *
+     * @param auditFriendLinkReqVO 友链审核请求
+     * @return 响应参数工具类
+     */
     @Override
     public Result audit(AuditFriendLinkReqVO auditFriendLinkReqVO) {
         FriendLinkDO friendLinkDO = friendLinkMapper.selectById(auditFriendLinkReqVO.getId());
@@ -136,6 +166,13 @@ public class AdminFriendLinkImpl implements AdminFriendLinkService {
         return Result.success();
     }
 
+    /**
+     * 发送友链处理结果邮件，并记录发送失败信息。
+     *
+     * @param to 收件人邮箱
+     * @param title 标题
+     * @param content 内容
+     */
     @Async("asyncExecutor")
     public void sendMail(String to, String title, String content) {
         try {

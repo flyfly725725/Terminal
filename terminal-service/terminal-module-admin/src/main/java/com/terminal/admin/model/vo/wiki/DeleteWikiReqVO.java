@@ -9,12 +9,10 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotNull;
 
 /**
- * ClassName: DeleteWikiReqVO
- * Package: com.terminal.admin.model.vo.wiki
- * Description:
+ * 新增知识库VO。
  *
- * @Author: Smile
- * @Create: 25-12-16 11:46
+ * @Author : Smile
+ * @Create : 25-12-16 11:46
  * @Version 1.0
  */
 

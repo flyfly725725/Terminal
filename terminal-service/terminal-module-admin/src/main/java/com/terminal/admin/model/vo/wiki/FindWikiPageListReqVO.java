@@ -10,12 +10,10 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDate;
 
 /**
- * ClassName: FindWikiPageListReqVO
- * Package: com.terminal.admin.model.vo.wiki
- * Description:
+ * 查询知识库分页列表VO。
  *
- * @Author: Smile
- * @Create: 25-12-16 14:32
+ * @Author : Smile
+ * @Create : 25-12-16 14:32
  * @Version 1.0
  */
 

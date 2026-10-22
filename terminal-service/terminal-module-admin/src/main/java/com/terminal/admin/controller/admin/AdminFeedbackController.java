@@ -37,6 +37,9 @@ public class AdminFeedbackController {
 
     /**
      * 允许管理员与普通用户按同一规则提交反馈。
+     *
+     * @param reqVO 新增反馈请求
+     * @return 操作结果
      */
     @PostMapping("/add")
     @ApiOperation(value = "管理员提交反馈")
@@ -46,9 +49,9 @@ public class AdminFeedbackController {
     }
 
     /**
-     * 查询全部反馈
+     * 查询全部反馈。
      *
-     * @param reqVO 分页查询请求
+     * @param reqVO 反馈分页查询请求
      * @return 反馈分页数据
      */
     @PostMapping("/list")
@@ -60,9 +63,9 @@ public class AdminFeedbackController {
     }
 
     /**
-     * 查看反馈详情
+     * 查看反馈详情。
      *
-     * @param reqVO 详情查询请求
+     * @param reqVO 查询反馈详情请求
      * @return 反馈详情
      */
     @PostMapping("/detail")
@@ -74,9 +77,9 @@ public class AdminFeedbackController {
     }
 
     /**
-     * 更新反馈处理状态
+     * 更新反馈处理状态。
      *
-     * @param reqVO 状态更新请求
+     * @param reqVO 更新反馈状态请求
      * @return 操作结果
      */
     @PostMapping("/status/update")
@@ -87,9 +90,9 @@ public class AdminFeedbackController {
     }
 
     /**
-     * 删除反馈
+     * 删除反馈。
      *
-     * @param reqVO 删除请求
+     * @param reqVO 删除反馈请求
      * @return 操作结果
      */
     @PostMapping("/delete")
@@ -100,7 +103,7 @@ public class AdminFeedbackController {
     }
 
     /**
-     * 查询反馈状态汇总
+     * 查询反馈状态汇总。
      *
      * @return 状态汇总
      */

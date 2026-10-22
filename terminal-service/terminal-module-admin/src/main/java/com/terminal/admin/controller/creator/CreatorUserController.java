@@ -40,7 +40,9 @@ public class CreatorUserController {
     private AdminFileService fileService;
 
     /**
-     * 获取当前登录用户信息
+     * 获取当前登录用户信息。
+     *
+     * @return 响应参数工具类
      */
     @PostMapping("/info")
     @ApiOperation(value = "获取用户信息")
@@ -50,7 +52,10 @@ public class CreatorUserController {
     }
 
     /**
-     * 发送邮箱换绑验证码
+     * 发送邮箱换绑验证码。
+     *
+     * @param reqVO 创作者发送邮箱换绑验证码请求
+     * @return 响应参数工具类
      */
     @PostMapping("/email/code/send")
     @ApiOperation(value = "发送邮箱换绑验证码")
@@ -61,7 +66,10 @@ public class CreatorUserController {
     }
 
     /**
-     * 修改用户信息
+     * 修改用户信息。
+     *
+     * @param reqVO 创作者修改用户信息请求
+     * @return 响应参数工具类
      */
     @PostMapping("/update")
     @ApiOperation(value = "修改用户信息")
@@ -71,7 +79,10 @@ public class CreatorUserController {
     }
 
     /**
-     * 上传个人头像
+     * 上传个人头像。
+     *
+     * @param file 上传文件
+     * @return 响应参数工具类
      */
     @PostMapping("/avatar/upload")
     @ApiOperation(value = "上传个人头像")
@@ -82,7 +93,10 @@ public class CreatorUserController {
     }
 
     /**
-     * 修改密码
+     * 修改密码。
+     *
+     * @param reqVO 创作者修改密码请求
+     * @return 响应参数工具类
      */
     @PostMapping("/password/update")
     @ApiOperation(value = "修改密码")

@@ -11,8 +11,10 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotNull;
 
 /**
- * @author: Smile
- * @create: 26-4-9 10:02
+ * 友链审核请求。
+ *
+ * @author : Smile
+ * @create : 26-4-9 10:02
  */
 @Data
 @AllArgsConstructor

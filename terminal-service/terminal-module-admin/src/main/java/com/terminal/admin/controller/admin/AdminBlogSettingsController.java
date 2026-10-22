@@ -33,6 +33,12 @@ public class AdminBlogSettingsController {
     @Autowired
     private AdminBlogSettingsService blogSettingsService;
 
+    /**
+     * 博客基础信息修改。
+     *
+     * @param updateBlogSettingsReqVO  博客基础信息修改 VO
+     * @return 响应参数工具类
+     */
     @PostMapping("/update")
     @ApiOperation(value = "博客基础信息修改")
     @ApiOperationLog(description = "博客基础信息修改")
@@ -40,6 +46,11 @@ public class AdminBlogSettingsController {
         return blogSettingsService.updateBlogSettings(updateBlogSettingsReqVO);
     }
 
+    /**
+     * 获取博客设置详情。
+     *
+     * @return 响应参数工具类
+     */
     @PostMapping("/detail")
     @ApiOperation(value = "获取博客设置详情")
     @ApiOperationLog(description = "获取博客设置详情")
@@ -49,6 +60,8 @@ public class AdminBlogSettingsController {
 
     /**
      * 获取可关联到关于我菜单的文章选项。
+     *
+     * @return 响应参数工具类
      */
     @PostMapping("/about/article/select/list")
     @ApiOperation(value = "获取关于我关联文章选项")

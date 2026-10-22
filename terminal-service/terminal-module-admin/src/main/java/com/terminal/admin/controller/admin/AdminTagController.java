@@ -39,10 +39,10 @@ public class AdminTagController {
     private AdminTagService adminTagService;
 
     /**
-     * 添加标签
+     * 添加标签。
      *
-     * @param addTagReqVO
-     * @return R
+     * @param addTagReqVO 添加标签VO
+     * @return 响应参数工具类
      */
     @PostMapping("/tag/add")
     @ApiOperation(value = "添加标签")
@@ -52,10 +52,10 @@ public class AdminTagController {
     }
 
     /**
-     * 标签分页数据获取
+     * 标签分页数据获取。
      *
-     * @param findTagPageListReqVO
-     * @return
+     * @param findTagPageListReqVO 查询标签分页数据入参 VO
+     * @return 分页查询响应参数工具类
      */
     @PostMapping("/tag/list")
     @ApiOperation(value = "标签分页数据获取")
@@ -65,10 +65,10 @@ public class AdminTagController {
     }
 
     /**
-     * 删除标签
+     * 删除标签。
      *
-     * @param deletetagReqVO
-     * @return
+     * @param deletetagReqVO 删除标签入参VO
+     * @return 响应参数工具类
      */
     @PostMapping("/tag/delete")
     @ApiOperation(value = "删除标签")
@@ -78,9 +78,10 @@ public class AdminTagController {
     }
 
     /**
-     * 模糊查询标签列表
+     * 模糊查询标签列表。
      *
-     * @return
+     * @param searchTagReqVO 模糊查询标签下拉列表数据获取入参VO
+     * @return 响应参数工具类
      */
     @PostMapping("/tag/search")
     @ApiOperation(value = "模糊查询标签下拉列表数据获取")
@@ -90,9 +91,9 @@ public class AdminTagController {
     }
 
     /**
-     * 模糊查询标签列表
+     * 模糊查询标签列表。
      *
-     * @return
+     * @return 响应参数工具类
      */
     @PostMapping("/tag/select/list")
     @ApiOperation(value = "模糊查询标签下拉列表数据获取")

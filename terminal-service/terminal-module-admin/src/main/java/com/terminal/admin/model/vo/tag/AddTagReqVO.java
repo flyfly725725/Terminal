@@ -10,12 +10,10 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Size;
 
 /**
- * ClassName: AddCategoryReqVO
- * Package: com.terminal.weblog.admin.model.vo.category
- * Description:
+ * 添加标签VO。
  *
- * @Author: Smile
- * @Create: 25-7-19 23:44
+ * @Author : Smile
+ * @Create : 25-7-19 23:44
  * @Version 1.0
  */
 

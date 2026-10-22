@@ -45,10 +45,10 @@ public class AdminTagServiceImpl implements AdminTagService {
     private ArticleTagRelMapper articleTagRelMapper;
 
     /**
-     * 新增标签
+     * 校验名称唯一性后新增文章标签。
      *
-     * @param addTagReqVO
-     * @return R
+     * @param addTagReqVO 添加标签VO
+     * @return 响应参数工具类
      */
     @Override
     public Result addTag(AddTagReqVO addTagReqVO) {
@@ -69,6 +69,12 @@ public class AdminTagServiceImpl implements AdminTagService {
         return Result.success();
     }
 
+    /**
+     * 按名称和创建日期查询未删除标签的分页数据。
+     *
+     * @param findTagPageListReqVO 查询标签分页数据入参 VO
+     * @return 分页查询响应参数工具类
+     */
     @Override
     public PageResult findTagList(FindTagPageListReqVO findTagPageListReqVO) {
         Long current = findTagPageListReqVO.getCurrent();
@@ -107,6 +113,12 @@ public class AdminTagServiceImpl implements AdminTagService {
     }
 
 
+    /**
+     * 校验标签存在且没有文章关联后进行逻辑删除。
+     *
+     * @param deleteCategoryReqVO 删除标签入参VO
+     * @return 响应参数工具类
+     */
     @Override
     public Result deleteTag(DeleteTagReqVO deleteCategoryReqVO) {
 
@@ -131,6 +143,12 @@ public class AdminTagServiceImpl implements AdminTagService {
         return Result.success();
     }
 
+    /**
+     * 按关键字查询可供文章编辑选择的标签。
+     *
+     * @param searchTagReqVO 模糊查询标签下拉列表数据获取入参VO
+     * @return 响应参数工具类
+     */
     @Override
     public Result SearchTag(SearchTagReqVO searchTagReqVO) {
         String name = searchTagReqVO.getName();
@@ -148,6 +166,11 @@ public class AdminTagServiceImpl implements AdminTagService {
         return Result.success(vos);
     }
 
+    /**
+     * 读取未删除标签，组装文章编辑所需的下拉选项。
+     *
+     * @return 响应参数工具类
+     */
     @Override
     public Result findTagSelectList() {
         LambdaQueryWrapper<TagDO> wrapper = new LambdaQueryWrapper<>();

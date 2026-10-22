@@ -9,12 +9,10 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotNull;
 
 /**
- * ClassName: FindWikiCatalogListReqVO
- * Package: com.terminal.admin.model.vo.wiki
- * Description:
+ * 查询知识库目录列表请求参数。
  *
- * @Author: Smile
- * @Create: 25-12-17 21:10
+ * @Author : Smile
+ * @Create : 25-12-17 21:10
  * @Version 1.0
  */
 

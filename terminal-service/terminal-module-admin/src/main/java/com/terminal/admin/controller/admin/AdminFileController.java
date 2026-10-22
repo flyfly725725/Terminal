@@ -29,10 +29,10 @@ public class AdminFileController {
     private AdminFileService adminFileService;
 
     /**
-     * 文件上传
+     * 文件上传。
      *
-     * @param file
-     * @return R
+     * @param file 上传文件
+     * @return 响应参数工具类
      */
     @PostMapping("/file/upload")
     @ApiOperation(value = "上传文件")

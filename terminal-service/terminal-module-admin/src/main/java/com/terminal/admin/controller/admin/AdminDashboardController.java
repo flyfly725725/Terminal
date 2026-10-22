@@ -31,9 +31,9 @@ public class AdminDashboardController {
     private AdminDashboardService dashboardService;
 
     /**
-     * 获取后台仪表盘基础统计信息
+     * 获取后台仪表盘基础统计信息。
      *
-     * @return R
+     * @return 响应参数工具类
      */
     @PostMapping("/statistics")
     @ApiOperation(value = "获取后台仪表盘基础统计信息")
@@ -43,9 +43,9 @@ public class AdminDashboardController {
     }
 
     /**
-     * 获取后台仪表盘文章发布热点统计信息
+     * 获取后台仪表盘文章发布热点统计信息。
      *
-     * @return R
+     * @return 响应参数工具类
      */
     @PostMapping("/publishArticle/statistics")
     @ApiOperation(value = "获取后台仪表盘文章发布热点统计信息")
@@ -55,9 +55,9 @@ public class AdminDashboardController {
     }
 
     /**
-     * 获取后台仪表盘最近一月PV 访问量信息
+     * 获取后台仪表盘最近一月PV 访问量信息。
      *
-     * @return
+     * @return 响应参数工具类
      */
     @PostMapping("/pv/statistics")
     @ApiOperation(value = "获取后台仪表盘最近一月PV 访问量信息")
@@ -67,8 +67,9 @@ public class AdminDashboardController {
     }
 
     /**
-     * 获取后台文章分类及数量
-     * @return R
+     * 获取后台文章分类及数量。
+     *
+     * @return 响应参数工具类
      */
     @PostMapping("/category")
     @ApiOperation(value = "获取后台文章分类及数量")
@@ -78,8 +79,9 @@ public class AdminDashboardController {
     }
 
     /**
-     * 获取后台文章标签及数量
-     * @return
+     * 获取后台文章标签及数量。
+     *
+     * @return 响应参数工具类
      */
     @PostMapping("/tag")
     @ApiOperation(value = "获取后台文章标签及数量")

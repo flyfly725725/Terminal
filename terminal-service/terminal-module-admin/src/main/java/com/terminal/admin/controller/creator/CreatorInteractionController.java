@@ -32,6 +32,11 @@ public class CreatorInteractionController {
     @Resource
     private AdminInteractionService adminInteractionService;
 
+    /**
+     * 获取我的互动概览。
+     *
+     * @return 互动数据概览
+     */
     @PostMapping("/overview")
     @ApiOperation(value = "获取我的互动概览")
     @ApiOperationLog(description = "获取我的互动概览")
@@ -39,6 +44,12 @@ public class CreatorInteractionController {
         return adminInteractionService.findCreatorOverview();
     }
 
+    /**
+     * 获取我的文章评论列表。
+     *
+     * @param reqVO 评论管理分页请求
+     * @return 评论管理分页响应
+     */
     @PostMapping("/comment/list")
     @ApiOperation(value = "获取我的文章评论列表")
     @ApiOperationLog(description = "获取我的文章评论列表")
@@ -47,6 +58,12 @@ public class CreatorInteractionController {
         return adminInteractionService.findCreatorCommentPageList(reqVO);
     }
 
+    /**
+     * 获取我的文章点赞列表。
+     *
+     * @param reqVO 互动记录分页请求
+     * @return 互动记录分页响应
+     */
     @PostMapping("/like/list")
     @ApiOperation(value = "获取我的文章点赞列表")
     @ApiOperationLog(description = "获取我的文章点赞列表")
@@ -55,6 +72,12 @@ public class CreatorInteractionController {
         return adminInteractionService.findCreatorLikePageList(reqVO);
     }
 
+    /**
+     * 获取我的文章收藏列表。
+     *
+     * @param reqVO 互动记录分页请求
+     * @return 互动记录分页响应
+     */
     @PostMapping("/favorite/list")
     @ApiOperation(value = "获取我的文章收藏列表")
     @ApiOperationLog(description = "获取我的文章收藏列表")

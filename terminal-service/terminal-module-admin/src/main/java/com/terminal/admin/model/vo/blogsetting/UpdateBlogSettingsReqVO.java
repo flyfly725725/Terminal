@@ -9,12 +9,10 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotBlank;
 
 /**
- * ClassName: UpdateBlogSettingsReqVO
- * Package: com.terminal.weblog.admin.model.vo.blogsetting
- * Description:
+ *  博客基础信息修改 VO。
  *
- * @Author: Smile
- * @Create: 25-8-10 18:35
+ * @Author : Smile
+ * @Create : 25-8-10 18:35
  * @Version 1.0
  */
 

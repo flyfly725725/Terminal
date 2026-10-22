@@ -43,10 +43,11 @@ public class AuthController {
     private AuthService authService;
 
     /**
-     * 登录
+     * 登录。
      *
-     * @param reqVO 登录请求
-     * @return token
+     * @param reqVO 登录请求 VO
+     * @param request HTTP请求
+     * @return 登录结果
      */
     @PostMapping("/login")
     @ApiOperation(value = "登录")
@@ -68,9 +69,9 @@ public class AuthController {
 
 
     /**
-     * 登出
+     * 登出。
      *
-     * @return
+     * @return 退出登录结果
      */
     @PostMapping("/logout")
     @ApiOperation(value = "登出")
@@ -81,10 +82,10 @@ public class AuthController {
     }
 
     /**
-     * 修改用户密码
+     * 修改用户密码。
      *
-     * @param adminUserPasswordReqVO
-     * @return R
+     * @param adminUserPasswordReqVO 修改用户密码 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/password/update")
     @ApiOperation("修改用户密码")
@@ -103,10 +104,11 @@ public class AuthController {
     }
 
     /**
-     * 注册
+     * 注册。
      *
-     * @param registerReqVO
-     * @return
+     * @param registerReqVO 用户注册请求
+     * @param request HTTP请求
+     * @return 响应参数工具类
      */
     @PostMapping("/register")
     @ApiOperation("注册")
@@ -124,6 +126,12 @@ public class AuthController {
         return authService.register(registerDTO);
     }
 
+    /**
+     * 发送验证码。
+     *
+     * @param sendCodeReqVO 发送邮箱验证码请求
+     * @return 响应参数工具类
+     */
     @PostMapping("/sendCode")
     @ApiOperation("发送验证码")
     @ApiOperationLog(description = "发送验证码")

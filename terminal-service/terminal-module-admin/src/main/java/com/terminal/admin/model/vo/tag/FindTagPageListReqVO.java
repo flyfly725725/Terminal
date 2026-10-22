@@ -10,12 +10,10 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDate;
 
 /**
- * ClassName: FindTagPageListReqVO
- * Package: com.terminal.weblog.admin.model.vo.tag
- * Description:
+ * 查询标签分页数据入参 VO。
  *
- * @Author: Smile
- * @Create: 25-8-4 20:39
+ * @Author : Smile
+ * @Create : 25-8-4 20:39
  * @Version 1.0
  */
 

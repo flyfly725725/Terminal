@@ -10,12 +10,10 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotBlank;
 
 /**
- * ClassName: UpdateAdminUserPasswordReqVO
- * Package: com.terminal.weblog.admin.model.vo
- * Description:
+ * 修改用户密码 VO。
  *
- * @Author: Smile
- * @Create: 25-6-25 21:22
+ * @Author : Smile
+ * @Create : 25-6-25 21:22
  * @Version 1.0
  */
 @Data

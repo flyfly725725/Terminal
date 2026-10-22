@@ -15,15 +15,17 @@ import com.terminal.common.utils.Result;
 public interface AdminBlogSettingsService {
 
     /**
-     * 更新博客设置
-     * @param updateBlogSettingsReqVO
-     * @return
+     * 更新博客设置。
+     *
+     * @param updateBlogSettingsReqVO  博客基础信息修改 VO
+     * @return 响应参数工具类
      */
     Result updateBlogSettings(UpdateBlogSettingsReqVO updateBlogSettingsReqVO);
 
     /**
-     * 获取博客设置详情
-     * @return
+     * 获取博客设置详情。
+     *
+     * @return 响应参数工具类
      */
     Result findDetail();
 

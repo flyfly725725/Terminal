@@ -4,12 +4,10 @@ import lombok.Getter;
 import org.springframework.context.ApplicationEvent;
 
 /**
- * ClassName: DeleteArticleEvent
- * Package: com.terminal.admin.event
- * Description:
+ * 文章删除事件。
  *
- * @Author: Smile
- * @Create: 25-9-16 21:47
+ * @Author : Smile
+ * @Create : 25-9-16 21:47
  * @Version 1.0
  */
 @Getter

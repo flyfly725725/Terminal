@@ -9,12 +9,10 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotNull;
 
 /**
- * ClassName: DeleteTagReqVO
- * Package: com.terminal.weblog.admin.model.vo.tag
- * Description:
+ * 删除标签入参VO。
  *
- * @Author: Smile
- * @Create: 25-8-4 20:55
+ * @Author : Smile
+ * @Create : 25-8-4 20:55
  * @Version 1.0
  */
 @Data

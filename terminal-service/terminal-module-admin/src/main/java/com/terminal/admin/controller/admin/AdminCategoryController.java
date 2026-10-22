@@ -38,10 +38,10 @@ public class AdminCategoryController {
     private AdminCategoryService adminCategoryService;
 
     /**
-     * 添加分类
+     * 添加分类。
      *
-     * @param addCategoryReqVO
-     * @return R
+     * @param addCategoryReqVO 添加分类VO
+     * @return 响应参数工具类
      */
     @PostMapping("/category/add")
     @ApiOperation(value = "添加分类")
@@ -51,10 +51,10 @@ public class AdminCategoryController {
     }
 
     /**
-     * 分类分页数据获取
+     * 分类分页数据获取。
      *
-     * @param findCategoryPageListReqVO
-     * @return
+     * @param findCategoryPageListReqVO 分页查询入参OV
+     * @return 分页查询响应参数工具类
      */
     @PostMapping("/category/list")
     @ApiOperation(value = "分类分页数据获取")
@@ -64,10 +64,10 @@ public class AdminCategoryController {
     }
 
     /**
-     * 删除分类
+     * 删除分类。
      *
-     * @param deleteCategoryReqVO
-     * @return
+     * @param deleteCategoryReqVO 删除分类入参VO
+     * @return 响应参数工具类
      */
     @PostMapping("/category/delete")
     @ApiOperation(value = "删除分类")
@@ -77,9 +77,9 @@ public class AdminCategoryController {
     }
 
     /**
-     * 获取所有分类
+     * 获取所有分类。
      *
-     * @return
+     * @return 响应参数工具类
      */
     @PostMapping("/category/select/list")
     @ApiOperation(value = "分类 Select 下拉列表数据获取")

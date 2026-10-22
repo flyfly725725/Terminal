@@ -8,6 +8,9 @@ import lombok.EqualsAndHashCode;
 
 import java.time.LocalDateTime;
 
+/**
+ * 监控查询请求。
+ */
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ApiModel(value = "监控查询请求")

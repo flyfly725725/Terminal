@@ -31,9 +31,10 @@ public class MinioUtil {
     private MinioClient minioClient;
 
     /**
-     * 上传文件
-     * @param file
-     * @return
+     * 上传文件。
+     *
+     * @param file 上传文件
+     * @return 上传文件的访问地址
      * @throws Exception
      */
     public String uploadFile(MultipartFile file) throws Exception {

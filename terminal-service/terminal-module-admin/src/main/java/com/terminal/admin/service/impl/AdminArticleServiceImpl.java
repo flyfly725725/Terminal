@@ -76,6 +76,12 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
     @Resource
     private PermissionUtil permissionUtil;
 
+    /**
+     * 文章发布。
+     *
+     * @param publishArticleReqVO 发布文章 VO
+     * @return 响应参数工具类
+     */
     @Override
     @Transactional(rollbackFor = Exception.class) //开启事务
     public Result publishArticle(PublishArticleReqVO publishArticleReqVO) {
@@ -131,6 +137,12 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
         return Result.success();
     }
 
+    /**
+     * 识别已有标签和新增标签，批量建立文章与标签的关联。
+     *
+     * @param articleId 文章ID
+     * @param tags 标签ID或新增标签名称列表
+     */
     public void insertTags(Long articleId, List<String> tags) {
         //1. 先筛选出存在和不存在的标签
         // 筛选提交的标签（表中不存在的标签）
@@ -212,10 +224,10 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
     }
 
     /**
-     * 删除文章
+     * 删除文章。
      *
-     * @param deleteArticleReqVO
-     * @return R
+     * @param deleteArticleReqVO 删除文章 VO
+     * @return 响应参数工具类
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -245,10 +257,10 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
     }
 
     /**
-     * 查询文章列表
+     * 查询文章列表。
      *
-     * @param findArticlePageListReqVO
-     * @return R
+     * @param findArticlePageListReqVO 查询文章分页数据入参 VO
+     * @return 响应参数工具类
      */
     @Override
     public Result findArticlePageList(FindArticlePageListReqVO findArticlePageListReqVO) {
@@ -298,10 +310,10 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
     }
 
     /**
-     * 查询文章详情
+     * 查询文章详情。
      *
-     * @param findArticleDetailReqVO
-     * @return R
+     * @param findArticleDetailReqVO 查询文章详情请求参数
+     * @return 响应参数工具类
      */
     @Override
     public Result findArticleDetail(FindArticleDetailReqVO findArticleDetailReqVO) {
@@ -343,10 +355,10 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
     }
 
     /**
-     * 修改文章
+     * 修改文章。
      *
-     * @param updateArticleReqVO
-     * @return
+     * @param updateArticleReqVO 更新文章请求参数
+     * @return 响应参数工具类
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -406,10 +418,10 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
     }
 
     /**
-     * 修改文章置顶
+     * 修改文章置顶。
      *
-     * @param updateArticleIsTopReqVO
-     * @return R
+     * @param updateArticleIsTopReqVO 文章置顶VO
+     * @return 响应参数工具类
      */
     @Override
     public Result updateArticleIsTop(UpdateArticleIsTopReqVO updateArticleIsTopReqVO) {
@@ -437,7 +449,10 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
     }
 
     /**
-     * 创作者文章列表（只查自己的）
+     * 创作者文章列表（只查自己的）。
+     *
+     * @param findArticlePageListReqVO 查询文章分页数据入参 VO
+     * @return 响应参数工具类
      */
     @Override
     public Result findMyArticlePageList(FindArticlePageListReqVO findArticlePageListReqVO) {

@@ -39,6 +39,11 @@ public class PublishArticleSubscriber implements ApplicationListener<PublishArti
     @Autowired
     private ArticleContentMapper articleContentMapper;
 
+    /**
+     * 接收文章发布事件，为当前已发布且未删除的文章建立搜索文档。
+     *
+     * @param event 文章发布事件
+     */
     @Override
     @Async("threadPoolTaskExecutor")
     public void onApplicationEvent(PublishArticleEvent event) {

@@ -8,6 +8,8 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotBlank;
 
 /**
+ * 用户注册请求。
+ *
  * @author smile
  * @create 26-7-7 21:42
  */

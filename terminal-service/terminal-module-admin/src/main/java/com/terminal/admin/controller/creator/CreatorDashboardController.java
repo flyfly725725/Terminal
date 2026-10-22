@@ -26,6 +26,8 @@ public class CreatorDashboardController {
 
     /**
      * 返回当前创作者的内容数量、发文日历和近一周文章 PV。
+     *
+     * @return 响应参数工具类
      */
     @PostMapping("/statistics")
     @ApiOperation(value = "创作者首页统计")

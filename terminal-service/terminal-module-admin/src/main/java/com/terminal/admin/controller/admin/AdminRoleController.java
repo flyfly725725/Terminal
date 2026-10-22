@@ -37,7 +37,10 @@ public class AdminRoleController {
     private AdminRoleService adminRoleService;
 
     /**
-     * 角色分页列表
+     * 角色分页列表。
+     *
+     * @param reqVO 角色分页查询请求
+     * @return 分页查询响应参数工具类
      */
     @PostMapping("/role/list")
     @ApiOperation(value = "角色分页列表")
@@ -47,7 +50,10 @@ public class AdminRoleController {
     }
 
     /**
-     * 角色详情
+     * 角色详情。
+     *
+     * @param reqVO 删除角色请求
+     * @return 响应参数工具类
      */
     @PostMapping("/role/detail")
     @ApiOperation(value = "角色详情")
@@ -57,7 +63,10 @@ public class AdminRoleController {
     }
 
     /**
-     * 新增角色
+     * 新增角色。
+     *
+     * @param reqVO 新增角色请求
+     * @return 响应参数工具类
      */
     @PostMapping("/role/add")
     @ApiOperation(value = "新增角色")
@@ -67,7 +76,10 @@ public class AdminRoleController {
     }
 
     /**
-     * 更新角色
+     * 更新角色。
+     *
+     * @param reqVO 更新角色请求
+     * @return 响应参数工具类
      */
     @PostMapping("/role/update")
     @ApiOperation(value = "更新角色")
@@ -77,7 +89,10 @@ public class AdminRoleController {
     }
 
     /**
-     * 删除角色
+     * 删除角色。
+     *
+     * @param reqVO 删除角色请求
+     * @return 响应参数工具类
      */
     @PostMapping("/role/delete")
     @ApiOperation(value = "删除角色")
@@ -87,7 +102,10 @@ public class AdminRoleController {
     }
 
     /**
-     * 分配角色给用户
+     * 分配角色给用户。
+     *
+     * @param reqVO 分配角色请求
+     * @return 响应参数工具类
      */
     @PostMapping("/role/assign")
     @ApiOperation(value = "分配角色")
@@ -97,7 +115,10 @@ public class AdminRoleController {
     }
 
     /**
-     * 移除用户角色
+     * 移除用户角色。
+     *
+     * @param reqVO 移除角色请求
+     * @return 响应参数工具类
      */
     @PostMapping("/role/remove")
     @ApiOperation(value = "移除角色")

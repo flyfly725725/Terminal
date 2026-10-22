@@ -19,7 +19,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class SaTokenExceptionHandler {
 
     /**
-     * 未登录异常
+     * 未登录异常。
+     *
+     * @param e 异常信息
+     * @return 响应参数工具类
      */
     @ExceptionHandler(NotLoginException.class)
     public Result handleNotLoginException(NotLoginException e) {
@@ -28,7 +31,10 @@ public class SaTokenExceptionHandler {
     }
 
     /**
-     * 角色权限不足异常
+     * 角色权限不足异常。
+     *
+     * @param e 异常信息
+     * @return 响应参数工具类
      */
     @ExceptionHandler(NotRoleException.class)
     public Result handleNotRoleException(NotRoleException e) {
@@ -37,7 +43,10 @@ public class SaTokenExceptionHandler {
     }
 
     /**
-     * 权限不足异常
+     * 权限不足异常。
+     *
+     * @param e 异常信息
+     * @return 响应参数工具类
      */
     @ExceptionHandler(NotPermissionException.class)
     public Result handleNotPermissionException(NotPermissionException e) {

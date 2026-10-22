@@ -21,6 +21,11 @@ public class MinioConfig {
     @Autowired
     private MinioProperties minioProperties;
 
+    /**
+     * 按对象存储配置创建客户端，供文件上传使用。
+     *
+     * @return 对象存储客户端
+     */
     @Bean
     public MinioClient minioClient(){
         //构建minio客户端

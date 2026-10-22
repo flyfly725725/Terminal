@@ -38,10 +38,10 @@ public class AdminWikiController {
     private AdminWikiService adminWikiService;
 
     /**
-     * 新增知识库
+     * 新增知识库。
      *
-     * @param addWikiReqVO 知识库
-     * @return R
+     * @param addWikiReqVO 新增知识库VO
+     * @return 响应参数工具类
      */
     @PostMapping("/add")
     @ApiOperation(value = "新增知识库")
@@ -52,10 +52,10 @@ public class AdminWikiController {
     }
 
     /**
-     * 删除知识库
+     * 删除知识库。
      *
-     * @param deleteWikiReqVO
-     * @return R
+     * @param deleteWikiReqVO 新增知识库VO
+     * @return 响应参数工具类
      */
     @PostMapping("/delete")
     @ApiOperation(value = "删除知识库")
@@ -65,10 +65,10 @@ public class AdminWikiController {
     }
 
     /**
-     * 查询知识库列表
+     * 查询知识库列表。
      *
-     * @param findWikiPageListReqVO
-     * @return R
+     * @param findWikiPageListReqVO 查询知识库分页列表VO
+     * @return 分页查询响应参数工具类
      */
     @PostMapping("/list")
     @ApiOperation(value = "查询知识库列表")
@@ -78,10 +78,10 @@ public class AdminWikiController {
     }
 
     /**
-     * 更新知识库置顶状态
+     * 更新知识库置顶状态。
      *
-     * @param updateWikiIsTopReqVO
-     * @return R
+     * @param updateWikiIsTopReqVO 更新知识库置顶请求参数
+     * @return 响应参数工具类
      */
     @PostMapping("/isTop/update")
     @ApiOperation(value = "更新知识库置顶状态")
@@ -91,10 +91,10 @@ public class AdminWikiController {
     }
 
     /**
-     * 更新知识库发布状态
+     * 更新知识库发布状态。
      *
-     * @param updateWikiIsPublishReqVO
-     * @return R
+     * @param updateWikiIsPublishReqVO 更新知识库发布状态 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/isPublish/update")
     @ApiOperation(value = "更新知识库发布状态")
@@ -104,10 +104,10 @@ public class AdminWikiController {
     }
 
     /**
-     * 更新知识库
+     * 更新知识库。
      *
-     * @param updateWikiReqVO
-     * @return
+     * @param updateWikiReqVO 更新知识库请求参数
+     * @return 响应参数工具类
      */
     @PostMapping("/update")
     @ApiOperation(value = "更新知识库")
@@ -117,10 +117,10 @@ public class AdminWikiController {
     }
 
     /**
-     * 查询知识库目录列表
+     * 查询知识库目录列表。
      *
-     * @param findWikiCatalogListReqVO
-     * @return R
+     * @param findWikiCatalogListReqVO 查询知识库目录列表请求参数
+     * @return 响应参数工具类
      */
     @PostMapping("/catalog/list")
     @ApiOperation(value = "查询知识库目录列表")
@@ -130,10 +130,10 @@ public class AdminWikiController {
     }
 
     /**
-     * 更新知识库目录
+     * 更新知识库目录。
      *
-     * @param updateWikiCatalogReqVO
-     * @return
+     * @param updateWikiCatalogReqVO 更新知识库目录数据请求VO
+     * @return 响应参数工具类
      */
     @PostMapping("/catalog/update")
     @ApiOperation(value = "更新知识库目录")

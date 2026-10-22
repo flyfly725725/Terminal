@@ -37,6 +37,12 @@ public class AdminBlogSettingsServiceImpl extends ServiceImpl<BlogSettingsMapper
     @Resource
     private ArticleMapper articleMapper;
 
+    /**
+     * 更新博客设置。
+     *
+     * @param updateBlogSettingsReqVO  博客基础信息修改 VO
+     * @return 响应参数工具类
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Result updateBlogSettings(UpdateBlogSettingsReqVO updateBlogSettingsReqVO) {
@@ -72,8 +78,9 @@ public class AdminBlogSettingsServiceImpl extends ServiceImpl<BlogSettingsMapper
     }
 
     /**
-     * 获取博客设置详情
-     * @return R
+     * 获取博客设置详情。
+     *
+     * @return 响应参数工具类
      */
     @Override
     public Result findDetail() {
@@ -84,6 +91,8 @@ public class AdminBlogSettingsServiceImpl extends ServiceImpl<BlogSettingsMapper
 
     /**
      * 提供负 ID 的已发布文章供后台关联关于我页面。
+     *
+     * @return 响应参数工具类
      */
     @Override
     public Result findAboutArticleSelectList() {

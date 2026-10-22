@@ -14,12 +14,10 @@ import javax.validation.constraints.Size;
 import java.util.List;
 
 /**
- * ClassName: PublishArticleReqVO
- * Package: com.terminal.weblog.admin.model.vo.article
- * Description:
+ * 发布文章 VO。
  *
- * @Author: Smile
- * @Create: 25-8-13 21:16
+ * @Author : Smile
+ * @Create : 25-8-13 21:16
  * @Version 1.0
  */
 @Data

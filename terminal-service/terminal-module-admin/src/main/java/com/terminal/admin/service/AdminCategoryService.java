@@ -18,30 +18,34 @@ import com.terminal.common.utils.Result;
 public interface AdminCategoryService {
 
     /**
-     * 添加分类
-     * @param addCategoryReqVO
-     * @return
+     * 添加分类。
+     *
+     * @param addCategoryReqVO 添加分类VO
+     * @return 响应参数工具类
      */
     Result addCategory(AddCategoryReqVO addCategoryReqVO);
 
 
     /**
-     * 分类分页数据查询
-     * @param findCategoryPageListReqVO
-     * @return
+     * 分类分页数据查询。
+     *
+     * @param findCategoryPageListReqVO 分页查询入参OV
+     * @return 分页查询响应参数工具类
      */
     PageResult findCategoryList(FindCategoryPageListReqVO findCategoryPageListReqVO);
 
     /**
-     * 删除分类
-     * @param deleteCategoryReqVO
-     * @return
+     * 删除分类。
+     *
+     * @param deleteCategoryReqVO 删除分类入参VO
+     * @return 响应参数工具类
      */
     Result deleteCategory(DeleteCategoryReqVO deleteCategoryReqVO);
 
     /**
-     * 分类 Select 下拉列表数据查询
-     * @return
+     * 分类 Select 下拉列表数据查询。
+     *
+     * @return 响应参数工具类
      */
     Result findCategorySelectList();
 }

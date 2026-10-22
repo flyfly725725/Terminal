@@ -33,6 +33,11 @@ public class ReadArticleSubscriber implements ApplicationListener<ReadArticleEve
     private StatisticsCreatorArticlePVMapper creatorArticlePVMapper;
 
 
+    /**
+     * 接收文章阅读事件，累加文章、全站及作者当日访问量。
+     *
+     * @param event 文章阅读事件
+     */
     @Override
     //异步线程，并指定线程池名
     @Async("threadPoolTaskExecutor")

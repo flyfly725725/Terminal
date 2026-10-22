@@ -30,10 +30,10 @@ public class AdminFileServiceImpl implements AdminFileService {
     private MinioUtil minioUtil;
 
     /**
-     * 上传文件
+     * 上传文件。
      *
-     * @param file
-     * @return R
+     * @param file 上传文件
+     * @return 响应参数工具类
      */
     @Override
     public Result uploadFile(MultipartFile file) {

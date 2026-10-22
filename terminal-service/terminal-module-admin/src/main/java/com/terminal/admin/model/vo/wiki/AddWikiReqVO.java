@@ -10,12 +10,10 @@ import org.hibernate.validator.constraints.Length;
 import javax.validation.constraints.NotBlank;
 
 /**
- * ClassName: AddWikiReqVO
- * Package: com.terminal.admin.model.vo.wiki
- * Description:
+ * 新增知识库VO。
  *
- * @Author: Smile
- * @Create: 25-12-16 11:04
+ * @Author : Smile
+ * @Create : 25-12-16 11:04
  * @Version 1.0
  */
 @Data

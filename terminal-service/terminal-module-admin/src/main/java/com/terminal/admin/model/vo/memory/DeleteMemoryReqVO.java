@@ -9,6 +9,8 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotBlank;
 
 /**
+ * 删除VO。
+ *
  * @author smile
  * @create 26-5-26 11:55
  */

@@ -16,52 +16,81 @@ import com.terminal.common.utils.Result;
 public interface AdminUserService {
 
     /**
-     * 获取当前登录用户信息
+     * 获取当前登录用户信息。
+     *
+     * @return 响应参数工具类
      */
     Result findUserInfo();
 
     /**
-     * 用户分页列表
+     * 用户分页列表。
+     *
+     * @param reqVO 用户分页查询请求
+     * @return 分页查询响应参数工具类
      */
     PageResult findUserPageList(FindUserPageListReqVO reqVO);
 
     /**
-     * 用户详情
+     * 用户详情。
+     *
+     * @param uuid 用户UUID
+     * @return 响应参数工具类
      */
     Result findUserDetail(String uuid);
 
     /**
-     * 新增用户
+     * 新增用户。
+     *
+     * @param reqVO 新增用户请求
+     * @return 响应参数工具类
      */
     Result addUser(AddUserReqVO reqVO);
 
     /**
-     * 更新用户
+     * 更新用户。
+     *
+     * @param reqVO 更新用户请求
+     * @return 响应参数工具类
      */
     Result updateUser(UpdateUserReqVO reqVO);
 
     /**
-     * 删除用户
+     * 删除用户。
+     *
+     * @param reqVO 删除用户请求
+     * @return 响应参数工具类
      */
     Result deleteUser(DeleteUserReqVO reqVO);
 
     /**
-     * 更新用户状态（冻结/解冻）
+     * 更新用户状态（冻结/解冻）。
+     *
+     * @param reqVO 更新用户状态请求（冻结/解冻）
+     * @return 响应参数工具类
      */
     Result updateUserState(UpdateUserStateReqVO reqVO);
 
     /**
-     * 发送创作者邮箱换绑验证码
+     * 发送创作者邮箱换绑验证码。
+     *
+     * @param reqVO 创作者发送邮箱换绑验证码请求
+     * @return 响应参数工具类
      */
     Result sendCreatorEmailChangeCode(SendCreatorEmailCodeReqVO reqVO);
 
     /**
-     * 创作者修改用户信息
+     * 创作者修改用户信息。
+     *
+     * @param reqVO 创作者修改用户信息请求
+     * @return 响应参数工具类
      */
     Result updateCreatorUser(CreatorUpdateUserReqVO reqVO);
 
     /**
-     * 创作者修改密码
+     * 创作者修改密码。
+     *
+     * @param reqVO 创作者修改密码请求
+     * @return 响应参数工具类
      */
     Result updateCreatorUserPassword(UpdateCreatorUserPasswordReqVO reqVO);
 }

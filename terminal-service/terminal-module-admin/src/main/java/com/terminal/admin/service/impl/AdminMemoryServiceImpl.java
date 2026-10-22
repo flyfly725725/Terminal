@@ -36,6 +36,12 @@ public class AdminMemoryServiceImpl implements AdminMemoryService {
     @Autowired
     private PermissionUtil permissionUtil;
 
+    /**
+     * 删除。
+     *
+     * @param deleteMemoryReqVO 删除VO
+     * @return 响应参数工具类
+     */
     @Override
     public Result deleteMemory(DeleteMemoryReqVO deleteMemoryReqVO) {
 
@@ -56,6 +62,12 @@ public class AdminMemoryServiceImpl implements AdminMemoryService {
         return Result.success();
     }
 
+    /**
+     * 新增。
+     *
+     * @param addMemoryReqVO 添加碎记入参
+     * @return 响应参数工具类
+     */
     @Override
     public Result addMemory(AddMemoryReqVO addMemoryReqVO) {
         MemoryDO memoryDO = MemoryDO.builder()
@@ -76,6 +88,12 @@ public class AdminMemoryServiceImpl implements AdminMemoryService {
         return Result.success();
     }
 
+    /**
+     * 更新。
+     *
+     * @param updateMemoryReqVO 更新VO
+     * @return 响应参数工具类
+     */
     @Override
     public Result updateMemory(UpdateMemoryReqVO updateMemoryReqVO) {
         String id = updateMemoryReqVO.getId();
@@ -96,6 +114,12 @@ public class AdminMemoryServiceImpl implements AdminMemoryService {
         return Result.success();
     }
 
+    /**
+     * 分页查询。
+     *
+     * @param findMemoryPageListVO 分页查询
+     * @return 响应参数工具类
+     */
     @Override
     public Result findMemoryPageList(FindMemoryPageListVO findMemoryPageListVO) {
         //分页参数
@@ -123,6 +147,12 @@ public class AdminMemoryServiceImpl implements AdminMemoryService {
         return PageResult.success(memoryDOPage, vos);
     }
 
+    /**
+     * 查询详情。
+     *
+     * @param findMemoryDetailReqVO 查询碎记详情 VO
+     * @return 响应参数工具类
+     */
     @Override
     public Result findMemoryDetail(FindMemoryDetailReqVO findMemoryDetailReqVO) {
         String id = findMemoryDetailReqVO.getId();
@@ -147,7 +177,10 @@ public class AdminMemoryServiceImpl implements AdminMemoryService {
     }
 
     /**
-     * 创作者碎记列表（只查自己的）
+     * 创作者碎记列表（只查自己的）。
+     *
+     * @param findMemoryPageListVO 分页查询
+     * @return 响应参数工具类
      */
     @Override
     public Result findMyMemoryPageList(FindMemoryPageListVO findMemoryPageListVO) {

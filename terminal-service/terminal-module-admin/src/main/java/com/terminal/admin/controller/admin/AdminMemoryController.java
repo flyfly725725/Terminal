@@ -36,10 +36,10 @@ public class AdminMemoryController {
     private AdminMemoryService adminMemoryService;
 
     /**
-     * 删除
+     * 删除指定碎记。
      *
-     * @param deleteMemoryReqVO 删除vo
-     * @return R
+     * @param deleteMemoryReqVO 删除VO
+     * @return 响应参数工具类
      */
     @PostMapping("/delete")
     @ApiOperation(value = "删除")
@@ -49,10 +49,10 @@ public class AdminMemoryController {
     }
 
     /**
-     * 新增
+     * 保存新建碎记。
      *
-     * @param addMemoryReqVO 新增vo
-     * @return R
+     * @param addMemoryReqVO 添加碎记入参
+     * @return 响应参数工具类
      */
     @PostMapping("/add")
     @ApiOperation(value = "新增")
@@ -62,10 +62,10 @@ public class AdminMemoryController {
     }
 
     /**
-     * 更新
+     * 保存碎记修改内容。
      *
-     * @param updateMemoryReqVO 更新vo
-     * @return R
+     * @param updateMemoryReqVO 更新VO
+     * @return 响应参数工具类
      */
     @PostMapping("/update")
     @ApiOperation(value = "更新")
@@ -75,10 +75,10 @@ public class AdminMemoryController {
     }
 
     /**
-     * 分页查询
+     * 分页查询碎记管理记录。
      *
-     * @param findMemoryPageListVO 查询vo
-     * @return R
+     * @param findMemoryPageListVO 分页查询
+     * @return 响应参数工具类
      */
     @PostMapping("/list")
     @ApiOperation(value = "分页查询")
@@ -88,10 +88,10 @@ public class AdminMemoryController {
     }
 
     /**
-     * 查询详情
+     * 读取指定碎记的编辑详情。
      *
-     * @param findMemoryDetailReqVO 查询详情vo
-     * @return R
+     * @param findMemoryDetailReqVO 查询碎记详情 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/detail")
     @ApiOperation(value = "查询详情")

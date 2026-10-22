@@ -15,9 +15,10 @@ import org.springframework.web.multipart.MultipartFile;
 public interface AdminFileService {
 
     /**
-     * 上传文件
-     * @param file
-     * @return
+     * 上传文件。
+     *
+     * @param file 上传文件
+     * @return 响应参数工具类
      */
     Result uploadFile(MultipartFile file);
 

@@ -4,12 +4,10 @@ import lombok.Getter;
 import org.springframework.context.ApplicationEvent;
 
 /**
- * ClassName: PublishArticleEvent
- * Package: com.terminal.admin.event.subscriber
- * Description:
+ * 文章发布事件。
  *
- * @Author: Smile
- * @Create: 25-9-16 21:37
+ * @Author : Smile
+ * @Create : 25-9-16 21:37
  * @Version 1.0
  */
 @Getter

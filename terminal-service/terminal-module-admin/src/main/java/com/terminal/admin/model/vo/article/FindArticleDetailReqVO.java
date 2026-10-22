@@ -9,12 +9,10 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotNull;
 
 /**
- * ClassName: FindArticleDetailReqVO
- * Package: com.terminal.weblog.admin.model.vo.article
- * Description:
+ * 查询文章详情请求参数。
  *
- * @Author: Smile
- * @Create: 25-8-17 10:38
+ * @Author : Smile
+ * @Create : 25-8-17 10:38
  * @Version 1.0
  */
 

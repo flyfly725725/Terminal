@@ -12,12 +12,10 @@ import javax.validation.constraints.NotNull;
 import java.util.List;
 
 /**
- * ClassName: UpdateWikiCatalogReqVO
- * Package: com.terminal.admin.model.vo.wiki
- * Description:
+ * 更新知识库目录数据请求VO。
  *
- * @Author: Smile
- * @Create: 25-12-18 21:02
+ * @Author : Smile
+ * @Create : 25-12-18 21:02
  * @Version 1.0
  */
 

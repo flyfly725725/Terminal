@@ -35,7 +35,10 @@ public class CreatorArticleController {
     private AdminTagService adminTagService;
 
     /**
-     * 我的文章列表（只看自己的）
+     * 我的文章列表（只看自己的）。
+     *
+     * @param reqVO 查询文章分页数据入参 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/list")
     @ApiOperation(value = "我的文章列表")
@@ -45,7 +48,10 @@ public class CreatorArticleController {
     }
 
     /**
-     * 文章详情
+     * 文章详情。
+     *
+     * @param reqVO 查询文章详情请求参数
+     * @return 响应参数工具类
      */
     @PostMapping("/detail")
     @ApiOperation(value = "文章详情")
@@ -55,7 +61,10 @@ public class CreatorArticleController {
     }
 
     /**
-     * 发布文章
+     * 发布文章。
+     *
+     * @param reqVO 发布文章 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/publish")
     @ApiOperation(value = "发布文章")
@@ -66,7 +75,10 @@ public class CreatorArticleController {
     }
 
     /**
-     * 修改文章
+     * 修改文章。
+     *
+     * @param reqVO 更新文章请求参数
+     * @return 响应参数工具类
      */
     @PostMapping("/update")
     @ApiOperation(value = "修改文章")
@@ -77,7 +89,10 @@ public class CreatorArticleController {
     }
 
     /**
-     * 删除文章
+     * 删除文章。
+     *
+     * @param reqVO 删除文章 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/delete")
     @ApiOperation(value = "删除文章")
@@ -88,9 +103,9 @@ public class CreatorArticleController {
     }
 
     /**
-     * 获取所有分类
+     * 获取所有分类。
      *
-     * @return
+     * @return 响应参数工具类
      */
     @PostMapping("/category/all")
     @ApiOperation(value = "分类 Select 下拉列表数据获取")
@@ -100,9 +115,9 @@ public class CreatorArticleController {
     }
 
     /**
-     * 模糊查询标签列表
+     * 模糊查询标签列表。
      *
-     * @return
+     * @return 响应参数工具类
      */
     @PostMapping("/tag/all")
     @ApiOperation(value = "模糊查询标签下拉列表数据获取")
@@ -112,9 +127,10 @@ public class CreatorArticleController {
     }
 
     /**
-     * 模糊查询标签列表
+     * 模糊查询标签列表。
      *
-     * @return
+     * @param searchTagReqVO 模糊查询标签下拉列表数据获取入参VO
+     * @return 响应参数工具类
      */
     @PostMapping("/tag/search")
     @ApiOperation(value = "模糊查询标签下拉列表数据获取")

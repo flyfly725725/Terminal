@@ -29,7 +29,10 @@ public class CreatorWikiController {
     private AdminWikiService adminWikiService;
 
     /**
-     * 我的知识库列表（只看自己的）
+     * 我的知识库列表（只看自己的）。
+     *
+     * @param reqVO 查询知识库分页列表VO
+     * @return 分页查询响应参数工具类
      */
     @PostMapping("/list")
     @ApiOperation(value = "我的知识库列表")
@@ -39,7 +42,10 @@ public class CreatorWikiController {
     }
 
     /**
-     * 新增知识库
+     * 新增知识库。
+     *
+     * @param reqVO 新增知识库VO
+     * @return 响应参数工具类
      */
     @PostMapping("/add")
     @ApiOperation(value = "新增知识库")
@@ -50,7 +56,10 @@ public class CreatorWikiController {
     }
 
     /**
-     * 更新知识库
+     * 更新知识库。
+     *
+     * @param reqVO 更新知识库请求参数
+     * @return 响应参数工具类
      */
     @PostMapping("/update")
     @ApiOperation(value = "更新知识库")
@@ -61,7 +70,10 @@ public class CreatorWikiController {
     }
 
     /**
-     * 删除知识库
+     * 删除知识库。
+     *
+     * @param reqVO 新增知识库VO
+     * @return 响应参数工具类
      */
     @PostMapping("/delete")
     @ApiOperation(value = "删除知识库")
@@ -72,7 +84,10 @@ public class CreatorWikiController {
     }
 
     /**
-     * 更新知识库发布状态
+     * 更新知识库发布状态。
+     *
+     * @param reqVO 更新知识库发布状态 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/isPublish/update")
     @ApiOperation(value = "更新知识库发布状态")
@@ -83,7 +98,10 @@ public class CreatorWikiController {
     }
 
     /**
-     * 查询知识库目录列表
+     * 查询知识库目录列表。
+     *
+     * @param reqVO 查询知识库目录列表请求参数
+     * @return 响应参数工具类
      */
     @PostMapping("/catalog/list")
     @ApiOperation(value = "查询知识库目录列表")
@@ -94,6 +112,9 @@ public class CreatorWikiController {
 
     /**
      * 提供仅含当前用户文章的知识库整理候选列表。
+     *
+     * @param reqVO 创作者整理知识库时查询尚未选入目录的文章
+     * @return 分页查询响应参数工具类
      */
     @PostMapping("/article/list")
     @ApiOperation(value = "查询知识库可选文章")
@@ -103,7 +124,10 @@ public class CreatorWikiController {
     }
 
     /**
-     * 更新知识库目录
+     * 更新知识库目录。
+     *
+     * @param reqVO 更新知识库目录数据请求VO
+     * @return 响应参数工具类
      */
     @PostMapping("/catalog/update")
     @ApiOperation(value = "更新知识库目录")

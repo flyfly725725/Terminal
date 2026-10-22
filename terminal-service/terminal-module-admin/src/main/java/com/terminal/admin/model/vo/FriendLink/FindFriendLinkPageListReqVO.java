@@ -11,8 +11,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * @author: Smile
- * @create: 26-4-8 21:07
+ * 查询友链分页数据入参 VO。
+ *
+ * @author : Smile
+ * @create : 26-4-8 21:07
  */
 
 @Data

@@ -51,6 +51,8 @@ public class CreatorDashboardServiceImpl implements CreatorDashboardService {
 
     /**
      * 按当前登录创作者汇总未删除内容、文章浏览量和近一年每日发文量。
+     *
+     * @return 响应参数工具类
      */
     @Override
     public Result findCreatorStatistics() {

@@ -27,11 +27,10 @@ public class AdminArticleController {
     private AdminArticleService adminArticleService;
 
     /**
+     * 文章发布。
      *
-     * 文章发布
-     *
-     * @param publishArticleReqVO 文章发布VO
-     * @return R
+     * @param publishArticleReqVO 发布文章 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/publish")
     @ApiOperation(value = "文章发布")
@@ -41,10 +40,10 @@ public class AdminArticleController {
     }
 
     /**
-     * 文章删除
+     * 文章删除。
      *
-     * @param deleteArticleReqVO
-     * @return
+     * @param deleteArticleReqVO 删除文章 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/delete")
     @ApiOperation(value = "文章删除")
@@ -55,10 +54,10 @@ public class AdminArticleController {
     }
 
     /**
-     * 文章列表
+     * 文章列表。
      *
-     * @param findArticlePageListReqVO
-     * @return R
+     * @param findArticlePageListReqVO 查询文章分页数据入参 VO
+     * @return 响应参数工具类
      */
     @PostMapping("/list")
     @ApiOperation(value = "文章列表")
@@ -68,10 +67,10 @@ public class AdminArticleController {
     }
 
     /**
-     * 文章详情
+     * 文章详情。
      *
-     * @param findArticleDetailReqVO
-     * @return R
+     * @param findArticleDetailReqVO 查询文章详情请求参数
+     * @return 响应参数工具类
      */
     @PostMapping("/detail")
     @ApiOperation(value = "文章详情")
@@ -81,10 +80,10 @@ public class AdminArticleController {
     }
 
     /**
-     * 文章更新
+     * 文章更新。
      *
-     * @param updateArticleReqVO
-     * @return
+     * @param updateArticleReqVO 更新文章请求参数
+     * @return 响应参数工具类
      */
     @PostMapping("/update")
     @ApiOperation(value = "文章更新")
@@ -94,10 +93,10 @@ public class AdminArticleController {
     }
 
     /**
-     * 文章置顶
+     * 文章置顶。
      *
-     * @param updateArticleIsTopReqVO
-     * @return
+     * @param updateArticleIsTopReqVO 文章置顶VO
+     * @return 响应参数工具类
      */
     @PostMapping("/isTop/update")
     @ApiOperation(value = "文章置顶")
