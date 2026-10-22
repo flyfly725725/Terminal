@@ -7,6 +7,9 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+/**
+ * 心跳故障记录。
+ */
 @Data
 @Builder
 @NoArgsConstructor

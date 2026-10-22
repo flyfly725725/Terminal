@@ -86,6 +86,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 查询核心访问、错误、性能和可用性指标。
+     *
+     * @param query 查询条件
+     * @return 监控概览查询结果
      */
     @Override
     public MonitorOverviewResult findOverview(MonitorQuery query) {
@@ -110,6 +113,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 查询按日访问趋势和热门页面排行。
+     *
+     * @param query 查询条件
+     * @return 访问流量查询结果
      */
     @Override
     public MonitorTrafficResult findTraffic(MonitorQuery query) {
@@ -145,6 +151,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 查询性能指标 P75 和慢页面排行。
+     *
+     * @param query 查询条件
+     * @return 性能指标查询结果
      */
     @Override
     public MonitorPerformanceResult findPerformance(MonitorQuery query) {
@@ -168,6 +177,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 按时间和错误条件分页查询错误日志。
+     *
+     * @param query 查询条件
+     * @return 前端错误查询结果分页结果
      */
     @Override
     public PageResult<MonitorErrorResult> findErrorPage(MonitorQuery query) {
@@ -182,6 +194,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 查询指定错误记录并转换为返回对象。
+     *
+     * @param query 查询条件
+     * @return 前端错误查询结果
      */
     @Override
     public MonitorErrorResult findErrorDetail(MonitorQuery query) {
@@ -197,6 +212,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 按监控目标汇总所选时间内的可用率和最新状态。
+     *
+     * @param query 查询条件
+     * @return 站点可用性查询结果列表
      */
     @Override
     public List<MonitorUptimeResult> findUptime(MonitorQuery query) {
@@ -205,6 +223,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 查询可用性页面的总体指标、目标状态、趋势和故障记录。
+     *
+     * @param query 查询条件
+     * @return 站点可用性页面数据
      */
     @Override
     public MonitorUptimeDashboardResult findUptimeDashboard(MonitorQuery query) {
@@ -224,6 +245,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 按时间和页面条件分页查询访问明细。
+     *
+     * @param query 查询条件
+     * @return 访问明细查询结果分页结果
      */
     @Override
     public PageResult<MonitorVisitResult> findVisitPage(MonitorQuery query) {
@@ -241,6 +265,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 按日期和小时聚合访问日志，并补齐查询时间段内没有访问的小时。
+     *
+     * @param query 查询条件
+     * @return 逐小时访问统计结果列表
      */
     @Override
     public List<MonitorVisitHourlyResult> findVisitHourlyTrend(MonitorQuery query) {
@@ -272,6 +299,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 按筛选条件聚合全部访问记录的归属地，供监控图表展示。
+     *
+     * @param query 查询条件
+     * @return 访问归属地统计结果列表
      */
     @Override
     public List<MonitorVisitLocationResult> findVisitLocationStats(MonitorQuery query) {
@@ -310,6 +340,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 构造每日总体统计查询条件。
+     *
+     * @param query 查询条件
+     * @return 数据库查询条件
      */
     private LambdaQueryWrapper<MonitorDailyStatDO> dailyWrapper(MonitorQuery query) {
         return Wrappers.<MonitorDailyStatDO>lambdaQuery().eq(hasText(query.getAppCode()),
@@ -322,6 +355,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 构造每日页面统计查询条件。
+     *
+     * @param query 查询条件
+     * @return 数据库查询条件
      */
     private LambdaQueryWrapper<MonitorRouteDailyStatDO> routeWrapper(MonitorQuery query) {
         return Wrappers.<MonitorRouteDailyStatDO>lambdaQuery().eq(hasText(query.getAppCode()),
@@ -333,6 +369,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 构造错误日志筛选和倒序条件。
+     *
+     * @param query 查询条件
+     * @return 数据库查询条件
      */
     private LambdaQueryWrapper<MonitorErrorDO> errorWrapper(MonitorQuery query) {
         return Wrappers.<MonitorErrorDO>lambdaQuery().eq(hasText(query.getAppCode()), MonitorErrorDO::getAppCode,
@@ -348,6 +387,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 构造访问日志筛选和倒序条件。
+     *
+     * @param query 查询条件
+     * @return 数据库查询条件
      */
     private LambdaQueryWrapper<MonitorUserVisitLogDO> visitWrapper(MonitorQuery query) {
         return Wrappers.<MonitorUserVisitLogDO>lambdaQuery().eq(hasText(query.getAppCode()),
@@ -365,6 +407,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 构造 Web Vitals 原始数据查询条件。
+     *
+     * @param query 查询条件
+     * @return 数据库查询条件
      */
     private LambdaQueryWrapper<MonitorWebVitalDO> vitalWrapper(MonitorQuery query) {
         return Wrappers.<MonitorWebVitalDO>lambdaQuery().eq(hasText(query.getAppCode()),
@@ -377,6 +422,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 构造心跳记录时间范围查询条件。
+     *
+     * @param query 查询条件
+     * @return 数据库查询条件
      */
     private LambdaQueryWrapper<MonitorHeartbeatDO> heartbeatWrapper(MonitorQuery query) {
         return Wrappers.<MonitorHeartbeatDO>lambdaQuery()
@@ -387,6 +435,10 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 根据统一查询对象创建 MyBatis-Plus 分页参数。
+     *
+     * @param query 查询条件
+     * @param <T> 业务数据类型
+     * @return 根据统一查询对象创建 MyBatis-Plus 分页参数
      */
     private <T> Page<T> page(MonitorQuery query) {
         return new Page<>(query.getCurrent() == null ? 1 : query.getCurrent(),
@@ -395,6 +447,10 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 在监控关闭时返回结构完整的空分页。
+     *
+     * @param query 查询条件
+     * @param <T> 业务数据类型
+     * @return 在监控关闭时返回结构完整的空分页
      */
     private <T> PageResult<T> emptyPage(MonitorQuery query) {
         return PageResult.success(page(query), new ArrayList<>());
@@ -402,6 +458,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 从当天原始数据实时计算概览，避免依赖次日聚合任务。
+     *
+     * @param query 查询条件
+     * @return 监控概览查询结果
      */
     private MonitorOverviewResult findTodayOverview(MonitorQuery query) {
         List<MonitorUserVisitLogDO> visits = visitMapper.selectList(visitWrapper(query));
@@ -420,6 +479,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 从原始访问与错误数据实时计算流量分析，作为日聚合数据缺失时的回退路径。
+     *
+     * @param query 查询条件
+     * @return 访问流量查询结果
      */
     private MonitorTrafficResult findRawTraffic(MonitorQuery query) {
         List<MonitorUserVisitLogDO> visits = visitMapper.selectList(visitWrapper(query));
@@ -452,6 +514,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 按访问记录的服务端接收时间统计全天各小时访问量。
+     *
+     * @param query 查询条件
+     * @return 逐小时流量统计结果列表
      */
     private List<MonitorHourlyTrafficResult> findHourlyVisits(MonitorQuery query) {
         QueryWrapper<MonitorUserVisitLogDO> wrapper = new QueryWrapper<>();
@@ -468,6 +533,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 从当天已查询的访问记录中构造小时访问量，避免重复访问数据库。
+     *
+     * @param visits 用户页面访问日志实体列表
+     * @return 逐小时流量统计结果列表
      */
     private List<MonitorHourlyTrafficResult> buildHourlyVisits(List<MonitorUserVisitLogDO> visits) {
         Map<Integer, Long> counts = visits.stream().filter(item -> item.getReportTime() != null)
@@ -477,6 +545,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 补齐 24 个小时桶，保证前端横轴始终按 00 点至 23 点展示。
+     *
+     * @param counts 每小时访问量映射
+     * @return 逐小时流量统计结果列表
      */
     private List<MonitorHourlyTrafficResult> hourlyResults(Map<Integer, Long> counts) {
         return IntStream.range(0, 24).mapToObj(hour -> MonitorHourlyTrafficResult.builder().hour(hour)
@@ -485,6 +556,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 从当天原始性能数据实时计算 P75 和慢页面排行。
+     *
+     * @param query 查询条件
+     * @return 性能指标查询结果
      */
     private MonitorPerformanceResult findTodayPerformance(MonitorQuery query) {
         List<MonitorUserVisitLogDO> visits = visitMapper.selectList(visitWrapper(query));
@@ -505,6 +579,12 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 将指定页面的实时访问、性能和错误数据组装为页面指标。
+     *
+     * @param path 路径
+     * @param visits 用户页面访问日志实体列表
+     * @param vitals 页面性能指标实体列表
+     * @param errors 前端错误日志实体列表
+     * @return 页面指标查询结果
      */
     private MonitorRouteResult liveRouteResult(String path, List<MonitorUserVisitLogDO> visits,
                                                 List<MonitorWebVitalDO> vitals, List<MonitorErrorDO> errors) {
@@ -519,6 +599,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 判断查询范围是否包含当天，以确保实时数据不会被日聚合结果遗漏。
+     *
+     * @param query 查询条件
+     * @return 查询范围是否包含当天
      */
     private boolean includesToday(MonitorQuery query) {
         LocalDate today = LocalDate.now();
@@ -530,6 +613,11 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 统计非空业务标识的去重数量。
+     *
+     * @param values 待统计的数据列表
+     * @param mapper 业务字段提取函数
+     * @param <T> 业务数据类型
+     * @return 去重后的业务标识数量
      */
     private <T> long distinct(List<T> values, Function<T, String> mapper) {
         return values.stream().map(mapper).filter(value -> value != null && !value.isBlank()).distinct().count();
@@ -537,6 +625,10 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 使用最近秩法计算原始性能指标的 P75。
+     *
+     * @param vitals 页面性能指标实体列表
+     * @param metricName 性能指标名称
+     * @return 性能指标的第75百分位值
      */
     private BigDecimal vitalP75(List<MonitorWebVitalDO> vitals, String metricName) {
         List<BigDecimal> values = vitals.stream().filter(item -> metricName.equals(item.getMetricName()))
@@ -549,6 +641,10 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 累加总体日统计中的指定计数字段。
+     *
+     * @param stats 监控每日总体统计实体列表
+     * @param mapper 业务字段提取函数
+     * @return 指定计数字段的合计值
      */
     private long sum(List<MonitorDailyStatDO> stats, Function<MonitorDailyStatDO, Long> mapper) {
         return stats.stream().map(mapper).filter(Objects::nonNull).mapToLong(Long::longValue).sum();
@@ -556,6 +652,10 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 取得总体日统计中指定性能字段的最大值。
+     *
+     * @param stats 监控每日总体统计实体列表
+     * @param mapper 业务字段提取函数
+     * @return 指定性能字段的最大值
      */
     private BigDecimal max(List<MonitorDailyStatDO> stats, Function<MonitorDailyStatDO, BigDecimal> mapper) {
         return stats.stream().map(mapper).filter(Objects::nonNull).max(BigDecimal::compareTo).orElse(null);
@@ -563,6 +663,10 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 合并多天的同页面统计并保留最新页面标题。
+     *
+     * @param path 路径
+     * @param stats 监控页面每日统计实体列表
+     * @return 页面指标查询结果
      */
     private MonitorRouteResult routeResult(String path, List<MonitorRouteDailyStatDO> stats) {
         MonitorRouteDailyStatDO latest = stats.stream().max(Comparator.comparing(MonitorRouteDailyStatDO::getStatDate))
@@ -578,6 +682,10 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 累加页面日统计中的指定计数字段。
+     *
+     * @param stats 监控页面每日统计实体列表
+     * @param mapper 业务字段提取函数
+     * @return 页面计数字段的合计值
      */
     private long routeSum(List<MonitorRouteDailyStatDO> stats, Function<MonitorRouteDailyStatDO, Long> mapper) {
         return stats.stream().map(mapper).filter(Objects::nonNull).mapToLong(Long::longValue).sum();
@@ -585,6 +693,10 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 取得页面日统计中指定性能字段的最大值。
+     *
+     * @param stats 监控页面每日统计实体列表
+     * @param mapper 业务字段提取函数
+     * @return 页面性能字段的最大值
      */
     private BigDecimal routeMax(List<MonitorRouteDailyStatDO> stats,
                                 Function<MonitorRouteDailyStatDO, BigDecimal> mapper) {
@@ -593,6 +705,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 将错误实体转换为后台返回对象。
+     *
+     * @param item 前端错误日志实体
+     * @return 前端错误查询结果
      */
     private MonitorErrorResult toErrorResult(MonitorErrorDO item) {
         MonitorErrorResult result = new MonitorErrorResult();
@@ -602,6 +717,10 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 汇总单个监控目标的可用率并选择最新心跳状态。
+     *
+     * @param targetCode 心跳目标编码
+     * @param rows 站点心跳记录实体列表
+     * @return 站点可用性查询结果
      */
     private MonitorUptimeResult uptimeResult(String targetCode, List<MonitorHeartbeatDO> rows) {
         MonitorHeartbeatDO latest = rows.stream().max(Comparator.comparing(MonitorHeartbeatDO::getCheckTime))
@@ -613,6 +732,8 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 构造监控关闭时仍保持字段完整的可用性页面空数据。
+     *
+     * @return 站点可用性页面数据
      */
     private MonitorUptimeDashboardResult emptyUptimeDashboard() {
         return MonitorUptimeDashboardResult.builder().uptimeRate(BigDecimal.ZERO)
@@ -622,6 +743,10 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 按日期生成可用性状态方块，并为没有心跳记录的日期标记无数据。
+     *
+     * @param rows 站点心跳记录实体列表
+     * @param query 查询条件
+     * @return 每日可用性状态结果列表
      */
     private List<MonitorUptimeDailyResult> buildUptimeDailyStatus(List<MonitorHeartbeatDO> rows,
                                                                     MonitorQuery query) {
@@ -646,6 +771,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 按小时聚合心跳响应时间，供可用性折线图展示。
+     *
+     * @param rows 站点心跳记录实体列表
+     * @return 心跳耗时趋势结果列表
      */
     private List<MonitorUptimeTrendResult> buildUptimeTrend(List<MonitorHeartbeatDO> rows) {
         Map<LocalDateTime, List<MonitorHeartbeatDO>> rowsByHour = rows.stream()
@@ -663,6 +791,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 提取最近的故障检查记录，并限制返回数量避免页面一次加载过多明细。
+     *
+     * @param rows 站点心跳记录实体列表
+     * @return 心跳故障记录列表
      */
     private List<MonitorUptimeFailureResult> buildUptimeFailures(List<MonitorHeartbeatDO> rows) {
         return rows.stream().filter(item -> !Boolean.TRUE.equals(item.getIsUp()))
@@ -676,6 +807,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 从同一目标的心跳记录中取得最近一次成功读取到的证书时间。
+     *
+     * @param rows 站点心跳记录实体列表
+     * @return 目标最近一次成功获取的证书到期时间
      */
     private LocalDateTime findLatestSslExpireTime(List<MonitorHeartbeatDO> rows) {
         return rows.stream().filter(item -> item.getSslExpireTime() != null)
@@ -686,6 +820,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 在各监控目标的最新证书中选择最早到期时间，作为页面风险提示。
+     *
+     * @param targets 站点可用性查询结果列表
+     * @return 各目标证书中最早的到期时间
      */
     private LocalDateTime findEarliestSslExpireTime(List<MonitorUptimeResult> targets) {
         return targets.stream().map(MonitorUptimeResult::getSslExpireTime).filter(Objects::nonNull)
@@ -694,6 +831,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 根据成功心跳占比计算百分制可用率。
+     *
+     * @param rows 站点心跳记录实体列表
+     * @return 站点可用率百分比
      */
     private BigDecimal uptimeRate(List<MonitorHeartbeatDO> rows) {
         if (rows.isEmpty()) {
@@ -706,6 +846,10 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 安全计算百分比并保留两位小数。
+     *
+     * @param numerator 分子
+     * @param denominator 分母
+     * @return 保留两位小数的百分比
      */
     private BigDecimal rate(long numerator, long denominator) {
         return denominator == 0 ? BigDecimal.ZERO : BigDecimal.valueOf(numerator).multiply(BigDecimal.valueOf(100))
@@ -714,6 +858,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 将可空时间转换为聚合表使用的日期。
+     *
+     * @param dateTime 待转换日期时间
+     * @return 日期部分，输入为空时返回空值
      */
     private LocalDate toDate(LocalDateTime dateTime) {
         return dateTime == null ? null : dateTime.toLocalDate();
@@ -721,6 +868,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 将不含的结束时刻换算为日汇总表最后应包含的日期。
+     *
+     * @param endTime 结束时间
+     * @return 结束时刻之前最后应包含的自然日
      */
     private LocalDate lastIncludedDate(LocalDateTime endTime) {
         return endTime == null ? null : endTime.minusNanos(1).toLocalDate();
@@ -728,6 +878,9 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
 
     /**
      * 判断可选文本筛选条件是否有效。
+     *
+     * @param value 待处理值
+     * @return 文本筛选条件是否有效
      */
     private boolean hasText(String value) {
         return value != null && !value.isBlank();

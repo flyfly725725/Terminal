@@ -40,6 +40,9 @@ public class MonitorIngestServiceImpl implements MonitorIngestService {
 
     /**
      * 在监控开启时校验、清洗并异步发布一批采集事件。
+     *
+     * @param command 监控批次采集命令
+     * @return 已进入异步处理的事件数量
      */
     @Override
     public int ingest(MonitorBatchCommand command) {
@@ -56,6 +59,8 @@ public class MonitorIngestServiceImpl implements MonitorIngestService {
 
     /**
      * 校验批次上下文、应用编码和事件数量边界。
+     *
+     * @param command 监控批次采集命令
      */
     private void validateBatch(MonitorBatchCommand command) {
         if (command == null || command.getContext() == null) {
@@ -71,6 +76,8 @@ public class MonitorIngestServiceImpl implements MonitorIngestService {
 
     /**
      * 校验事件公共字段并分派到具体事件类型校验。
+     *
+     * @param event 监控事件采集命令
      */
     private void validateEvent(MonitorEventCommand event) {
         if (event == null) {
@@ -104,6 +111,8 @@ public class MonitorIngestServiceImpl implements MonitorIngestService {
 
     /**
      * 校验页面访问标识及内容页面的必填内容标识。
+     *
+     * @param event 监控事件采集命令
      */
     private void validatePageView(MonitorEventCommand event) {
         validateUuid(event.getPageViewId(), "pageViewId");
@@ -117,6 +126,8 @@ public class MonitorIngestServiceImpl implements MonitorIngestService {
 
     /**
      * 校验性能指标名称、评级、导航类型和值域。
+     *
+     * @param event 监控事件采集命令
      */
     private void validateWebVital(MonitorEventCommand event) {
         validateUuid(event.getPageViewId(), "pageViewId");
@@ -132,6 +143,8 @@ public class MonitorIngestServiceImpl implements MonitorIngestService {
 
     /**
      * 校验错误类型和必要错误信息。
+     *
+     * @param event 监控事件采集命令
      */
     private void validateError(MonitorEventCommand event) {
         enumValue(MonitorErrorTypeEnum.class, event.getErrorType());
@@ -142,6 +155,8 @@ public class MonitorIngestServiceImpl implements MonitorIngestService {
 
     /**
      * 对事件中的路径、URL、堆栈和文本字段统一脱敏截断。
+     *
+     * @param event 监控事件采集命令
      */
     private void sanitizeEvent(MonitorEventCommand event) {
         event.setPagePath(sanitizer.sanitizePath(event.getPagePath(), 512));
@@ -158,6 +173,9 @@ public class MonitorIngestServiceImpl implements MonitorIngestService {
 
     /**
      * 校验采集链路标识符合 UUID 格式。
+     *
+     * @param value 待处理值
+     * @param field 字段名称
      */
     private void validateUuid(String value, String field) {
         try {
@@ -169,6 +187,11 @@ public class MonitorIngestServiceImpl implements MonitorIngestService {
 
     /**
      * 将外部枚举文本转换为受控枚举值。
+     *
+     * @param enumType 枚举类型
+     * @param value 待处理值
+     * @param <T> 业务数据类型
+     * @return 处理结果
      */
     private <T extends Enum<T>> T enumValue(Class<T> enumType, String value) {
         try {
@@ -181,6 +204,8 @@ public class MonitorIngestServiceImpl implements MonitorIngestService {
 
     /**
      * 统一记录监控校验失败原因并抛出参数异常。
+     *
+     * @param message 消息内容
      */
     private void invalid(String message) {
         log.warn("监控事件校验失败: {}", message);

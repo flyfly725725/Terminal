@@ -33,6 +33,10 @@ public class MonitorRetentionBatchServiceImpl implements MonitorRetentionBatchSe
 
     /**
      * 按主键子查询分批删除过期访问日志。
+     *
+     * @param cutoff 过期截止时间
+     * @param batchSize 批次数量
+     * @return 本批次删除的记录数
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -43,6 +47,10 @@ public class MonitorRetentionBatchServiceImpl implements MonitorRetentionBatchSe
 
     /**
      * 按主键子查询分批删除过期性能数据。
+     *
+     * @param cutoff 过期截止时间
+     * @param batchSize 批次数量
+     * @return 本批次删除的记录数
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -53,6 +61,10 @@ public class MonitorRetentionBatchServiceImpl implements MonitorRetentionBatchSe
 
     /**
      * 按主键子查询分批删除过期错误日志。
+     *
+     * @param cutoff 过期截止时间
+     * @param batchSize 批次数量
+     * @return 本批次删除的记录数
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -63,6 +75,10 @@ public class MonitorRetentionBatchServiceImpl implements MonitorRetentionBatchSe
 
     /**
      * 按主键子查询分批删除过期心跳记录。
+     *
+     * @param cutoff 过期截止时间
+     * @param batchSize 批次数量
+     * @return 本批次删除的记录数
      */
     @Override
     @Transactional(rollbackFor = Exception.class)

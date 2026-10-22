@@ -50,6 +50,11 @@ public class MonitorBatchPersistServiceImpl implements MonitorBatchPersistServic
 
     /**
      * 对事件标识去重后批量保存页面访问数据。
+     *
+     * @param command 监控批次采集命令
+     * @param events 监控事件采集命令列表
+     * @param titles 页面标题映射
+     * @param nickNames 用户昵称快照映射
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -81,6 +86,9 @@ public class MonitorBatchPersistServiceImpl implements MonitorBatchPersistServic
 
     /**
      * 对事件标识去重后批量保存 Web Vitals 数据。
+     *
+     * @param command 监控批次采集命令
+     * @param events 监控事件采集命令列表
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -106,6 +114,9 @@ public class MonitorBatchPersistServiceImpl implements MonitorBatchPersistServic
 
     /**
      * 对事件标识去重并生成错误指纹后批量保存错误数据。
+     *
+     * @param command 监控批次采集命令
+     * @param events 监控事件采集命令列表
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -136,6 +147,10 @@ public class MonitorBatchPersistServiceImpl implements MonitorBatchPersistServic
 
     /**
      * 查询当前访问批次中已经落库的事件标识。
+     *
+     * @param command 监控批次采集命令
+     * @param events 监控事件采集命令列表
+     * @return 当前访问批次中已经落库的事件标识集合
      */
     private Set<String> existingVisitIds(MonitorBatchCommand command, List<MonitorEventCommand> events) {
         return new HashSet<>(visitMapper.selectList(Wrappers.<MonitorUserVisitLogDO>lambdaQuery()
@@ -147,6 +162,10 @@ public class MonitorBatchPersistServiceImpl implements MonitorBatchPersistServic
 
     /**
      * 查询当前性能批次中已经落库的事件标识。
+     *
+     * @param command 监控批次采集命令
+     * @param events 监控事件采集命令列表
+     * @return 当前性能批次中已经落库的事件标识集合
      */
     private Set<String> existingVitalIds(MonitorBatchCommand command, List<MonitorEventCommand> events) {
         return new HashSet<>(vitalMapper.selectList(Wrappers.<MonitorWebVitalDO>lambdaQuery()
@@ -157,6 +176,10 @@ public class MonitorBatchPersistServiceImpl implements MonitorBatchPersistServic
 
     /**
      * 查询当前错误批次中已经落库的事件标识。
+     *
+     * @param command 监控批次采集命令
+     * @param events 监控事件采集命令列表
+     * @return 当前错误批次中已经落库的事件标识集合
      */
     private Set<String> existingErrorIds(MonitorBatchCommand command, List<MonitorEventCommand> events) {
         return new HashSet<>(errorMapper.selectList(Wrappers.<MonitorErrorDO>lambdaQuery()
@@ -167,6 +190,9 @@ public class MonitorBatchPersistServiceImpl implements MonitorBatchPersistServic
 
     /**
      * 提取批次事件标识用于一次性去重查询。
+     *
+     * @param events 监控事件采集命令列表
+     * @return 提取批次事件标识用于一次性去重查询集合
      */
     private List<String> eventIds(List<MonitorEventCommand> events) {
         return events.stream().map(MonitorEventCommand::getEventId).collect(Collectors.toList());
@@ -174,6 +200,9 @@ public class MonitorBatchPersistServiceImpl implements MonitorBatchPersistServic
 
     /**
      * 将客户端毫秒时间戳安全转换为服务端时区时间。
+     *
+     * @param event 监控事件采集命令
+     * @return 转换后的日期时间
      */
     private LocalDateTime clientTime(MonitorEventCommand event) {
         if (event.getClientTime() == null) {
@@ -188,6 +217,10 @@ public class MonitorBatchPersistServiceImpl implements MonitorBatchPersistServic
 
     /**
      * 标记缺失或与服务端时间偏差超过一天的客户端时间。
+     *
+     * @param command 监控批次采集命令
+     * @param event 监控事件采集命令
+     * @return 客户端时间是否缺失或偏差超过允许范围
      */
     private boolean isClientTimeUntrusted(MonitorBatchCommand command, MonitorEventCommand event) {
         LocalDateTime clientTime = clientTime(event);
@@ -197,6 +230,9 @@ public class MonitorBatchPersistServiceImpl implements MonitorBatchPersistServic
 
     /**
      * 根据 User-Agent 识别常见机器人访问。
+     *
+     * @param userAgent 客户端User-Agent
+     * @return 是否为机器人客户端
      */
     private boolean isBot(String userAgent) {
         return userAgent != null && userAgent.toLowerCase().matches(".*(bot|crawler|spider|headless).*?");
@@ -204,6 +240,10 @@ public class MonitorBatchPersistServiceImpl implements MonitorBatchPersistServic
 
     /**
      * 对稳定错误特征计算指纹，用于同类错误聚合。
+     *
+     * @param event 监控事件采集命令
+     * @param releaseVersion 发布版本
+     * @return 错误特征的指纹
      */
     private String fingerprint(MonitorEventCommand event, String releaseVersion) {
         String source = String.join("|", safe(event.getErrorType()), normalize(event.getMessage()),
@@ -223,6 +263,9 @@ public class MonitorBatchPersistServiceImpl implements MonitorBatchPersistServic
 
     /**
      * 归一化错误消息中的动态 UUID 和长数字。
+     *
+     * @param value 待处理值
+     * @return 去除动态标识影响后的错误消息
      */
     private String normalize(String value) {
         return safe(value).replaceAll("[0-9a-fA-F-]{36}", "{uuid}").replaceAll("\\d{6,}", "{number}");
@@ -230,6 +273,9 @@ public class MonitorBatchPersistServiceImpl implements MonitorBatchPersistServic
 
     /**
      * 提取首个非空堆栈行参与错误指纹计算。
+     *
+     * @param stack 错误堆栈
+     * @return 首个非空堆栈行
      */
     private String firstStackLine(String stack) {
         return stack == null ? "" : stack.lines().filter(line -> !line.isBlank()).findFirst().orElse("");
@@ -237,6 +283,9 @@ public class MonitorBatchPersistServiceImpl implements MonitorBatchPersistServic
 
     /**
      * 将可空指纹字段转换为空安全字符串。
+     *
+     * @param value 待处理值
+     * @return 空安全字符串
      */
     private String safe(Object value) {
         return value == null ? "" : value.toString();

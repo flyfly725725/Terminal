@@ -5,6 +5,9 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * 访问归属地统计结果。
+ */
 @Data
 @Builder
 @NoArgsConstructor

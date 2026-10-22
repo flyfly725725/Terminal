@@ -21,6 +21,8 @@ public class MonitorRetentionServiceImpl implements MonitorRetentionService {
 
     /**
      * 根据各数据类型保留天数循环清理全部过期记录。
+     *
+     * @return 本次清理的过期记录总数
      */
     @Override
     public int cleanupExpiredData() {
@@ -40,6 +42,10 @@ public class MonitorRetentionServiceImpl implements MonitorRetentionService {
 
     /**
      * 重复执行短事务批量删除，直到当前类型没有过期记录。
+     *
+     * @param deleteBatch 执行单批次删除的回调
+     * @param batchSize 批次数量
+     * @return 该类数据累计删除的记录数
      */
     private int deleteAll(IntSupplier deleteBatch, int batchSize) {
         int total = 0;

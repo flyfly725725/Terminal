@@ -35,6 +35,9 @@ public class IpLocationServiceImpl implements IpLocationService {
 
     /**
      * 先处理本机和内网地址，再查询公网 IP 归属地并缓存解析结果。
+     *
+     * @param ipAddress IP地址
+     * @return IP归属地展示文本
      */
     @Override
     public String resolve(String ipAddress) {
@@ -91,6 +94,9 @@ public class IpLocationServiceImpl implements IpLocationService {
 
     /**
      * 校验并规范化客户端 IP，避免将非 IP 文本拼接到外部查询地址。
+     *
+     * @param ipAddress IP地址
+     * @return 规范化后的IP地址，无效时为空
      */
     private String normalizeIp(String ipAddress) {
         if (ipAddress == null || ipAddress.isBlank()) {
@@ -105,6 +111,10 @@ public class IpLocationServiceImpl implements IpLocationService {
 
     /**
      * 调用指定的归属地服务并将国家、省份和城市拼接为展示文本。
+     *
+     * @param endpoint 归属地查询服务地址
+     * @param ipAddress IP地址
+     * @return 外部服务返回的归属地文本
      */
     private String queryRemote(String endpoint, String ipAddress) {
         MonitorProperties.IpLocation locationProperties = properties.getIpLocation();
@@ -142,6 +152,9 @@ public class IpLocationServiceImpl implements IpLocationService {
 
     /**
      * 兼容不同归属地服务的字段命名并生成统一展示文本。
+     *
+     * @param root JSON根节点
+     * @return 拼接后的国家、省份和城市信息
      */
     private String parseLocation(JsonNode root) {
         if (root == null || "fail".equalsIgnoreCase(root.path("status").asText())
@@ -161,6 +174,9 @@ public class IpLocationServiceImpl implements IpLocationService {
 
     /**
      * 拒绝在线服务返回的英文地名，避免中英文归属地混用。
+     *
+     * @param value 待处理值
+     * @return 文本是否包含英文字母
      */
     private boolean containsLatinText(String value) {
         return value != null && value.codePoints().anyMatch(codePoint ->
@@ -169,6 +185,10 @@ public class IpLocationServiceImpl implements IpLocationService {
 
     /**
      * 从多个候选字段中读取第一个非空文本值。
+     *
+     * @param root JSON根节点
+     * @param fieldNames 候选字段名称
+     * @return 候选字段中首个非空文本值
      */
     private String firstText(JsonNode root, String... fieldNames) {
         for (String fieldName : fieldNames) {
@@ -182,6 +202,9 @@ public class IpLocationServiceImpl implements IpLocationService {
 
     /**
      * 按配置缓存归属地结果，避免高频访问重复请求外部服务。
+     *
+     * @param ipAddress IP地址
+     * @param location IP归属地文本
      */
     private void putCache(String ipAddress, String location) {
         int maxEntries = Math.max(1, properties.getIpLocation().getCacheMaxEntries());

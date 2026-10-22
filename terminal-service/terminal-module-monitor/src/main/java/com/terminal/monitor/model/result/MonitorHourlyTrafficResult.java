@@ -5,6 +5,9 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/**
+ * 逐小时流量统计结果。
+ */
 @Data
 @Builder
 @NoArgsConstructor

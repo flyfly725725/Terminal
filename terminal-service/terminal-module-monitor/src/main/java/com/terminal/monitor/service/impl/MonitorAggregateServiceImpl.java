@@ -53,6 +53,8 @@ public class MonitorAggregateServiceImpl implements MonitorAggregateService {
 
     /**
      * 重建指定日期的总体和页面维度聚合数据，保证重复执行结果一致。
+     *
+     * @param statDate 统计日期
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -83,6 +85,12 @@ public class MonitorAggregateServiceImpl implements MonitorAggregateService {
 
     /**
      * 按应用汇总指定日期的访问、错误和性能总体指标。
+     *
+     * @param statDate 统计日期
+     * @param visits 用户页面访问日志实体列表
+     * @param vitals 页面性能指标实体列表
+     * @param errors 前端错误日志实体列表
+     * @return 监控每日总体统计实体列表
      */
     private List<MonitorDailyStatDO> buildDailyRows(LocalDate statDate, List<MonitorUserVisitLogDO> visits,
                                                     List<MonitorWebVitalDO> vitals, List<MonitorErrorDO> errors) {
@@ -113,6 +121,12 @@ public class MonitorAggregateServiceImpl implements MonitorAggregateService {
 
     /**
      * 按应用和页面路径汇总指定日期的页面指标。
+     *
+     * @param statDate 统计日期
+     * @param visits 用户页面访问日志实体列表
+     * @param vitals 页面性能指标实体列表
+     * @param errors 前端错误日志实体列表
+     * @return 监控页面每日统计实体列表
      */
     private List<MonitorRouteDailyStatDO> buildRouteRows(LocalDate statDate, List<MonitorUserVisitLogDO> visits,
                                                          List<MonitorWebVitalDO> vitals, List<MonitorErrorDO> errors) {
@@ -141,6 +155,11 @@ public class MonitorAggregateServiceImpl implements MonitorAggregateService {
 
     /**
      * 统计非空业务标识的去重数量。
+     *
+     * @param values 待统计的数据列表
+     * @param mapper 业务字段提取函数
+     * @param <T> 业务数据类型
+     * @return 去重后的业务标识数量
      */
     private <T> long distinct(List<T> values, Function<T, String> mapper) {
         return values.stream().map(mapper).filter(value -> value != null && !value.isBlank()).distinct().count();
@@ -148,6 +167,10 @@ public class MonitorAggregateServiceImpl implements MonitorAggregateService {
 
     /**
      * 使用最近秩法计算指定性能指标的 P75。
+     *
+     * @param vitals 页面性能指标实体列表
+     * @param metricName 性能指标名称
+     * @return 指定性能指标的第75百分位值
      */
     private BigDecimal p75(List<MonitorWebVitalDO> vitals, String metricName) {
         List<BigDecimal> values = vitals.stream().filter(item -> metricName.equals(item.getMetricName()))
@@ -161,6 +184,10 @@ public class MonitorAggregateServiceImpl implements MonitorAggregateService {
 
     /**
      * 构造应用与页面路径组成的内存分组键。
+     *
+     * @param appCode 应用标识
+     * @param pagePath 页面路径
+     * @return 应用与页面路径组成的内存分组键
      */
     private String routeGroup(String appCode, String pagePath) {
         return appCode + "|" + pagePath;
@@ -168,6 +195,11 @@ public class MonitorAggregateServiceImpl implements MonitorAggregateService {
 
     /**
      * 判断原始事件是否属于指定页面分组。
+     *
+     * @param appCode 应用标识
+     * @param pagePath 页面路径
+     * @param parts 应用与页面路径分组信息
+     * @return 事件是否属于指定页面分组
      */
     private boolean matchesRoute(String appCode, String pagePath, String[] parts) {
         return Objects.equals(appCode, parts[0]) && Objects.equals(pagePath, parts[1]);
@@ -175,6 +207,9 @@ public class MonitorAggregateServiceImpl implements MonitorAggregateService {
 
     /**
      * 计算页面路径指纹，支持固定长度唯一索引。
+     *
+     * @param value 待处理值
+     * @return 页面路径指纹
      */
     private String sha256(String value) {
         try {

@@ -30,6 +30,9 @@ public class MonitorProperties {
         private int cacheMaxEntries = 10000;
     }
 
+    /**
+     * 站点心跳检测目标。
+     */
     @Data
     public static class HeartbeatTarget {
         private String code;

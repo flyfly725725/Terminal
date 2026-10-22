@@ -7,6 +7,9 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+/**
+ * 逐小时访问统计结果。
+ */
 @Data
 @Builder
 @NoArgsConstructor

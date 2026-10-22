@@ -9,6 +9,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * 站点可用性页面数据。
+ */
 @Data
 @Builder
 @NoArgsConstructor

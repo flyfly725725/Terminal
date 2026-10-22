@@ -34,6 +34,8 @@ public class MonitorHeartbeatServiceImpl implements MonitorHeartbeatService {
 
     /**
      * 请求单个目标并记录状态码、耗时和失败原因。
+     *
+     * @param target 站点心跳检测目标
      */
     private void checkTarget(MonitorProperties.HeartbeatTarget target) {
         long startedAt = System.nanoTime();
@@ -70,6 +72,9 @@ public class MonitorHeartbeatServiceImpl implements MonitorHeartbeatService {
 
     /**
      * 校验心跳目标编码和地址均已配置。
+     *
+     * @param target 站点心跳检测目标
+     * @return 心跳目标是否已配置编码和地址
      */
     private boolean isValidTarget(MonitorProperties.HeartbeatTarget target) {
         if (target == null || target.getCode() == null || target.getUrl() == null) {
@@ -85,6 +90,10 @@ public class MonitorHeartbeatServiceImpl implements MonitorHeartbeatService {
 
     /**
      * 按数据库字段容量截断心跳错误信息。
+     *
+     * @param value 待处理值
+     * @param maxLength 最大字符数
+     * @return 按字段容量截断后的心跳错误信息
      */
     private String truncate(String value, int maxLength) {
         if (value == null || value.length() <= maxLength) {

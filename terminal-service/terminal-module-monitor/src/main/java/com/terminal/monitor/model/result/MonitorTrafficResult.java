@@ -7,6 +7,9 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
+/**
+ * 访问流量查询结果。
+ */
 @Data
 @Builder
 @NoArgsConstructor

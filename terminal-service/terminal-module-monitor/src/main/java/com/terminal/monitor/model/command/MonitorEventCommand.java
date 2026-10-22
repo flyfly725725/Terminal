@@ -7,6 +7,9 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
+/**
+ * 监控事件采集命令。
+ */
 @Data
 @Builder
 @NoArgsConstructor

@@ -8,6 +8,9 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * 站点可用性查询结果。
+ */
 @Data
 @Builder
 @NoArgsConstructor

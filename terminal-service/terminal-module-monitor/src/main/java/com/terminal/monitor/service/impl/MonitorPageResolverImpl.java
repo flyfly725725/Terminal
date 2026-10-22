@@ -62,6 +62,9 @@ public class MonitorPageResolverImpl implements MonitorPageResolver {
 
     /**
      * 批量查询文章、知识库和碎记标题，避免逐条查询产生 N+1。
+     *
+     * @param events 监控事件采集命令列表
+     * @return 文章、知识库和碎记标题映射
      */
     @Override
     public Map<String, String> resolveTitles(List<MonitorEventCommand> events) {
@@ -107,6 +110,10 @@ public class MonitorPageResolverImpl implements MonitorPageResolver {
 
     /**
      * 优先使用后端权威标题，无法解析时回退到页面类型名称。
+     *
+     * @param event 监控事件采集命令
+     * @param resolvedTitles 已解析的页面标题映射
+     * @return 权威内容标题或页面类型名称
      */
     @Override
     public String resolveTitle(MonitorEventCommand event, Map<String, String> resolvedTitles) {
@@ -121,6 +128,10 @@ public class MonitorPageResolverImpl implements MonitorPageResolver {
 
     /**
      * 收集指定页面类型中可解析为长整型的内容标识。
+     *
+     * @param events 监控事件采集命令列表
+     * @param pageTypes 页面类型集合
+     * @return 收集指定页面类型中可解析为长整型的内容标识集合
      */
     private Set<Long> longIds(List<MonitorEventCommand> events, Set<String> pageTypes) {
         return events.stream().filter(event -> pageTypes.contains(event.getPageType()))
@@ -130,6 +141,9 @@ public class MonitorPageResolverImpl implements MonitorPageResolver {
 
     /**
      * 安全解析内容标识，非法值返回空。
+     *
+     * @param value 待处理值
+     * @return 长整型内容ID，无法解析时为空
      */
     private Long parseLong(String value) {
         try {
@@ -141,6 +155,10 @@ public class MonitorPageResolverImpl implements MonitorPageResolver {
 
     /**
      * 构造页面类型和内容标识组成的标题映射键。
+     *
+     * @param pageType 页面类型
+     * @param contentId 内容ID
+     * @return 页面类型和内容标识组成的标题映射键
      */
     private String key(String pageType, String contentId) {
         return pageType + ":" + contentId;

@@ -16,6 +16,10 @@ public class MonitorDataSanitizerImpl implements MonitorDataSanitizer {
 
     /**
      * 规范化页面路径并删除查询参数和片段。
+     *
+     * @param value 待处理值
+     * @param maxLength 最大字符数
+     * @return 移除查询参数和片段后的页面路径
      */
     @Override
     public String sanitizePath(String value, int maxLength) {
@@ -36,6 +40,10 @@ public class MonitorDataSanitizerImpl implements MonitorDataSanitizer {
 
     /**
      * 规范化 URL 并删除用户信息、查询参数和片段。
+     *
+     * @param value 待处理值
+     * @param maxLength 最大字符数
+     * @return 移除用户信息、查询参数和片段后的URL
      */
     @Override
     public String sanitizeUrl(String value, int maxLength) {
@@ -53,6 +61,10 @@ public class MonitorDataSanitizerImpl implements MonitorDataSanitizer {
 
     /**
      * 删除控制字符并按字段容量截断普通文本。
+     *
+     * @param value 待处理值
+     * @param maxLength 最大字符数
+     * @return 清理控制字符并截断后的文本
      */
     @Override
     public String sanitizeText(String value, int maxLength) {
@@ -68,6 +80,10 @@ public class MonitorDataSanitizerImpl implements MonitorDataSanitizer {
 
     /**
      * 对错误堆栈中的敏感键值进行脱敏并限制长度。
+     *
+     * @param value 待处理值
+     * @param maxLength 最大字符数
+     * @return 脱敏并截断后的错误堆栈
      */
     @Override
     public String sanitizeStack(String value, int maxLength) {
@@ -76,6 +92,10 @@ public class MonitorDataSanitizerImpl implements MonitorDataSanitizer {
 
     /**
      * 按最大字符数安全截断可空文本。
+     *
+     * @param value 待处理值
+     * @param maxLength 最大字符数
+     * @return 按长度限制截断后的文本
      */
     private String truncate(String value, int maxLength) {
         return value.length() <= maxLength ? value : value.substring(0, maxLength);

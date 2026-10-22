@@ -7,6 +7,9 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 
+/**
+ * 每日可用性状态结果。
+ */
 @Data
 @Builder
 @NoArgsConstructor

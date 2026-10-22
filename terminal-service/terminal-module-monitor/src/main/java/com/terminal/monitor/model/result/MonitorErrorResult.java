@@ -7,6 +7,9 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+/**
+ * 前端错误查询结果。
+ */
 @Data
 @Builder
 @NoArgsConstructor

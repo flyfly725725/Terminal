@@ -7,6 +7,9 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
+/**
+ * 监控批次采集命令。
+ */
 @Data
 @Builder
 @NoArgsConstructor

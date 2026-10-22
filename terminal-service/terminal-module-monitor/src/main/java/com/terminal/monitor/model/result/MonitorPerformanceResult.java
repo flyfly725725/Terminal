@@ -8,6 +8,9 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 import java.util.List;
 
+/**
+ * 性能指标查询结果。
+ */
 @Data
 @Builder
 @NoArgsConstructor

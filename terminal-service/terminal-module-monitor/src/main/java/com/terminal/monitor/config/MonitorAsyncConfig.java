@@ -11,6 +11,8 @@ public class MonitorAsyncConfig {
 
     /**
      * 创建隔离的监控异步执行器，避免采集写入阻塞业务请求线程。
+     *
+     * @return 异步任务线程池
      */
     @Bean("monitorTaskExecutor")
     public ThreadPoolTaskExecutor monitorTaskExecutor() {
