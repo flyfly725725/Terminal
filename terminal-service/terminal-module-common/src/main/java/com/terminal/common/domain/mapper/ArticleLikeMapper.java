@@ -4,8 +4,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.terminal.common.domain.entity.ArticleLikeDO;
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Param;
+import org.springframework.dao.DuplicateKeyException;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -18,17 +17,18 @@ import java.util.Objects;
 public interface ArticleLikeMapper extends BaseMapper<ArticleLikeDO> {
 
     /**
-     * 首次点赞时插入记录；已有记录交由恢复方法处理。
+     * 首次点赞时严格写入文章关联，仅忽略重复键，已有记录交由恢复方法处理。
      *
-     * @param articleId 文章ID
-     * @param userUuid 用户UUID
-     * @param now 操作时间
-     * @return 新增记录数
+     * @param like 文章点赞实体
+     * @return 新增记录数，已有记录时返回零
      */
-    @Insert("INSERT IGNORE INTO t_article_like(article_id, user_uuid, create_time, update_time, is_deleted) "
-            + "VALUES(#{articleId}, #{userUuid}, #{now}, #{now}, 0)")
-    int insertIgnore(@Param("articleId") Long articleId, @Param("userUuid") String userUuid,
-            @Param("now") LocalDateTime now);
+    default int insertIfAbsent(ArticleLikeDO like) {
+        try {
+            return insert(like);
+        } catch (DuplicateKeyException exception) {
+            return 0;
+        }
+    }
 
     /**
      * 恢复当前用户已取消的点赞，返回实际更新行数。

@@ -10,16 +10,17 @@ import com.terminal.common.domain.mapper.ArticleFavoriteMapper;
 import com.terminal.common.domain.mapper.ArticleLikeMapper;
 import com.terminal.common.domain.mapper.ArticleMapper;
 import com.terminal.common.domain.mapper.SysUserMapper;
-import com.terminal.common.service.MessageWriteService;
 import com.terminal.common.enums.ResultCodeEnum;
 import com.terminal.common.enums.article.ArticleStatusEnum;
 import com.terminal.common.enums.auth.StateEnum;
 import com.terminal.common.exception.BizException;
+import com.terminal.common.service.MessageWriteService;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.interaction.ArticleInteractionStateRspVO;
 import com.terminal.web.model.vo.interaction.UpdateArticleFavoriteReqVO;
 import com.terminal.web.model.vo.interaction.UpdateArticleLikeReqVO;
 import com.terminal.web.service.ArticleInteractionService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,6 +32,7 @@ import java.util.Objects;
  * 前台文章互动服务实现
  */
 @Service
+@Slf4j
 public class ArticleInteractionServiceImpl implements ArticleInteractionService {
 
     @Resource
@@ -62,7 +64,14 @@ public class ArticleInteractionServiceImpl implements ArticleInteractionService 
         LocalDateTime now = LocalDateTime.now();
         int changed;
         if (Boolean.TRUE.equals(reqVO.getIsLiked())) {
-            changed = articleLikeMapper.insertIgnore(reqVO.getArticleId(), userUuid, now)
+            ArticleLikeDO likeDO = ArticleLikeDO.builder()
+                    .articleId(reqVO.getArticleId())
+                    .userUuid(userUuid)
+                    .createTime(now)
+                    .updateTime(now)
+                    .isDeleted(false)
+                    .build();
+            changed = articleLikeMapper.insertIfAbsent(likeDO)
                     + articleLikeMapper.activate(reqVO.getArticleId(), userUuid, now);
             if (changed > 0) {
                 articleMapper.increaseLikeNum(reqVO.getArticleId());
@@ -78,6 +87,10 @@ public class ArticleInteractionServiceImpl implements ArticleInteractionService 
             ArticleLikeDO like = articleLikeMapper.selectOne(Wrappers.<ArticleLikeDO>lambdaQuery()
                     .eq(ArticleLikeDO::getArticleId, article.getId())
                     .eq(ArticleLikeDO::getUserUuid, userUuid));
+            if (like == null) {
+                log.error("点赞写入后未找到关联记录，articleId={}, userUuid={}", article.getId(), userUuid);
+                throw new BizException(ResultCodeEnum.SYSTEM_ERROR);
+            }
             messageWriteService.createArticleInteraction(article, userUuid, like.getId(), false);
         }
         return Result.success(ArticleInteractionStateRspVO.builder()
@@ -100,7 +113,14 @@ public class ArticleInteractionServiceImpl implements ArticleInteractionService 
         LocalDateTime now = LocalDateTime.now();
         int changed;
         if (Boolean.TRUE.equals(reqVO.getIsFavorited())) {
-            changed = articleFavoriteMapper.insertIgnore(reqVO.getArticleId(), userUuid, now)
+            ArticleFavoriteDO favoriteDO = ArticleFavoriteDO.builder()
+                    .articleId(reqVO.getArticleId())
+                    .userUuid(userUuid)
+                    .createTime(now)
+                    .updateTime(now)
+                    .isDeleted(false)
+                    .build();
+            changed = articleFavoriteMapper.insertIfAbsent(favoriteDO)
                     + articleFavoriteMapper.activate(reqVO.getArticleId(), userUuid, now);
             if (changed > 0) {
                 articleMapper.increaseFavoriteNum(reqVO.getArticleId());
@@ -116,6 +136,10 @@ public class ArticleInteractionServiceImpl implements ArticleInteractionService 
             ArticleFavoriteDO favorite = articleFavoriteMapper.selectOne(Wrappers.<ArticleFavoriteDO>lambdaQuery()
                     .eq(ArticleFavoriteDO::getArticleId, article.getId())
                     .eq(ArticleFavoriteDO::getUserUuid, userUuid));
+            if (favorite == null) {
+                log.error("收藏写入后未找到关联记录，articleId={}, userUuid={}", article.getId(), userUuid);
+                throw new BizException(ResultCodeEnum.SYSTEM_ERROR);
+            }
             messageWriteService.createArticleInteraction(article, userUuid, favorite.getId(), true);
         }
         return Result.success(ArticleInteractionStateRspVO.builder()

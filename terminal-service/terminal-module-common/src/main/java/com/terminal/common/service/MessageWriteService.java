@@ -1,18 +1,13 @@
 package com.terminal.common.service;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.terminal.common.domain.entity.ArticleCommentDO;
-import com.terminal.common.domain.entity.ArticleDO;
-import com.terminal.common.domain.entity.FeedbackDO;
-import com.terminal.common.domain.entity.SysUserDO;
-import com.terminal.common.domain.entity.SysUserRoleDO;
-import com.terminal.common.domain.entity.UserMessageDO;
+import com.terminal.common.domain.entity.*;
 import com.terminal.common.domain.mapper.SysUserMapper;
 import com.terminal.common.domain.mapper.SysUserRoleMapper;
 import com.terminal.common.domain.mapper.UserMessageMapper;
-import org.springframework.stereotype.Service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
@@ -43,7 +38,9 @@ public class MessageWriteService {
      * @param favorite 是否为收藏操作
      */
     public void createArticleInteraction(ArticleDO article, String actorUuid, Long sourceId, boolean favorite) {
-        if (Objects.equals(article.getAuthorId(), actorUuid) || !receiverExists(article.getAuthorId())) return;
+        if (Objects.equals(article.getAuthorId(), actorUuid) || !receiverExists(article.getAuthorId())) {
+            return;
+        }
         UserMessageDO message = base(article.getAuthorId(), actorUuid,
                 favorite ? "FAVORITE" : "LIKE", favorite ? "ARTICLE_FAVORITE" : "ARTICLE_LIKE");
         message.setArticleId(article.getId());
@@ -61,7 +58,9 @@ public class MessageWriteService {
     public void createComment(ArticleDO article, ArticleCommentDO comment) {
         boolean reply = comment.getParentId() != null && comment.getParentId() > 0;
         String receiver = reply ? comment.getReplyUserUuid() : article.getAuthorId();
-        if (receiver == null || Objects.equals(receiver, comment.getUserUuid()) || !receiverExists(receiver)) return;
+        if (receiver == null || Objects.equals(receiver, comment.getUserUuid()) || !receiverExists(receiver)) {
+            return;
+        }
         UserMessageDO message = base(receiver, comment.getUserUuid(), "COMMENT",
                 reply ? "COMMENT_REPLY" : "ARTICLE_COMMENT");
         message.setArticleId(article.getId());
@@ -88,7 +87,9 @@ public class MessageWriteService {
         }
         List<SysUserDO> admins = userMapper.selectList(Wrappers.<SysUserDO>lambdaQuery()
                 .in(SysUserDO::getUuid, uuids).eq(SysUserDO::getState, 0).eq(SysUserDO::getIsDeleted, 0));
-        if (admins.isEmpty()) log.warn("反馈 {} 提交后没有正常状态的管理员", feedback.getId());
+        if (admins.isEmpty()) {
+            log.warn("反馈 {} 提交后没有正常状态的管理员", feedback.getId());
+        }
         SysUserDO sender = userMapper.selectById(feedback.getUserUuid());
         String nickname = sender == null ? "用户已删除" : sender.getNickName();
         for (SysUserDO admin : admins) {
@@ -136,7 +137,9 @@ public class MessageWriteService {
      * @return 接收人是否存在且可接收通知
      */
     private boolean receiverExists(String receiver) {
-        if (receiver == null) return false;
+        if (receiver == null) {
+            return false;
+        }
         SysUserDO user = userMapper.selectById(receiver);
         return user != null && !Objects.equals(user.getIsDeleted(), 1)
                 && !Objects.equals(user.getState(), 2);
