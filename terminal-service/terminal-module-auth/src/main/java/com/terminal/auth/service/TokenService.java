@@ -9,7 +9,16 @@ import com.terminal.auth.model.vo.LoginUser;
  */
 public interface TokenService {
 
+    /**
+     * 为已认证的用户创建登录会话并返回认证令牌。
+     *
+     * @param loginUser 登录用户信息
+     * @return 登录认证令牌
+     */
     String createToken(LoginUser loginUser);
 
+    /**
+     * 退出当前用户的登录会话，使当前令牌失效。
+     */
     void logout();
 }

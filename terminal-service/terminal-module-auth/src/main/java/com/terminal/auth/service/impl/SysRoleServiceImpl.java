@@ -29,11 +29,22 @@ public class SysRoleServiceImpl implements SysRoleService {
     @Resource
     private SysUserRoleMapper sysUserRoleMapper;
 
+    /**
+     * 查询所有角色。
+     *
+     * @return 角色实体类列表
+     */
     @Override
     public List<SysRoleDO> findAllRoles() {
         return sysRoleMapper.selectList(null);
     }
 
+    /**
+     * 校验角色存在后为用户分配角色，避免重复建立关联。
+     *
+     * @param userUuid 用户UUID
+     * @param roleKey 角色标识
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void assignRoleToUser(String userUuid, String roleKey) {
@@ -63,6 +74,12 @@ public class SysRoleServiceImpl implements SysRoleService {
         sysUserRoleMapper.insert(userRole);
     }
 
+    /**
+     * 校验角色存在后移除用户与该角色的关联。
+     *
+     * @param userUuid 用户UUID
+     * @param roleKey 角色标识
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void removeRoleFromUser(String userUuid, String roleKey) {
@@ -80,6 +97,12 @@ public class SysRoleServiceImpl implements SysRoleService {
         );
     }
 
+    /**
+     * 读取用户关联的角色，供认证和权限校验使用。
+     *
+     * @param userUuid 用户UUID
+     * @return 角色实体类列表
+     */
     @Override
     public List<SysRoleDO> getUserRoles(String userUuid) {
         return sysUserRoleMapper.selectRolesByUserUuid(userUuid);

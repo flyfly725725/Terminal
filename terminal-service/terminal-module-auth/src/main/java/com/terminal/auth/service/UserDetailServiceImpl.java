@@ -19,7 +19,7 @@ public class UserDetailServiceImpl {
     private SysUserAuthMapper sysUserAuthMapper;
 
     /**
-     * 根据用户名查询用户（通过认证表关联）
+     * 根据用户名查询用户（通过认证表关联）。
      *
      * @param username 用户名
      * @return 用户信息

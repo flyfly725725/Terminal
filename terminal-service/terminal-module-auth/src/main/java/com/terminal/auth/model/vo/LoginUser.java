@@ -6,6 +6,8 @@ import lombok.Data;
 import java.util.List;
 
 /**
+ * 登录用户信息。
+ *
  * @author smile
  * @create 26-6-30 22:19
  */

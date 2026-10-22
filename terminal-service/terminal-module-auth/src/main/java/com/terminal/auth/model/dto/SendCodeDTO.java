@@ -6,6 +6,8 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
 /**
+ * 发送验证码参数。
+ *
  * @author smile
  * @create 26-7-7 21:48
  */

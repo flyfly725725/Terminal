@@ -20,11 +20,23 @@ public class UserServiceImpl implements UserService {
     private SysUserMapper sysUserMapper;
 
 
+    /**
+     * 按用户UUID读取用户资料，供登录会话和身份校验使用。
+     *
+     * @param uuid 用户UUID
+     * @return 用户基础资料
+     */
     @Override
     public SysUserDO getByUuid(String uuid) {
         return sysUserMapper.selectById(uuid);
     }
 
+    /**
+     * 保存用户最近一次登录所使用的IP地址。
+     *
+     * @param uuid 用户UUID
+     * @param ipAddress IP地址
+     */
     @Override
     public void updateLoginIp(String uuid, String ipAddress) {
         SysUserDO sysUserDO = sysUserMapper.selectById(uuid);
@@ -34,6 +46,11 @@ public class UserServiceImpl implements UserService {
         sysUserMapper.updateById(sysUserDO);
     }
 
+    /**
+     * 保存新用户的基础资料。
+     *
+     * @param user 用户信息实体类
+     */
     @Override
     public void insert(SysUserDO user) {
         sysUserMapper.insert(user);

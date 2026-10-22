@@ -14,36 +14,39 @@ import com.terminal.common.utils.Result;
 public interface AuthService {
 
     /**
-     * 登录
+     * 登录。
      *
-     * @param request 登录请求
-     * @return token
+     * @param request 用户登录请求
+     * @return 登录认证令牌
      */
     String login(LoginRequest request);
 
     /**
-     * 登出
+     * 登出。
      */
     void logout();
 
     /**
-     * 修改密码
-     * @param updatePasswordDTO
-     * @return
+     * 修改密码。
+     *
+     * @param updatePasswordDTO 修改密码参数
+     * @return 响应参数工具类
      */
     Result updatePassword(UpdatePasswordDTO updatePasswordDTO);
 
     /**
-     *  注册
-     * @param registerDto
-     * @return R
+     * 注册。
+     *
+     * @param registerDto 用户注册参数
+     * @return 响应参数工具类
      */
     Result register(RegisterDTO registerDto);
 
     /**
-     *  发验证码
-     * @param codeDTO
-     * @return R
+     * 发验证码。
+     *
+     * @param codeDTO 发送验证码参数
+     * @return 响应参数工具类
      */
     Result sendCode(SendCodeDTO codeDTO);
 }

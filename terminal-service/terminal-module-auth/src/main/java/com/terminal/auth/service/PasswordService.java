@@ -8,11 +8,11 @@ package com.terminal.auth.service;
 public interface PasswordService {
 
     /**
-     * 密码校验
+     * 比对用户输入的原始密码与已保存的加密密码。
      *
-     * @param credential 密码
+     * @param credential 原始密码
      * @param encodedPassword 加密后的密码
-     * @return 密码匹配结果
+     * @return 原始密码是否与已保存的加密密码匹配
      */
     boolean matches(String credential, String encodedPassword);
 

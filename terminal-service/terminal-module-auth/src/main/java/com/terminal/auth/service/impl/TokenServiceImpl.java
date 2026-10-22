@@ -14,6 +14,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class TokenServiceImpl implements TokenService {
 
+    /**
+     * 为已认证的用户创建登录会话并返回认证令牌。
+     *
+     * @param loginUser 登录用户信息
+     * @return 登录认证令牌
+     */
     @Override
     public String createToken(LoginUser loginUser) {
         StpUtil.login(loginUser.getUserUuid());
@@ -22,6 +28,9 @@ public class TokenServiceImpl implements TokenService {
         return StpUtil.getTokenValue();
     }
 
+    /**
+     * 退出当前用户的登录会话，使当前令牌失效。
+     */
     @Override
     public void logout() {
         if (!StpUtil.isLogin()) {

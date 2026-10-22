@@ -31,6 +31,12 @@ public class AuthServiceImpl implements AuthService {
     private TokenService tokenService;
 
 
+    /**
+     * 登录。
+     *
+     * @param request 用户登录请求
+     * @return 登录认证令牌
+     */
     @Override
     public String login(LoginRequest request) {
 
@@ -46,11 +52,20 @@ public class AuthServiceImpl implements AuthService {
         return tokenService.createToken(login);
     }
 
+    /**
+     * 登出。
+     */
     @Override
     public void logout() {
         tokenService.logout();
     }
 
+    /**
+     * 修改密码。
+     *
+     * @param updatePasswordDTO 修改密码参数
+     * @return 响应参数工具类
+     */
     @Override
     public Result updatePassword(UpdatePasswordDTO updatePasswordDTO) {
         // 校验登录方式
@@ -62,6 +77,12 @@ public class AuthServiceImpl implements AuthService {
         return handler.updatePassword(updatePasswordDTO);
     }
 
+    /**
+     * 注册。
+     *
+     * @param registerDto 用户注册参数
+     * @return 响应参数工具类
+     */
     @Override
     public Result register(RegisterDTO registerDto) {
         LoginHandler handler = handlers.stream()
@@ -72,6 +93,12 @@ public class AuthServiceImpl implements AuthService {
         return handler.register(registerDto);
     }
 
+    /**
+     * 发验证码。
+     *
+     * @param codeDTO 发送验证码参数
+     * @return 响应参数工具类
+     */
     @Override
     public Result sendCode(SendCodeDTO codeDTO) {
         LoginHandler handler = handlers.stream()

@@ -8,6 +8,8 @@ import lombok.experimental.SuperBuilder;
 import javax.servlet.http.HttpServletRequest;
 
 /**
+ * 用户注册参数。
+ *
  * @author smile
  * @create 26-7-7 21:29
  */

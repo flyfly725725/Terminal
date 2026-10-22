@@ -19,7 +19,7 @@ public class UserAuthServiceImpl implements UserAuthService {
     private SysUserAuthMapper sysUserAuthMapper;
 
     /**
-     * 根据邮箱查询用户认证信息
+     * 按邮箱读取用户认证记录，供邮箱登录和注册校验使用。
      *
      * @param email 邮箱
      * @return 用户认证信息
@@ -29,11 +29,21 @@ public class UserAuthServiceImpl implements UserAuthService {
         return sysUserAuthMapper.findByEmail(email);
     }
 
+    /**
+     * 按认证记录主键保存用户更新后的密码信息。
+     *
+     * @param auth 用户认证方式实体类
+     */
     @Override
     public void updateBypassWord(SysUserAuthDO auth) {
         sysUserAuthMapper.updateById(auth);
     }
 
+    /**
+     * 保存用户认证记录，关联账号身份和登录凭据。
+     *
+     * @param auth 用户认证方式实体类
+     */
     @Override
     public void insert(SysUserAuthDO auth) {
         sysUserAuthMapper.insert(auth);

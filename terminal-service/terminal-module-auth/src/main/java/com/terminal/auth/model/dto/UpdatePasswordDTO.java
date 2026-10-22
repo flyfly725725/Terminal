@@ -7,6 +7,8 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
 /**
+ * 修改密码参数。
+ *
  * @author smile
  * @create 26-7-2 19:49
  */

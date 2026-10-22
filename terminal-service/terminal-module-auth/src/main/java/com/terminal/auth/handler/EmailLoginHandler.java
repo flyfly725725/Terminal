@@ -63,11 +63,22 @@ public class EmailLoginHandler implements LoginHandler {
     @Resource
     private SysUserRoleMapper sysUserRoleMapper;
 
+    /**
+     * 声明当前登录处理器支持的认证方式。
+     *
+     * @return 邮箱认证方式
+     */
     @Override
     public AuthType support() {
         return AuthType.EMAIL;
     }
 
+    /**
+     * 登录。
+     *
+     * @param loginInfo 用户登录请求
+     * @return 登录用户信息
+     */
     @Override
     public LoginUser login(LoginRequest loginInfo) {
 
@@ -101,6 +112,12 @@ public class EmailLoginHandler implements LoginHandler {
                 .build();
     }
 
+    /**
+     * 修改密码。
+     *
+     * @param updatePasswordDTO 修改密码参数
+     * @return 响应参数工具类
+     */
     @Override
     @Transactional
     public Result updatePassword(UpdatePasswordDTO updatePasswordDTO) {
@@ -135,9 +152,10 @@ public class EmailLoginHandler implements LoginHandler {
     }
 
     /**
-     * 注册
+     * 注册。
      *
-     * @return
+     * @param registerDto 用户注册参数
+     * @return 响应参数工具类
      */
     @Override
     public Result register(RegisterDTO registerDto) {
@@ -200,6 +218,12 @@ public class EmailLoginHandler implements LoginHandler {
         return Result.success();
     }
 
+    /**
+     * 向指定邮箱发送验证码，并在 Redis 中设置有效期以限制重复发送。
+     *
+     * @param email 邮箱
+     * @return 响应参数工具类
+     */
     @Override
     public Result sendCode(String email) {
 

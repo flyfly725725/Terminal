@@ -22,7 +22,11 @@ public class StpInterfaceImpl implements StpInterface {
 
     /**
      * 返回指定账号 id 所拥有的权限码集合
-     * 暂不使用权限，返回空集合
+     * 暂不使用权限，返回空集合。
+     *
+     * @param loginId 登录账号ID
+     * @param loginType 登录类型
+     * @return 指定账号 id 所拥有的权限码集合集合
      */
     @Override
     public List<String> getPermissionList(Object loginId, String loginType) {
@@ -30,7 +34,11 @@ public class StpInterfaceImpl implements StpInterface {
     }
 
     /**
-     * 返回指定账号 id 所拥有的角色标识集合
+     * 返回指定账号 id 所拥有的角色标识集合。
+     *
+     * @param loginId 登录账号ID
+     * @param loginType 登录类型
+     * @return 指定账号 id 所拥有的角色标识集合集合
      */
     @Override
     public List<String> getRoleList(Object loginId, String loginType) {
