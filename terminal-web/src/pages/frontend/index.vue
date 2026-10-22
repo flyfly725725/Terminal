@@ -18,10 +18,12 @@
               </div>
               <div v-if="article.summary" class="article-summary">{{ article.summary }}</div>
               <div class="article-meta">
-                <span v-if="article.createTime" class="article-date">{{ formatDate(article.createTime) }}</span>
-                <span v-if="article.createTime" class="dot"></span>
-                <span v-if="article.author" class="inline-flex items-center gap-0.5">
-                  <el-icon><User /></el-icon>
+                <!-- <span v-if="article.createTime" class="article-date">{{ formatDate(article.createTime) }}</span> -->
+                <!-- <span v-if="article.createTime" class="dot"></span> -->
+                <span v-if="article.author" class="inline-flex items-center gap-1">
+                  <el-avatar :size="20" :src="article.authorAvatar" :alt="article.author + '的头像'">
+                    <el-icon><User /></el-icon>
+                  </el-avatar>
                   {{ article.author }}
                 </span>
                 <span v-if="article.author" class="dot"></span>

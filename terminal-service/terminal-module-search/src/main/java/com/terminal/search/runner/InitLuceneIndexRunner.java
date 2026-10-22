@@ -7,6 +7,7 @@ import com.terminal.common.domain.entity.ArticleContentDO;
 import com.terminal.common.domain.entity.ArticleDO;
 import com.terminal.common.domain.mapper.ArticleContentMapper;
 import com.terminal.common.domain.mapper.ArticleMapper;
+import com.terminal.common.enums.article.ArticleStatusEnum;
 import com.terminal.search.LuceneHelper;
 import com.terminal.search.config.LuceneProperties;
 import com.terminal.search.index.ArticleIndex;
@@ -51,13 +52,10 @@ public class InitLuceneIndexRunner implements CommandLineRunner {
 
         // 查询所有文章
         List<ArticleDO> articleDOS = articleMapper.selectList(Wrappers.lambdaQuery(ArticleDO.class)
-                .eq(ArticleDO::getIsDeleted, false));
+                .eq(ArticleDO::getIsDeleted, false)
+                .eq(ArticleDO::getStatus, ArticleStatusEnum.ARTICLE_STATUS_PUBLISHED.getCode()));
 
-        // 未发布文章，则不创建 lucene 索引
-        if (articleDOS.isEmpty()) {
-            log.info("==> 未发布任何文章，暂不创建 Lucene 索引...");
-            return;
-        }
+        // 没有已发布文章时也重建空索引，清除历史残留文档。
 
         // 若配置文件中未配置索引存放目录，日志提示错误信息
         if (StringUtils.isBlank(luceneProperties.getIndexDir())) {

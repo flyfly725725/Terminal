@@ -6,6 +6,7 @@ import com.terminal.common.domain.entity.ArticleContentDO;
 import com.terminal.common.domain.entity.ArticleDO;
 import com.terminal.common.domain.mapper.ArticleContentMapper;
 import com.terminal.common.domain.mapper.ArticleMapper;
+import com.terminal.common.enums.article.ArticleStatusEnum;
 import com.terminal.search.LuceneHelper;
 import com.terminal.search.index.ArticleIndex;
 import lombok.extern.slf4j.Slf4j;
@@ -52,6 +53,12 @@ public class UpdateArticleSubscriber implements ApplicationListener<UpdateArticl
 
         // 查询文章数据
         ArticleDO articleDO = articleMapper.selectById(articleId);
+        Term condition = new Term(ArticleIndex.COLUMN_ID, String.valueOf(articleId));
+        if (articleDO == null || !Boolean.FALSE.equals(articleDO.getIsDeleted())
+                || !ArticleStatusEnum.ARTICLE_STATUS_PUBLISHED.getCode().equals(articleDO.getStatus())) {
+            luceneHelper.deleteDocument(ArticleIndex.NAME, condition);
+            return;
+        }
         ArticleContentDO articleContentDO = articleContentMapper.selectByArticleId(articleId);
 
         // 构建文档
@@ -64,7 +71,6 @@ public class UpdateArticleSubscriber implements ApplicationListener<UpdateArticl
         document.add(new TextField(ArticleIndex.COLUMN_CREATE_TIME, Constants.DATE_TIME_FORMATTER.format(articleDO.getCreateTime()), Field.Store.YES));
 
         // 更新条件（通过文章 ID 来更新）
-        Term condition = new Term(ArticleIndex.COLUMN_ID, String.valueOf(articleId));
 
         long count = luceneHelper.updateDocument(ArticleIndex.NAME, document, condition);
 

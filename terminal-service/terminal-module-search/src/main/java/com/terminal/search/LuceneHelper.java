@@ -11,6 +11,8 @@ import org.apache.lucene.index.*;
 import org.apache.lucene.queryparser.classic.MultiFieldQueryParser;
 import org.apache.lucene.queryparser.classic.QueryParser;
 import org.apache.lucene.search.IndexSearcher;
+import org.apache.lucene.search.BooleanClause;
+import org.apache.lucene.search.BooleanQuery;
 import org.apache.lucene.search.Query;
 import org.apache.lucene.search.ScoreDoc;
 import org.apache.lucene.search.TopDocs;
@@ -97,6 +99,13 @@ public class LuceneHelper {
      * @return
      */
     public long searchTotal(String index, String word, String[] columns) {
+        return searchTotal(index, word, columns, null);
+    }
+
+    /**
+     * 在可见文档范围内统计关键词命中数，保证总数与分页使用相同的权限过滤。
+     */
+    public long searchTotal(String index, String word, String[] columns, Query filter) {
         try {
             String indexDir = properties.getIndexDir() + File.separator + index;
 
@@ -111,6 +120,10 @@ public class LuceneHelper {
             QueryParser parser = new MultiFieldQueryParser(columns, analyzer);
             // 解析查询关键词
             Query query = parser.parse(word);
+            if (filter != null) {
+                query = new BooleanQuery.Builder().add(query, BooleanClause.Occur.MUST)
+                        .add(filter, BooleanClause.Occur.FILTER).build();
+            }
 
             // 搜索文档
             TopDocs totalDocs = searcher.search(query, Integer.MAX_VALUE);
@@ -133,6 +146,13 @@ public class LuceneHelper {
      * @return
      */
     public List<Document> search(String index, String word, String[] columns, int current, int size) {
+        return search(index, word, columns, current, size, null);
+    }
+
+    /**
+     * 在分页前限制可见文档，避免隐藏文章占用搜索结果的分页位置。
+     */
+    public List<Document> search(String index, String word, String[] columns, int current, int size, Query filter) {
         try {
             String indexDir = properties.getIndexDir() + File.separator + index;
 
@@ -146,6 +166,10 @@ public class LuceneHelper {
             QueryParser parser = new MultiFieldQueryParser(columns, analyzer);
             // 解析查询关键词
             Query query = parser.parse(word);
+            if (filter != null) {
+                query = new BooleanQuery.Builder().add(query, BooleanClause.Occur.MUST)
+                        .add(filter, BooleanClause.Occur.FILTER).build();
+            }
 
             // 执行搜索，获取匹配查询的�?limit 条结果�?
             int limit = current * size;

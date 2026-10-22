@@ -72,4 +72,9 @@ public class FindIndexArticlePageListRspVO {
      * 作者
      */
     private String author;
+
+    /**
+     * 作者头像
+     */
+    private String authorAvatar;
 }

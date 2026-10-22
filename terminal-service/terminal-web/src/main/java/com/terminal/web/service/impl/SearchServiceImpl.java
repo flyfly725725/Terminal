@@ -1,5 +1,9 @@
 package com.terminal.web.service.impl;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.terminal.common.domain.entity.ArticleDO;
+import com.terminal.common.domain.mapper.ArticleMapper;
+import com.terminal.common.enums.article.ArticleStatusEnum;
 import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
 import com.terminal.search.LuceneHelper;
@@ -18,6 +22,8 @@ import org.apache.lucene.document.Document;
 import org.apache.lucene.queryparser.classic.ParseException;
 import org.apache.lucene.queryparser.classic.QueryParser;
 import org.apache.lucene.search.Query;
+import org.apache.lucene.search.TermInSetQuery;
+import org.apache.lucene.util.BytesRef;
 import org.apache.lucene.search.highlight.Highlighter;
 import org.apache.lucene.search.highlight.QueryScorer;
 import org.apache.lucene.search.highlight.SimpleHTMLFormatter;
@@ -28,6 +34,7 @@ import org.springframework.util.CollectionUtils;
 import java.io.File;
 import java.io.StringReader;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * ClassName: SearchServiceImpl
@@ -49,6 +56,8 @@ public class SearchServiceImpl implements SearchService {
     private LuceneProperties luceneProperties;
     @Autowired
     private LuceneHelper luceneHelper;
+    @Autowired
+    private ArticleMapper articleMapper;
 
     @Override
     public Result searchArticlePageList(SearchArticlePageListReqVO searchArticlePageListReqVO) {
@@ -61,11 +70,21 @@ public class SearchServiceImpl implements SearchService {
 
         // 想要搜索的文档字段（这里指定对文章标题、摘要进行检索，任何一个字段包含该关键词，都会被搜索到）
         String[] columns = {ArticleIndex.COLUMN_TITLE, ArticleIndex.COLUMN_SUMMARY};
+        // 以数据库当前状态限制搜索范围，兼容残留索引和异步索引更新的延迟。
+        List<BytesRef> publishedIds = articleMapper.selectList(Wrappers.<ArticleDO>lambdaQuery()
+                        .select(ArticleDO::getId)
+                        .eq(ArticleDO::getIsDeleted, false)
+                        .eq(ArticleDO::getStatus, ArticleStatusEnum.ARTICLE_STATUS_PUBLISHED.getCode()))
+                .stream().map(article -> new BytesRef(String.valueOf(article.getId()))).collect(Collectors.toList());
+        if (publishedIds.isEmpty()) {
+            return PageResult.success(0, current, SIZE, null);
+        }
+        Query filter = new TermInSetQuery(ArticleIndex.COLUMN_ID, publishedIds);
         // 查询总记录数
-        long total = luceneHelper.searchTotal(ArticleIndex.NAME, word, columns);
+        long total = luceneHelper.searchTotal(ArticleIndex.NAME, word, columns, filter);
 
         // 执行搜索（分页查询）
-        List<Document> documents = luceneHelper.search(ArticleIndex.NAME, word, columns, current, SIZE);
+        List<Document> documents = luceneHelper.search(ArticleIndex.NAME, word, columns, current, SIZE, filter);
 
         // 若未查询到相关文档，只接 return
         if (CollectionUtils.isEmpty(documents)) {

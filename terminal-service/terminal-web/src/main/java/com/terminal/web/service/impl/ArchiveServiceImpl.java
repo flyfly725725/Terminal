@@ -1,9 +1,11 @@
 package com.terminal.web.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.google.common.collect.Lists;
 import com.terminal.common.domain.entity.ArticleDO;
 import com.terminal.common.domain.mapper.ArticleMapper;
+import com.terminal.common.enums.article.ArticleStatusEnum;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.archive.FindArchiveArticlePageListReqVO;
 import com.terminal.web.model.vo.archive.FindArchiveArticlePageListRspVO;
@@ -43,19 +45,12 @@ public class ArchiveServiceImpl implements ArchiveService {
      */
     @Override
     public Result findArchivePageList(FindArchiveArticlePageListReqVO findArchiveArticlePageListReqVO) {
-        Long current = findArchiveArticlePageListReqVO.getCurrent();
-        Long size = findArchiveArticlePageListReqVO.getSize();
-
-        //查询文章
-        //Page<ArticleDO> page = articleMapper.selectPageList(current, size, null, null, null, null);
-        //List<ArticleDO> articleList = page.getRecords();
-
-        List<ArticleDO> articleList = List.of();
-        if (StpUtil.isLogin()) {
-            articleList = articleMapper.selectAllArticleListByUserId(StpUtil.getLoginIdAsString());
-        } else {
-            articleList = articleMapper.selectAllArticleList();
-        }
+        // 归档只展示已发布且未删除的文章，登录用户继续沿用本人文章的查询范围。
+        boolean loggedIn = StpUtil.isLogin();
+        List<ArticleDO> articleList = articleMapper.selectList(Wrappers.<ArticleDO>lambdaQuery()
+                .eq(ArticleDO::getIsDeleted, false)
+                .eq(ArticleDO::getStatus, ArticleStatusEnum.ARTICLE_STATUS_PUBLISHED.getCode())
+                .eq(loggedIn, ArticleDO::getAuthorId, loggedIn ? StpUtil.getLoginIdAsString() : null));
 
         //
         ArrayList<FindArchiveArticlePageListRspVO> vos = Lists.newArrayList();
@@ -82,7 +77,6 @@ public class ArchiveServiceImpl implements ArchiveService {
 
             sortedMap.forEach((k, v) -> vos.add(FindArchiveArticlePageListRspVO.builder().month(k).articles(v).build()));
         }
-        //return PageResult.success(page, vos);
         return Result.success(vos);
     }
 }

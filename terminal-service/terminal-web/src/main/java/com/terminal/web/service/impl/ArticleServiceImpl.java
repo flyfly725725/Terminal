@@ -171,7 +171,7 @@ public class ArticleServiceImpl implements ArticleService {
                 item.setTags(findTagListRspList);
             });
 
-            //4.设置作者昵称
+            //4.批量设置作者昵称和头像
             List<String> authorIds = records.stream()
                     .map(ArticleDO::getAuthorId)
                     .filter(Objects::nonNull)
@@ -179,12 +179,14 @@ public class ArticleServiceImpl implements ArticleService {
                     .collect(Collectors.toList());
             if (!CollectionUtils.isEmpty(authorIds)) {
                 List<SysUserDO> userList = sysUserMapper.selectBatchIds(authorIds);
-                Map<String, String> userIdNicknameMap = userList.stream()
-                        .collect(Collectors.toMap(SysUserDO::getUuid, SysUserDO::getNickName, (a, b) -> a));
+                Map<String, SysUserDO> userIdMap = userList.stream()
+                        .collect(Collectors.toMap(SysUserDO::getUuid, user -> user, (a, b) -> a));
                 for (int i = 0; i < records.size(); i++) {
                     String authorId = records.get(i).getAuthorId();
-                    if (authorId != null) {
-                        vos.get(i).setAuthor(userIdNicknameMap.get(authorId));
+                    SysUserDO author = userIdMap.get(authorId);
+                    if (author != null) {
+                        vos.get(i).setAuthor(author.getNickName());
+                        vos.get(i).setAuthorAvatar(author.getAvatar());
                     }
                 }
             }
