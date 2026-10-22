@@ -27,9 +27,9 @@ public enum MemoryTypeEnum {
 
 
     /**
-     * 获取所有枚举
+     * 获取所有枚举。
      *
-     * @return
+     * @return 所有枚举集合
      */
     public static List<Map<Integer, String>> getAllMemoryType() {
         List<Map<Integer, String>> list = new ArrayList<>();

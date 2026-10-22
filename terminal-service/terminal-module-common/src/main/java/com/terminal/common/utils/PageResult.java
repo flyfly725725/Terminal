@@ -34,11 +34,12 @@ public class PageResult<T> extends Result<List<T>> {
     private long pages;
 
     /**
-     * 成功响应
+     * 将分页信息和记录列表封装为统一的成功分页响应。
+     *
      * @param page Mybatis Plus 提供的分页接口
-     * @param data
-     * @return
-     * @param <T>
+     * @param data 业务数据
+     * @param <T> 业务数据类型
+     * @return 统一成功分页响应
      */
     public static <T> PageResult<T> success(IPage page, List<T> data) {
         PageResult<T> response = new PageResult<>();
@@ -52,6 +53,16 @@ public class PageResult<T> extends Result<List<T>> {
     }
 
 
+    /**
+     * 将分页信息和记录列表封装为统一的成功分页响应。
+     *
+     * @param total 总记录数
+     * @param current 当前页码
+     * @param size 每页数量
+     * @param data 业务数据
+     * @param <T> 业务数据类型
+     * @return 统一成功分页响应
+     */
     public static <T> PageResult<T> success(long total, long current, long size, List<T> data) {
         PageResult<T> response = new PageResult<>();
         response.setSuccess(true);

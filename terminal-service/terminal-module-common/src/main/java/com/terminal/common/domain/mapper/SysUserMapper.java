@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 public interface SysUserMapper extends BaseMapper<SysUserDO> {
 
     /**
-     * 根据用户名查询用户
+     * 根据用户名查询用户。
      *
      * @param username 用户名
      * @return 用户信息
@@ -28,9 +28,9 @@ public interface SysUserMapper extends BaseMapper<SysUserDO> {
     }
 
     /**
-     * 更新用户最后登录IP
+     * 更新用户最后登录IP。
      *
-     * @param uuid    用户UUID
+     * @param uuid 用户UUID
      * @param loginIp 登录IP
      * @return 更新行数
      */

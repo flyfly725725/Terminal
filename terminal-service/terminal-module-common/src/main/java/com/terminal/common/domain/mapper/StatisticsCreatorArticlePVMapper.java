@@ -16,6 +16,10 @@ public interface StatisticsCreatorArticlePVMapper extends BaseMapper<StatisticsC
 
     /**
      * 在并发阅读事件中原子累加作者当天的文章访问量。
+     *
+     * @param authorId 作者UUID
+     * @param date 统计日期
+     * @return 受影响记录数
      */
     @Insert("INSERT INTO t_statistics_creator_article_pv " +
             "(author_id, pv_date, pv_count, create_time, update_time) " +
@@ -25,6 +29,11 @@ public interface StatisticsCreatorArticlePVMapper extends BaseMapper<StatisticsC
 
     /**
      * 查询指定作者最近日期范围内的每日文章访问量。
+     *
+     * @param authorId 作者UUID
+     * @param startDate 开始日期
+     * @param endDate 结束日期
+     * @return 创作者文章每日访问量记录列表
      */
     @Select("SELECT pv_date, pv_count FROM t_statistics_creator_article_pv " +
             "WHERE author_id = #{authorId} AND pv_date >= #{startDate} AND pv_date <= #{endDate} " +

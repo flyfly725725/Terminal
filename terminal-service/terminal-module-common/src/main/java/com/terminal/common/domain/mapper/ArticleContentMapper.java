@@ -16,10 +16,10 @@ import com.terminal.common.domain.entity.ArticleContentDO;
 public interface ArticleContentMapper extends BaseMapper<ArticleContentDO> {
 
     /**
-     * 根据文章 ID 删除文章内容
+     * 根据文章 ID 删除文章内容。
      *
-     * @param id
-     * @return
+     * @param id 文章ID
+     * @return 受影响记录数
      */
     default int deleteByArticleId(Long id) {
         return delete(Wrappers.<ArticleContentDO>lambdaQuery()
@@ -27,10 +27,10 @@ public interface ArticleContentMapper extends BaseMapper<ArticleContentDO> {
     }
 
     /**
-     * 根据文章 ID 查询文章内容
+     * 根据文章 ID 查询文章内容。
      *
-     * @param id
-     * @return
+     * @param id 文章ID
+     * @return 文章正文实体
      */
     default ArticleContentDO selectByArticleId(Long id) {
         return selectOne(Wrappers.<ArticleContentDO>lambdaQuery()
@@ -38,8 +38,10 @@ public interface ArticleContentMapper extends BaseMapper<ArticleContentDO> {
     }
 
     /**
-     * 根据文章 ID 更新文章内容
-     * @param contentDO
+     * 根据文章 ID 更新文章内容。
+     *
+     * @param contentDO 文章正文实体
+     * @return 受影响记录数
      */
     default int updateByArticleId(ArticleContentDO contentDO){
         return update(contentDO,

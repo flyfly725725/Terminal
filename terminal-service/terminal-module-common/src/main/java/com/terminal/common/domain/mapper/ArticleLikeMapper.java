@@ -17,11 +17,27 @@ import java.util.Objects;
  */
 public interface ArticleLikeMapper extends BaseMapper<ArticleLikeDO> {
 
+    /**
+     * 首次点赞时插入记录；已有记录交由恢复方法处理。
+     *
+     * @param articleId 文章ID
+     * @param userUuid 用户UUID
+     * @param now 操作时间
+     * @return 新增记录数
+     */
     @Insert("INSERT IGNORE INTO t_article_like(article_id, user_uuid, create_time, update_time, is_deleted) "
             + "VALUES(#{articleId}, #{userUuid}, #{now}, #{now}, 0)")
     int insertIgnore(@Param("articleId") Long articleId, @Param("userUuid") String userUuid,
             @Param("now") LocalDateTime now);
 
+    /**
+     * 恢复当前用户已取消的点赞，返回实际更新行数。
+     *
+     * @param articleId 文章ID
+     * @param userUuid 用户UUID
+     * @param now 操作时间
+     * @return 更新记录数
+     */
     default int activate(Long articleId, String userUuid, LocalDateTime now) {
         return update(null, Wrappers.<ArticleLikeDO>lambdaUpdate()
                 .set(ArticleLikeDO::getIsDeleted, false)
@@ -31,6 +47,14 @@ public interface ArticleLikeMapper extends BaseMapper<ArticleLikeDO> {
                 .eq(ArticleLikeDO::getIsDeleted, true));
     }
 
+    /**
+     * 取消当前用户的有效点赞，返回实际更新行数。
+     *
+     * @param articleId 文章ID
+     * @param userUuid 用户UUID
+     * @param now 操作时间
+     * @return 更新记录数
+     */
     default int deactivate(Long articleId, String userUuid, LocalDateTime now) {
         return update(null, Wrappers.<ArticleLikeDO>lambdaUpdate()
                 .set(ArticleLikeDO::getIsDeleted, true)
@@ -40,6 +64,13 @@ public interface ArticleLikeMapper extends BaseMapper<ArticleLikeDO> {
                 .eq(ArticleLikeDO::getIsDeleted, false));
     }
 
+    /**
+     * 判断当前用户是否仍对文章保持点赞状态。
+     *
+     * @param articleId 文章ID
+     * @param userUuid 用户UUID
+     * @return 是否已点赞
+     */
     default boolean isLiked(Long articleId, String userUuid) {
         return selectCount(Wrappers.<ArticleLikeDO>lambdaQuery()
                 .eq(ArticleLikeDO::getArticleId, articleId)
@@ -47,6 +78,17 @@ public interface ArticleLikeMapper extends BaseMapper<ArticleLikeDO> {
                 .eq(ArticleLikeDO::getIsDeleted, false)) > 0;
     }
 
+    /**
+     * 按文章、用户和日期筛选有效点赞，供后台分页管理。
+     *
+     * @param current 当前页码
+     * @param size 每页数量
+     * @param articleIds 文章ID列表，为空值时不限制文章
+     * @param userUuids 用户UUID列表，为空值时不限制用户
+     * @param startDate 开始日期
+     * @param endDate 结束日期
+     * @return 有效点赞分页结果
+     */
     default Page<ArticleLikeDO> selectPageList(Long current, Long size, List<Long> articleIds,
             List<String> userUuids, LocalDate startDate, LocalDate endDate) {
         Page<ArticleLikeDO> page = new Page<>(current, size);
@@ -60,6 +102,13 @@ public interface ArticleLikeMapper extends BaseMapper<ArticleLikeDO> {
                 .orderByDesc(ArticleLikeDO::getCreateTime));
     }
 
+    /**
+     * 统计指定文章范围内的有效点赞，可按起始时间限制。
+     *
+     * @param articleIds 文章ID列表，为空值时统计全部文章
+     * @param startTime 起始时间，为空值时不限制时间
+     * @return 有效点赞数量
+     */
     default Long selectActiveCount(List<Long> articleIds, LocalDateTime startTime) {
         return selectCount(Wrappers.<ArticleLikeDO>lambdaQuery()
                 .in(articleIds != null, ArticleLikeDO::getArticleId, articleIds)

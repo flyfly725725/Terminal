@@ -13,7 +13,7 @@ import com.terminal.common.domain.entity.SysRoleDO;
 public interface SysRoleMapper extends BaseMapper<SysRoleDO> {
 
     /**
-     * 根据角色标识查询角色
+     * 根据角色标识查询角色。
      *
      * @param roleKey 角色标识
      * @return 角色信息

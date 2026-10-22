@@ -23,7 +23,7 @@ public class RateLimiterConfig {
             + "return current";
 
     /**
-     * 注册固定窗口限流 Lua 脚本
+     * 注册固定窗口限流 Lua 脚本。
      *
      * @return Redis Lua 脚本
      */

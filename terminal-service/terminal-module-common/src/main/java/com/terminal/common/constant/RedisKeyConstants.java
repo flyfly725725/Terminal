@@ -29,66 +29,66 @@ public class RedisKeyConstants {
     private static final String TERMINAL_RATE_LIMIT_PRE_KEY = "terminal:rate-limit:";
 
     /**
-     * 构建文章浏览记录的 key（基于 IP）
+     * 构建文章浏览记录的 key（基于 IP）。
      *
      * @param articleId 文章ID
-     * @param ip        IP地址
-     * @return Redis key
+     * @param ip IP地址
+     * @return 按IP区分的文章阅读去重缓存键
      */
     public static String buildIpKey(String articleId, String ip) {
         return TERMINAL_IP_PRE_KEY + articleId + "ip:" + ip;
     }
 
     /**
-     * 构建文章浏览记录的 key（基于用户 ID）
+     * 构建文章浏览记录的 key（基于用户 ID）。
      *
      * @param articleId 文章ID
-     * @param userId    用户ID
-     * @return Redis key
+     * @param userId 用户ID
+     * @return 按用户区分的文章阅读去重缓存键
      */
     public static String buildUserIdKey(String articleId, Long userId) {
         return TERMINAL_IP_PRE_KEY + articleId + "user:" + userId;
     }
 
     /**
-     * 构建邮件验证码的 key
+     * 构建邮件验证码的 key。
      *
-     * @param email
-     * @return
+     * @param email 邮箱
+     * @return 邮箱验证码缓存键
      */
     public static String buildEmailCodeKey(String email) {
         return TERMINAL_EMAIL_CODE_PRE_KEY + email + "code";
     }
 
     /**
-     * 构建邮箱换绑验证码的 key
+     * 构建邮箱换绑验证码的 key。
      *
      * @param userUuid 用户 UUID
-     * @param email    新邮箱
-     * @return Redis key
+     * @param email 新邮箱
+     * @return 邮箱换绑验证码缓存键
      */
     public static String buildEmailChangeCodeKey(String userUuid, String email) {
         return TERMINAL_EMAIL_CHANGE_CODE_PRE_KEY + userUuid + ":" + email;
     }
 
     /**
-     * 构建邮箱换绑验证码发送锁的 key
+     * 构建邮箱换绑验证码发送锁的 key。
      *
      * @param userUuid 用户 UUID
-     * @param email    新邮箱
-     * @return Redis key
+     * @param email 新邮箱
+     * @return 邮箱换绑验证码发送锁缓存键
      */
     public static String buildEmailChangeSendLockKey(String userUuid, String email) {
         return buildEmailChangeCodeKey(userUuid, email) + ":send-lock";
     }
 
     /**
-     * 构建接口限流 key
+     * 构建接口限流 key。
      *
      * @param businessKey 业务标识
-     * @param target      限流目标
-     * @param methodKey   接口方法标识
-     * @return Redis key
+     * @param target 站点心跳检测目标
+     * @param methodKey 接口方法标识
+     * @return 接口限流缓存键
      */
     public static String buildRateLimitKey(String businessKey, String target, String methodKey) {
         return TERMINAL_RATE_LIMIT_PRE_KEY + businessKey + ":" + target + ":" + methodKey;

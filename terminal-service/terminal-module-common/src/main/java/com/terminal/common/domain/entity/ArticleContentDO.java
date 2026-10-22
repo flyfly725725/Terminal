@@ -9,12 +9,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * ClassName: ArticleContentDO
- * Package: com.terminal.weblog.common.domain.entity
- * Description:
+ * 文章正文实体。
  *
- * @Author: Smile
- * @Create: 25-8-13 21:12
+ * @Author : Smile
+ * @Create : 25-8-13 21:12
  * @Version 1.0
  */
 

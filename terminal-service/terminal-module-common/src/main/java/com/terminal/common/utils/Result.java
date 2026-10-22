@@ -29,11 +29,24 @@ public class Result<T> implements Serializable {
     private T data;
 
     // =================================== 成功响应 ===================================
+    /**
+     * 封装业务成功响应，可携带业务数据。
+     *
+     * @param <T> 业务数据类型
+     * @return 统一成功响应
+     */
     public static <T> Result<T> success() {
         Result<T> result = new Result<>();
         return result;
     }
 
+    /**
+     * 封装业务成功响应，可携带业务数据。
+     *
+     * @param data 业务数据
+     * @param <T> 业务数据类型
+     * @return 统一成功响应
+     */
     public static <T> Result<T> success(T data) {
         Result<T> result = new Result<>();
         result.setData(data);
@@ -41,12 +54,25 @@ public class Result<T> implements Serializable {
     }
 
     // =================================== 失败响应 ===================================
+    /**
+     * 将错误码、错误信息或业务异常封装为统一失败响应。
+     *
+     * @param <T> 业务数据类型
+     * @return 统一失败响应
+     */
     public static <T> Result<T> error() {
         Result<T> result = new Result<>();
         result.setSuccess(false);
         return result;
     }
 
+    /**
+     * 将错误码、错误信息或业务异常封装为统一失败响应。
+     *
+     * @param errorMessage 错误信息
+     * @param <T> 业务数据类型
+     * @return 统一失败响应
+     */
     public static <T> Result<T> error(String errorMessage) {
         Result<T> result = new Result<>();
         result.setSuccess(false);
@@ -54,6 +80,14 @@ public class Result<T> implements Serializable {
         return result;
     }
 
+    /**
+     * 将错误码、错误信息或业务异常封装为统一失败响应。
+     *
+     * @param errorCode 错误码
+     * @param errorMessage 错误信息
+     * @param <T> 业务数据类型
+     * @return 统一失败响应
+     */
     public static <T> Result<T> error(String errorCode, String errorMessage) {
         Result<T> result = new Result<>();
         result.setSuccess(false);
@@ -62,6 +96,13 @@ public class Result<T> implements Serializable {
         return result;
     }
 
+    /**
+     * 将错误码、错误信息或业务异常封装为统一失败响应。
+     *
+     * @param bizException 业务异常
+     * @param <T> 业务数据类型
+     * @return 统一失败响应
+     */
     public static <T> Result<T> error(BizException bizException) {
         Result<T> result = new Result<>();
         result.setSuccess(false);
@@ -70,6 +111,13 @@ public class Result<T> implements Serializable {
         return result;
     }
 
+    /**
+     * 将错误码、错误信息或业务异常封装为统一失败响应。
+     *
+     * @param resultCodeEnum 响应异常码
+     * @param <T> 业务数据类型
+     * @return 统一失败响应
+     */
     public static <T> Result<T> error(ResultCodeEnum resultCodeEnum) {
         Result<T> result = new Result<>();
         result.setSuccess(false);

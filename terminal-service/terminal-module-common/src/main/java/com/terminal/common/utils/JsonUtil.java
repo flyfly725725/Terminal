@@ -17,6 +17,12 @@ public class JsonUtil {
 
     private static final ObjectMapper INSTANCE = new ObjectMapper();
 
+    /**
+     * 将业务对象序列化为 JSON，供日志和数据输出使用。
+     *
+     * @param obj 待序列化对象
+     * @return JSON字符串
+     */
     public static String toJsonString(Object obj) {
         try {
             return INSTANCE.writeValueAsString(obj);

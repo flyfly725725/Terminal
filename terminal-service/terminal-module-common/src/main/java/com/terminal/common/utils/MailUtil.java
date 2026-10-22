@@ -23,6 +23,14 @@ public class MailUtil {
     @Autowired
     private JavaMailSender javaMailSender;
 
+    /**
+     * 向指定邮箱发送 HTML 格式邮件，并返回发送结果。
+     *
+     * @param to 收件人邮箱
+     * @param title 标题
+     * @param html HTML内容
+     * @return 邮件是否发送成功
+     */
     public boolean sendHtml(String to, String title, String html) {
         log.info("==> 开始发送邮件 ...");
 

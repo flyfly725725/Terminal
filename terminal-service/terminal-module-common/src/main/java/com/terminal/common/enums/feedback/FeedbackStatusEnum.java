@@ -34,10 +34,10 @@ public enum FeedbackStatusEnum {
     private final String name;
 
     /**
-     * 判断状态编码是否有效
+     * 判断状态编码是否有效。
      *
      * @param code 待校验状态编码
-     * @return 是否为有效状态
+     * @return 状态编码是否有效
      */
     public static boolean isValid(Integer code) {
         for (FeedbackStatusEnum status : values()) {
@@ -49,7 +49,7 @@ public enum FeedbackStatusEnum {
     }
 
     /**
-     * 根据状态编码查找状态枚举
+     * 根据状态编码查找状态枚举。
      *
      * @param code 状态编码
      * @return 状态枚举，找不到时返回 null

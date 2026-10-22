@@ -33,6 +33,11 @@ import java.util.TimeZone;
 @Configuration
 public class JacksonConfig {
 
+    /**
+     * 配置统一的 JSON 序列化器及日期时间处理方式。
+     *
+     * @return JSON序列化器
+     */
     @Bean
     public ObjectMapper objectMapper() {
         // 初始化一个 ObjectMapper 对象，用于自定义 Jackson 的行

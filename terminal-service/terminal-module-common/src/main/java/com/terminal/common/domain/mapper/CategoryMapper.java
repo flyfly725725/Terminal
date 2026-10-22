@@ -18,10 +18,10 @@ import java.util.List;
 public interface CategoryMapper extends BaseMapper<CategoryDO> {
 
     /**
-     * 根据用户名查询分类
+     * 按分类名称读取分类，供分类重名校验使用。
      *
-     * @param categoryName
-     * @return
+     * @param categoryName 分类名称
+     * @return 按分类名称读取分类
      */
     default CategoryDO selectByName(String categoryName) {
         // 构建查询条件
@@ -33,6 +33,11 @@ public interface CategoryMapper extends BaseMapper<CategoryDO> {
         return selectOne(wrapper);
     }
 
+    /**
+     * 读取未删除分类，供分类选项和列表展示。
+     *
+     * @return 未删除分类集合
+     */
     default List<CategoryDO> selectAll() {
         LambdaQueryWrapper<CategoryDO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(CategoryDO::getIsDeleted, false);

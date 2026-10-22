@@ -10,6 +10,9 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+/**
+ * 站点心跳记录实体。
+ */
 @Data
 @Builder
 @NoArgsConstructor

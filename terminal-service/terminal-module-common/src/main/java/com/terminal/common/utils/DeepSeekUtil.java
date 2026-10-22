@@ -34,11 +34,11 @@ public class DeepSeekUtil {
     private final OkHttpClient client = new OkHttpClient();
 
     /**
-     * DeepSeek调用
+     * DeepSeek调用。
      *
      * @param message 消息内容
-     * @param prompt  提示词
-     * @return 回复内容
+     * @param prompt 提示词
+     * @return 模型返回的文本内容
      * @throws IOException
      */
     public String chat(String message, String prompt) throws IOException {
@@ -103,9 +103,10 @@ public class DeepSeekUtil {
     }
 
     /**
-     *  生成摘要
+     * 生成摘要。
+     *
      * @param content 文章内容
-     * @return
+     * @return 生成的文章摘要
      */
     public Optional<String> tryGenerateSummary(String content) {
         try {
@@ -119,6 +120,11 @@ public class DeepSeekUtil {
         }
     }
 
+    /**
+     * 在本地运行文本摘要生成示例。
+     *
+     * @param args 启动参数
+     */
     public static void main(String[] args) throws IOException {
         new DeepSeekUtil().chat("xxx", "请生成一个关于天气的摘要");
     }

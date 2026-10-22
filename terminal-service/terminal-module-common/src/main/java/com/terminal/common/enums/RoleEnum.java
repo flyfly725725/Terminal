@@ -38,7 +38,10 @@ public enum RoleEnum {
     private final String roleName;
 
     /**
-     * 根据角色标识获取枚举
+     * 根据角色标识获取枚举。
+     *
+     * @param roleKey 角色标识
+     * @return 角色枚举
      */
     public static RoleEnum getByRoleKey(String roleKey) {
         for (RoleEnum role : values()) {

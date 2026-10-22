@@ -17,6 +17,9 @@ public interface FeedbackMapper extends BaseMapper<FeedbackDO> {
 
     /**
      * 锁定未删除反馈，统一串行化删除与状态处理。
+     *
+     * @param id 反馈ID
+     * @return 用户反馈实体
      */
     default FeedbackDO selectNotDeletedForUpdate(Long id) {
         return selectOne(Wrappers.<FeedbackDO>lambdaQuery()
@@ -26,7 +29,7 @@ public interface FeedbackMapper extends BaseMapper<FeedbackDO> {
     }
 
     /**
-     * 查询未删除反馈分页数据
+     * 查询未删除反馈分页数据。
      *
      * @param current 当前页码
      * @param size 每页数量
@@ -45,9 +48,9 @@ public interface FeedbackMapper extends BaseMapper<FeedbackDO> {
     }
 
     /**
-     * 查询未删除反馈详情
+     * 查询未删除反馈详情。
      *
-     * @param id 反馈 ID
+     * @param id 记录ID
      * @return 反馈实体
      */
     default FeedbackDO selectNotDeletedById(Long id) {
@@ -57,7 +60,7 @@ public interface FeedbackMapper extends BaseMapper<FeedbackDO> {
     }
 
     /**
-     * 查询指定状态的未删除反馈数量
+     * 查询指定状态的未删除反馈数量。
      *
      * @param status 处理状态
      * @return 反馈数量

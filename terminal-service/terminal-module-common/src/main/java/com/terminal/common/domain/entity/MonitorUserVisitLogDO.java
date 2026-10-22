@@ -11,6 +11,9 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+/**
+ * 用户页面访问日志实体。
+ */
 @Data
 @Builder
 @NoArgsConstructor

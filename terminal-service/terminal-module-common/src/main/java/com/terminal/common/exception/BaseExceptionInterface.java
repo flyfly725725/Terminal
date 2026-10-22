@@ -12,8 +12,18 @@ package com.terminal.common.exception;
 public interface BaseExceptionInterface {
 
     //获取异常码
+    /**
+     * 提供业务异常对应的错误码，供统一错误响应使用。
+     *
+     * @return 业务错误码
+     */
     String getErrorCode();
 
     //获取异常信息
+    /**
+     * 提供业务异常的可读错误说明，供统一错误响应使用。
+     *
+     * @return 业务错误说明
+     */
     String getErrorMessage();
 }

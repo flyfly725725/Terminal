@@ -17,6 +17,12 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 @Configuration
 public class RedisTemplateConfig {
 
+    /**
+     * 创建 Redis 访问模板，统一键和值的序列化方式。
+     *
+     * @param connectionFactory Redis连接工厂
+     * @return Redis访问模板
+     */
     @Bean
     public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory){
 

@@ -14,6 +14,9 @@ import java.util.Map;
 public interface UserMessageMapper extends BaseMapper<UserMessageDO> {
     /**
      * 按分类汇总当前接收人的未读消息，避免加载全部消息记录。
+     *
+     * @param receiver 接收人UUID
+     * @return 按分类汇总当前接收人的未读消息集合
      */
     @Select("SELECT CASE WHEN message_type = 'ARTICLE_FAVORITE' THEN 'FAVORITE' "
             + "WHEN message_type = 'ARTICLE_LIKE' THEN 'LIKE' ELSE category END AS category, COUNT(*) AS total "

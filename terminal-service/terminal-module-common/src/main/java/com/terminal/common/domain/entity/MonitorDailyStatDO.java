@@ -12,6 +12,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+/**
+ * 监控每日总体统计实体。
+ */
 @Data
 @Builder
 @NoArgsConstructor

@@ -31,17 +31,17 @@ import java.util.stream.Collectors;
 @Slf4j
 public class ApiOperationLogAspect {
     /**
-     * 以自定义 @ApiOperationLog 注解为切点，凡是添加 @ApiOperationLog 的方法，都会执行环绕中的代码
+     * 以自定义 @ApiOperationLog 注解为切点，凡是添加 @ApiOperationLog 的方法，都会执行环绕中的代码。
      */
     @Pointcut("@annotation(com.terminal.common.aspect.ApiOperationLog)")
     public void apiOperationLog() {
     }
 
     /**
-     * 环绕
+     * 执行接口调用并记录入参、出参、耗时和请求追踪信息。
      *
-     * @param joinPoint
-     * @return
+     * @param joinPoint 切面连接点
+     * @return 目标接口的原始返回值
      * @throws Throwable
      */
     @Around("apiOperationLog()")
@@ -86,10 +86,10 @@ public class ApiOperationLogAspect {
     }
 
     /**
-     * 获取注解的描述信息
+     * 获取注解的描述信息。
      *
-     * @param joinPoint
-     * @return
+     * @param joinPoint 切面连接点
+     * @return 接口操作日志注解的业务描述
      */
     private String getApiOperationLogDescription(ProceedingJoinPoint joinPoint) {
         // 1. 从 ProceedingJoinPoint 获取 MethodSignature
@@ -106,9 +106,9 @@ public class ApiOperationLogAspect {
     }
 
     /**
-     * 转 JSON 字符串
+     * 提供请求参数的 JSON 转换函数，供接口日志批量序列化使用。
      *
-     * @return
+     * @return 将请求参数转换为JSON的函数
      */
     private Function<Object, String> toJsonStr() {
         return arg -> JsonUtil.toJsonString(arg);

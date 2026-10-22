@@ -28,8 +28,11 @@ import java.util.Optional;
 public class GlobalExceptionHandler {
 
     /**
-     * 捕获自定义业务异常
-     * @return
+     * 捕获自定义业务异常。
+     *
+     * @param request HTTP请求
+     * @param e 业务异常
+     * @return 包含业务错误码和说明的HTTP响应
      */
     @ExceptionHandler({ BizException.class })
     @ResponseBody
@@ -47,8 +50,11 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 捕获参数校验异常
-     * @return
+     * 捕获参数校验异常。
+     *
+     * @param request HTTP请求
+     * @param e 异常信息
+     * @return 包含参数校验失败信息的统一响应
      */
     @ExceptionHandler({ MethodArgumentNotValidException.class })
     @ResponseBody

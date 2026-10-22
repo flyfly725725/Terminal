@@ -17,5 +17,11 @@ import java.util.List;
 public interface InsertBatchMapper<T> extends BaseMapper<T> {
 
     // 批量插入
+    /**
+     * 批量插入实体记录，使用自定义 SQL 注入器生成的插入语句。
+     *
+     * @param batchList 待批量插入的实体列表
+     * @return 新增记录数
+     */
     int insertBatchSomeColumn(@Param("list") List<T> batchList);
 }

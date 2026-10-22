@@ -10,6 +10,9 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+/**
+ * 前端错误日志实体。
+ */
 @Data
 @Builder
 @NoArgsConstructor

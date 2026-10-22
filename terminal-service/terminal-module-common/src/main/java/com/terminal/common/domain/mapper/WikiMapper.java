@@ -23,31 +23,31 @@ import java.util.Objects;
 public interface WikiMapper extends BaseMapper<WikiDO> {
 
     /**
-     * 分页查询
+     * 分页查询。
      *
-     * @param current
-     * @param size
-     * @param title
-     * @param startDate
-     * @param endDate
-     * @param isPublish
-     * @return
+     * @param current 当前页码
+     * @param size 每页数量
+     * @param title 标题
+     * @param startDate 开始日期
+     * @param endDate 结束日期
+     * @param isPublish 是否已发布
+     * @return 分页结果
      */
     default Page<WikiDO> selectPageList(Long current, Long size, String title, LocalDate startDate, LocalDate endDate, Boolean isPublish) {
         return selectPageList(current, size, title, startDate, endDate, isPublish, null);
     }
 
     /**
-     * 分页查询（支持按作者过滤）
+     * 分页查询（支持按作者过滤）。
      *
-     * @param current
-     * @param size
-     * @param title
-     * @param startDate
-     * @param endDate
-     * @param isPublish
-     * @param authorId
-     * @return
+     * @param current 当前页码
+     * @param size 每页数量
+     * @param title 标题
+     * @param startDate 开始日期
+     * @param endDate 结束日期
+     * @param isPublish 是否已发布
+     * @param authorId 作者UUID
+     * @return （支持按作者过滤）分页结果
      */
     default Page<WikiDO> selectPageList(Long current, Long size, String title, LocalDate startDate, LocalDate endDate, Boolean isPublish, String authorId) {
         // 分页对象(查询第几页、每页多少条)
@@ -68,9 +68,9 @@ public interface WikiMapper extends BaseMapper<WikiDO> {
     }
 
     /**
-     * 查询最大权重
+     * 查询最大权重。
      *
-     * @return
+     * @return 最大权重
      */
     default WikiDO selectMaxWeight(){
         return selectOne(Wrappers.<WikiDO>lambdaQuery()
@@ -79,8 +79,9 @@ public interface WikiMapper extends BaseMapper<WikiDO> {
     }
 
     /**
-     * 查询已发布的知识
-     * @return
+     * 查询已发布的知识。
+     *
+     * @return 已发布的知识集合
      */
     default List<WikiDO> selectPublished(){
         return selectList(Wrappers.<WikiDO>lambdaQuery()

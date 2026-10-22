@@ -24,7 +24,9 @@ public class MybatisPlusConfig {
 
 
     /**
-     * 自定义批量插入 SQL 注入器
+     * 自定义批量插入 SQL 注入器。
+     *
+     * @return sql注入器
      */
     @Bean
     public InsertBatchSqlInjector insertBatchSqlInjector() {
@@ -32,8 +34,9 @@ public class MybatisPlusConfig {
     }
 
     /**
-     * 配置分页插件
-     * @return
+     * 配置分页插件。
+     *
+     * @return MyBatis-Plus拦截器
      */
     @Bean
     public MybatisPlusInterceptor mybatisPlusInterceptor() {

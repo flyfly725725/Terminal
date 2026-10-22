@@ -19,10 +19,10 @@ import java.util.List;
 public interface StatisticsArticlePVMapper extends BaseMapper<StatisticsArticlePVDO> {
 
     /**
-     * 对指定日期的文章 PV 访问量进行 +1
+     * 对指定日期的文章 PV 访问量进行 +1。
      *
-     * @param date
-     * @return
+     * @param date 统计日期
+     * @return 受影响记录数
      */
     default int increasePVCount(LocalDate date) {
         return update(null, Wrappers.<StatisticsArticlePVDO>lambdaUpdate()
@@ -31,9 +31,9 @@ public interface StatisticsArticlePVMapper extends BaseMapper<StatisticsArticleP
     }
 
     /**
-     * 查询最近一周的文章 PV 访问量记录
+     * 查询最近一周的文章 PV 访问量记录。
      *
-     * @return
+     * @return 最近一周的文章 PV 访问量记录集合
      */
     default List<StatisticsArticlePVDO> selectLatestWeekRecords() {
         return selectList(Wrappers.<StatisticsArticlePVDO>lambdaQuery()

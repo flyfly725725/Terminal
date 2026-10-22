@@ -40,7 +40,10 @@ public class RateLimiterAspect {
     private HttpServletRequest request;
 
     /**
-     * 接口执行前进行限流校验
+     * 接口执行前进行限流校验。
+     *
+     * @param joinPoint 切面连接点
+     * @param rateLimiter 接口限流注解
      */
     @Before("@annotation(rateLimiter)")
     public void doBefore(JoinPoint joinPoint, RateLimiter rateLimiter) {
@@ -69,10 +72,10 @@ public class RateLimiterAspect {
     }
 
     /**
-     * 根据业务标识、限流维度和接口方法构建 Redis key
+     * 根据业务标识、限流维度和接口方法构建 Redis key。
      *
-     * @param joinPoint   当前接口连接点
-     * @param rateLimiter 限流配置
+     * @param joinPoint 当前接口连接点
+     * @param rateLimiter 接口限流注解
      * @return Redis 限流 key
      */
     private String buildRedisKey(JoinPoint joinPoint, RateLimiter rateLimiter) {
@@ -87,9 +90,9 @@ public class RateLimiterAspect {
     }
 
     /**
-     * 校验限流时间窗口和请求次数
+     * 校验限流时间窗口和请求次数。
      *
-     * @param rateLimiter 限流配置
+     * @param rateLimiter 接口限流注解
      */
     private void validateConfig(RateLimiter rateLimiter) {
         if (rateLimiter.time() <= 0 || rateLimiter.count() <= 0) {

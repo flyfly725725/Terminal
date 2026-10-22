@@ -25,10 +25,10 @@ public class IpUtil {
     private static final String LOCALHOST_IP2 = "::1";
 
     /**
-     * 获取客户端真实 IP 地址
+     * 获取客户端真实 IP 地址。
      *
-     * @param request HttpServletRequest
-     * @return 客户端 IP 地址
+     * @param request HTTP请求
+     * @return 客户端真实IP地址
      */
     public static String getIpAddress(HttpServletRequest request) {
         String ip = null;
@@ -101,10 +101,10 @@ public class IpUtil {
     }
 
     /**
-     * 去除 IP 地址中的空格
+     * 去除 IP 地址中的空格。
      *
      * @param ip IP 地址
-     * @return 处理后的 IP 地址
+     * @return 去除空格后的IP地址
      */
     private static String getTrimmedIp(String ip) {
         if (ip == null) {
@@ -114,10 +114,10 @@ public class IpUtil {
     }
 
     /**
-     * 验证 IP 地址是否合法
+     * 验证 IP 地址是否合法。
      *
      * @param ip IP 地址
-     * @return 是否合法
+     * @return 是否为合法IP地址
      */
     public static boolean isValidIp(String ip) {
         if (!StringUtils.hasText(ip)) {

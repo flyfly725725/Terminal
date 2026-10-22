@@ -21,10 +21,10 @@ import java.util.Map;
 public interface ArticleCategoryRelMapper extends BaseMapper<ArticleCategoryRelDO> {
 
     /**
-     * 根据文章id删除分类关系
+     * 根据文章id删除分类关系。
      *
-     * @param id
-     * @return
+     * @param id 文章ID
+     * @return 受影响记录数
      */
     default int deleteByArticleId(Long id) {
         return delete((Wrappers.<ArticleCategoryRelDO>lambdaQuery())
@@ -32,10 +32,10 @@ public interface ArticleCategoryRelMapper extends BaseMapper<ArticleCategoryRelD
     }
 
     /**
-     * 根据文章id查询分类关系
+     * 根据文章id查询分类关系。
      *
-     * @param id
-     * @return
+     * @param id 文章ID
+     * @return 根据文章id查询分类关系
      */
     default ArticleCategoryRelDO selectByArticleId(Long id) {
         return selectOne((Wrappers.<ArticleCategoryRelDO>lambdaQuery()
@@ -49,6 +49,12 @@ public interface ArticleCategoryRelMapper extends BaseMapper<ArticleCategoryRelD
      * @return
      */
     //这里使用limit1，属于SQL性能优化。查到一条数据则证明有关联关系，则不允许删除分类。若不加的话SQL会继续执行，将所有记录查出来
+    /**
+     * 读取分类下的一条文章关联，供删除分类前检查引用。
+     *
+     * @param categoryId 分类ID
+     * @return 分类下的一条文章关联
+     */
     default ArticleCategoryRelDO selectOneByCategoryId(Long categoryId) {
         return selectOne(Wrappers.<ArticleCategoryRelDO>lambdaQuery()
                 .eq(ArticleCategoryRelDO::getCategoryId, categoryId)
@@ -56,10 +62,10 @@ public interface ArticleCategoryRelMapper extends BaseMapper<ArticleCategoryRelD
     }
 
     /**
-     * 根据文章 ID 批量查询
+     * 根据文章 ID 批量查询。
      *
-     * @param articleIds
-     * @return
+     * @param articleIds 文章ID列表
+     * @return 根据文章 ID 批量查询集合
      */
     default List<ArticleCategoryRelDO> selectByArticleIds(List<Long> articleIds) {
         return selectList(Wrappers.<ArticleCategoryRelDO>lambdaQuery()
@@ -69,16 +75,21 @@ public interface ArticleCategoryRelMapper extends BaseMapper<ArticleCategoryRelD
     ;
 
     /**
-     * 根据分类 ID 批量查询
+     * 根据分类 ID 批量查询。
      *
      * @param categoryId 分类 ID
-     * @return R
+     * @return 根据分类 ID 批量查询集合
      */
     default List<ArticleCategoryRelDO> selectListByCategoryId(Long categoryId) {
         return selectList(Wrappers.<ArticleCategoryRelDO>lambdaQuery()
                 .eq(ArticleCategoryRelDO::getCategoryId, categoryId));
     }
 
+    /**
+     * 按分类汇总文章关联数量，供分类统计展示。
+     *
+     * @return 按分类ID索引的文章关联数量
+     */
     default HashMap<Long, Long> selectSumByCategory() {
         List<Map<String, Object>> maps = selectMaps(new QueryWrapper<ArticleCategoryRelDO>()
                 .select("category_id", "COUNT(*) AS article_count")

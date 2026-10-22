@@ -17,10 +17,10 @@ import java.time.LocalDateTime;
 public interface SysUserAuthMapper extends BaseMapper<SysUserAuthDO> {
 
     /**
-     * 根据认证类型和认证标识查询
+     * 根据认证类型和认证标识查询。
      *
      * @param authType 认证类型
-     * @param authId   认证标识
+     * @param authId 认证标识
      * @return 认证记录
      */
     default SysUserAuthDO findByAuthTypeAndAuthId(String authType, String authId) {
@@ -31,7 +31,7 @@ public interface SysUserAuthMapper extends BaseMapper<SysUserAuthDO> {
     }
 
     /**
-     * 根据用户名查询（USERNAME 类型）
+     * 根据用户名查询（USERNAME 类型）。
      *
      * @param username 用户名
      * @return 认证记录
@@ -41,7 +41,7 @@ public interface SysUserAuthMapper extends BaseMapper<SysUserAuthDO> {
     }
 
     /**
-     * 根据用户UUID查询认证记录
+     * 根据用户UUID查询认证记录。
      *
      * @param userUuid 用户UUID
      * @param authType 认证类型
@@ -55,7 +55,7 @@ public interface SysUserAuthMapper extends BaseMapper<SysUserAuthDO> {
     }
 
     /**
-     * 更新密码
+     * 更新密码。
      *
      * @param username 用户名
      * @param password 新密码（已加密）
@@ -65,6 +65,12 @@ public interface SysUserAuthMapper extends BaseMapper<SysUserAuthDO> {
         return 0;
     }
 
+    /**
+     * 按邮箱读取用户认证记录。
+     *
+     * @param email 邮箱
+     * @return 用户认证方式实体类
+     */
     default SysUserAuthDO findByEmail(String email) {
         LambdaQueryWrapper<SysUserAuthDO> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(SysUserAuthDO::getAuthType, AuthType.EMAIL)

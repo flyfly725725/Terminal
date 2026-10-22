@@ -17,9 +17,9 @@ import java.lang.annotation.*;
 public @interface ApiOperationLog {
 
     /**
-     * API 功能描述
+     * 声明接口的业务功能，供操作日志输出使用。
      *
-     * @return
+     * @return 接口业务功能说明
      */
     String description() default "";
 }

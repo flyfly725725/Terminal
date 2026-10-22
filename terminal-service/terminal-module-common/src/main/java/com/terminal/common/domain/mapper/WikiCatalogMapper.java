@@ -19,30 +19,30 @@ import java.util.List;
 public interface WikiCatalogMapper extends BaseMapper<WikiCatalogDO> {
 
     /**
-     * 查询指定知识库的所有目录
+     * 查询指定知识库的所有目录。
      *
-     * @param wikiId
-     * @return
+     * @param wikiId 知识库ID
+     * @return 指定知识库的所有目录集合
      */
     default List<WikiCatalogDO> selectByWikiId(Long wikiId) {
         return selectList(Wrappers.<WikiCatalogDO>lambdaQuery().eq(WikiCatalogDO::getWikiId, wikiId));
     }
 
     /**
-     * 删除指定知识库的所有目录
+     * 删除指定知识库的所有目录。
      *
-     * @param wikiId
-     * @return
+     * @param wikiId 知识库ID
+     * @return 受影响记录数
      */
     default int deleteByWikiId(Long wikiId) {
         return delete(Wrappers.<WikiCatalogDO>lambdaQuery().eq(WikiCatalogDO::getWikiId, wikiId));
     }
 
     /**
-     * 查询指定知识库目录的第一篇文章
+     * 查询指定知识库目录的第一篇文章。
      *
      * @param wikiId 知识库id
-     * @return
+     * @return 指定知识库目录的第一篇文章
      */
     default WikiCatalogDO selectFirstArticleId(Long wikiId) {
         return selectOne(Wrappers.<WikiCatalogDO>lambdaQuery()
@@ -54,11 +54,11 @@ public interface WikiCatalogMapper extends BaseMapper<WikiCatalogDO> {
     }
 
     /**
-     * 根据知识库ID 和文章ID 查询对应的目录
+     * 根据知识库ID 和文章ID 查询对应的目录。
      *
-     * @param wikiId
-     * @param articleId
-     * @return
+     * @param wikiId 知识库ID
+     * @param articleId 文章ID
+     * @return 根据知识库ID 和文章ID 查询对应的目录
      */
     default WikiCatalogDO selectByWikiIdAndArticleId(Long wikiId, Long articleId) {
         return selectOne(Wrappers.<WikiCatalogDO>lambdaQuery()
@@ -67,11 +67,11 @@ public interface WikiCatalogMapper extends BaseMapper<WikiCatalogDO> {
     }
 
     /**
-     * 查询上一篇文章
+     * 查询上一篇文章。
      *
-     * @param wikiId
-     * @param catalogId
-     * @return
+     * @param wikiId 知识库ID
+     * @param catalogId 目录ID
+     * @return 上一篇文章
      */
     default WikiCatalogDO selectPreArticle(Long wikiId, Long catalogId) {
         return selectOne(Wrappers.<WikiCatalogDO>lambdaQuery()
@@ -83,6 +83,13 @@ public interface WikiCatalogMapper extends BaseMapper<WikiCatalogDO> {
         );
     }
 
+    /**
+     * 读取知识库当前目录之后的相邻文章目录。
+     *
+     * @param wikiId 知识库ID
+     * @param id 记录ID
+     * @return 知识库当前目录之后的相邻文章目录
+     */
     default WikiCatalogDO selectNextArticle(Long wikiId, Long id) {
         return selectOne(Wrappers.<WikiCatalogDO>lambdaQuery()
                 .eq(WikiCatalogDO::getWikiId, wikiId)
@@ -94,10 +101,10 @@ public interface WikiCatalogMapper extends BaseMapper<WikiCatalogDO> {
     }
 
     /**
-     * 查询指定知识库的目录总数
+     * 查询指定知识库的目录总数。
      *
-     * @param wikiId
-     * @return
+     * @param wikiId 知识库ID
+     * @return 知识库目录总数
      */
     default Long selectSumByWikiId(Long wikiId) {
         return selectCount(Wrappers.<WikiCatalogDO>lambdaQuery()
