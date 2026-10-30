@@ -2,7 +2,6 @@
     <div :class="scope === 'creator' ? 'creator-interactions' : 'space-y-4'">
         <header v-if="scope === 'creator'" class="interaction-heading">
             <h1 class="text-2xl font-bold text-gray-900 dark:text-white">互动中心</h1>
-            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">查看文章收到的评论、点赞与收藏</p>
         </header>
         <div :class="scope === 'creator' ? 'interaction-metrics' : 'grid grid-cols-1 sm:grid-cols-3 gap-3'">
             <div v-for="item in metrics" :key="item.key" class="metric-panel">
@@ -450,14 +449,33 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
     container-type: inline-size;
 }
 .creator-interactions .filter-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 10px 12px;
     margin-top: 0;
 }
-.creator-interactions .filter-grid.has-status { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.creator-interactions .filter-grid.has-status > :nth-child(-n + 2) { grid-column: span 3; }
-.creator-interactions .filter-grid.has-status > :nth-child(n + 3) { grid-column: span 2; }
-.creator-interactions .filter-actions { grid-template-columns: repeat(2, minmax(66px, 1fr)); }
+.creator-interactions .filter-control {
+    flex: 1 1 180px;
+    width: auto !important;
+    max-width: 100%;
+}
+.creator-interactions .date-filter {
+    flex: 2 1 280px;
+    width: auto !important;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+.creator-interactions .filter-grid :deep(.el-input__wrapper),
+.creator-interactions .filter-grid :deep(.el-select__wrapper) { min-height: 36px; min-width: 0; }
+.creator-interactions .date-filter :deep(.el-range-input) { flex: 1; width: 0; min-width: 0; }
+.creator-interactions .date-filter :deep(.el-range-separator) { flex: none; padding: 0 8px; }
+.creator-interactions .filter-actions {
+    flex: 0 0 auto;
+    grid-template-columns: repeat(2, minmax(76px, 1fr));
+    margin-left: auto;
+}
+.creator-interactions .filter-actions :deep(.el-button) { height: 36px; }
 .creator-interactions .interaction-options {
     display: flex;
     width: auto;
@@ -580,17 +598,11 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
 @container (max-width: 600px) {
     .creator-interactions .metric-panel { gap: 8px; padding: 12px; }
     .creator-interactions .metric-icon { display: none; }
-    .creator-interactions .filter-grid.has-status > :nth-child(3) { grid-column: span 2; }
-    .creator-interactions .filter-grid.has-status > :nth-child(4) { grid-column: span 4; }
-    .creator-interactions .filter-grid.has-status > :last-child { grid-column: 1 / -1; }
 }
 @container (max-width: 440px) {
-    .creator-interactions .filter-grid,
-    .creator-interactions .filter-grid.has-status { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .creator-interactions .filter-grid.has-status > :nth-child(n) { grid-column: auto; }
-    .creator-interactions .filter-grid .date-filter { grid-column: 1 / -1; }
-    .creator-interactions .filter-grid.has-status .date-filter { order: 1; }
-    .creator-interactions .filter-grid:not(.has-status) .filter-actions { grid-column: 1 / -1; }
+    .creator-interactions .filter-control { flex-basis: calc(50% - 6px); }
+    .creator-interactions .date-filter,
+    .creator-interactions .filter-actions { flex-basis: 100%; }
     .creator-interactions .interaction-options { justify-content: space-between; gap: 8px; }
     .interaction-pagination { gap: 6px; }
     .interaction-pagination-controls { gap: 5px; }

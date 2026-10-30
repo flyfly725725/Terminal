@@ -4,7 +4,6 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white">知识库管理</h1>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">管理您创建的所有知识库</p>
       </div>
       <button
         @click="showAddDialog"

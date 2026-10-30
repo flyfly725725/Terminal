@@ -110,7 +110,7 @@ const menuGroups = [
         { label: '可用性', icon: DataLine, path: '/admin/monitor/uptime' }
     ] }
 ]
-const openGroups = reactive({ blog: true, site: true, system: false, monitor: false })
+const openGroups = reactive({ blog: false, site: false, system: false, monitor: false })
 const visiblePopovers = reactive({})
 const isCollapse = computed(() => menuStore.isCollapsed && !props.isMobile)
 const accountName = computed(() => userStore.userInfo.nickName || userStore.userInfo.username || '管理员')

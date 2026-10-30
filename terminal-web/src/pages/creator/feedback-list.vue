@@ -3,7 +3,6 @@
         <div class="feedback-page-heading">
             <div>
                 <h1>反馈中心</h1>
-                <p>提交问题、建议或使用体验，所有反馈都会公开展示；状态变更后仅管理员可删除</p>
             </div>
             <button type="button" class="feedback-submit-button" @click="editorRef?.open()">
                 <Plus :size="16" aria-hidden="true" />
@@ -284,7 +283,6 @@ onMounted(() => refreshData())
 .feedback-page { display: flex; height: 100%; min-height: 0; flex-direction: column; gap: 16px; }
 .feedback-page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
 .feedback-page-heading h1 { margin: 0; color: #1f2937; font-size: 24px; font-weight: 700; }
-.feedback-page-heading p { margin: 6px 0 0; color: #888; font-size: 13px; }
 .feedback-submit-button {
     display: inline-flex;
     min-height: 38px;
@@ -422,7 +420,7 @@ onMounted(() => refreshData())
 .feedback-pagination-controls button:hover:not(:disabled) { border-color: #10b981; color: #059669; }
 .feedback-pagination-controls button:disabled { opacity: .4; cursor: not-allowed; }
 :global(.dark .feedback-page-heading h1), :global(.dark .feedback-item-title) { color: #e5e5e5; }
-:global(.dark .feedback-page-heading p), :global(.dark .feedback-item-meta) { color: #999; }
+:global(.dark .feedback-item-meta) { color: #999; }
 :global(.dark .feedback-item-actions button),
 :global(.dark .feedback-pagination) { color: #a6b2a9; }
 :global(.dark .feedback-filter-panel),
