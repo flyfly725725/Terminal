@@ -8,6 +8,9 @@ import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.Length;
 
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Min;
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Size;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.util.List;
@@ -49,5 +52,18 @@ public class UpdateArticleReqVO {
 
     @NotNull(message = "文章状态不能为空")
     private Integer status;
+
+    /**
+     * 文章来源：1原创，2转载；旧客户端未传时保留原有来源信息。
+     */
+    @Min(value = 1, message = "文章来源类型只能为原创或转载")
+    @Max(value = 2, message = "文章来源类型只能为原创或转载")
+    private Integer sourceType;
+
+    /**
+     * 转载原文链接，发布转载文章时必填。
+     */
+    @Size(max = 2048, message = "原文链接不能超过2048个字符")
+    private String sourceUrl;
 
 }

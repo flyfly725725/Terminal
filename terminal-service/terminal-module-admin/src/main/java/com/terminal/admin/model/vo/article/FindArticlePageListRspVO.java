@@ -72,4 +72,9 @@ public class FindArticlePageListRspVO {
      * 是否发布
      */
     private Boolean isPublish;
+
+    /**
+     * 文章来源：1原创，2转载，空值表示历史未标注。
+     */
+    private Integer sourceType;
 }

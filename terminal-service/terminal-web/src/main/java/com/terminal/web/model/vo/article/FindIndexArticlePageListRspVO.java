@@ -39,6 +39,11 @@ public class FindIndexArticlePageListRspVO {
     private String title;
 
     /**
+     * 文章来源：1原创，2转载，空值表示历史未标注。
+     */
+    private Integer sourceType;
+
+    /**
      * 创建时间
      */
     private LocalDateTime createTime;

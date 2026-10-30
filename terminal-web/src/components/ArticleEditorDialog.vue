@@ -46,6 +46,17 @@
                             <el-input v-else v-model="form.summary" :rows="5" type="textarea"
                                       maxlength="250" show-word-limit placeholder="请输入文章摘要" />
                         </el-form-item>
+                        <el-form-item label="文章类型" prop="sourceType">
+                            <el-radio-group v-model="form.sourceType" @change="formRef?.clearValidate('sourceUrl')">
+                                <el-radio v-for="option in ARTICLE_SOURCE_OPTIONS" :key="option.value"
+                                          :value="option.value">{{ option.label }}</el-radio>
+                            </el-radio-group>
+                        </el-form-item>
+                        <el-form-item v-if="form.sourceType === 2" label="原文链接" prop="sourceUrl">
+                            <el-input v-model="form.sourceUrl" maxlength="2048"
+                                      placeholder="请输入 HTTP 或 HTTPS 原文地址" />
+                            <p class="article-source-hint">发布转载文章时必填，保存草稿可暂不填写</p>
+                        </el-form-item>
                         <el-form-item label="分类" prop="categoryId">
                             <el-select v-model="form.categoryId" clearable placeholder="请选择分类" class="w-full">
                                 <el-option v-for="item in categories" :key="item.value"
@@ -80,6 +91,7 @@ import { useDark } from '@vueuse/core'
 import { ArrowLeft, Plus } from '@element-plus/icons-vue'
 import 'md-editor-v3/lib/style.css'
 import { showMessage } from '@/composables/util'
+import { ARTICLE_SOURCE_OPTIONS, isValidArticleSourceUrl } from '@/composables/articleSource'
 import { uploadFile } from '@/api/admin/file'
 import {
     getArticleDetail, publishArticle, updateArticle
@@ -110,7 +122,9 @@ const submitting = ref(false)
 const submitStatus = ref(null)
 const autoSummary = ref(true)
 const formRef = ref(null)
-const form = reactive({ id: null, title: '', content: '', cover: '', summary: '', categoryId: null, tags: [] })
+const form = reactive({
+    id: null, title: '', content: '', cover: '', summary: '', categoryId: null, tags: [], sourceType: 1, sourceUrl: ''
+})
 const categories = ref([])
 const tags = ref([])
 const tagLoading = ref(false)
@@ -122,6 +136,17 @@ const rules = {
         { min: 1, max: 40, message: '文章标题要求大于1个字符，小于40个字符', trigger: 'blur' }
     ],
     content: [{ required: true, message: '请输入文章内容', trigger: 'blur' }],
+    sourceType: [{ required: true, message: '请选择原创或转载', trigger: 'change' }],
+    sourceUrl: [{
+        validator: (_, value, callback) => {
+            if (form.sourceType !== 2) return callback()
+            if (!value?.trim()) {
+                return callback(submitStatus.value === 1 ? new Error('发布转载文章必须填写原文链接') : undefined)
+            }
+            callback(isValidArticleSourceUrl(value) ? undefined : new Error('请输入有效且不含账号密码的 HTTP 或 HTTPS 地址'))
+        },
+        trigger: 'blur'
+    }],
     summary: [{
         validator: (_, value, callback) => {
             if (!autoSummary.value && !value?.trim()) callback(new Error('请输入文章摘要'))
@@ -152,7 +177,10 @@ async function loadOptions() {
 function openCreate() {
     isEditing.value = false
     autoSummary.value = true
-    Object.assign(form, { id: null, title: '', content: '', cover: '', summary: '', categoryId: null, tags: [] })
+    Object.assign(form, {
+        id: null, title: '', content: '', cover: '', summary: '', categoryId: null, tags: [],
+        sourceType: 1, sourceUrl: ''
+    })
     formRef.value?.clearValidate()
     visible.value = true
     loadOptions()
@@ -172,7 +200,9 @@ async function openEdit(articleId) {
         cover: result.data.cover || '',
         summary: result.data.summary || '',
         categoryId: result.data.categoryId ?? null,
-        tags: result.data.tagIds || []
+        tags: result.data.tagIds || [],
+        sourceType: result.data.sourceType ?? null,
+        sourceUrl: result.data.sourceUrl || ''
     })
     autoSummary.value = !form.summary.trim()
     formRef.value?.clearValidate()
@@ -226,13 +256,18 @@ async function uploadImages(files, callback) {
  */
 async function submit(status) {
     if (submitting.value) return
-    const valid = await formRef.value?.validate().catch(() => false)
-    if (!valid) return
     submitting.value = true
     submitStatus.value = status
     try {
+        const valid = await formRef.value?.validate().catch(() => false)
+        if (!valid) return
         const save = isEditing.value ? api.update : api.publish
-        const result = await save({ ...form, summary: autoSummary.value ? '' : form.summary, status })
+        const result = await save({
+            ...form,
+            sourceUrl: form.sourceType === 2 ? form.sourceUrl.trim() : null,
+            summary: autoSummary.value ? '' : form.summary,
+            status
+        })
         if (!result.success) return
         showMessage(status === 0 ? '已保存为草稿' : (isEditing.value ? '保存成功' : '发布成功'))
         visible.value = false
@@ -356,6 +391,7 @@ defineExpose({ openCreate, openEdit })
     background: var(--el-bg-color);
     font-size: 13px;
 }
+.article-source-hint { margin: 6px 0 0; color: var(--el-text-color-secondary); font-size: 12px; line-height: 1.6; }
 .article-cover-preview,
 .article-cover-picker {
     display: flex;

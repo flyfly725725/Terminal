@@ -116,6 +116,7 @@ public class TagServiceImpl implements TagService {
                     .map(articleDO -> FindTagArticlePageListRspVO.builder()
                             .id(articleDO.getId())
                             .title(articleDO.getTitle())
+                            .sourceType(articleDO.getSourceType())
                             .cover(articleDO.getCover())
                             .createDate(LocalDate.from(articleDO.getCreateTime()))
                             .build())

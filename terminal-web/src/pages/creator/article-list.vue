@@ -46,6 +46,14 @@
           {{ option.label }}
         </button>
       </div>
+      <div class="article-source-filters" role="group" aria-label="文章来源">
+        <span>文章来源</span>
+        <button v-for="option in sourceOptions" :key="String(option.value)" type="button"
+                :class="{ active: articleSourceType === option.value }"
+                :aria-pressed="articleSourceType === option.value" @click="selectSourceType(option.value)">
+          {{ option.label }}
+        </button>
+      </div>
     </div>
 
     <!-- 文章列表 -->
@@ -67,6 +75,7 @@
             <span><MessageCircle :size="14" aria-hidden="true" /> {{ article.commentNum ?? 0 }}</span>
           </div>
           <div class="article-meta creator-article-meta">
+            <ArticleSourceInfo :source-type="article.sourceType" />
             <span v-if="article.createTime" class="article-date">{{ formatDate(article.createTime) }}</span>
             <span v-if="article.createTime" class="dot"></span>
             <span class="article-status" :class="article.isPublish ? 'published' : 'draft'">
@@ -124,6 +133,8 @@ import {
 import defaultCover from '@/assets/noimage.png'
 import { showMessage, showModel } from '@/composables/util'
 import ArticleEditorDialog from '@/components/ArticleEditorDialog.vue'
+import ArticleSourceInfo from '@/components/ArticleSourceInfo.vue'
+import { ARTICLE_SOURCE_OPTIONS } from '@/composables/articleSource'
 import {
   getCreatorArticlePageList,
   deleteCreatorArticle
@@ -135,6 +146,8 @@ const articleEditorRef = ref(null)
 // 搜索相关
 const searchTitle = ref('')
 const articleStatus = ref(null)
+const articleSourceType = ref(null)
+const sourceOptions = [{ label: '全部', value: null }, ...ARTICLE_SOURCE_OPTIONS]
 const statusOptions = [
   { label: '全部', value: null },
   { label: '已发布', value: 1 },
@@ -167,7 +180,8 @@ function loadArticles() {
     current: current.value,
     size: size.value,
     title: searchTitle.value,
-    status: articleStatus.value
+    status: articleStatus.value,
+    sourceType: articleSourceType.value
   }).then((res) => {
     if (requestId !== listRequestId) return
     if (res.success) {
@@ -197,10 +211,19 @@ function selectStatus(status) {
   searchArticles()
 }
 
+/**
+ * 切换文章来源时保留标题和发布状态条件，从第一页重新查询。
+ */
+function selectSourceType(sourceType) {
+    articleSourceType.value = sourceType
+    searchArticles()
+}
+
 // 重置搜索
 const resetSearch = () => {
   searchTitle.value = ''
   articleStatus.value = null
+  articleSourceType.value = null
   current.value = 1
   loadArticles()
 }
@@ -257,6 +280,11 @@ loadArticles()
 </script>
 
 <style scoped>
+.article-source-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+    margin-top: 10px; color: var(--el-text-color-secondary); font-size: 12px; }
+.article-source-filters button { min-height: 32px; padding: 0 4px; border: 0; background: transparent;
+    color: inherit; cursor: pointer; }
+.article-source-filters button.active { color: var(--el-color-primary); font-weight: 500; }
 .creator-article-page {
   display: flex;
   height: 100%;

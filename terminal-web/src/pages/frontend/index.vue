@@ -18,6 +18,7 @@
               </div>
               <div v-if="article.summary" class="article-summary">{{ article.summary }}</div>
               <div class="article-meta">
+                <ArticleSourceInfo :source-type="article.sourceType" />
                 <!-- <span v-if="article.createTime" class="article-date">{{ formatDate(article.createTime) }}</span> -->
                 <!-- <span v-if="article.createTime" class="dot"></span> -->
                 <span v-if="article.author" class="inline-flex items-center gap-1">
@@ -84,6 +85,7 @@
 
 <script setup>
 import ScrollToTopButton from '@/layouts/frontend/components/ScrollToTopButton.vue'
+import ArticleSourceInfo from '@/components/ArticleSourceInfo.vue'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { User } from '@element-plus/icons-vue'

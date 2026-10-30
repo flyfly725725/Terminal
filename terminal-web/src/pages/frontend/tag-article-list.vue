@@ -19,6 +19,7 @@
               <svg class="article-arrow w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </div>
             <div class="article-meta">
+              <ArticleSourceInfo :source-type="article.sourceType" />
               <span>{{ article.createDate }}</span>
             </div>
           </a>
@@ -60,6 +61,7 @@
 
 <script setup>
 import Header from '@/layouts/frontend/components/Header.vue'
+import ArticleSourceInfo from '@/components/ArticleSourceInfo.vue'
 import Footer from '@/layouts/frontend/components/Footer.vue'
 import UserInfoCard from '@/layouts/frontend/components/UserInfoCard.vue'
 import TagListCard from '@/layouts/frontend/components/TagListCard.vue'

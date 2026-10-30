@@ -122,6 +122,7 @@ public class CategoryServiceImpl implements CategoryService {
                     .map(article -> FindCategoryArticlePageListRspVO.builder()
                             .id(article.getId())
                             .title(article.getTitle())
+                            .sourceType(article.getSourceType())
                             .cover(article.getCover())
                             .createDate(LocalDate.from(article.getCreateTime()))
                             .build())

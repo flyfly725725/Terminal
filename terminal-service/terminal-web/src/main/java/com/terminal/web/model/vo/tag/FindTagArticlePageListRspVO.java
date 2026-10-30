@@ -26,6 +26,12 @@ public class FindTagArticlePageListRspVO {
     private Long id;
     private String cover;
     private String title;
+
+    /**
+     * 文章来源：1原创，2转载，空值表示历史未标注。
+     */
+    private Integer sourceType;
+
     /**
      * 发布日期
      */

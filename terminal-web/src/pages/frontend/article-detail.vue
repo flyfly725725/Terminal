@@ -83,6 +83,7 @@
             <h2>{{ article.title }}</h2>
 
             <div class="article-meta">
+              <ArticleSourceInfo v-if="!isAboutArticle" :source-type="article.sourceType" />
               <!-- <span class="author-meta">
                 <img
                   v-if="article.authorAvatar && !authorAvatarBroken"
@@ -150,6 +151,9 @@
           </section>
 
           <div class="article-section-divider" aria-hidden="true"></div>
+
+          <ArticleSourceInfo v-if="!isAboutArticle" :source-type="article.sourceType"
+                             :source-url="article.sourceUrl" details />
 
           <div
             ref="articleContentRef"
@@ -280,6 +284,7 @@
               <div class="author-card-details">
                 <div class="author-card-heading">
                   <strong>{{ displayAuthor }}</strong>
+                  <span v-if="article.sourceType === 2" class="text-xs text-gray-500 dark:text-gray-400">发布者</span>
                   <span class="creator-badge" aria-label="创作者身份">
                     <el-icon aria-hidden="true"><EditPen /></el-icon>
                     创作者
@@ -306,7 +311,7 @@
                   <el-icon v-if="article.authorOccupation" aria-hidden="true"><Briefcase /></el-icon>
                   <span v-if="article.authorOccupation">{{ article.authorOccupation }}</span>
                 </p>
-                <p>{{ article.authorRemark || '文章作者' }}</p>
+                <p>{{ article.authorRemark || (article.sourceType === 2 ? '文章发布者' : '文章作者') }}</p>
               </div>
             </section>
           </div>
@@ -427,6 +432,7 @@ import 'md-editor-v3/lib/style.css'
 import Header from '@/layouts/frontend/components/Header.vue'
 import Footer from '@/layouts/frontend/components/Footer.vue'
 import CommentSection from '@/components/article/CommentSection.vue'
+import ArticleSourceInfo from '@/components/ArticleSourceInfo.vue'
 import { getArticleDetail } from '@/api/frontend/article'
 import { updateArticleFavorite, updateArticleLike } from '@/api/frontend/interaction'
 import { useFrontendUserStore } from '@/stores/frontend-user'

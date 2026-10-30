@@ -2,6 +2,7 @@ package com.terminal.admin.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.google.common.collect.Lists;
@@ -15,6 +16,7 @@ import com.terminal.common.domain.entity.*;
 import com.terminal.common.domain.mapper.*;
 import com.terminal.common.enums.ResultCodeEnum;
 import com.terminal.common.enums.article.ArticleStatusEnum;
+import com.terminal.common.enums.article.ArticleSourceTypeEnum;
 import com.terminal.common.event.ReadArticleEvent;
 import com.terminal.common.exception.BizException;
 import com.terminal.common.utils.DeepSeekUtil;
@@ -28,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
+import java.net.URI;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -85,6 +88,10 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
     @Override
     @Transactional(rollbackFor = Exception.class) //开启事务
     public Result publishArticle(PublishArticleReqVO publishArticleReqVO) {
+        Integer sourceType = publishArticleReqVO.getSourceType() == null
+                ? ArticleSourceTypeEnum.ORIGINAL.getValue() : publishArticleReqVO.getSourceType();
+        String sourceUrl = normalizeArticleSource(sourceType, publishArticleReqVO.getSourceUrl(),
+                publishArticleReqVO.getStatus());
 
         //生成摘要
         if (publishArticleReqVO.getSummary() == null || publishArticleReqVO.getSummary().isBlank()) {
@@ -98,6 +105,8 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
                 .cover(publishArticleReqVO.getCover())
                 .summary(publishArticleReqVO.getSummary())
                 .status(publishArticleReqVO.getStatus())
+                .sourceType(sourceType)
+                .sourceUrl(sourceUrl)
                 .authorId(permissionUtil.getCurrentUserId())
                 .createBy(permissionUtil.getCurrentUserId())
                 .createTime(LocalDateTime.now())
@@ -274,7 +283,8 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
         Integer type = findArticlePageListReqVO.getType();
         Integer status = findArticlePageListReqVO.getStatus();
 
-        Page<ArticleDO> pageList = articleMapper.selectPageList(current, size, title, startDate, endDate, type,status);
+        Page<ArticleDO> pageList = articleMapper.selectPageList(current, size, title, startDate, endDate, type,
+                status, findArticlePageListReqVO.getSourceType());
         List<ArticleDO> articleDOList = pageList.getRecords();
 
         List<FindArticlePageListRspVO> vos = null;
@@ -293,6 +303,7 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
                     .map(articleDO -> FindArticlePageListRspVO.builder()
                             .id(articleDO.getId())
                             .title(articleDO.getTitle())
+                            .sourceType(articleDO.getSourceType())
                             .cover(articleDO.getCover())
                             .creatorNickName(Optional.ofNullable(creatorMap.get(articleDO.getCreateBy()))
                                     .map(SysUserDO::getNickName).orElse(null))
@@ -346,6 +357,8 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
                 .categoryId(categoryRelDO.getCategoryId())
                 .tagIds(tagIdList)
                 .summary(articleDO.getSummary())
+                .sourceType(articleDO.getSourceType())
+                .sourceUrl(articleDO.getSourceUrl())
                 .build();
 
         // 发布文章阅读事件
@@ -368,9 +381,16 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
 
         // 校验数据归属
         ArticleDO existingArticle = articleMapper.selectById(id);
-        if (existingArticle != null) {
-            permissionUtil.checkOwnership(existingArticle.getAuthorId());
+        if (existingArticle == null || Boolean.TRUE.equals(existingArticle.getIsDeleted())) {
+            throw new BizException(ResultCodeEnum.ARTICLE_NOT_EXIST);
         }
+        permissionUtil.checkOwnership(existingArticle.getAuthorId());
+
+        // 旧客户端不传来源类型时保留原值，避免将转载或历史未标注文章覆盖为原创。
+        Integer sourceType = updateArticleReqVO.getSourceType() == null
+                ? existingArticle.getSourceType() : updateArticleReqVO.getSourceType();
+        String sourceUrl = normalizeArticleSource(sourceType, updateArticleReqVO.getSourceType() == null
+                ? existingArticle.getSourceUrl() : updateArticleReqVO.getSourceUrl(), updateArticleReqVO.getStatus());
 
         if (updateArticleReqVO.getSummary() == null || updateArticleReqVO.getSummary().isBlank()){
             updateArticleReqVO.setSummary(deepSeekUtil.tryGenerateSummary(updateArticleReqVO.getContent()).orElse(""));
@@ -386,7 +406,11 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
                 .updateBy(permissionUtil.getCurrentUserId())
                 .status(updateArticleReqVO.getStatus())
                 .build();
-        int update = articleMapper.updateById(articleDO);
+        // 显式设置来源字段，使转载转原创时能够将链接更新为 NULL。
+        int update = articleMapper.update(articleDO, Wrappers.<ArticleDO>lambdaUpdate()
+                .eq(ArticleDO::getId, id)
+                .set(ArticleDO::getSourceType, sourceType)
+                .set(ArticleDO::getSourceUrl, sourceUrl));
 
         if (update == 0) {
             log.warn("===> 更新文章失败,文章不存在articleId:{}", id);
@@ -471,6 +495,8 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
                 .eq(ArticleDO::getAuthorId, permissionUtil.getCurrentUserId())
                 .like(StringUtils.isNotBlank(title), ArticleDO::getTitle, title)
                 .eq(Objects.nonNull(status), ArticleDO::getStatus, status)
+                .eq(Objects.nonNull(findArticlePageListReqVO.getSourceType()), ArticleDO::getSourceType,
+                        findArticlePageListReqVO.getSourceType())
                 .ge(Objects.nonNull(startDate), ArticleDO::getCreateTime, startDate)
                 .le(Objects.nonNull(endDate), ArticleDO::getCreateTime, endDate)
                 .orderByDesc(ArticleDO::getWeight)
@@ -485,6 +511,7 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
                     .map(articleDO -> FindArticlePageListRspVO.builder()
                             .id(articleDO.getId())
                             .title(articleDO.getTitle())
+                            .sourceType(articleDO.getSourceType())
                             .cover(articleDO.getCover())
                             .readNum(articleDO.getReadNum())
                             .likeNum(articleDO.getLikeNum())
@@ -497,5 +524,54 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
         }
 
         return PageResult.success(pageList, vos);
+    }
+
+    /**
+     * 规范化文章来源信息，允许转载草稿暂缺链接，但发布时必须提供有效的原文地址。
+     *
+     * @param sourceType 文章来源编码，空值表示保留历史未标注状态
+     * @param sourceUrl 转载原文链接
+     * @param status 文章发布状态编码
+     * @return 去除首尾空白的原文链接，原创或未填写链接时返回空值
+     */
+    private String normalizeArticleSource(Integer sourceType, String sourceUrl, Integer status) {
+        if (sourceType == null || ArticleSourceTypeEnum.ORIGINAL.getValue().equals(sourceType)) {
+            return null;
+        }
+        if (!ArticleSourceTypeEnum.REPRINT.getValue().equals(sourceType)) {
+            throw articleSourceError("文章来源类型只能为原创或转载");
+        }
+        String normalizedUrl = sourceUrl == null ? "" : sourceUrl.trim();
+        if (normalizedUrl.isEmpty()) {
+            if (ArticleStatusEnum.ARTICLE_STATUS_PUBLISHED.getCode().equals(status)) {
+                throw articleSourceError("发布转载文章必须填写原文链接");
+            }
+            return null;
+        }
+        if (normalizedUrl.length() > 2048) {
+            throw articleSourceError("原文链接不能超过2048个字符");
+        }
+        try {
+            URI uri = URI.create(normalizedUrl);
+            if ((!"http".equalsIgnoreCase(uri.getScheme()) && !"https".equalsIgnoreCase(uri.getScheme()))
+                    || uri.getHost() == null || uri.getRawUserInfo() != null || uri.getPort() > 65535) {
+                throw articleSourceError("原文链接必须是有效的 HTTP 或 HTTPS 地址，且不能包含账号密码");
+            }
+        } catch (IllegalArgumentException exception) {
+            throw articleSourceError("原文链接必须是有效的 HTTP 或 HTTPS 地址");
+        }
+        return normalizedUrl;
+    }
+
+    /**
+     * 复用参数错误码，为文章来源校验提供明确的业务提示。
+     *
+     * @param message 文章来源校验失败的具体原因
+     * @return 包含参数错误码和具体提示的业务异常
+     */
+    private BizException articleSourceError(String message) {
+        BizException exception = new BizException(ResultCodeEnum.PARAM_NOT_VALID);
+        exception.setErrorMessage(message);
+        return exception;
     }
 }

@@ -31,6 +31,16 @@ public class FindArticleDetailRspVO {
     private String title;
 
     /**
+     * 文章来源：1原创，2转载，空值表示历史未标注。
+     */
+    private Integer sourceType;
+
+    /**
+     * 转载原文链接。
+     */
+    private String sourceUrl;
+
+    /**
      * 作者昵称
      */
     private String author;

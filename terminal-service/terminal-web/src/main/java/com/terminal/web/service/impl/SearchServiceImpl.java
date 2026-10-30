@@ -34,6 +34,7 @@ import org.springframework.util.CollectionUtils;
 import java.io.File;
 import java.io.StringReader;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -147,6 +148,18 @@ public class SearchServiceImpl implements SearchService {
             }
         });
 
+        // 来源类型按当前页批量回查数据库，避免索引滞后及逐条查询。
+        if (!vos.isEmpty()) {
+            List<Long> articleIds = vos.stream().map(SearchArticlePageListRspVO::getId).collect(Collectors.toList());
+            Map<Long, ArticleDO> articleMap = articleMapper.selectBatchIds(articleIds).stream()
+                    .collect(Collectors.toMap(ArticleDO::getId, article -> article));
+            vos.forEach(vo -> {
+                ArticleDO article = articleMap.get(vo.getId());
+                if (article != null) {
+                    vo.setSourceType(article.getSourceType());
+                }
+            });
+        }
         return PageResult.success(total, current, SIZE, vos);
     }
 }

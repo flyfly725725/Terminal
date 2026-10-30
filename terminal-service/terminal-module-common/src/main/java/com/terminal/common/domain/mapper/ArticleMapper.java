@@ -39,6 +39,24 @@ public interface ArticleMapper extends BaseMapper<ArticleDO> {
      * @return 文章实体类分页结果
      */
     default Page<ArticleDO> selectPageList(Long current, Long size, String title, LocalDate startDate, LocalDate endDate, Integer type, Integer status) {
+        return selectPageList(current, size, title, startDate, endDate, type, status, null);
+    }
+
+    /**
+     * 按标题、日期、发布状态和文章来源筛选文章，先过滤再分页。
+     *
+     * @param current 当前页数
+     * @param size 分页大小
+     * @param title 文章标题关键词
+     * @param startDate 发布起始日期
+     * @param endDate 发布结束日期
+     * @param type 原有知识库类型参数，保持现有查询行为
+     * @param status 发布状态编码
+     * @param sourceType 文章来源编码，为空时不筛选
+     * @return 符合筛选条件的文章实体类分页结果
+     */
+    default Page<ArticleDO> selectPageList(Long current, Long size, String title, LocalDate startDate,
+            LocalDate endDate, Integer type, Integer status, Integer sourceType) {
         // 分页对象(查询第几页、每页多少数)
         Page<ArticleDO> page = new Page<>(current, size);
 
@@ -46,6 +64,7 @@ public interface ArticleMapper extends BaseMapper<ArticleDO> {
         LambdaQueryWrapper<ArticleDO> wrapper = Wrappers.<ArticleDO>lambdaQuery()
                 .like(StringUtils.isNotBlank(title), ArticleDO::getTitle, title)
                 .eq(Objects.nonNull(status), ArticleDO::getStatus, status)
+                .eq(Objects.nonNull(sourceType), ArticleDO::getSourceType, sourceType)
                 .ge(Objects.nonNull(startDate), ArticleDO::getCreateTime, startDate)
                 .le(Objects.nonNull(endDate), ArticleDO::getCreateTime, endDate)
                 .ge(ArticleDO::getId, 0)

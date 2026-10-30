@@ -31,6 +31,12 @@ public class SearchArticlePageListRspVO {
      * 标题
      */
     private String title;
+
+    /**
+     * 文章来源：1原创，2转载，空值表示历史未标注。
+     */
+    private Integer sourceType;
+
     /**
      * 摘要
      */

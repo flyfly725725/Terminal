@@ -104,6 +104,7 @@ public class ArticleServiceImpl implements ArticleService {
                 FindIndexArticlePageListRspVO articleVO = FindIndexArticlePageListRspVO.builder()
                         .id(item.getId())
                         .title(item.getTitle())
+                        .sourceType(item.getSourceType())
                         .summary(item.getSummary())
                         .cover(item.getCover())
                         .readNum(item.getReadNum().intValue())
@@ -238,6 +239,8 @@ public class ArticleServiceImpl implements ArticleService {
         boolean markdownOnly = Boolean.TRUE.equals(findArticleDetailReqVO.getMarkdownOnly());
         FindArticleDetailRspVO vo = FindArticleDetailRspVO.builder()
                 .title(articleDO.getTitle())
+                .sourceType(articleDO.getSourceType())
+                .sourceUrl(articleDO.getSourceUrl())
                 .summary(articleDO.getSummary())
                 .createTime(articleDO.getCreateTime())
                 .content(markdownOnly ? null : MarkdownHelper.convertMarkdown2Html(content))

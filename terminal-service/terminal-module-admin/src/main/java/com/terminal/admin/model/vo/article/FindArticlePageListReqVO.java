@@ -7,6 +7,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Min;
 import java.time.LocalDate;
 
 /**
@@ -45,4 +47,11 @@ public class FindArticlePageListReqVO extends BasePageQuery {
      * 是否发布
      */
     private Integer status;
+
+    /**
+     * 文章来源筛选：1原创，2转载；为空时查询全部。
+     */
+    @Min(value = 1, message = "文章来源类型只能为原创或转载")
+    @Max(value = 2, message = "文章来源类型只能为原创或转载")
+    private Integer sourceType;
 }

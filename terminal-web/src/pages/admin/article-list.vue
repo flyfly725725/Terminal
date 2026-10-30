@@ -11,6 +11,11 @@
                 <el-input v-model="searchArticleTitle" placeholder="搜索文章标题" aria-label="文章标题">
                     <template #prefix><el-icon><Search /></el-icon></template>
                 </el-input>
+                <el-select v-model="articleSourceType" placeholder="全部文章来源" clearable aria-label="文章来源"
+                           @change="searchTableData">
+                    <el-option v-for="option in ARTICLE_SOURCE_OPTIONS" :key="option.value"
+                               :label="option.label" :value="option.value" />
+                </el-select>
                 <el-date-picker v-model="pickDate" type="daterange" value-format="YYYY-MM-DD" :shortcuts="shortcuts"
                                 range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" />
                 <el-button type="primary" native-type="submit">查询</el-button>
@@ -34,6 +39,10 @@
                         </div>
                     </template>
                 </el-table-column>
+                <el-table-column label="来源" width="90"><template #default="{ row }">
+                    <ArticleSourceInfo v-if="row.sourceType" :source-type="row.sourceType" />
+                    <span v-else>未标注</span>
+                </template></el-table-column>
                 <el-table-column label="状态" width="106"><template #default="{ row }">
                     <el-tag :type="row.isPublish ? 'success' : 'warning'" size="small">
                         {{ row.isPublish ? '已发布' : '草稿' }}</el-tag>
@@ -68,9 +77,12 @@ import { deleteArticle, getArticlePageList, updateArticleIsTop } from '@/api/adm
 import { showMessage, showModel } from '@/composables/util'
 import { useCrudTable } from '@/composables/useCrudTable'
 import ArticleEditorDialog from '@/components/ArticleEditorDialog.vue'
+import ArticleSourceInfo from '@/components/ArticleSourceInfo.vue'
+import { ARTICLE_SOURCE_OPTIONS } from '@/composables/articleSource'
 
 const searchArticleTitle = ref('')
 const articleStatus = ref(null)
+const articleSourceType = ref(null)
 const pickDate = ref(null)
 const articleEditorRef = ref(null)
 const pendingTopIds = reactive(new Set())
@@ -91,6 +103,7 @@ const { tableData, tableLoading, current, size, total, getTableData, searchTable
     searchParams: () => ({
         title: searchArticleTitle.value,
         status: articleStatus.value,
+        sourceType: articleSourceType.value ?? null,
         startDate: pickDate.value?.[0] || null,
         endDate: pickDate.value?.[1] || null
     })
@@ -110,6 +123,7 @@ function changeStatus(status) {
 function reset() {
     searchArticleTitle.value = ''
     articleStatus.value = null
+    articleSourceType.value = null
     pickDate.value = null
     searchTableData()
 }

@@ -92,8 +92,10 @@
                 {{ article.title }}
               </h1>
               <div
-                class="flex gap-3 md:gap-6 text-gray-400 items-center text-sm pb-3 border-b border-gray-100 dark:border-gray-800"
+                class="flex flex-wrap gap-3 md:gap-6 text-gray-400 items-center text-sm pb-3 border-b
+                       border-gray-100 dark:border-gray-800"
               >
+                <ArticleSourceInfo :source-type="article.sourceType" />
                 <!-- 字数 -->
                 <div
                   class="flex items-center"
@@ -278,6 +280,7 @@
             </div>
 
             <!-- 正文 -->
+            <ArticleSourceInfo :source-type="article.sourceType" :source-url="article.sourceUrl" details />
             <div :class="{ dark: isDark }">
               <div
                 class="article-content"
@@ -369,6 +372,7 @@
 
 <script setup>
 import Toc from "@/layouts/frontend/components/Toc.vue";
+import ArticleSourceInfo from '@/components/ArticleSourceInfo.vue'
 import Header from "@/layouts/frontend/components/Header.vue";
 import Footer from "@/layouts/frontend/components/Footer.vue";
 import ScrollToTopButton from "@/layouts/frontend/components/ScrollToTopButton.vue";
