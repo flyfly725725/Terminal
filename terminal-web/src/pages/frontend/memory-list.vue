@@ -4,7 +4,7 @@
   <!-- 主内容区域 -->
   <main class="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-5 py-10">
     <!-- 页面标题卡片 -->
-    <div class="card p-5 mb-6">
+    <div class="card p-5 mb-6 fade-in">
       <div class="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h1 class="text-2xl font-semibold text-gray-900 dark:text-white">{{ pageTitle }}</h1>
@@ -35,7 +35,7 @@
       <!-- 左侧：时间轴 -->
       <div class="min-h-0">
         <div v-if="memoryList && memoryList.length > 0" ref="timelineRef"
-             class="timeline-scroll h-full overflow-y-auto rounded-lg border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 px-4 pb-4"
+             class="timeline-scroll fade-in h-full overflow-y-auto rounded-lg border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 px-4 pb-4"
              @scroll="onTimelineScroll">
           <template v-for="(group, index) in memoryList" :key="group.recordTime">
             <!-- 年份指示器 -->
@@ -96,7 +96,7 @@
 
         <!-- 空状态 -->
         <div v-else
-             class="h-full flex items-center justify-center flex-col rounded-lg border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900">
+             class="fade-in h-full flex items-center justify-center flex-col rounded-lg border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900">
           <svg class="w-20 h-20 text-gray-300 dark:text-gray-600" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V6a4 4 0 1 1 8 0v1m-9 4h10m-9 4h6M6 21h12a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1Z" />
           </svg>
@@ -108,7 +108,7 @@
       <aside class="min-h-0">
         <!-- 有选中内容时渲染 Markdown -->
         <div v-if="selectedMemory"
-             class="h-full rounded-lg border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden flex flex-col">
+             class="fade-in h-full rounded-lg border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden flex flex-col">
           <div class="px-6 py-5 border-b border-gray-100 dark:border-gray-800 flex-shrink-0">
             <div class="flex items-start justify-between gap-3">
               <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
@@ -136,7 +136,7 @@
 
         <!-- 未选中时的占位 -->
         <div v-else
-             class="h-full flex items-center justify-center rounded-lg border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900">
+             class="fade-in h-full flex items-center justify-center rounded-lg border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900">
           <div class="text-center p-12">
             <svg class="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
               <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
