@@ -2,7 +2,7 @@
   <Header></Header>
 
   <!-- 主内容区域 -->
-  <main class="flex-1 max-w-5xl mx-auto w-full px-5 py-10">
+  <main class="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-5 py-10">
     <!-- 页面标题卡片 -->
     <div class="card p-5 mb-6">
       <div class="flex items-center justify-between gap-4 flex-wrap">
