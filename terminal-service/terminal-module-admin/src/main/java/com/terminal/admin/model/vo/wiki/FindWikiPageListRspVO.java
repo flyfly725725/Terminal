@@ -1,5 +1,6 @@
 package com.terminal.admin.model.vo.wiki;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.annotations.ApiModel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -46,8 +47,9 @@ public class FindWikiPageListRspVO {
     private String summary;
 
     /**
-     * 发布时间
+     * 创建日期，仅返回年月日。
      */
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDateTime createTime;
 
     /**

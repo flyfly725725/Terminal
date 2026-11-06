@@ -27,15 +27,20 @@ function removeCookie(key) {
 
 // 存储在 Cookie 中的 Token 的 key
 const TOKEN_KEY = 'Authorization'
+const TOKEN_MAX_AGE = 90 * 24 * 60 * 60
 
 // 获取 Token 值
 export function getToken() {
     return getCookie(TOKEN_KEY)
 }
 
-// 设置 Token 到 Cookie 中
+/**
+ * 将登录令牌持久保存 90 天，支持关闭浏览器后恢复登录。
+ */
 export function setToken(token) {
-    return setCookie(TOKEN_KEY, token)
+    const tokenCookie = `${encodeURIComponent(TOKEN_KEY)}=${encodeURIComponent(token)}`
+    document.cookie = `${tokenCookie}; Max-Age=${TOKEN_MAX_AGE}; Path=${COOKIE_PATH}; SameSite=Lax`
+    return token
 }
 
 // 删除 Token

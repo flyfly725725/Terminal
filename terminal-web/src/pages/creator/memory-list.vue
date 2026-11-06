@@ -1,19 +1,5 @@
 <template>
   <div class="memory-page">
-    <!-- 页面标题和操作栏 -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <div>
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">碎记管理</h1>
-      </div>
-      <button
-        @click="showAddDialog"
-        class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-sm font-medium transition-colors"
-      >
-        <Plus :size="16" />
-        写碎记
-      </button>
-    </div>
-
     <!-- 搜索与类型筛选 -->
     <div class="memory-filter-panel">
       <div class="memory-filter-grid">
@@ -30,6 +16,12 @@
         <div class="memory-filter-actions">
           <el-button type="primary" :icon="Search" :loading="tableLoading" @click="searchMemories">查询</el-button>
           <el-button :icon="RefreshLeft" @click="resetSearch">重置</el-button>
+          <button type="button" @click="showAddDialog"
+                  class="inline-flex items-center justify-center gap-2 whitespace-nowrap px-3 py-2
+                         bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-sm font-medium transition-colors">
+            <Plus :size="16" />
+            写碎记
+          </button>
         </div>
       </div>
       <div class="memory-type-tabs" role="tablist" aria-label="碎记类型">
@@ -263,8 +255,9 @@ watch(() => route.query.action, action => {
 .memory-filter-search { width: 100% !important; min-width: 0; }
 
 .memory-filter-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(76px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   min-width: 0;
 }

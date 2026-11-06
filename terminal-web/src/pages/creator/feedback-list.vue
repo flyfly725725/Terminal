@@ -1,15 +1,5 @@
 <template>
     <div class="feedback-page">
-        <div class="feedback-page-heading">
-            <div>
-                <h1>反馈中心</h1>
-            </div>
-            <button type="button" class="feedback-submit-button" @click="editorRef?.open()">
-                <Plus :size="16" aria-hidden="true" />
-                提交反馈
-            </button>
-        </div>
-
         <div class="feedback-filter-panel">
             <div class="feedback-filter-row">
                 <el-input v-model="title" class="feedback-search" placeholder="搜索反馈标题" clearable
@@ -19,6 +9,10 @@
                 <div class="feedback-filter-actions">
                     <el-button type="primary" :icon="Search" :loading="loading" @click="searchFeedback">查询</el-button>
                     <el-button :icon="RefreshLeft" @click="resetSearch">重置</el-button>
+                    <button type="button" class="feedback-submit-button" @click="editorRef?.open()">
+                        <Plus :size="16" aria-hidden="true" />
+                        提交反馈
+                    </button>
                 </div>
             </div>
             <div class="feedback-status-tabs" role="tablist" aria-label="反馈状态">
@@ -281,8 +275,6 @@ onMounted(() => refreshData())
 
 <style scoped>
 .feedback-page { display: flex; height: 100%; min-height: 0; flex-direction: column; gap: 16px; }
-.feedback-page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
-.feedback-page-heading h1 { margin: 0; color: #1f2937; font-size: 24px; font-weight: 700; }
 .feedback-submit-button {
     display: inline-flex;
     min-height: 38px;
@@ -295,6 +287,7 @@ onMounted(() => refreshData())
     background: #10b981;
     font-size: 13px;
     font-weight: 500;
+    white-space: nowrap;
     cursor: pointer;
     transition: background-color 150ms ease;
 }
@@ -302,7 +295,7 @@ onMounted(() => refreshData())
 .feedback-filter-panel { flex: none; padding-bottom: 2px; border-bottom: 1px solid #eee; container-type: inline-size; }
 .feedback-filter-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
 .feedback-search { width: 100% !important; min-width: 0; }
-.feedback-filter-actions { display: grid; grid-template-columns: repeat(2, minmax(76px, 1fr)); gap: 8px; }
+.feedback-filter-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .feedback-filter-actions :deep(.el-button + .el-button) { margin-left: 0; }
 .feedback-status-tabs { display: flex; align-items: center; gap: 22px; margin-top: 14px; overflow-x: auto; }
 .feedback-status-tabs button {
@@ -419,7 +412,7 @@ onMounted(() => refreshData())
 }
 .feedback-pagination-controls button:hover:not(:disabled) { border-color: #10b981; color: #059669; }
 .feedback-pagination-controls button:disabled { opacity: .4; cursor: not-allowed; }
-:global(.dark .feedback-page-heading h1), :global(.dark .feedback-item-title) { color: #e5e5e5; }
+:global(.dark .feedback-item-title) { color: #e5e5e5; }
 :global(.dark .feedback-item-meta) { color: #999; }
 :global(.dark .feedback-item-actions button),
 :global(.dark .feedback-pagination) { color: #a6b2a9; }
@@ -436,8 +429,6 @@ onMounted(() => refreshData())
     .feedback-filter-actions { width: 100%; }
 }
 @media (max-width: 600px) {
-    .feedback-page-heading { align-items: stretch; flex-direction: column; gap: 12px; }
-    .feedback-submit-button { align-self: flex-start; }
     .feedback-item { align-items: stretch; flex-direction: column; gap: 4px; }
     .feedback-item-actions { align-self: flex-end; }
     .feedback-pagination { align-items: flex-start; flex-direction: column; }

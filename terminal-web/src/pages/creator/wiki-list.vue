@@ -1,21 +1,5 @@
 <template>
   <div class="space-y-6">
-    <!-- 页面标题和操作栏 -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <div>
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">知识库管理</h1>
-      </div>
-      <button
-        @click="showAddDialog"
-        class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-sm font-medium transition-colors"
-      >
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-        </svg>
-        新建知识库
-      </button>
-    </div>
-
     <!-- 搜索栏 -->
     <div class="wiki-filter-panel bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 p-4">
       <div class="wiki-filter-grid">
@@ -42,35 +26,41 @@
           class="wiki-filter-control"
         />
         <div class="wiki-filter-actions">
-          <button @click="loadWikis" class="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg text-sm hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
-            查询
-          </button>
-          <button @click="resetSearch" class="px-4 py-2 text-gray-500 dark:text-gray-400 text-sm hover:text-gray-700 dark:hover:text-gray-300 transition-colors">
-            重置
+          <el-button type="primary" :loading="tableLoading" @click="loadWikis">查询</el-button>
+          <el-button @click="resetSearch">重置</el-button>
+          <button type="button" @click="showAddDialog"
+                  class="inline-flex items-center justify-center gap-2 whitespace-nowrap px-3 py-2
+                         bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-sm font-medium transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            新建知识库
           </button>
         </div>
       </div>
     </div>
 
     <!-- 知识库列表 -->
-    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
-      <el-table :data="tableData" v-loading="tableLoading" stripe>
-        <el-table-column prop="id" label="ID" width="80"/>
-        <el-table-column prop="title" label="标题" min-width="200" show-overflow-tooltip/>
-        <el-table-column label="封面" width="80">
+    <div class="wiki-list-panel bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700">
+      <el-table :data="tableData" v-loading="tableLoading" class="wiki-table" stripe>
+        <el-table-column type="index" label="ID" width="48"
+                         :index="index => (current - 1) * size + index + 1"/>
+        <el-table-column prop="title" label="标题" width="120" show-overflow-tooltip/>
+        <el-table-column label="封面" width="52">
           <template #default="scope">
             <el-image
               v-if="scope.row.cover"
               :src="scope.row.cover"
-              class="w-10 h-10 rounded object-cover"
+              class="w-7 h-7 rounded object-cover"
               :preview-src-list="[scope.row.cover]"
               fit="cover"
             />
             <span v-else class="text-gray-400">无</span>
           </template>
         </el-table-column>
-        <el-table-column prop="summary" label="简介" min-width="200" show-overflow-tooltip/>
-        <el-table-column label="发布状态" width="100" align="center">
+        <el-table-column prop="summary" label="简介" min-width="120"
+                         class-name="wiki-summary-column" show-overflow-tooltip/>
+        <el-table-column label="发布状态" width="70" align="center" class-name="wiki-publish-column">
           <template #default="scope">
             <el-switch
               v-model="scope.row.isPublish"
@@ -79,23 +69,54 @@
             />
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="160"/>
-        <el-table-column label="操作" width="250" fixed="right">
+        <el-table-column prop="createTime" label="创建时间" width="150"/>
+        <el-table-column label="操作" width="148" align="right" header-align="center">
           <template #default="scope">
-            <el-button type="primary" link size="small" @click="showUpdateDialog(scope.row)">编辑</el-button>
-            <el-button type="primary" link size="small" @click="showCatalogDialog(scope.row)">目录管理</el-button>
-            <el-button type="danger" link size="small" @click="handleDelete(scope.row)">删除</el-button>
+            <div class="wiki-row-actions">
+              <el-button type="primary" link size="small" @click="showUpdateDialog(scope.row)">编辑</el-button>
+              <el-button type="primary" link size="small" @click="showCatalogDialog(scope.row)">管理</el-button>
+              <el-button type="danger" link size="small" @click="handleDelete(scope.row)">删除</el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
 
+      <div v-loading="tableLoading" class="wiki-compact-list">
+        <article v-for="(item, index) in tableData" :key="item.id" class="wiki-compact-item">
+          <div class="wiki-compact-heading">
+            <el-image v-if="item.cover" :src="item.cover" class="wiki-compact-cover"
+                      :preview-src-list="[item.cover]" fit="cover" />
+            <h2>{{ item.title }}</h2>
+          </div>
+          <p class="wiki-compact-summary">{{ item.summary || '暂无简介' }}</p>
+          <div class="wiki-compact-meta">
+            <span>ID：{{ (current - 1) * size + index + 1 }}</span>
+            <span>创建时间：{{ item.createTime }}</span>
+          </div>
+          <div class="wiki-compact-footer">
+            <label class="wiki-compact-status">
+              <span>发布状态</span>
+              <el-switch v-model="item.isPublish" aria-label="发布状态"
+                         @change="handlePublishStatusChange(item)" active-color="#10b981" />
+            </label>
+            <div class="wiki-row-actions">
+              <el-button type="primary" link size="small" @click="showUpdateDialog(item)">编辑</el-button>
+              <el-button type="primary" link size="small" @click="showCatalogDialog(item)">目录管理</el-button>
+              <el-button type="danger" link size="small" @click="handleDelete(item)">删除</el-button>
+            </div>
+          </div>
+        </article>
+        <el-empty v-if="!tableLoading && !tableData.length" description="暂无知识库" />
+      </div>
+
       <!-- 分页 -->
-      <div class="p-4 flex justify-end">
+      <div class="wiki-pagination">
         <el-pagination
           v-model:current-page="current"
           v-model:page-size="size"
           :page-sizes="[10, 20, 50]"
           :total="total"
+          :pager-count="5"
           layout="total, sizes, prev, pager, next"
           @size-change="handleSizeChange"
           @current-change="loadWikis"
@@ -305,19 +326,56 @@ loadWikis()
 </script>
 
 <style scoped>
+.wiki-list-panel { min-width: 0; overflow: hidden; container-type: inline-size; }
+.wiki-table { width: 100%; }
+.wiki-table :deep(.wiki-summary-column .cell) { max-width: 140px; }
+.wiki-table :deep(.wiki-publish-column .cell) { padding-right: 4px; padding-left: 4px; }
+.wiki-row-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.wiki-row-actions :deep(.el-button + .el-button) { margin-left: 0; }
+.wiki-compact-list { display: none; }
+.wiki-compact-item { padding: 16px; border-bottom: 1px solid var(--el-border-color-light); }
+.wiki-compact-heading { display: flex; min-width: 0; align-items: center; gap: 12px; }
+.wiki-compact-heading h2 {
+  min-width: 0;
+  margin: 0;
+  color: var(--el-text-color-primary);
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.wiki-compact-cover { width: 28px; height: 28px; flex-shrink: 0; border-radius: 4px; }
+.wiki-compact-summary {
+  margin: 10px 0;
+  color: var(--el-text-color-regular);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.wiki-compact-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--el-text-color-secondary); font-size: 12px; }
+.wiki-compact-meta span { overflow-wrap: anywhere; }
+.wiki-compact-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.wiki-compact-status { display: flex; align-items: center; gap: 8px; color: var(--el-text-color-regular); font-size: 12px; }
+.wiki-pagination { display: flex; min-width: 0; justify-content: flex-end; padding: 16px; }
+.wiki-pagination :deep(.el-pagination) { max-width: 100%; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.wiki-pagination :deep(.el-pagination__sizes) { margin-right: 0; }
+@container (max-width: 720px) {
+  .wiki-table { display: none; }
+  .wiki-compact-list { display: block; }
+}
 .wiki-filter-panel { container-type: inline-size; }
 .wiki-filter-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
 }
-.wiki-filter-control { width: 100% !important; min-width: 0; }
-.wiki-filter-grid :deep(.el-date-editor),
+.wiki-filter-control { flex: 0 1 200px; width: 200px !important; min-width: 0; }
+.wiki-filter-grid :deep(.el-date-editor) { flex-basis: 240px; width: 240px !important; min-width: 0; }
 .wiki-filter-grid :deep(.el-range-input) { min-width: 0; }
-.wiki-filter-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.wiki-filter-actions button { min-width: 0; min-height: 34px; }
-@container (max-width: 600px) {
-  .wiki-filter-grid { grid-template-columns: minmax(0, 1fr); }
+.wiki-filter-actions { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wiki-filter-actions button { flex-shrink: 0; min-height: 34px; white-space: nowrap; }
+.wiki-filter-actions :deep(.el-button + .el-button) { margin-left: 0; }
+@container (max-width: 480px) {
+  .wiki-filter-control,
+  .wiki-filter-grid :deep(.el-date-editor) { flex-basis: 100%; width: 100% !important; }
 }
 </style>

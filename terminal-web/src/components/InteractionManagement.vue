@@ -1,8 +1,5 @@
 <template>
     <div :class="scope === 'creator' ? 'creator-interactions' : 'space-y-4'">
-        <header v-if="scope === 'creator'" class="interaction-heading">
-            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">互动中心</h1>
-        </header>
         <div :class="scope === 'creator' ? 'interaction-metrics' : 'grid grid-cols-1 sm:grid-cols-3 gap-3'">
             <div v-for="item in metrics" :key="item.key" class="metric-panel">
                 <el-icon v-if="scope === 'creator'" class="metric-icon"><component :is="item.icon" /></el-icon>
@@ -16,7 +13,7 @@
 
         <component :is="scope === 'creator' ? 'div' : ElCard" shadow="never"
             :class="scope === 'creator' ? 'interaction-filter-panel' : 'filter-card !border-gray-200 dark:!border-gray-700'">
-            <div class="interaction-options" role="tablist" aria-label="互动类型">
+            <div v-if="scope === 'admin'" class="interaction-options" role="tablist" aria-label="互动类型">
                 <button v-for="item in tabOptions" :key="item.value" type="button" role="tab"
                     class="interaction-option" :class="{ active: activeTab === item.value }"
                     :aria-selected="activeTab === item.value" @click="handleTabChange(item.value)">
@@ -27,15 +24,23 @@
             </div>
 
             <div class="filter-grid" :class="{ 'has-status': activeTab === 'comment', 'admin-filter-bar': scope === 'admin' }">
-                <el-input v-model="filters.articleTitle" placeholder="搜索文章标题" :clearable="scope === 'admin'" class="filter-control"
+                <el-select v-if="scope === 'creator'" :model-value="activeTab" aria-label="互动类型"
+                    class="filter-control" @change="handleTabChange">
+                    <template #prefix><el-icon><component :is="activeTabOption.icon" /></el-icon></template>
+                    <el-option v-for="item in tabOptions" :key="item.value" :label="item.label" :value="item.value" />
+                </el-select>
+                <el-input v-if="scope === 'admin'" v-model="filters.articleTitle" placeholder="搜索文章标题"
+                    clearable class="filter-control"
                     @clear="search" @keyup.enter="search">
                     <template #prefix><el-icon><Document /></el-icon></template>
                 </el-input>
-                <el-input v-model="filters.userKeyword" :placeholder="userSearchPlaceholder" clearable class="filter-control"
+                <el-input v-if="scope === 'admin'" v-model="filters.userKeyword" placeholder="搜索用户昵称或邮箱"
+                    clearable class="filter-control"
                     @clear="search" @keyup.enter="search">
                     <template #prefix><el-icon><User /></el-icon></template>
                 </el-input>
-                <el-select v-if="activeTab === 'comment'" v-model="filters.status" clearable placeholder="全部评论状态"
+                <el-select v-if="scope === 'admin' && activeTab === 'comment'" v-model="filters.status"
+                    clearable placeholder="全部评论状态"
                     class="filter-control" @change="search">
                     <template #prefix><el-icon><Filter /></el-icon></template>
                     <el-option v-for="item in commentStatusOptions" :key="item.value" :label="item.label"
@@ -162,7 +167,6 @@ const metrics = [
     { label: '收藏', key: 'favoriteTotal', recentKey: 'sevenDayFavoriteCount', icon: CollectionTag },
 ]
 const api = computed(() => props.scope === 'admin' ? adminApi : creatorApi)
-const userSearchPlaceholder = computed(() => props.scope === 'admin' ? '搜索用户昵称或邮箱' : '搜索用户昵称')
 const tabOptions = [
     { label: '评论', value: 'comment', totalKey: 'commentTotal', icon: ChatDotRound },
     { label: '点赞', value: 'like', totalKey: 'likeTotal', icon: Pointer },
@@ -204,11 +208,11 @@ async function fetchRecords() {
     const params = {
         current: current.value,
         size: size.value,
-        articleTitle: filters.articleTitle,
-        userKeyword: filters.userKeyword,
-        status: filters.status,
         startDate: dateRange.value?.[0],
         endDate: dateRange.value?.[1]
+    }
+    if (props.scope === 'admin') {
+        Object.assign(params, filters)
     }
     try {
         const prefix = props.scope === 'admin' ? 'Admin' : 'Creator'
@@ -445,6 +449,7 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
 .interaction-filter-panel {
     display: flex;
     flex-direction: column;
+    padding-bottom: 16px;
     border-bottom: 1px solid var(--interaction-border);
     container-type: inline-size;
 }
@@ -456,12 +461,12 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
     margin-top: 0;
 }
 .creator-interactions .filter-control {
-    flex: 1 1 180px;
+    flex: 0 1 160px;
     width: auto !important;
     max-width: 100%;
 }
 .creator-interactions .date-filter {
-    flex: 2 1 280px;
+    flex: 0 1 300px;
     width: auto !important;
     max-width: 100%;
     box-sizing: border-box;
@@ -476,42 +481,6 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
     margin-left: auto;
 }
 .creator-interactions .filter-actions :deep(.el-button) { height: 36px; }
-.creator-interactions .interaction-options {
-    display: flex;
-    width: auto;
-    order: 1;
-    gap: 24px;
-    margin-top: 12px;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-}
-.creator-interactions .interaction-option {
-    min-width: 0;
-    min-height: 44px;
-    gap: 6px;
-    padding: 0 2px;
-    border-bottom: 2px solid transparent;
-    border-radius: 0;
-    color: var(--interaction-muted);
-    background: transparent;
-    box-shadow: none;
-}
-.creator-interactions .interaction-option span { font-size: 13px; font-weight: 400; }
-.creator-interactions .interaction-option strong {
-    display: inline;
-    min-width: 0;
-    padding: 0;
-    color: inherit;
-    background: transparent;
-    font-weight: 400;
-    font-variant-numeric: tabular-nums;
-}
-.creator-interactions .interaction-option:hover,
-.creator-interactions .interaction-option.active { color: var(--interaction-accent); }
-.creator-interactions .interaction-option.active { border-bottom-color: #10b981; }
-.creator-interactions .interaction-option.active span { font-weight: 600; }
 .interaction-list {
     min-height: 0;
     flex: 1;
@@ -600,10 +569,9 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
     .creator-interactions .metric-icon { display: none; }
 }
 @container (max-width: 440px) {
-    .creator-interactions .filter-control { flex-basis: calc(50% - 6px); }
+    .creator-interactions .filter-control { flex-basis: 100%; }
     .creator-interactions .date-filter,
     .creator-interactions .filter-actions { flex-basis: 100%; }
-    .creator-interactions .interaction-options { justify-content: space-between; gap: 8px; }
     .interaction-pagination { gap: 6px; }
     .interaction-pagination-controls { gap: 5px; }
     .interaction-page-size { width: 96px; margin-right: 0; }

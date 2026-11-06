@@ -141,7 +141,7 @@
                             <div v-for="(article, articleIndex) in catalog.children" :key="article.key"
                                  class="catalog-selected-article">
                                 <button type="button" class="catalog-icon-button catalog-article-drag"
-                                        aria-label="拖拽文章排序或移动目录"><GripVertical :size="16" /></button>
+                                        aria-label="拖拽文章排序或移动目录"><Move :size="16" aria-hidden="true" /></button>
                                 <span class="catalog-article-title">{{ article.title }}</span>
                                 <button type="button" class="catalog-icon-button is-danger" aria-label="移回可选文章"
                                         @click="removeArticle(catalog, articleIndex)"><el-icon><Close /></el-icon></button>
@@ -167,7 +167,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { Close, Delete, Document, FolderOpened, Plus, Search } from '@element-plus/icons-vue'
-import { GripVertical } from 'lucide-vue-next'
+import { GripVertical, Move } from 'lucide-vue-next'
 import { VueDraggable } from 'vue-draggable-plus'
 import { getCreatorWikiArticlePageList, getCreatorWikiCatalogList, updateCreatorWikiCatalog } from '@/api/creator/wiki'
 import { showMessage, showModel } from '@/composables/util'

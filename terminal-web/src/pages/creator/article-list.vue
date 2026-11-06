@@ -1,19 +1,5 @@
 <template>
   <div class="creator-article-page">
-    <!-- 页面标题和操作栏 -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <div>
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">文章管理</h1>
-      </div>
-      <button
-        @click="showPublishDialog"
-        class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-sm font-medium transition-colors"
-      >
-        <PlusIcon :size="16" />
-        写文章
-      </button>
-    </div>
-
     <!-- 搜索和筛选栏 -->
     <div class="article-filter-panel">
       <div class="article-filter-grid">
@@ -27,9 +13,26 @@
             <el-icon><Search /></el-icon>
           </template>
         </el-input>
+        <el-select
+          :model-value="articleSourceType"
+          placeholder="全部"
+          aria-label="文章类型"
+          clearable
+          class="filter-control"
+          @change="selectSourceType"
+        >
+          <el-option v-for="option in ARTICLE_SOURCE_OPTIONS" :key="option.value"
+                     :label="option.label" :value="option.value" />
+        </el-select>
         <div class="filter-actions">
           <el-button type="primary" :icon="Search" :loading="tableLoading" @click="searchArticles">查询</el-button>
           <el-button :icon="RefreshLeft" @click="resetSearch">重置</el-button>
+          <button type="button" @click="showPublishDialog"
+                  class="inline-flex items-center justify-center gap-2 whitespace-nowrap px-3 py-2
+                         bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-sm font-medium transition-colors">
+            <PlusIcon :size="16" />
+            写文章
+          </button>
         </div>
       </div>
       <div class="article-status-tabs" role="tablist" aria-label="文章状态">
@@ -42,14 +45,6 @@
           :class="{ active: articleStatus === option.value }"
           @click="selectStatus(option.value)"
         >
-          {{ option.label }}
-        </button>
-      </div>
-      <div class="article-source-filters" role="group" aria-label="文章来源">
-        <span>文章来源</span>
-        <button v-for="option in sourceOptions" :key="String(option.value)" type="button"
-                :class="{ active: articleSourceType === option.value }"
-                :aria-pressed="articleSourceType === option.value" @click="selectSourceType(option.value)">
           {{ option.label }}
         </button>
       </div>
@@ -146,7 +141,6 @@ const articleEditorRef = ref(null)
 const searchTitle = ref('')
 const articleStatus = ref(null)
 const articleSourceType = ref(null)
-const sourceOptions = [{ label: '全部', value: null }, ...ARTICLE_SOURCE_OPTIONS]
 const statusOptions = [
   { label: '全部', value: null },
   { label: '已发布', value: 1 },
@@ -214,7 +208,7 @@ function selectStatus(status) {
  * 切换文章来源时保留标题和发布状态条件，从第一页重新查询。
  */
 function selectSourceType(sourceType) {
-    articleSourceType.value = sourceType
+    articleSourceType.value = sourceType ?? null
     searchArticles()
 }
 
@@ -279,11 +273,6 @@ loadArticles()
 </script>
 
 <style scoped>
-.article-source-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
-    margin-top: 10px; color: var(--el-text-color-secondary); font-size: 12px; }
-.article-source-filters button { min-height: 32px; padding: 0 4px; border: 0; background: transparent;
-    color: inherit; cursor: pointer; }
-.article-source-filters button.active { color: var(--el-color-primary); font-weight: 500; }
 .creator-article-page {
   display: flex;
   height: 100%;
@@ -293,7 +282,7 @@ loadArticles()
 }
 .article-filter-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) 160px auto;
   gap: 12px;
   align-items: center;
 }
@@ -304,8 +293,9 @@ loadArticles()
 }
 .filter-control { width: 100% !important; min-width: 0; }
 .filter-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(76px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   min-width: 0;
 }
@@ -442,7 +432,8 @@ loadArticles()
 :global(.dark .creator-pagination-controls button) { border-color: #333; color: #aaa; }
 
 @container (max-width: 700px) {
-  .article-filter-grid { grid-template-columns: minmax(0, 1fr) auto; }
+  .article-filter-grid { grid-template-columns: minmax(0, 1fr) 160px; }
+  .filter-actions { grid-column: 1 / -1; justify-self: end; }
 }
 @container (max-width: 440px) {
   .article-filter-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }

@@ -1,9 +1,5 @@
 <template>
     <div class="creator-dashboard">
-        <div class="dashboard-heading">
-            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">数据看板</h1>
-        </div>
-
         <div class="dashboard-stats">
             <button type="button" class="dashboard-stat text-left" :disabled="!frontendUserStore.isCreator"
                     @click="router.push('/creator/article/list')">
@@ -150,7 +146,6 @@ onMounted(refreshStatistics)
     gap: 22px;
     container-type: inline-size;
 }
-.dashboard-heading { padding-bottom: 18px; border-bottom: 1px solid var(--dashboard-border); }
 .dashboard-stats {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
