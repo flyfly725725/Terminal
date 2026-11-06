@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-4">
+  <div class="friend-link-page space-y-4">
     <el-card shadow="never" class="!border-gray-200">
       <div class="admin-filter-bar">
         <el-input v-model="searchName" placeholder="搜索友链名称" clearable class="!w-52" @keyup.enter="searchTableData">
@@ -38,9 +38,11 @@
             <a :href="scope.row.url" target="_blank" class="text-blue-500 hover:text-blue-700">{{ scope.row.url }}</a>
           </template>
         </el-table-column>
-        <el-table-column prop="logo" label="Logo" width="80">
+        <el-table-column prop="logo" label="Logo" width="88" align="center" class-name="friend-link-logo-column">
           <template #default="scope">
-            <el-image v-if="scope.row.logo" style="width: 50px; height: 50px;" :src="scope.row.logo" fit="cover" :preview-src-list="[scope.row.logo]"/>
+            <el-image v-if="scope.row.logo" class="friend-link-logo" :src="scope.row.logo"
+                      :alt="`${scope.row.name} Logo`" fit="cover" :preview-src-list="[scope.row.logo]"
+                      preview-teleported/>
           </template>
         </el-table-column>
         <el-table-column prop="description" label="描述" min-width="150" show-overflow-tooltip/>
@@ -287,3 +289,13 @@ const resetAuditForm = () => { Object.assign(auditForm, auditFormDefault) }
 // 初始加载
 getTableData()
 </script>
+
+<style scoped>
+.friend-link-page :deep(.friend-link-logo-column .cell) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-overflow: clip;
+}
+.friend-link-logo { display: block; width: 50px; height: 50px; flex-shrink: 0; }
+</style>
