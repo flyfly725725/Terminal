@@ -6,7 +6,8 @@
 
 >访问地址：https://byfly.top
 >
->现部署版本为2.0，若要1.0可自行拉取1.0分支代码，若有新功能，1.0会同步更新！
+>现部署版本为2.0，若要1.0可自行拉取1.0分支代码，，1.0已暂停维护！
+> 1.0 为纯手搓版本，2.0为AI驱动开发
 
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-2.7-brightgreen)
 ![Vue](https://img.shields.io/badge/Vue-3.2-brightgreen)
