@@ -1,0 +1,77 @@
+/* 仅重置图片组，覆盖 Markdown 主题和知识库正文对普通表格、图片的样式。 */
+:is(.md-editor-preview, .article-content) table.terminal-image-gallery {
+    --gallery-columns: 2;
+    display: block !important;
+    container: terminal-gallery / inline-size;
+    width: 100% !important;
+    max-width: 100%;
+    margin: 20px 0 !important;
+    border: 0 !important;
+    border-collapse: collapse;
+    background: transparent !important;
+    overflow: visible !important;
+}
+:is(.md-editor-preview, .article-content) table.terminal-image-gallery--3 { --gallery-columns: 3; }
+:is(.md-editor-preview, .article-content) table.terminal-image-gallery--4 { --gallery-columns: 4; }
+:is(.md-editor-preview, .article-content) table.terminal-image-gallery > tbody {
+    display: grid;
+    grid-template-columns: repeat(var(--gallery-columns), minmax(0, 1fr));
+    align-items: start;
+    gap: 12px;
+    width: 100%;
+}
+:is(.md-editor-preview, .article-content) table.terminal-image-gallery > tbody > tr {
+    display: contents;
+    border: 0 !important;
+    background: transparent !important;
+}
+:is(.md-editor-preview, .article-content) table.terminal-image-gallery > tbody > tr > td {
+    display: block;
+    min-width: 0;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+}
+:is(.md-editor-preview, .article-content) table.terminal-image-gallery > tbody > tr > td:empty { display: none; }
+:is(.md-editor-preview, .article-content) table.terminal-image-gallery img {
+    display: block;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    border-radius: 6px;
+    cursor: zoom-in;
+}
+:is(.md-editor-preview, .article-content) table.terminal-image-gallery img[src=""] { display: none; }
+:is(.md-editor-preview, .article-content) table.terminal-image-gallery td:has(> img[src=""]) {
+    min-height: 120px;
+    border: 1px dashed var(--el-border-color, #dcdfe6) !important;
+    border-radius: 6px;
+    background: var(--el-fill-color-light, #fafafa) !important;
+}
+:is(.md-editor-preview, .article-content) table.terminal-image-gallery td:has(> img[src=""])::before {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 120px;
+    content: '待添加图片';
+    color: var(--el-text-color-secondary, #909399);
+    font-size: 13px;
+}
+@container terminal-gallery (max-width: 480px) {
+    :is(.md-editor-preview, .article-content) table.terminal-image-gallery > tbody {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+}
+@media (max-width: 640px) {
+    :is(.md-editor-preview, .article-content) table.terminal-image-gallery > tbody {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+}
+@container terminal-gallery (max-width: 260px) {
+    :is(.md-editor-preview, .article-content) table.terminal-image-gallery > tbody {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

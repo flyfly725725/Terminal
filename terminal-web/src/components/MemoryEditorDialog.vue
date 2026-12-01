@@ -9,7 +9,8 @@
                                   maxlength="100" show-word-limit />
                     </el-form-item>
                     <el-form-item prop="content" class="memory-content-field">
-                        <MdEditor v-if="visible" v-model="form.content" :editor-id="`${scope}MemoryEditor`"
+                        <MarkdownEditorWithGallery v-if="visible" v-model="form.content"
+                                  :editor-id="`${scope}MemoryEditor`"
                                   class="memory-markdown-editor" :theme="isDark ? 'dark' : 'light'"
                                   @onUploadImg="uploadImages" />
                     </el-form-item>
@@ -48,13 +49,12 @@
 import { defineAsyncComponent, reactive, ref } from 'vue'
 import { useDark } from '@vueuse/core'
 import { ArrowLeft } from '@element-plus/icons-vue'
-import 'md-editor-v3/lib/style.css'
 import { uploadFile } from '@/api/admin/file'
 import { showMessage } from '@/composables/util'
 import { addMemory, getMemoryDetail, updateMemory } from '@/api/admin/memory'
 import { addCreatorMemory, getCreatorMemoryDetail, updateCreatorMemory } from '@/api/creator/memory'
 
-const MdEditor = defineAsyncComponent(() => import('md-editor-v3').then(module => module.MdEditor))
+const MarkdownEditorWithGallery = defineAsyncComponent(() => import('@/components/MarkdownEditorWithGallery.vue'))
 const isDark = useDark()
 const props = defineProps({
     scope: { type: String, required: true, validator: value => ['admin', 'creator'].includes(value) }
@@ -153,9 +153,20 @@ defineExpose({ openCreate, openEdit })
 .memory-title-field :deep(.el-input__wrapper) { padding: 0; box-shadow: none; }
 .memory-title-field :deep(.el-input__inner) { height: 40px; font-size: 19px; font-weight: 500; }
 .memory-title-field :deep(.el-form-item__error) { position: static; padding-top: 4px; }
-.memory-content-field { flex: 1; min-height: 0; margin-bottom: 0; }
-.memory-content-field :deep(.el-form-item__content) { height: 100%; min-height: 0; line-height: normal; }
-.memory-markdown-editor { width: 100%; height: 100%; min-height: 0; border-top: 1px solid var(--el-border-color); }
+.memory-content-field { display: flex; flex: 1; min-height: 0; margin-bottom: 0; }
+.memory-content-field :deep(.el-form-item__content) {
+    align-items: stretch;
+    flex-wrap: nowrap;
+    min-height: 0;
+    line-height: normal;
+}
+.memory-markdown-editor {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border: 1px solid var(--el-border-color);
+    border-radius: 0 0 4px 4px;
+}
 .memory-workspace-settings { display: flex; min-width: 0; min-height: 0; flex-direction: column;
     border-left: 1px solid var(--el-border-color-light); background: var(--el-fill-color-light); }
 .memory-settings-header { display: flex; flex: none; align-items: center; justify-content: space-between;

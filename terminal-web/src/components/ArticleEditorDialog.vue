@@ -10,7 +10,8 @@
                                   maxlength="40" show-word-limit />
                     </el-form-item>
                     <el-form-item prop="content" class="article-content-field">
-                        <MdEditor v-if="visible" v-model="form.content" :editor-id="`${scope}ArticleEditor`"
+                        <MarkdownEditorWithGallery v-if="visible" v-model="form.content"
+                                  :editor-id="`${scope}ArticleEditor`"
                                   class="article-editor-content" :theme="isDark ? 'dark' : 'light'"
                                   @onUploadImg="uploadImages" />
                     </el-form-item>
@@ -89,7 +90,6 @@
 import { defineAsyncComponent, reactive, ref } from 'vue'
 import { useDark } from '@vueuse/core'
 import { ArrowLeft, Plus } from '@element-plus/icons-vue'
-import 'md-editor-v3/lib/style.css'
 import { showMessage } from '@/composables/util'
 import { ARTICLE_SOURCE_OPTIONS, isValidArticleSourceUrl } from '@/composables/articleSource'
 import { uploadFile } from '@/api/admin/file'
@@ -104,7 +104,7 @@ import {
     getTagSelectList as getCreatorTags, searchTags as searchCreatorTags
 } from '@/api/creator/article'
 
-const MdEditor = defineAsyncComponent(() => import('md-editor-v3').then((module) => module.MdEditor))
+const MarkdownEditorWithGallery = defineAsyncComponent(() => import('@/components/MarkdownEditorWithGallery.vue'))
 const isDark = useDark()
 const props = defineProps({
     scope: { type: String, required: true, validator: (value) => ['admin', 'creator'].includes(value) }
@@ -322,9 +322,19 @@ defineExpose({ openCreate, openEdit })
 .article-title-field :deep(.el-input__wrapper) { box-shadow: none; padding: 0; }
 .article-title-field :deep(.el-input__inner) { height: 40px; font-size: 19px; font-weight: 500; }
 .article-title-field :deep(.el-form-item__error) { position: static; padding-top: 4px; }
-.article-content-field { flex: 1; min-height: 0; margin-bottom: 0; }
-.article-content-field :deep(.el-form-item__content) { height: 100%; min-height: 0; }
-.article-editor-content { width: 100%; height: 100%; min-height: 0; border-top: 1px solid var(--el-border-color); }
+.article-content-field { display: flex; flex: 1; min-height: 0; margin-bottom: 0; }
+.article-content-field :deep(.el-form-item__content) {
+    align-items: stretch;
+    flex-wrap: nowrap;
+    min-height: 0;
+}
+.article-editor-content {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border: 1px solid var(--el-border-color);
+    border-radius: 0 0 4px 4px;
+}
 .article-editor-settings {
     display: flex;
     flex-direction: column;

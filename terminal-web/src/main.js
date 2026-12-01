@@ -1,7 +1,10 @@
 import '@/assets/main.css'
+import '@/assets/markdown-gallery.css'
 import 'animate.css';
 
 import { createApp } from 'vue'
+import { config as configureMarkdownEditor } from 'md-editor-v3/lib/es/config.mjs'
+import { markdownGalleryPlugin } from '@/composables/markdownGallery'
 // 引入全局状态管理 Pinia
 import pinia from '@/stores'
 import { useFrontendUserStore } from '@/stores/frontend-user'
@@ -51,6 +54,10 @@ import 'viewerjs/dist/viewer.css'
 import VueViewer from 'v-viewer'
 
 const app = createApp(App)
+
+configureMarkdownEditor({
+    markdownItConfig: (markdown) => markdown.use(markdownGalleryPlugin)
+})
 
 // 应用 Pinia
 app.use(pinia)
