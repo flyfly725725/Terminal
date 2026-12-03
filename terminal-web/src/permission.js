@@ -16,11 +16,11 @@ router.beforeEach((to, from, next) => {
     const token = getToken()
     const userStore = useUserStore()
 
-    // 未登录访问后台 → 跳转登录页
+    // 未登录访问受保护页面时回到公开首页
     if (!token && (to.path.startsWith('/admin') || to.path.startsWith('/creator')
         || to.path === '/user/message')) {
         showMessage('请先登录', 'warning')
-        next({path: '/login'})
+        next({path: '/'})
         return
     }
 
@@ -51,7 +51,7 @@ router.beforeEach((to, from, next) => {
                 // token 无效
                 userStore.clearSession()
                 showMessage('登录已过期，请重新登录', 'warning')
-                next({path: '/login'})
+                next({path: '/'})
             }
         }).catch(() => {
             if (token !== getToken()) {
@@ -60,7 +60,7 @@ router.beforeEach((to, from, next) => {
             }
             userStore.clearSession()
             showMessage('登录已过期，请重新登录', 'warning')
-            next({path: '/login'})
+            next({path: '/'})
         })
         return
     }

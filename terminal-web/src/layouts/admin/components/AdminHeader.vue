@@ -144,7 +144,7 @@ const logout = () => {
     try {
       await userStore.logout()
       showMessage('已退出登录')
-      await router.replace('/login')
+      await router.replace('/')
     } finally {
       isLoggingOut.value = false
     }
@@ -181,7 +181,7 @@ const onSubmit = () => {
         showMessage('密码修改成功，请重新登录')
         await userStore.logout()
         dialogVisible.value = false
-        await router.replace('/login')
+        await router.replace('/')
       }
     })
   })

@@ -100,6 +100,8 @@ function getArchives(currentNo) {
       total.value = res.total
       pages.value = res.pages
     }
+  }).catch(() => {
+    // 请求提示和鉴权跳转由响应拦截器处理。
   })
 }
 getArchives(current.value)

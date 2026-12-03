@@ -5,8 +5,20 @@ import { showMessage} from '@/composables/util'
 import router from '@/router'
 import { reportApiError } from '@/monitor/collectors/error'
 
-// 标记是否已触发未登录跳转，防止多个接口同时返回 10004 时重复弹窗和跳转
-let isRedirectingToLogin = false
+let isRedirectingToHome = false
+
+/**
+ * 清理失效会话并回到前台首页，合并并发请求产生的鉴权提示。
+ */
+function redirectHomeAfterAuthFailure(message) {
+    if (isRedirectingToHome) return
+
+    isRedirectingToHome = true
+    useUserStore().clearSession()
+    showMessage(message, 'warning')
+    router.replace('/')
+    setTimeout(() => { isRedirectingToHome = false }, 1000)
+}
 
 // 创建 Axios 实例
 const instance = axios.create({
@@ -47,28 +59,14 @@ instance.interceptors.response.use(function (response) {
         if (currentPath === '/login' || currentPath === '/') {
             return Promise.reject(data)
         }
-        if (!isRedirectingToLogin) {
-            isRedirectingToLogin = true
-            showMessage(data.message || '无访问权限，请先登录', 'warning')
-            // 已无权限，无需调后端 logout，直接清除本地状态
-            let userStore = useUserStore()
-            userStore.clearSession()
-            // 创作者后台跳转到首页，管理员后台跳转到登录页
-            if (currentPath.startsWith('/creator')) {
-                router.replace('/')
-            } else {
-                router.replace('/login')
-            }
-            // 跳转后重置标志位
-            setTimeout(() => { isRedirectingToLogin = false }, 1000)
-        }
+        redirectHomeAfterAuthFailure(data.message || '无访问权限，请先登录')
         return Promise.reject(data)
     }
 
     // 检测权限不足状态
     if (data.errorCode === '10007') {
         showMessage(data.message || '暂无权限，请联系管理员授权', 'warning')
-        router.push('/')
+        if (router.currentRoute.value.path !== '/login') router.push('/')
         return Promise.reject(data)
     }
 
@@ -90,14 +88,10 @@ instance.interceptors.response.use(function (response) {
 
     // 状态码 401
     if (status === 401) {
-        const currentPath = router.currentRoute.value.path
-        if (!isRedirectingToLogin) {
-            isRedirectingToLogin = true
-            let userStore = useUserStore()
-            userStore.clearSession()
-            showMessage('登录已过期，请重新登录', 'warning')
-            router.replace(currentPath.startsWith('/creator') ? '/' : '/login')
-            setTimeout(() => { isRedirectingToLogin = false }, 1000)
+        if (router.currentRoute.value.path === '/login') {
+            showMessage(error.response.data?.message || '登录失败，请重试', 'warning')
+        } else {
+            redirectHomeAfterAuthFailure('登录已过期，请重新登录')
         }
         return Promise.reject(error)
     }

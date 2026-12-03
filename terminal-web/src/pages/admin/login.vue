@@ -219,7 +219,7 @@ const onSubmit = () => {
                 userStore.setUserInfo()
 
                 // 跳转到后台首页
-                router.push('/admin/index')
+                router.replace('/admin/index')
             }
         })
         .catch(() => {

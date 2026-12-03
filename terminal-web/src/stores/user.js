@@ -1,7 +1,9 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { getUserInfo, logout as logoutApi } from '@/api/admin/user'
-import { getToken, removeToken } from '@/composables/cookie'
+import { getToken } from '@/composables/cookie'
+import { useCreatorStore } from '@/stores/creator'
+import { useFrontendUserStore } from '@/stores/frontend-user'
 
 export const useUserStore = defineStore('user', () => {
   // 用户信息
@@ -39,10 +41,14 @@ export const useUserStore = defineStore('user', () => {
     return Boolean(token && token === verifiedToken)
   }
 
+  /**
+   * 清除各工作区共用的登录会话，回到首页后同步显示游客状态。
+   */
   function clearSession() {
     verifiedToken = null
-    removeToken()
     userInfo.value = {}
+    useCreatorStore().clearSession()
+    useFrontendUserStore().clearSession()
   }
 
   // 退出登录
