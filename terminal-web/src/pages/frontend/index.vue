@@ -9,44 +9,67 @@
         <div v-if="activeWord" class="mb-2 text-sm text-gray-500 dark:text-gray-400">
           搜索结果 · {{ total }} 篇
         </div>
-        <div v-for="article in articles" :key="article.id" class="fade-in">
-          <a @click="goArticleDetailPage(article.id)" class="article-item home-article-item cursor-pointer"
-             :class="{ 'has-cover': article.cover }">
-            <div class="home-article-copy">
-              <div class="article-title">
-                <span class="home-article-title-text">{{ article.title }}</span>
-              </div>
-              <div v-if="article.summary" class="article-summary">{{ article.summary }}</div>
-              <div class="article-meta">
-                <ArticleSourceInfo :source-type="article.sourceType" />
-                <!-- <span v-if="article.createTime" class="article-date">{{ formatDate(article.createTime) }}</span> -->
-                <!-- <span v-if="article.createTime" class="dot"></span> -->
-                <span v-if="article.author" class="inline-flex items-center gap-1">
-                  <el-avatar :size="20" :src="article.authorAvatar" :alt="article.author + '的头像'">
-                    <el-icon><User /></el-icon>
-                  </el-avatar>
-                  {{ article.author }}
-                </span>
-                <span v-if="article.author" class="dot"></span>
-                <!-- <span v-for="tag in article.tags" :key="tag.id" class="mini-tag">{{ tag.name }}</span> -->
-                <span v-if="article.category">{{ article.category.name }}</span>
-                <span v-if="article.wordCount" class="dot"></span>
-                <span v-if="article.wordCount">{{ article.wordCount }} 字</span>
-                <span v-if="article.readNum" class="dot"></span>
-                <span v-if="article.readNum" class="inline-flex items-center gap-0.5">
-                  <el-icon><View /></el-icon>
-                  {{ article.readNum }}
-                </span>
-                <span v-if="article.isTop" class="ml-2 px-2 py-0.5 text-xs bg-red-500 text-white rounded">置顶</span>
-              </div>
-            </div>
-            <img v-if="article.cover" class="home-article-cover" :src="article.cover" :alt="article.title + '封面'" />
-          </a>
-        </div>
+        <!-- 分页由页面滚动驱动，文章位置和入场动效由 BeUI 管理。 -->
+        <InfiniteMasonry
+          v-show="articles.length > 0"
+          class="home-article-stream"
+          aria-label="文章列表"
+          :items="articles"
+          :get-item-key="article => article.id"
+          :estimate-size="estimateArticleHeight"
+          :max-columns="1"
+          :gap="8"
+          :has-more="false"
+          :on-load-more="loadNextPage"
+        >
+          <template #default="{ item: article }">
+            <TiltCard :max="3" :glare="false" class-name="home-article-tilt">
+              <RouterLink
+                :to="'/article/' + article.id"
+                class="card home-article-item"
+                :class="{ 'has-cover': article.cover }"
+              >
+                <div class="home-article-copy">
+                  <div class="article-title">
+                    <span class="home-article-title-text">{{ article.title }}</span>
+                  </div>
+                  <div v-if="article.summary" class="article-summary">{{ article.summary }}</div>
+                  <div class="article-meta">
+                    <!-- <span v-if="article.createTime" class="article-date">{{ formatDate(article.createTime) }}</span> -->
+                    <!-- <span v-if="article.createTime" class="dot"></span> -->
+                    <span v-if="article.author" class="inline-flex items-center gap-1">
+                      <el-avatar :size="20" :src="article.authorAvatar" :alt="article.author + '的头像'">
+                        <el-icon><User /></el-icon>
+                      </el-avatar>
+                      {{ article.author }}
+                    </span>
+                    <span v-if="article.author" class="dot"></span>
+                    <!-- <span v-for="tag in article.tags" :key="tag.id" class="mini-tag">{{ tag.name }}</span> -->
+                    <span v-if="article.category">{{ article.category.name }}</span>
+                    <span v-if="article.wordCount" class="dot"></span>
+                    <span v-if="article.wordCount">{{ article.wordCount }} 字</span>
+                    <span v-if="article.readNum" class="dot"></span>
+                    <span v-if="article.readNum" class="inline-flex items-center gap-0.5">
+                      <el-icon><View /></el-icon>
+                      {{ article.readNum }}
+                    </span>
+                    <span v-if="article.isTop" class="ml-2 px-2 py-0.5 text-xs bg-red-500 text-white rounded">置顶</span>
+                  </div>
+                </div>
+                <img v-if="article.cover" class="home-article-cover" :src="article.cover" :alt="article.title + '封面'" />
+              </RouterLink>
+            </TiltCard>
+          </template>
+        </InfiniteMasonry>
 
         <!-- 加载更多 -->
         <div v-if="loading" class="flex justify-center py-10">
-          <div class="w-6 h-6 border-2 border-gray-300 border-t-accent rounded-full animate-spin"></div>
+          <Loader
+            variant="comet"
+            :size="24"
+            :label="activeWord ? '正在搜索文章' : '正在加载文章'"
+            class="text-emerald-700 dark:text-emerald-400"
+          />
         </div>
         <div v-else-if="loadError" class="py-10 text-center text-sm text-gray-500 dark:text-gray-400">
           {{ loadError }}
@@ -56,7 +79,7 @@
           {{ activeWord ? '未找到相关文章' : '暂无文章' }}
         </div>
         <div v-else-if="!finished" class="flex justify-center py-10">
-          <button @click="getArticles(current + 1)" class="px-5 py-2 text-sm text-gray-400 border border-gray-200 dark:border-gray-800 rounded-lg hover:border-accent hover:text-accent transition-all duration-300">
+          <button @click="loadNextPage" class="px-5 py-2 text-sm text-gray-400 border border-gray-200 dark:border-gray-800 rounded-lg hover:border-accent hover:text-accent transition-all duration-300">
             加载更多
           </button>
         </div>
@@ -85,10 +108,10 @@
 
 <script setup>
 import ScrollToTopButton from '@/layouts/frontend/components/ScrollToTopButton.vue'
-import ArticleSourceInfo from '@/components/ArticleSourceInfo.vue'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { User } from '@element-plus/icons-vue'
+import { InfiniteMasonry, Loader, TiltCard } from 'beui-vue'
 import { getArticlePageList } from '@/api/frontend/article'
 import { getArticleSearchPageList } from '@/api/frontend/search'
 import UserInfoCard from '@/layouts/frontend/components/UserInfoCard.vue'
@@ -97,7 +120,6 @@ import TagListCard from "@/layouts/frontend/components/TagListCard.vue"
 import CopyrightCard from "@/layouts/frontend/components/CopyrightCard.vue"
 
 const route = useRoute()
-const router = useRouter()
 const activeWord = computed(() => typeof route.query.q === 'string' ? route.query.q.trim() : '')
 
 // 加载状态
@@ -181,6 +203,21 @@ watch(activeWord, word => {
 }, { immediate: true })
 
 /**
+ * 为文章测量前的排版预留与封面和文字高度接近的空间。
+ */
+function estimateArticleHeight(article) {
+  return article.cover ? 132 : 114
+}
+
+/**
+ * 合并滚动和按钮的翻页入口，保留加载失败后的手动重试。
+ */
+function loadNextPage() {
+  if (loadError.value) return
+  return getArticles(current.value + 1)
+}
+
+/**
  * 页面滚动接近底部时继续加载当前模式的下一页。
  */
 function handleScroll() {
@@ -191,7 +228,7 @@ function handleScroll() {
   const clientHeight = document.documentElement.clientHeight
 
   if (scrollTop + clientHeight >= scrollHeight - 200) {
-    getArticles(current.value + 1)
+    loadNextPage()
   }
 }
 
@@ -212,17 +249,59 @@ onUnmounted(() => {
 function refreshSearch() {
   getArticles(1, true)
 }
-
-/**
- * 从首页文章条目进入详情页。
- */
-const goArticleDetailPage = (articleId) => {
-  router.push('/article/' + articleId)
-}
 </script>
 
 <style scoped>
-.home-article-item.has-cover {
+.home-article-stream.be-masonry {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+  contain: none;
+  scrollbar-gutter: auto;
+}
+.home-article-stream :deep(.be-masonry-item),
+.home-article-stream :deep(.masonry-reveal) {
+  will-change: auto;
+}
+.home-article-stream :deep(.home-article-tilt) {
+  overflow: visible;
+  will-change: auto;
+}
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .home-article-stream :deep(.home-article-tilt) {
+    transform: none !important;
+  }
+}
+.home-article-item.card {
+  display: block;
+  min-width: 0;
+  padding: clamp(14px, 3vw, 20px);
+  border-color: var(--beui-border-strong);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+:global(.dark .home-article-item.card) {
+  background: var(--beui-card);
+}
+.home-article-item:focus-visible {
+  outline: 2px solid var(--beui-foreground);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-article-item.card:hover {
+    border-color: color-mix(in srgb, #10b981 48%, var(--beui-border-strong));
+  }
+  .home-article-item:hover .article-title {
+    color: #10b981;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-article-item.card {
+    transition: none;
+  }
+}
+.home-article-item.card.has-cover {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 132px;
   align-items: start;
@@ -234,16 +313,16 @@ const goArticleDetailPage = (articleId) => {
 .home-article-copy .article-summary { max-width: none; }
 .home-article-copy .article-meta { flex-wrap: wrap; gap: 6px 12px; }
 .home-article-cover {
-  width: 152px;
+  width: 100%;
   height: 90px;
-  border-radius: 5px;
+  border-radius: 8px;
   background: #f1f5f9;
   object-fit: contain;
 }
 :global(.dark .home-article-cover) { background: #202822; }
 
 @media (max-width: 640px) {
-  .home-article-item.has-cover { grid-template-columns: minmax(0, 1fr) 96px; gap: 12px; }
-  .home-article-cover { width: 96px; height: 72px; }
+  .home-article-item.card.has-cover { grid-template-columns: minmax(0, 1fr) 96px; gap: 12px; }
+  .home-article-cover { height: 72px; }
 }
 </style>

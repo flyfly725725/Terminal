@@ -1,6 +1,4 @@
 <template>
-  <Header />
-
   <div class="article-reading-progress" aria-hidden="true">
     <span :style="{ width: `${readingProgress}%` }"></span>
   </div>
@@ -429,7 +427,6 @@ import {
 import { useRoute, useRouter } from 'vue-router'
 import { MessageCircle, ThumbsUp } from 'lucide-vue-next'
 import 'md-editor-v3/lib/style.css'
-import Header from '@/layouts/frontend/components/Header.vue'
 import Footer from '@/layouts/frontend/components/Footer.vue'
 import CommentSection from '@/components/article/CommentSection.vue'
 import ArticleSourceInfo from '@/components/ArticleSourceInfo.vue'

@@ -1,6 +1,5 @@
 <template>
-  <div class="main min-h-screen flex flex-col" :class="{ 'wiki-dark': isDark }">
-    <Header></Header>
+  <div class="main min-h-[calc(100vh-60px)] flex flex-col" :class="{ 'wiki-dark': isDark }">
     <main
       class="flex-1 container max-w-screen-3xl mx-auto px-4 sm:px-6 md:px-8 py-4"
     >
@@ -373,7 +372,6 @@
 <script setup>
 import Toc from "@/layouts/frontend/components/Toc.vue";
 import ArticleSourceInfo from '@/components/ArticleSourceInfo.vue'
-import Header from "@/layouts/frontend/components/Header.vue";
 import Footer from "@/layouts/frontend/components/Footer.vue";
 import ScrollToTopButton from "@/layouts/frontend/components/ScrollToTopButton.vue";
 import { ref, watch, nextTick } from "vue";

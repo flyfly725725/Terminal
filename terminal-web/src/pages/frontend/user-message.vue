@@ -4,57 +4,73 @@
             <h1 class="text-xl font-semibold">消息中心</h1>
             <el-button :disabled="!messageStore.unread[activeKey]" @click="markAllRead">全部已读</el-button>
         </div>
-        <div class="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 dark:border-gray-700">
-            <div class="flex gap-1 overflow-x-auto" role="tablist" aria-label="消息分类">
-                <button v-for="item in categories" :key="item.value" type="button" role="tab"
-                        :aria-selected="category === item.value"
-                        class="whitespace-nowrap border-b-2 px-3 py-2 text-sm"
-                        :class="category === item.value ? 'border-emerald-600 text-emerald-700 dark:text-emerald-400' : 'border-transparent text-gray-500'"
-                        @click="selectCategory(item.value)">
-                    {{ item.label }}
-                    <span v-if="messageStore.unread[item.key]" class="ml-1 text-xs text-red-600">
-                        {{ messageStore.unread[item.key] }}
-                    </span>
-                </button>
+        <Tabs
+            :model-value="category"
+            variant="underline"
+            :labels="{ list: '消息分类' }"
+            @value-change="selectCategory"
+        >
+            <div class="message-toolbar mb-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <TabsList class="message-tabs">
+                    <TabsTrigger v-for="item in categories" :key="item.value" :value="item.value">
+                        {{ item.label }}
+                        <span v-if="messageStore.unread[item.key]" class="ml-1 text-xs text-red-600 dark:text-red-400">
+                            {{ messageStore.unread[item.key] }}
+                        </span>
+                    </TabsTrigger>
+                </TabsList>
+                <el-checkbox v-model="onlyUnread" label="只看未读" />
             </div>
-            <el-checkbox v-model="onlyUnread" label="只看未读" class="pb-2" />
-        </div>
-        <div v-loading="loading" class="min-h-48">
-            <div v-if="loadError && !loading" class="py-12 text-center text-sm text-red-600">
-                {{ loadError }}
-                <el-button link type="primary" @click="loadMessages">重试</el-button>
-            </div>
-            <button v-for="item in messages" :key="item.id" type="button"
-                    class="flex w-full items-start gap-3 border-b border-gray-100 px-2 py-4 text-left transition-colors hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-800"
-                    @click="openMessage(item)">
-                <span class="relative mt-0.5 h-10 w-10 shrink-0">
-                    <span v-if="item.category === 'SYSTEM'"
-                          class="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
-                        <Bell :size="19" aria-hidden="true" />
-                    </span>
-                    <img v-else-if="item.senderAvatar && !item.avatarFailed" :src="item.senderAvatar"
-                         :alt="`${item.senderNickname || '用户'}的头像`"
-                         class="h-10 w-10 rounded-full object-cover"
-                         @error="item.avatarFailed = true">
-                    <span v-else class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-sm font-medium text-gray-600 dark:bg-gray-700 dark:text-gray-200">
-                        {{ (item.senderNickname || '用户').slice(0, 1) }}
-                    </span>
-                    <span v-if="!item.isRead" class="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-red-500 dark:border-gray-900" aria-label="未读" />
-                </span>
-                <span class="min-w-0 flex-1">
-                    <span class="block break-words text-sm font-medium">{{ item.displayText }}</span>
-                    <span v-if="item.commentAvailable === true" class="mt-1 block whitespace-pre-wrap break-words text-sm text-gray-600 dark:text-gray-300">{{ item.commentContent }}</span>
-                    <span v-else-if="item.commentAvailable === false" class="mt-1 block text-sm text-gray-400">该评论已不可用</span>
-                    <span class="mt-1.5 block text-xs text-gray-400">{{ formatTime(item.createTime) }}</span>
-                </span>
-                <ChevronRight :size="16" class="mt-1 shrink-0 text-gray-400" aria-hidden="true" />
-            </button>
-            <div v-if="!loading && !loadError && !messages.length" class="py-16 text-center text-sm text-gray-400">暂无消息</div>
-        </div>
-        <div v-if="total > size" class="mt-6 flex justify-end">
-            <el-pagination v-model:current-page="current" :page-size="size" :total="total"
-                           layout="prev, pager, next" @current-change="loadMessages" />
-        </div>
+
+            <TabsContent v-for="tab in categories" :key="tab.value" :value="tab.value">
+                <div v-if="category === tab.value" v-loading="loading" class="min-h-48">
+                    <div v-if="loadError && !loading" class="py-12 text-center text-sm text-red-600">
+                        {{ loadError }}
+                        <el-button link type="primary" @click="loadMessages">重试</el-button>
+                    </div>
+                    <SharedLayoutBg v-else-if="!loading && messages.length" as="ul" :inset="0" aria-label="消息列表">
+                        <li v-for="item in messages" :key="item.id" class="message-row">
+                            <button type="button" class="message-row-button" @click="openMessage(item)">
+                                <span class="relative mt-0.5 h-10 w-10 shrink-0">
+                                    <span v-if="item.category === 'SYSTEM'" class="message-avatar message-system-avatar">
+                                        <Bell :size="19" aria-hidden="true" />
+                                    </span>
+                                    <img v-else-if="item.senderAvatar && !item.avatarFailed"
+                                         :src="item.senderAvatar"
+                                         :alt="`${item.senderNickname || '用户'}的头像`"
+                                         class="h-10 w-10 rounded-full object-cover"
+                                         @error="item.avatarFailed = true">
+                                    <span v-else class="message-avatar message-user-avatar">
+                                        {{ (item.senderNickname || '用户').slice(0, 1) }}
+                                    </span>
+                                    <span v-if="!item.isRead" class="message-unread-dot">
+                                        <span class="sr-only">未读</span>
+                                    </span>
+                                </span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block break-words text-sm font-medium">{{ item.displayText }}</span>
+                                    <span v-if="item.commentAvailable === true"
+                                          class="mt-1 block whitespace-pre-wrap break-words text-sm text-gray-600 dark:text-gray-300">
+                                        {{ item.commentContent }}
+                                    </span>
+                                    <span v-else-if="item.commentAvailable === false"
+                                          class="mt-1 block text-sm text-gray-400">该评论已不可用</span>
+                                    <span class="mt-1.5 block text-xs text-gray-400">
+                                        {{ formatTime(item.createTime) }}
+                                    </span>
+                                </span>
+                                <ChevronRight :size="16" class="mt-1 shrink-0 text-gray-400" aria-hidden="true" />
+                            </button>
+                        </li>
+                    </SharedLayoutBg>
+                    <div v-else-if="!loading" class="py-16 text-center text-sm text-gray-400">暂无消息</div>
+                </div>
+                <div v-if="category === tab.value && total > size" class="mt-6 flex justify-end">
+                    <el-pagination v-model:current-page="current" :page-size="size" :total="total"
+                                   layout="prev, pager, next" @current-change="loadMessages" />
+                </div>
+            </TabsContent>
+        </Tabs>
         <FeedbackDetailDialog v-model="detailVisible" :feedback="selectedFeedback" :loading="detailLoading" />
     </main>
 </template>
@@ -62,6 +78,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { SharedLayoutBg, Tabs, TabsContent, TabsList, TabsTrigger } from 'beui-vue'
 import { Bell, ChevronRight } from 'lucide-vue-next'
 import FeedbackDetailDialog from '@/components/FeedbackDetailDialog.vue'
 import { getAdminFeedbackDetail } from '@/api/admin/feedback'
@@ -206,3 +223,58 @@ function formatTime(value) {
     return value ? String(value).replace('T', ' ').slice(0, 16) : '-'
 }
 </script>
+
+<style scoped>
+.message-toolbar {
+    border-bottom: 1px solid var(--beui-border-strong);
+}
+
+.message-tabs {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.message-row + .message-row {
+    border-top: 1px solid var(--beui-border);
+}
+
+.message-row :deep(.be-shared-bg-pill) {
+    border-radius: 10px;
+}
+
+.message-row-button {
+    display: flex;
+    width: 100%;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 12px;
+    border-radius: 10px;
+    text-align: left;
+}
+
+.message-row-button:focus-visible {
+    outline: 2px solid var(--beui-foreground);
+    outline-offset: -2px;
+}
+
+.message-avatar {
+    display: flex;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+.message-system-avatar {
+    @apply bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300;
+}
+
+.message-user-avatar {
+    @apply bg-gray-100 text-sm font-medium text-gray-600 dark:bg-gray-700 dark:text-gray-200;
+}
+
+.message-unread-dot {
+    @apply absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-red-500 dark:border-gray-900;
+}
+</style>

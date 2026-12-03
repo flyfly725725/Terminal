@@ -1,5 +1,4 @@
 <template>
-  <Header></Header>
 
   <!-- 主内容区域 -->
   <main class="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-5 py-10">
@@ -156,7 +155,6 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useDark } from '@vueuse/core'
 
-import Header from '@/layouts/frontend/components/Header.vue'
 import Footer from '@/layouts/frontend/components/Footer.vue'
 import { getMemoryPageList, getMemoryTypeList } from '@/api/frontend/memory'
 import { showMessage } from '@/composables/util'

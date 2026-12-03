@@ -1,6 +1,5 @@
 <template>
-    <div class="flex flex-col min-h-screen">
-    <Header></Header>
+    <div class="flex flex-col min-h-[calc(100vh-60px)]">
 
     <!-- 主内容区域 -->
     <main class="flex-1 flex items-center justify-center flex-col text-center px-5 py-10">
@@ -49,7 +48,6 @@
 </template>
 
 <script setup>
-import Header from '@/layouts/frontend/components/Header.vue'
 import Footer from '@/layouts/frontend/components/Footer.vue'
 import { useRouter } from 'vue-router'
 

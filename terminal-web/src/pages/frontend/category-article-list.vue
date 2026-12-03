@@ -1,5 +1,4 @@
 <template>
-  <Header></Header>
 
   <!-- 主内容区域 -->
   <main class="flex-1 max-w-4xl mx-auto w-full px-5 py-10">
@@ -60,7 +59,6 @@
 </template>
 
 <script setup>
-import Header from '@/layouts/frontend/components/Header.vue'
 import ArticleSourceInfo from '@/components/ArticleSourceInfo.vue'
 import Footer from '@/layouts/frontend/components/Footer.vue'
 import UserInfoCard from '@/layouts/frontend/components/UserInfoCard.vue'

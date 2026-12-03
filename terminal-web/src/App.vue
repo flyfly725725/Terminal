@@ -15,14 +15,36 @@
           </div>
         </div>
       </router-view>
+      <AnimatedToastStack
+        :toasts="authToasts"
+        position="bottom-center"
+        placement="fixed"
+        :on-dismiss="dismissToast"
+        :labels="{ region: '账户提示' }"
+        @pause="pause"
+        @resume="resume"
+      />
     </div>
   </el-config-provider>
 </template>
 
 <script setup>
+import { provide } from 'vue'
 import zhCn from 'element-plus/dist/locale/zh-cn.mjs'
+import { AnimatedToastStack, useAnimatedToastStack } from 'beui-vue'
+import 'beui-vue/style.css'
 
 const locale = zhCn
+const { toasts: authToasts, showToast, dismissToast, pause, resume } = useAnimatedToastStack({ limit: 1 })
+
+/**
+ * 在前台登录或退出后显示可跨页面保留的成功提示。
+ */
+function showFrontendAuthToast(title) {
+    showToast({ title, status: 'success', dismissible: false })
+}
+
+provide('showFrontendAuthToast', showFrontendAuthToast)
 </script>
 
 <style>

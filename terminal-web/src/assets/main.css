@@ -50,6 +50,17 @@ body {
   color: #e5e5e5;
 }
 
+/* 圆形转场直接显示目标主题，避免页面中的颜色过渡叠加。 */
+html[data-beui-vt='circle'] :where(*, *::before, *::after) {
+    transition: none !important;
+}
+
+/* BeUI 在运行时注入转场样式，以更具体的选择器覆盖时长和缓动。 */
+html:root[data-beui-vt='circle']::view-transition-new(root) {
+    animation-duration: 360ms;
+    animation-timing-function: cubic-bezier(0.2, 0.65, 0.35, 1);
+}
+
 /* 修复滚动条出现/消失导致页面左右移动的问题 */
 html {
   overflow-y: scroll;
