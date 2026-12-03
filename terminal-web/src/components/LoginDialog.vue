@@ -165,7 +165,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onBeforeUnmount, onMounted } from 'vue'
+import { ref, reactive, onBeforeUnmount, onMounted, inject } from 'vue'
 import { showMessage } from '@/composables/util'
 import { useFrontendUserStore } from '@/stores/frontend-user'
 import { useCreatorStore } from '@/stores/creator'
@@ -173,6 +173,7 @@ import { webRegister, sendWebVerificationCode } from '@/api/frontend/auth'
 
 const frontendUserStore = useFrontendUserStore()
 const creatorStore = useCreatorStore()
+const showFrontendAuthToast = inject('showFrontendAuthToast')
 
 // 弹窗控制
 const dialogVisible = ref(false)
@@ -265,8 +266,8 @@ const handleLogin = () => {
     frontendUserStore.login(loginForm.username, loginForm.password).then(async (res) => {
       if (res.success) {
         if (frontendUserStore.canEnterCreator) await creatorStore.setCreatorInfo()
-        showMessage('登录成功')
         dialogVisible.value = false
+        showFrontendAuthToast('登录成功')
         window.dispatchEvent(new CustomEvent('frontend-auth-changed'))
       }
     }).catch(() => {
