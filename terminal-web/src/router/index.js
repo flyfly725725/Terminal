@@ -15,6 +15,99 @@ const routes = [
                 path: 'user/message',
                 component: () => import('@/pages/frontend/user-message.vue'),
                 meta: { title: '消息中心', monitorPageType: 'USER_MESSAGE' }
+            },
+            {
+                path: 'archive/list', // 归档页
+                component: () => import('@/pages/frontend/archive-list.vue'),
+                meta: { // meta 信息
+                    title: '归档',
+                    monitorPageType: 'ARCHIVE'
+                }
+            },
+            {
+                path: 'category/list', // 分类页
+                component: () => import('@/pages/frontend/category-list.vue'),
+                meta: { // meta 信息
+                    title: '分类',
+                    monitorPageType: 'CATEGORY'
+                }
+            },
+            {
+                path: 'category/article/list', // 分类文章页
+                component: () => import('@/pages/frontend/category-article-list.vue'),
+                meta: { // meta 信息
+                    title: '分类文章',
+                    monitorPageType: 'CATEGORY',
+                    monitorContentQuery: 'id'
+                }
+            },
+            {
+                path: 'tag/list', // 标签列表页
+                component: () => import('@/pages/frontend/tag-list.vue'),
+                meta: { // meta 信息
+                    title: '标签列表',
+                    monitorPageType: 'TAG'
+                }
+            },
+            {
+                path: 'tag/article/list', // 标签列表页
+                component: () => import('@/pages/frontend/tag-article-list.vue'),
+                meta: { // meta 信息
+                    title: '标签文章',
+                    monitorPageType: 'TAG',
+                    monitorContentQuery: 'id'
+                }
+            },
+            {
+                path: 'friend/list', // 友链页
+                component: () => import('@/pages/frontend/friend-list.vue'),
+                meta: { // meta 信息
+                    title: '友链',
+                    monitorPageType: 'FRIEND_LINK'
+                }
+            },
+            {
+                path: 'memory/list', // 碎记页
+                component: () => import('@/pages/frontend/memory-list.vue'),
+                meta: {
+                    title: '碎记',
+                    monitorPageType: 'MEMORY_LIST'
+                }
+            },
+            {
+                path: 'article/:articleId', // 文章详情页
+                component: () => import('@/pages/frontend/article-detail.vue'),
+                meta: { // meta 信息
+                    title: '详情',
+                    monitorPageType: 'ARTICLE',
+                    monitorContentParam: 'articleId'
+                }
+            },
+            {
+                path: 'wiki/list', // 知识库
+                component: () => import('@/pages/frontend/wiki-list.vue'),
+                meta: {
+                    title: '知识库',
+                    monitorPageType: 'WIKI'
+                }
+            },
+            {
+                path: 'wiki/:wikiId', // 知识库详情页
+                component: () => import('@/pages/frontend/wiki-detail.vue'),
+                meta: {
+                    title: '知识库详情',
+                    monitorPageType: 'WIKI',
+                    monitorContentParam: 'wikiId'
+                }
+            },
+            {
+                path: ':pathMatch(.*)*',
+                name: 'NotFound',
+                component: () => import('@/pages/frontend/404.vue'),
+                meta: {
+                    title: '404 页',
+                    monitorPageType: 'NOT_FOUND'
+                }
             }
         ]
     },
@@ -24,99 +117,6 @@ const routes = [
         meta: {
             title: '登录',
             monitorPageType: 'LOGIN'
-        }
-    },
-    {
-        path: '/archive/list', // 归档页
-        component: () => import('@/pages/frontend/archive-list.vue'),
-        meta: { // meta 信息
-            title: '归档',
-            monitorPageType: 'ARCHIVE'
-        }
-    },
-    {
-        path: '/category/list', // 分类页
-        component: () => import('@/pages/frontend/category-list.vue'),
-        meta: { // meta 信息
-            title: '分类',
-            monitorPageType: 'CATEGORY'
-        }
-    },
-    {
-        path: '/category/article/list', // 分类文章页
-        component: () => import('@/pages/frontend/category-article-list.vue'),
-        meta: { // meta 信息
-            title: '分类文章',
-            monitorPageType: 'CATEGORY',
-            monitorContentQuery: 'id'
-        }
-    },
-    {
-        path: '/tag/list', // 标签列表页
-        component: () => import('@/pages/frontend/tag-list.vue'),
-        meta: { // meta 信息
-            title: '标签列表',
-            monitorPageType: 'TAG'
-        }
-    },
-    {
-        path: '/tag/article/list', // 标签列表页
-        component: () => import('@/pages/frontend/tag-article-list.vue'),
-        meta: { // meta 信息
-            title: '标签文章',
-            monitorPageType: 'TAG',
-            monitorContentQuery: 'id'
-        }
-    },
-    {
-        path: '/friend/list', // 友链页
-        component: () => import('@/pages/frontend/friend-list.vue'),
-        meta: { // meta 信息
-            title: '友链',
-            monitorPageType: 'FRIEND_LINK'
-        }
-    },
-    {
-        path: '/memory/list', // 碎记页
-        component: () => import('@/pages/frontend/memory-list.vue'),
-        meta: {
-            title: '碎记',
-            monitorPageType: 'MEMORY_LIST'
-        }
-    },
-    {
-        path: '/article/:articleId', // 文章详情页
-        component: () => import('@/pages/frontend/article-detail.vue'),
-        meta: { // meta 信息
-            title: '详情',
-            monitorPageType: 'ARTICLE',
-            monitorContentParam: 'articleId'
-        }
-    },
-     {
-        path: '/wiki/list', // 知识库
-         component: () => import('@/pages/frontend/wiki-list.vue'),
-        meta: {
-            title: '知识库',
-            monitorPageType: 'WIKI'
-        }
-    },
-    {
-        path: '/wiki/:wikiId', // 知识库详情页
-        component: () => import('@/pages/frontend/wiki-detail.vue'),
-        meta: {
-            title: '知识库详情',
-            monitorPageType: 'WIKI',
-            monitorContentParam: 'wikiId'
-        }
-    },
-    {
-        path: '/:pathMatch(.*)*',
-        name: 'NotFound',
-        component: () => import('@/pages/frontend/404.vue'),
-        meta: {
-            title: '404 页',
-            monitorPageType: 'NOT_FOUND'
         }
     },
     {
