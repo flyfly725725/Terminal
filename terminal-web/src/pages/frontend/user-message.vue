@@ -1,5 +1,5 @@
 <template>
-    <main class="mx-auto w-full max-w-5xl px-4 py-8 text-gray-800 dark:text-gray-100 sm:px-5">
+    <main class="message-center mx-auto w-full max-w-5xl px-4 py-8 sm:px-5">
         <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
             <h1 class="text-xl font-semibold">消息中心</h1>
             <el-button :disabled="!messageStore.unread[activeKey]" @click="markAllRead">全部已读</el-button>
@@ -14,7 +14,7 @@
                 <TabsList class="message-tabs">
                     <TabsTrigger v-for="item in categories" :key="item.value" :value="item.value">
                         {{ item.label }}
-                        <span v-if="messageStore.unread[item.key]" class="ml-1 text-xs text-red-600 dark:text-red-400">
+                        <span v-if="messageStore.unread[item.key]" class="message-alert ml-1 text-xs">
                             {{ messageStore.unread[item.key] }}
                         </span>
                     </TabsTrigger>
@@ -24,7 +24,7 @@
 
             <TabsContent v-for="tab in categories" :key="tab.value" :value="tab.value">
                 <div v-if="category === tab.value" v-loading="loading" class="min-h-48">
-                    <div v-if="loadError && !loading" class="py-12 text-center text-sm text-red-600">
+                    <div v-if="loadError && !loading" class="message-alert py-12 text-center text-sm">
                         {{ loadError }}
                         <el-button link type="primary" @click="loadMessages">重试</el-button>
                     </div>
@@ -50,20 +50,20 @@
                                 <span class="min-w-0 flex-1">
                                     <span class="block break-words text-sm font-medium">{{ item.displayText }}</span>
                                     <span v-if="item.commentAvailable === true"
-                                          class="mt-1 block whitespace-pre-wrap break-words text-sm text-gray-600 dark:text-gray-300">
+                                          class="message-secondary mt-1 block whitespace-pre-wrap break-words text-sm">
                                         {{ item.commentContent }}
                                     </span>
                                     <span v-else-if="item.commentAvailable === false"
-                                          class="mt-1 block text-sm text-gray-400">该评论已不可用</span>
-                                    <span class="mt-1.5 block text-xs text-gray-400">
+                                          class="message-secondary mt-1 block text-sm">该评论已不可用</span>
+                                    <span class="message-secondary mt-1.5 block text-xs">
                                         {{ formatTime(item.createTime) }}
                                     </span>
                                 </span>
-                                <ChevronRight :size="16" class="mt-1 shrink-0 text-gray-400" aria-hidden="true" />
+                                <ChevronRight :size="16" class="message-secondary mt-1 shrink-0" aria-hidden="true" />
                             </button>
                         </li>
                     </SharedLayoutBg>
-                    <div v-else-if="!loading" class="py-16 text-center text-sm text-gray-400">暂无消息</div>
+                    <div v-else-if="!loading" class="message-secondary py-16 text-center text-sm">暂无消息</div>
                 </div>
                 <div v-if="category === tab.value && total > size" class="mt-6 flex justify-end">
                     <el-pagination v-model:current-page="current" :page-size="size" :total="total"
@@ -225,6 +225,10 @@ function formatTime(value) {
 </script>
 
 <style scoped>
+.message-center { color: var(--beui-foreground); }
+.message-secondary { color: var(--beui-muted-foreground); }
+.message-alert { color: var(--beui-destructive); }
+
 .message-toolbar {
     border-bottom: 1px solid var(--beui-border-strong);
 }
@@ -267,14 +271,19 @@ function formatTime(value) {
 }
 
 .message-system-avatar {
-    @apply bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300;
+    background: color-mix(in srgb, var(--beui-accent) 16%, var(--beui-background));
+    color: var(--beui-primary);
 }
 
 .message-user-avatar {
-    @apply bg-gray-100 text-sm font-medium text-gray-600 dark:bg-gray-700 dark:text-gray-200;
+    @apply text-sm font-medium;
+    background: var(--beui-muted);
+    color: var(--beui-muted-foreground);
 }
 
 .message-unread-dot {
-    @apply absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-red-500 dark:border-gray-900;
+    @apply absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2;
+    border-color: var(--beui-background);
+    background: var(--beui-destructive);
 }
 </style>

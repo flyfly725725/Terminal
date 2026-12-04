@@ -79,6 +79,7 @@ const routes = [
                 component: () => import('@/pages/frontend/article-detail.vue'),
                 meta: { // meta 信息
                     title: '详情',
+                    hidePageLoading: true,
                     monitorPageType: 'ARTICLE',
                     monitorContentParam: 'articleId'
                 }

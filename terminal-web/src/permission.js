@@ -10,8 +10,12 @@ import { useFrontendUserStore } from '@/stores/frontend-user'
 
 // 全局路由前置守卫
 router.beforeEach((to, from, next) => {
-    // 展示页面加载 Loading
-    showPageLoading()
+    // 文章详情使用页面内的加载状态。
+    if (to.meta.hidePageLoading) {
+        hidePageLoading()
+    } else {
+        showPageLoading()
+    }
 
     const token = getToken()
     const userStore = useUserStore()

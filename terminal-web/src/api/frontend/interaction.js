@@ -1,9 +1,9 @@
 import axios from '@/axios'
 
-export function updateArticleLike(articleId, isLiked) {
-  return axios.post('/article/like/update', { articleId, isLiked })
+export function updateArticleLike(articleId, isLiked, options) {
+  return axios.post('/article/like/update', { articleId, isLiked }, options)
 }
 
-export function updateArticleFavorite(articleId, isFavorited) {
-  return axios.post('/article/favorite/update', { articleId, isFavorited })
+export function updateArticleFavorite(articleId, isFavorited, options) {
+  return axios.post('/article/favorite/update', { articleId, isFavorited }, options)
 }

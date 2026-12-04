@@ -1,0 +1,73 @@
+/* BeUI 主题工作室默认配色 https://beui.stickerwu.net/themes */
+:root,
+[data-beui-theme='light'] {
+    --beui-background: oklch(99% 0 0);
+    --beui-foreground: oklch(15% 0 0);
+    --beui-card: oklch(97% 0 0);
+    --beui-muted-foreground: oklch(50% 0 0);
+    --beui-border: oklch(15% 0 0 / 0.06);
+    --beui-border-strong: oklch(15% 0 0 / 0.12);
+    --beui-primary: #171717;
+    --beui-primary-foreground: #fafafa;
+    --beui-accent: oklch(72% 0.18 195);
+    --beui-muted: var(--beui-card);
+    --beui-ring: var(--beui-border-strong);
+
+    /* 组件状态与项目里的补充配色 */
+    --beui-success: oklch(59.6% 0.145 163.225);
+    --beui-warning-text: oklch(49% 0.13 55);
+    --beui-destructive: oklch(62% 0.22 25);
+    --beui-destructive-foreground: #fff;
+    --beui-overlay-shadow: 0 0 12px rgb(0 0 0 / 0.12);
+    --beui-modal-backdrop: rgb(0 0 0 / 0.16);
+    --beui-auth-panel: #fff;
+    --beui-article-background: var(--beui-background);
+    --beui-article-shadow: 0 8px 24px rgb(0 0 0 / 0.025);
+    --beui-article-cover: var(--beui-muted);
+}
+
+.dark,
+[data-beui-theme='dark'] {
+    --beui-background: #151515;
+    --beui-foreground: oklch(96% 0 0);
+    --beui-card: #1c1c1c;
+    --beui-muted-foreground: oklch(62% 0 0);
+    --beui-border: rgb(255 255 255 / 0.05);
+    --beui-border-strong: rgb(255 255 255 / 0.1);
+    --beui-primary: #f5f5f5;
+    --beui-primary-foreground: #151515;
+    --beui-accent: oklch(80% 0.18 195);
+    --beui-muted: var(--beui-card);
+    --beui-ring: var(--beui-border-strong);
+
+    --beui-success: oklch(76.5% 0.177 163.223);
+    --beui-warning-text: oklch(84% 0.14 80);
+    --beui-overlay-shadow: 0 0 12px rgb(0 0 0 / 0.38);
+    --beui-auth-panel: color-mix(in srgb, var(--beui-background) 84%, transparent);
+    --beui-article-background: var(--beui-card);
+    --beui-article-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+    --beui-article-cover: color-mix(in srgb, var(--beui-card) 94%, var(--beui-foreground));
+}
+
+:root,
+.dark,
+[data-beui-theme] {
+    --beui-accent-text: color-mix(in oklch, var(--beui-accent) 52%, var(--beui-foreground));
+    --beui-accent-soft: color-mix(in oklch, var(--beui-accent) 12%, var(--beui-background));
+}
+
+/* 覆盖当前 BeUI 版本写在组件里的状态颜色。 */
+:root .be-toast-chip[data-status='success'] {
+    color: var(--beui-success);
+}
+
+:root .be-bell-count {
+    color: var(--beui-destructive-foreground);
+}
+
+/* 避免浏览器的文本光标在鼠标点击导航和列表标题时闪烁。 */
+:where(.site-header, .header-more-menu) :where(a, button, [role='menuitem']):not(:focus-visible),
+:where(.taxonomy-page, .collection-page, .friend-page, .memory-page, .wiki-page)
+    :where(h1, h2, h3, .tag-link, .taxonomy-article, .archive-link, .memory-entry):not(:focus-visible) {
+    caret-color: transparent;
+}

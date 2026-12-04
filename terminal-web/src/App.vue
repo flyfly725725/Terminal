@@ -16,11 +16,11 @@
         </div>
       </router-view>
       <AnimatedToastStack
-        :toasts="authToasts"
+        :toasts="frontendToasts"
         position="bottom-center"
         placement="fixed"
         :on-dismiss="dismissToast"
-        :labels="{ region: '账户提示' }"
+        :labels="{ region: '操作提示' }"
         @pause="pause"
         @resume="resume"
       />
@@ -33,18 +33,20 @@ import { provide } from 'vue'
 import zhCn from 'element-plus/dist/locale/zh-cn.mjs'
 import { AnimatedToastStack, useAnimatedToastStack } from 'beui-vue'
 import 'beui-vue/style.css'
+import '@/assets/beui-theme.css'
 
 const locale = zhCn
-const { toasts: authToasts, showToast, dismissToast, pause, resume } = useAnimatedToastStack({ limit: 1 })
+const { toasts: frontendToasts, showToast, dismissToast, pause, resume } = useAnimatedToastStack({ limit: 1 })
 
 /**
- * 在前台登录或退出后显示可跨页面保留的成功提示。
+ * 使用同一组 BeUI 提示显示前台操作结果，允许提示跨页面保留。
  */
-function showFrontendAuthToast(title) {
-    showToast({ title, status: 'success', dismissible: false })
+function showFrontendToast(title, type = 'success') {
+    showToast({ title, status: type === 'warning' ? 'info' : type, dismissible: false })
 }
 
-provide('showFrontendAuthToast', showFrontendAuthToast)
+provide('showFrontendAuthToast', showFrontendToast)
+provide('showFrontendToast', showFrontendToast)
 </script>
 
 <style>
@@ -57,7 +59,7 @@ provide('showFrontendAuthToast', showFrontendAuthToast)
   height: 3px;
   z-index: 10000;
   pointer-events: none;
-  background: #409eff;
+  background: var(--beui-primary);
   transform: scaleX(0);
   transform-origin: left;
   opacity: 0;

@@ -345,13 +345,8 @@ defineExpose({ open })
 </script>
 
 <style scoped>
-.frontend-auth-overlay {
-    --beui-primary: #087f5b;
-    --beui-primary-foreground: #fff;
-}
-
 .frontend-auth-overlay :deep(.be-mm-backdrop) {
-    background: rgb(15 23 42 / 16%);
+    background: var(--beui-modal-backdrop);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
 }
@@ -365,13 +360,11 @@ defineExpose({ open })
     max-height: 100%;
     overflow-y: auto;
     overscroll-behavior: contain;
-    background: #fff;
+    background: var(--beui-auth-panel);
     border-color: var(--beui-border-strong);
 }
 
 :global(.dark .frontend-auth-overlay .frontend-auth-panel) {
-    background: var(--beui-background);
-    background: color-mix(in srgb, var(--beui-background) 84%, transparent);
     -webkit-backdrop-filter: blur(18px) saturate(120%);
     backdrop-filter: blur(18px) saturate(120%);
 }

@@ -1,62 +1,134 @@
-<template>
-
-  <!-- 主内容区域 -->
-  <main class="flex-1 max-w-4xl mx-auto w-full px-5 py-10">
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
-
-      <!-- 左侧：知识库列表 -->
-      <div class="lg:col-span-2">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div v-for="wiki in wikis" :key="wiki.id" class="fade-in">
-            <div @click="goWikiArticleDetailPage(wiki.id, wiki.firstArticleId)" class="wiki-card cursor-pointer">
-              <img :src="wiki.cover || defaultImage" class="wiki-card-cover" alt="">
-              <div class="p-4">
-                <div class="wiki-card-name">{{ wiki.title }}</div>
-                <div v-if="wiki.summary" class="wiki-card-desc mt-1">{{ wiki.summary }}</div>
-                <div class="flex items-center justify-between mt-3 pt-3 border-t border-gray-100 dark:border-gray-800 text-xs text-gray-400">
-                  <span>{{ wiki.articleCount || 0 }} 篇文章</span>
-                  <span>{{ wiki.updateTime }}</span>
+﻿<template>
+    <main class="collection-page flex-1 max-w-6xl mx-auto w-full px-4 sm:px-5 py-10">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_17rem]">
+            <section class="min-w-0" aria-labelledby="wiki-title" :aria-busy="loading">
+                <h1 id="wiki-title" class="mb-5 text-2xl font-semibold">知识库</h1>
+                <div v-if="loading" class="collection-state">
+                    <Loader variant="comet" :size="24" label="正在加载知识库" />
                 </div>
-              </div>
-            </div>
-          </div>
+                <div v-else-if="failed" class="collection-state" role="status">
+                    <span>知识库加载失败</span>
+                    <ButtonBase variant="outline" size="sm" @click="loadWikis">重试</ButtonBase>
+                </div>
+                <div v-else-if="!wikis.length" class="collection-state">
+                    <AgentIcon name="BookOpenText" :size="28" aria-hidden="true" />
+                    <span>暂无知识库</span>
+                </div>
+                <ul v-else class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <li v-for="wiki in wikis" :key="wiki.id" class="min-w-0">
+                        <Card interactive size="compact" class="wiki-book">
+                            <img v-if="wiki.cover" :src="wiki.cover" class="wiki-cover" alt="" loading="lazy">
+                            <div v-else class="wiki-cover wiki-cover-fallback">
+                                <AgentIcon name="BookOpenText" :size="30" aria-hidden="true" />
+                            </div>
+                            <CardHeader>
+                                <CardTitle as="h2" class="break-words">
+                                    <RouterLink
+                                        :to="{ path: '/wiki/' + wiki.id, query: { articleId: wiki.firstArticleId || undefined } }"
+                                        :class="CARD_TARGET_CLASS"
+                                    >{{ wiki.title }}</RouterLink>
+                                </CardTitle>
+                                <CardDescription v-if="wiki.summary" class="wiki-summary">{{ wiki.summary }}</CardDescription>
+                            </CardHeader>
+                            <CardFooter class="wiki-book-meta">
+                                <span><AnimatedNumber :value="Number(wiki.articleCount) || 0" /> 篇文章</span>
+                                <time v-if="wiki.updateTime" :datetime="wiki.updateTime.replace(' ', 'T')">
+                                    {{ wiki.updateTime.slice(0, 10) }}
+                                </time>
+                            </CardFooter>
+                        </Card>
+                    </li>
+                </ul>
+            </section>
+
+            <aside class="grid min-w-0 content-start gap-4" aria-label="站点信息">
+                <UserInfoCard />
+            </aside>
         </div>
-
-        <!-- 空状态 -->
-        <div v-if="wikis.length === 0" class="flex flex-col items-center justify-center py-20">
-          <svg class="w-20 h-20 text-gray-300 dark:text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-          <p class="text-gray-400">暂无知识库</p>
-        </div>
-      </div>
-
-      <!-- 右侧边栏 -->
-      <aside class="space-y-6">
-        <UserInfoCard></UserInfoCard>
-      </aside>
-    </div>
-  </main>
-
-  <Footer></Footer>
+    </main>
+    <Footer />
 </template>
 
 <script setup>
+import { inject, ref } from 'vue'
+import {
+    AgentIcon, AnimatedNumber, ButtonBase, Card, CARD_TARGET_CLASS, CardDescription, CardFooter, CardHeader, CardTitle,
+    Loader
+} from 'beui-vue'
 import Footer from '@/layouts/frontend/components/Footer.vue'
 import UserInfoCard from '@/layouts/frontend/components/UserInfoCard.vue'
-import defaultImage from '@/assets/no-image.png'
 import { getWikiList } from '@/api/frontend/wiki'
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
 
-const router = useRouter()
-
+const notifyError = inject('showFrontendToast')
 const wikis = ref([])
-getWikiList().then(res => {
-  if (res.success) {
-    wikis.value = res.data
-  }
-})
+const loading = ref(false)
+const failed = ref(false)
 
-const goWikiArticleDetailPage = (wikiId, articleId) => {
-  router.push({ path: '/wiki/' + wikiId, query: { articleId } })
+/**
+ * 读取可公开访问的知识库列表，并为加载失败提供重试入口。
+ */
+async function loadWikis() {
+    loading.value = true
+    failed.value = false
+    try {
+        const res = await getWikiList({ notifyError })
+        if (!res?.success) throw new Error('知识库加载失败')
+        wikis.value = res.data || []
+    } catch {
+        failed.value = true
+    } finally {
+        loading.value = false
+    }
 }
+
+loadWikis()
 </script>
+
+<style scoped>
+.collection-page { color: var(--beui-foreground); }
+
+.collection-state {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    padding: 48px 12px;
+    color: var(--beui-muted-foreground);
+    font-size: 14px;
+}
+
+.wiki-book {
+    height: 100%;
+    padding-top: 0;
+}
+
+.wiki-cover {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 8;
+    border-radius: calc(1rem - 1px) calc(1rem - 1px) 0 0;
+    object-fit: cover;
+    background: var(--beui-card);
+}
+
+.wiki-cover-fallback {
+    display: grid;
+    place-items: center;
+    color: var(--beui-muted-foreground);
+}
+
+.wiki-summary {
+    display: -webkit-box;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.wiki-book-meta {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-top: auto;
+    color: var(--beui-muted-foreground);
+    font-size: 12px;
+}
+</style>

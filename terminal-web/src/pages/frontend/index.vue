@@ -6,7 +6,7 @@
 
       <!-- 左侧：文章列表 -->
       <div>
-        <div v-if="activeWord" class="mb-2 text-sm text-gray-500 dark:text-gray-400">
+        <div v-if="activeWord" class="article-stream-caption mb-2 text-sm">
           搜索结果 · {{ total }} 篇
         </div>
         <!-- 分页由页面滚动驱动，文章位置和入场动效由 BeUI 管理。 -->
@@ -53,7 +53,7 @@
                       <el-icon><View /></el-icon>
                       {{ article.readNum }}
                     </span>
-                    <span v-if="article.isTop" class="ml-2 px-2 py-0.5 text-xs bg-red-500 text-white rounded">置顶</span>
+                    <span v-if="article.isTop" class="home-article-pinned ml-2 rounded px-2 py-0.5 text-xs">置顶</span>
                   </div>
                 </div>
                 <img v-if="article.cover" class="home-article-cover" :src="article.cover" :alt="article.title + '封面'" />
@@ -68,28 +68,29 @@
             variant="comet"
             :size="24"
             :label="activeWord ? '正在搜索文章' : '正在加载文章'"
-            class="text-emerald-700 dark:text-emerald-400"
+            class="article-stream-loader"
           />
         </div>
-        <div v-else-if="loadError" class="py-10 text-center text-sm text-gray-500 dark:text-gray-400">
+        <div v-else-if="loadError" class="article-stream-caption py-10 text-center text-sm">
           {{ loadError }}
-          <button type="button" class="ml-2 text-emerald-700 hover:underline dark:text-emerald-400" @click="retryLoad">重试</button>
+          <button type="button" class="article-stream-retry ml-2 hover:underline" @click="retryLoad">重试</button>
         </div>
-        <div v-else-if="finished && !articles.length" class="py-12 text-center text-sm text-gray-400">
+        <div v-else-if="finished && !articles.length" class="article-stream-caption py-12 text-center text-sm">
           {{ activeWord ? '未找到相关文章' : '暂无文章' }}
         </div>
         <div v-else-if="!finished" class="flex justify-center py-10">
-          <button @click="loadNextPage" class="px-5 py-2 text-sm text-gray-400 border border-gray-200 dark:border-gray-800 rounded-lg hover:border-accent hover:text-accent transition-all duration-300">
+          <button type="button" class="article-stream-more rounded-lg border px-5 py-2 text-sm transition-colors"
+                  @click="loadNextPage">
             加载更多
           </button>
         </div>
-        <div v-else-if="articles.length" class="flex justify-center py-10 text-sm text-gray-400">
+        <div v-else-if="articles.length" class="article-stream-caption flex justify-center py-10 text-sm">
           已经到底了~
         </div>
       </div>
 
       <!-- 右侧边栏 -->
-      <aside class="space-y-6">
+      <aside class="grid min-w-0 content-start gap-4" aria-label="站点信息">
         <!-- 博主信息 -->
         <UserInfoCard></UserInfoCard>
         <!-- 分类 -->
@@ -252,6 +253,13 @@ function refreshSearch() {
 </script>
 
 <style scoped>
+.article-stream-caption, .article-stream-more { color: var(--beui-muted-foreground); }
+.article-stream-loader, .article-stream-retry { color: var(--beui-primary); }
+.article-stream-more { border-color: var(--beui-border); }
+.article-stream-more:is(:hover, :focus-visible) {
+  border-color: var(--beui-border-strong);
+  color: var(--beui-primary);
+}
 .home-article-stream.be-masonry {
   padding: 0;
   border: 0;
@@ -279,10 +287,8 @@ function refreshSearch() {
   min-width: 0;
   padding: clamp(14px, 3vw, 20px);
   border-color: var(--beui-border-strong);
+  background: var(--beui-article-background);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-:global(.dark .home-article-item.card) {
-  background: var(--beui-card);
 }
 .home-article-item:focus-visible {
   outline: 2px solid var(--beui-foreground);
@@ -290,10 +296,7 @@ function refreshSearch() {
 }
 @media (hover: hover) and (pointer: fine) {
   .home-article-item.card:hover {
-    border-color: color-mix(in srgb, #10b981 48%, var(--beui-border-strong));
-  }
-  .home-article-item:hover .article-title {
-    color: #10b981;
+    border-color: color-mix(in srgb, var(--beui-accent) 48%, var(--beui-border-strong));
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -308,18 +311,19 @@ function refreshSearch() {
   gap: 20px;
 }
 .home-article-copy { min-width: 0; }
-.home-article-copy .article-title { align-items: flex-start; }
+.home-article-copy .article-title { align-items: flex-start; color: var(--beui-foreground); }
 .home-article-title-text { min-width: 0; overflow-wrap: anywhere; }
-.home-article-copy .article-summary { max-width: none; }
-.home-article-copy .article-meta { flex-wrap: wrap; gap: 6px 12px; }
+.home-article-copy .article-summary { max-width: none; color: var(--beui-muted-foreground); }
+.home-article-copy .article-meta { flex-wrap: wrap; gap: 6px 12px; color: var(--beui-muted-foreground); }
+.home-article-copy .article-meta .dot { background: var(--beui-border-strong); }
+.home-article-pinned { background: var(--beui-destructive); color: var(--beui-destructive-foreground); }
 .home-article-cover {
   width: 100%;
   height: 90px;
   border-radius: 8px;
-  background: #f1f5f9;
+  background: var(--beui-article-cover);
   object-fit: contain;
 }
-:global(.dark .home-article-cover) { background: #202822; }
 
 @media (max-width: 640px) {
   .home-article-item.card.has-cover { grid-template-columns: minmax(0, 1fr) 96px; gap: 12px; }

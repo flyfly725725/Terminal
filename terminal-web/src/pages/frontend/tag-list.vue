@@ -1,56 +1,113 @@
-<template>
-
-  <!-- 主内容区域 -->
-  <main class="flex-1 max-w-4xl mx-auto w-full px-5 py-10">
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
-
-      <!-- 左侧：标签列表 -->
-      <div class="lg:col-span-2">
-        <div class="flex flex-wrap gap-3">
-          <div v-for="(tag, index) in tags" :key="tag.id" class="fade-in" :style="{ animationDelay: `${index * 0.03}s` }">
-            <div @click="goTagArticleListPage(tag.id, tag.name)" class="tag-pill flex items-center gap-2">
-              <span>{{ tag.name }}</span>
-              <span class="text-xs opacity-60">{{ tag.count }}</span>
-            </div>
-          </div>
+﻿<template>
+    <main class="taxonomy-page flex-1 max-w-6xl mx-auto w-full px-4 sm:px-5 py-10">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_17rem]">
+            <section class="min-w-0" aria-labelledby="taxonomy-title" :aria-busy="loading">
+                <h1 id="taxonomy-title" class="mb-5 text-2xl font-semibold">标签</h1>
+                <div v-if="loading" class="taxonomy-state">
+                    <Loader variant="comet" :size="24" label="正在加载标签" />
+                </div>
+                <div v-else-if="failed" class="taxonomy-state" role="status">
+                    <span>标签加载失败</span>
+                    <ButtonBase size="sm" variant="outline" @click="loadItems">重试</ButtonBase>
+                </div>
+                <div v-else-if="!tags.length" class="taxonomy-state">暂无标签</div>
+                <Card v-else size="compact">
+                    <CardContent>
+                        <ul class="flex flex-wrap gap-2">
+                            <li v-for="tag in tags" :key="tag.id" class="min-w-0 max-w-full">
+                                <RouterLink
+                                    :to="{ path: '/tag/article/list', query: { id: tag.id, name: tag.name } }"
+                                    class="tag-link"
+                                >
+                                    <span>{{ tag.name }}</span>
+                                    <AnimatedNumber :value="Number(tag.count) || 0" class="taxonomy-count" />
+                                </RouterLink>
+                            </li>
+                        </ul>
+                    </CardContent>
+                </Card>
+            </section>
+            <aside class="grid min-w-0 content-start gap-4" aria-label="站点信息">
+                <UserInfoCard />
+                <CategoryListCard />
+            </aside>
         </div>
-
-        <!-- 空状态 -->
-        <div v-if="tags.length === 0" class="flex flex-col items-center justify-center py-20">
-          <svg class="w-20 h-20 text-gray-300 dark:text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
-          <p class="text-gray-400">暂无标签</p>
-        </div>
-      </div>
-
-      <!-- 右侧边栏 -->
-      <aside class="space-y-6">
-        <UserInfoCard></UserInfoCard>
-        <CategoryListCard></CategoryListCard>
-      </aside>
-    </div>
-  </main>
-
-  <Footer></Footer>
+    </main>
+    <Footer />
 </template>
 
 <script setup>
+import { inject, ref } from 'vue'
+import { AnimatedNumber, ButtonBase, Card, CardContent, Loader } from 'beui-vue'
 import Footer from '@/layouts/frontend/components/Footer.vue'
 import UserInfoCard from '@/layouts/frontend/components/UserInfoCard.vue'
 import CategoryListCard from '@/layouts/frontend/components/CategoryListCard.vue'
 import { getTagList } from '@/api/frontend/tag'
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
 
-const router = useRouter()
-
+const notifyError = inject('showFrontendToast')
 const tags = ref([])
-getTagList().then((res) => {
-  if (res.success) {
-    tags.value = res.data
-  }
-})
+const loading = ref(false)
+const failed = ref(false)
 
-const goTagArticleListPage = (id, name) => {
-  router.push({ path: '/tag/article/list', query: { id, name } })
+/**
+ * 加载前台标签及文章数量，失败时显示重试入口。
+ */
+async function loadItems() {
+    loading.value = true
+    failed.value = false
+    try {
+        const res = await getTagList(undefined, { notifyError })
+        if (!res?.success) throw new Error('标签加载失败')
+        tags.value = res.data || []
+    } catch {
+        failed.value = true
+    } finally {
+        loading.value = false
+    }
 }
+
+loadItems()
 </script>
+
+<style scoped>
+.taxonomy-page { color: var(--beui-foreground); }
+
+.taxonomy-state {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 48px 12px;
+    color: var(--beui-muted-foreground);
+    font-size: 14px;
+}
+
+.taxonomy-count {
+    color: var(--beui-muted-foreground);
+    font-size: 13px;
+}
+
+.tag-link {
+    display: inline-flex;
+    min-height: 38px;
+    max-width: 100%;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    overflow-wrap: anywhere;
+    border: 1px solid var(--beui-border);
+    border-radius: 999px;
+    color: var(--beui-foreground);
+    background: var(--beui-card);
+    transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.tag-link:is(:hover, :focus-visible) {
+    border-color: var(--beui-border-strong);
+    background: var(--beui-background);
+}
+
+.tag-link:focus-visible {
+    outline: 2px solid var(--beui-ring);
+    outline-offset: 2px;
+}
+</style>

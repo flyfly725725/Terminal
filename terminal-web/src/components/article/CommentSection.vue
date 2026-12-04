@@ -5,22 +5,29 @@
     </div>
     <div class="comment-composer">
       <img v-if="userStore.userInfo.avatar" :src="userStore.userInfo.avatar" alt="头像" class="comment-avatar">
-      <span v-else class="comment-avatar comment-avatar-fallback">{{ userInitial }}</span>
+      <span v-else class="comment-avatar composer-avatar-placeholder" aria-hidden="true">
+          <AgentIcon name="User" :size="19" />
+      </span>
       <div class="composer-main">
         <div v-if="replyTarget" class="reply-target">回复 {{ replyTarget.nickname }}<button type="button" @click="cancelReply">取消</button></div>
-        <textarea
-          ref="textareaRef"
-          v-model="draft"
-          :readonly="!userStore.isLoggedIn"
-          :maxlength="MAX_COMMENT_LENGTH"
-          :placeholder="userStore.isLoggedIn ? '写下你的看法' : '登录后参与讨论'"
-          @click="handleTextareaClick"
-          @focus="handleComposerFocus"
-          @blur="emit('focus-change', false)"
-          @input="rememberSelection"
-          @select="rememberSelection"
-          @keyup="rememberSelection"
-        ></textarea>
+        <div
+            ref="composerEditorRef"
+            class="composer-editor"
+            @click="handleTextareaClick"
+            @focusin="handleComposerFocus"
+            @focusout="emit('focus-change', false)"
+            @input="rememberSelection"
+            @select="rememberSelection"
+            @keyup="rememberSelection"
+            @keydown.capture="handleComposerKeydown"
+        >
+            <PromptInput
+                v-model="draft"
+                aria-label="评论内容"
+                :placeholder="userStore.isLoggedIn ? '写下你的看法' : '登录后参与讨论'"
+                :min-rows="1"
+            />
+        </div>
         <div class="composer-actions">
           <div class="composer-action-tools">
             <span>{{ draft.length }}/{{ MAX_COMMENT_LENGTH }}</span>
@@ -50,7 +57,12 @@
               </div>
             </div>
           </div>
-          <button class="composer-submit" type="button" :disabled="submitting || !draft.trim()" @click="submitComment">{{ submitting ? '发表中' : replyTarget ? '回复' : '发表评论' }}</button>
+          <SendButton
+            class="composer-submit"
+            :disabled="submitting || !draft.trim()"
+            :labels="{ send: replyTarget ? '回复' : '发表评论', sending: '发表中', sent: '已发表' }"
+            :on-send="submitComment"
+          />
         </div>
       </div>
     </div>
@@ -97,25 +109,40 @@
       </article>
     </div>
     <div v-if="total > size" class="comment-pagination">
-      <el-pagination class="desktop-pagination" v-model:current-page="current" :page-size="size"
-                     :total="total" layout="prev, pager, next" @current-change="fetchComments" />
-      <div class="mobile-pagination">
-        <button type="button" :disabled="loading || current <= 1" @click="changeMobilePage(current - 1)">上一页</button>
-        <span>{{ current }} / {{ Math.ceil(total / size) }}</span>
-        <button type="button" :disabled="loading || current * size >= total"
-                @click="changeMobilePage(current + 1)">下一页</button>
-      </div>
+      <Pagination
+        :page="current"
+        :total-pages="Math.ceil(total / size)"
+        :siblings="0"
+        :disabled="loading"
+        :labels="paginationLabels"
+        @change="changeCommentPage"
+      />
     </div>
+    <Teleport to="body">
+      <MorphingModal v-model:view-id="deleteDialogView" label="删除评论" :labels="{ close: '关闭' }">
+        <template #default="{ close }">
+          <div class="comment-delete-dialog">
+            <h2>删除评论</h2>
+            <p>删除后评论内容将不再展示，确定继续吗？</p>
+            <div class="comment-delete-actions">
+              <ButtonBase variant="outline" :disabled="deleting" @click="close">取消</ButtonBase>
+              <ButtonBase class="comment-delete-confirm" :disabled="deleting" @click="confirmDeleteComment">
+                {{ deleting ? '删除中' : '确认删除' }}
+              </ButtonBase>
+            </div>
+          </div>
+        </template>
+      </MorphingModal>
+    </Teleport>
   </section>
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
-import { ElMessageBox } from 'element-plus'
+import { computed, inject, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { AgentIcon, ButtonBase, MorphingModal, Pagination, PromptInput, SendButton } from 'beui-vue'
 import { Smile } from 'lucide-vue-next'
 import { useFrontendUserStore } from '@/stores/frontend-user'
 import { addComment, deleteComment, getCommentLocation, getCommentPageList, getCommentReplyPageList } from '@/api/frontend/comment'
-import { showMessage } from '@/composables/util'
 
 const props = defineProps({
   articleId: { type: [String, Number], required: true },
@@ -174,12 +201,21 @@ const emojiOptions = [
   { value: '☕', label: '咖啡' }
 ]
 const userStore = useFrontendUserStore()
+const showMessage = inject('showFrontendToast')
+const requestOptions = { notifyError: showMessage }
+const paginationLabels = {
+  label: '评论分页', previous: '上一页', next: '下一页',
+  back: '向前跳过 {count} 页', forward: '向后跳过 {count} 页', page: '第 {page} 页'
+}
 const comments = ref([])
 const loading = ref(false)
 const submitting = ref(false)
+const deleting = ref(false)
+const deleteTarget = ref(null)
+const deleteDialogView = ref(null)
 const draft = ref('')
 const replyTarget = ref(null)
-const textareaRef = ref(null)
+const composerEditorRef = ref(null)
 const emojiControlRef = ref(null)
 const emojiPickerOpen = ref(false)
 const selection = reactive({ start: 0, end: 0 })
@@ -187,30 +223,58 @@ const current = ref(1)
 const size = ref(10)
 const total = ref(0)
 const replyState = reactive({})
+let commentRequestSequence = 0
 const displayCount = computed(() => props.commentCount ?? total.value)
-const userInitial = computed(() => initial(userStore.userInfo.nickname || '访'))
+const textareaRef = computed(() => composerEditorRef.value?.querySelector('textarea'))
 
-async function fetchComments() {
-  loading.value = true
+/**
+ * 加载当前评论分页，登录时可原位同步评论的操作权限。
+ */
+async function fetchComments(showLoading = true) {
+  const sequence = ++commentRequestSequence
+  const isLoggedIn = userStore.isLoggedIn
+  if (showLoading) loading.value = true
   try {
-    const res = await getCommentPageList({ articleId: Number(props.articleId), current: current.value, size: size.value })
+    const query = { articleId: Number(props.articleId), current: current.value, size: size.value }
+    const res = await getCommentPageList(query, requestOptions)
+    if (sequence !== commentRequestSequence) return false
+    if (isLoggedIn !== userStore.isLoggedIn) return fetchComments(showLoading)
+    if (!res.success) {
+      showMessage('评论加载失败', 'error')
+      return false
+    }
     comments.value = res.data || []
     total.value = res.total || 0
-  } finally { loading.value = false }
+    return true
+  } catch {
+    return false
+  } finally {
+    if (sequence === commentRequestSequence) loading.value = false
+  }
 }
 
 async function loadReplies(root, append = false) {
-  if (!replyState[root.id]) replyState[root.id] = { open: true, current: 0, total: 0, items: [], loading: false }
+  if (!replyState[root.id]) {
+    replyState[root.id] = { open: true, firstPage: 1, current: 0, total: 0, items: [], loading: false }
+  }
   const state = replyState[root.id]
   if (state.loading) return
   state.open = true
   state.loading = true
   try {
     const nextPage = append ? state.current + 1 : 1
-    const res = await getCommentReplyPageList({ rootId: root.id, current: nextPage, size: 10 })
+    const res = await getCommentReplyPageList({ rootId: root.id, current: nextPage, size: 10 }, requestOptions)
+    if (!res.success) {
+      showMessage('回复加载失败', 'error')
+      if (!state.items.length) state.open = false
+      return
+    }
+    if (!append) state.firstPage = nextPage
     state.current = nextPage
     state.total = res.total || 0
     state.items = append ? [...state.items, ...(res.data || [])] : (res.data || [])
+  } catch {
+    if (!state.items.length) state.open = false
   } finally {
     state.loading = false
   }
@@ -232,23 +296,33 @@ function handleComposerFocus() {
 }
 
 /**
- * 用适合触控的前后翻页按钮切换评论并定位到讨论区。
+ * 切换评论页并定位到讨论区，请求失败时回到原页码。
  */
-async function changeMobilePage(page) {
+async function changeCommentPage(page) {
   if (loading.value || page < 1 || page > Math.ceil(total.value / size.value)) return
   const previousPage = current.value
   current.value = page
-  try {
-    await fetchComments()
-    document.getElementById('commentTitle')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  } catch (error) {
+  if (!await fetchComments()) {
     current.value = previousPage
+    return
   }
+  document.getElementById('commentTitle')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
 function handleTextareaClick() {
   ensureLogin('评论')
   rememberSelection()
+}
+
+/**
+ * 保留多行评论的原生换行和输入法行为，游客可用回车打开登录。
+ */
+function handleComposerKeydown(event) {
+    if (event.key !== 'Enter') return
+    event.stopPropagation()
+    if (userStore.isLoggedIn || event.isComposing || event.keyCode === 229) return
+    event.preventDefault()
+    ensureLogin('评论')
 }
 
 function ensureLogin(action) {
@@ -301,37 +375,69 @@ function handleDocumentKeyDown(event) {
 function startReply(comment) {
   if (!userStore.isLoggedIn) return ensureLogin('回复')
   replyTarget.value = comment
-  document.querySelector('.comment-composer textarea')?.focus()
+  textareaRef.value?.focus()
 }
 
 function cancelReply() { replyTarget.value = null }
 
 async function submitComment() {
-  if (!userStore.isLoggedIn) return ensureLogin('评论')
+  if (!userStore.isLoggedIn) {
+    ensureLogin('评论')
+    throw new Error('请先登录')
+  }
   const content = draft.value.trim()
-  if (!content || submitting.value) return
+  if (!content || submitting.value) throw new Error('暂时无法发表评论')
   submitting.value = true
   try {
-    await addComment(Number(props.articleId), content, replyTarget.value?.id)
+    const result = await addComment(Number(props.articleId), content, replyTarget.value?.id, requestOptions)
+    if (!result.success) {
+      showMessage('评论发表失败', 'error')
+      throw new Error('评论发表失败')
+    }
     const rootId = replyTarget.value ? (replyTarget.value.rootId || replyTarget.value.id) : null
     draft.value = ''
     replyTarget.value = null
     if (!rootId) current.value = 1
     emit('count-change', 1)
-    showMessage('评论发表成功')
     await fetchComments()
     const root = comments.value.find(item => item.id === rootId)
     if (root) await loadReplies(root)
   } finally { submitting.value = false }
 }
 
-async function removeComment(comment, root = null) {
-  await ElMessageBox.confirm('删除后评论内容将不再展示，确定继续吗？', '删除评论', { type: 'warning' })
-  await deleteComment(comment.id)
-  emit('count-change', -1)
-  showMessage('评论已删除')
-  await fetchComments()
-  if (root && comments.value.some(item => item.id === root.id)) await loadReplies(root)
+/**
+ * 记录要删除的评论，等待用户通过 BeUI 弹窗确认。
+ */
+function removeComment(comment, root = null) {
+  if (deleting.value) return
+  deleteTarget.value = { id: comment.id, root }
+  deleteDialogView.value = 'confirm'
+}
+
+/**
+ * 删除已确认的评论或回复，成功后更新评论数量及所在列表。
+ */
+async function confirmDeleteComment() {
+  if (deleting.value || !deleteTarget.value) return
+  const { id, root } = deleteTarget.value
+  deleting.value = true
+  try {
+    const result = await deleteComment(id, requestOptions)
+    if (!result.success) {
+      showMessage('评论删除失败', 'error')
+      return
+    }
+    deleteDialogView.value = null
+    deleteTarget.value = null
+    emit('count-change', -1)
+    showMessage('评论已删除')
+    await fetchComments()
+    if (root && comments.value.some(item => item.id === root.id)) await loadReplies(root)
+  } catch {
+    // 请求失败提示已由拦截器处理。
+  } finally {
+    deleting.value = false
+  }
 }
 
 function initial(name) { return String(name || '匿').slice(0, 1).toUpperCase() }
@@ -345,17 +451,19 @@ async function loadInitialComments() {
   Object.keys(replyState).forEach(key => delete replyState[key])
   if (!props.targetCommentId) return fetchComments()
   try {
-    const result = await getCommentLocation(Number(props.articleId), Number(props.targetCommentId))
+    const result = await getCommentLocation(Number(props.articleId), Number(props.targetCommentId), requestOptions)
     if (!result.success) throw new Error('评论不可用')
     const location = result.data
     current.value = location.rootPage
-    await fetchComments()
+    if (!await fetchComments()) return
     if (location.replyPage) {
       const root = comments.value.find(item => item.id === location.rootCommentId)
       if (root) {
-        const replies = await getCommentReplyPageList({ rootId: root.id, current: location.replyPage, size: 10 })
-        replyState[root.id] = { open: true, current: location.replyPage, total: replies.total || 0,
-          items: replies.data || [], loading: false }
+        const query = { rootId: root.id, current: location.replyPage, size: 10 }
+        const replies = await getCommentReplyPageList(query, requestOptions)
+        if (!replies.success) throw new Error('评论不可用')
+        replyState[root.id] = { open: true, firstPage: location.replyPage, current: location.replyPage,
+          total: replies.total || 0, items: replies.data || [], loading: false }
       }
     }
     await nextTick()
@@ -368,6 +476,36 @@ async function loadInitialComments() {
 }
 
 watch(() => [props.articleId, props.targetCommentId], loadInitialComments)
+watch([textareaRef, () => userStore.isLoggedIn], ([textarea, isLoggedIn]) => {
+    if (!textarea) return
+    textarea.maxLength = MAX_COMMENT_LENGTH
+    textarea.readOnly = !isLoggedIn
+}, { flush: 'post' })
+
+watch(() => userStore.isLoggedIn, (isLoggedIn) => {
+    if (!isLoggedIn) return
+    if (!loading.value) fetchComments(false)
+
+    for (const [rootId, state] of Object.entries(replyState)) {
+        const items = state.items
+        if (!items.length) continue
+        const pages = Array.from({ length: state.current - state.firstPage + 1 }, (_, i) => state.firstPage + i)
+        const requests = pages.map(current => getCommentReplyPageList({ rootId, current, size: 10 }, requestOptions))
+        Promise.allSettled(requests)
+            .then(results => {
+                if (replyState[rootId]?.items !== items || !userStore.isLoggedIn) return
+                const ownership = new Map()
+                for (const result of results) {
+                    if (result.status !== 'fulfilled' || !result.value?.success) continue
+                    for (const reply of result.value.data || []) ownership.set(reply.id, reply.isMine)
+                }
+                items.forEach(reply => {
+                    if (ownership.has(reply.id)) reply.isMine = ownership.get(reply.id)
+                })
+            })
+    }
+})
+
 onMounted(() => {
   loadInitialComments()
   document.addEventListener('pointerdown', handleDocumentPointerDown)
@@ -380,49 +518,94 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.comment-section { margin-top: 52px; padding-top: 32px; border-top: 1px solid var(--detail-line); }
+.comment-section { margin-top: 52px; padding-top: 32px; border-top: 1px solid var(--beui-border-strong); }
 .comment-heading { display: flex; align-items: end; justify-content: space-between; margin-bottom: 22px; }
-.comment-heading h2 { margin: 0; color: var(--detail-ink); font-size: 22px; font-weight: 700; }
-.comment-heading span { color: var(--detail-subtle); font-size: 12px; }
+.comment-heading h2 { margin: 0; color: var(--beui-foreground); font-size: 22px; font-weight: 700; }
+.comment-heading span { color: var(--beui-muted-foreground); font-size: 12px; }
 .comment-composer, .comment-row { display: flex; align-items: flex-start; gap: 12px; }
 .comment-composer { margin-bottom: 30px; }
 .comment-avatar { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%; object-fit: cover; }
 .comment-avatar.small { width: 30px; height: 30px; flex-basis: 30px; font-size: 12px; }
-.comment-avatar-fallback { display: inline-flex; align-items: center; justify-content: center; color: var(--detail-accent-deep); background: var(--detail-accent-soft); font-weight: 700; }
+.comment-avatar-fallback { display: inline-flex; align-items: center; justify-content: center; color: var(--beui-accent-text); background: var(--beui-accent-soft); font-weight: 700; }
+.composer-avatar-placeholder {
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--beui-border-strong);
+    color: var(--beui-muted-foreground);
+    background: var(--beui-card);
+}
+
 .composer-main, .comment-content { min-width: 0; flex: 1; }
-.composer-main { overflow: visible; border: 1px solid var(--detail-line); border-radius: 8px; background: var(--detail-surface); }
-.composer-main:focus-within { border-color: var(--detail-accent); }
-.composer-main textarea { display: block; width: 100%; min-height: 96px; resize: vertical; padding: 13px 14px; color: var(--detail-ink); background: transparent; border: 0; outline: 0; font-size: 14px; line-height: 1.7; }
-.composer-main textarea::placeholder { color: var(--detail-subtle); }
-.composer-actions { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-top: 1px solid var(--detail-line); }
+.composer-main {
+    border: 1px solid var(--beui-border-strong);
+    border-radius: 16px;
+    background: var(--beui-card);
+    transition: border-color 150ms ease;
+}
+
+.composer-main:focus-within {
+    border-color: color-mix(in srgb, var(--beui-foreground) 30%, transparent);
+}
+
+.composer-editor :deep(.be-pi) {
+    padding: 10px 8px 4px;
+    border: 0;
+    background: transparent;
+}
+
+.composer-editor :deep(.be-pi-bar) {
+    display: none;
+}
+
+.composer-editor :deep(.be-pi-field) {
+    padding-block: 0;
+    border: 0;
+    box-shadow: none;
+}
+
+.composer-editor :deep(.be-pi-field::placeholder) {
+    color: var(--beui-muted-foreground);
+}
+
+.composer-actions {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 12px 10px;
+}
 .composer-action-tools { display: flex; align-items: center; gap: 8px; }
-.composer-action-tools > span { color: var(--detail-subtle); font-size: 11px; }
+.composer-action-tools > span { color: var(--beui-muted-foreground); font-size: 11px; }
 .emoji-control { display: flex; align-items: center; }
-.emoji-trigger { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; color: var(--detail-subtle); background: transparent; border: 0; border-radius: 6px; cursor: pointer; }
-.emoji-trigger:hover, .emoji-trigger[aria-expanded='true'] { color: var(--detail-accent); background: var(--detail-line); }
-.emoji-picker { position: absolute; z-index: 20; bottom: calc(100% + 8px); left: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(32px, 1fr)); gap: 4px; width: min(300px, calc(100vw - 32px)); max-height: 224px; overflow-y: auto; padding: 8px; border: 1px solid var(--detail-line); border-radius: 8px; background: var(--detail-surface); box-shadow: 0 10px 28px rgba(15, 23, 42, .14); }
+.emoji-trigger { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; color: var(--beui-muted-foreground); background: transparent; border: 0; border-radius: 6px; cursor: pointer; }
+.emoji-trigger:hover, .emoji-trigger[aria-expanded='true'] { color: var(--beui-accent-text); background: var(--beui-border-strong); }
+.emoji-picker { position: absolute; z-index: 20; bottom: calc(100% + 8px); left: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(32px, 1fr)); gap: 4px; width: min(300px, calc(100vw - 32px)); max-height: 224px; overflow-y: auto; padding: 8px; border: 1px solid var(--beui-border-strong); border-radius: 8px; background: var(--beui-background); box-shadow: var(--beui-overlay-shadow); }
 .emoji-option { display: flex; align-items: center; justify-content: center; width: 100%; min-width: 32px; height: 32px; padding: 0; color: inherit; background: transparent; border: 0; border-radius: 6px; font-size: 20px; line-height: 1; cursor: pointer; }
-.emoji-option:hover, .emoji-option:focus-visible { background: var(--detail-line); }
-.composer-submit { min-width: 82px; height: 32px; color: white; background: var(--detail-accent); border: 0; border-radius: 6px; font-size: 12px; cursor: pointer; }
-.composer-submit:disabled { opacity: .45; cursor: not-allowed; }
-.reply-target { padding: 8px 13px 0; color: var(--detail-muted); font-size: 12px; }
-.reply-target button { margin-left: 8px; color: var(--detail-accent); background: none; border: 0; cursor: pointer; }
-.comment-item { padding: 22px 0; border-bottom: 1px solid var(--detail-line); }
-.comment-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--detail-subtle); font-size: 12px; }
-.comment-meta strong { color: var(--detail-ink); font-size: 13px; }
+.emoji-option:hover, .emoji-option:focus-visible { background: var(--beui-border-strong); }
+.reply-target { padding: 8px 13px 0; color: var(--beui-muted-foreground); font-size: 12px; }
+.reply-target button { margin-left: 8px; color: var(--beui-accent-text); background: none; border: 0; cursor: pointer; }
+.comment-item { padding: 22px 0; border-bottom: 1px solid var(--beui-border-strong); }
+.comment-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--beui-muted-foreground); font-size: 12px; }
+.comment-meta strong { color: var(--beui-foreground); font-size: 13px; }
 .comment-meta time { margin-left: auto; }
-.comment-content p { margin: 8px 0 9px; color: var(--detail-muted); font-size: 14px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
-.comment-content p.deleted { color: var(--detail-subtle); font-style: italic; }
+.comment-content p { margin: 8px 0 9px; color: var(--beui-muted-foreground); font-size: 14px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-content p.deleted { color: var(--beui-muted-foreground); font-style: italic; }
 .comment-tools { display: flex; gap: 12px; }
-.comment-tools button, .reply-toggle { padding: 0; color: var(--detail-subtle); background: none; border: 0; font-size: 12px; cursor: pointer; }
-.comment-tools button:hover, .reply-toggle:hover { color: var(--detail-accent); }
-.reply-area { margin: 16px 0 0 50px; padding-left: 16px; border-left: 2px solid var(--detail-line); }
+.comment-tools button, .reply-toggle { padding: 0; color: var(--beui-muted-foreground); background: none; border: 0; font-size: 12px; cursor: pointer; }
+.comment-tools button:hover, .reply-toggle:hover { color: var(--beui-accent-text); }
+.reply-area { margin: 16px 0 0 50px; padding-left: 16px; border-left: 2px solid var(--beui-border-strong); }
 .reply-row { padding: 12px 0; }
-.reply-toggle { margin-top: 8px; color: var(--detail-accent); }
-.reply-toggle.muted { margin-left: 14px; color: var(--detail-subtle); }
-.comment-state { padding: 42px 0; color: var(--detail-subtle); text-align: center; font-size: 13px; }
-.comment-pagination { display: flex; justify-content: center; padding-top: 24px; }
-.mobile-pagination { display: none; }
+.reply-toggle { margin-top: 8px; color: var(--beui-accent-text); }
+.reply-toggle.muted { margin-left: 14px; color: var(--beui-muted-foreground); }
+.comment-state { padding: 42px 0; color: var(--beui-muted-foreground); text-align: center; font-size: 13px; }
+.comment-pagination { display: flex; justify-content: safe center; padding: 24px 4px 4px; overflow-x: auto; }
+.comment-delete-dialog h2 { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
+.comment-delete-dialog p { margin: 0; color: var(--beui-muted-foreground); font-size: 14px; }
+.comment-delete-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.comment-delete-confirm.be-button {
+  --beui-primary: var(--beui-destructive);
+  --beui-primary-foreground: var(--beui-destructive-foreground);
+}
 
 @media (max-width: 820px) {
   .comment-section { margin-top: 38px; }
@@ -430,8 +613,8 @@ onUnmounted(() => {
   .comment-heading h2 { scroll-margin-top: 88px; }
   .comment-composer { margin-bottom: 24px; }
   .comment-composer > .comment-avatar { display: none; }
-  .composer-main textarea { min-height: 120px; padding: 14px; font-size: 16px; }
-  .composer-actions { min-height: 60px; padding: 8px 12px; }
+  .composer-editor :deep(:is(.be-pi-field, .be-pi-measure)) { font-size: 16px; }
+  .composer-actions { min-height: 56px; }
   .composer-action-tools > span { font-size: 12px; }
   .emoji-trigger { width: 44px; height: 44px; }
   .emoji-picker {
@@ -440,7 +623,7 @@ onUnmounted(() => {
     max-height: 40vh;
   }
   .emoji-option { min-width: 0; height: 44px; }
-  .composer-submit { min-width: 96px; height: 44px; font-size: 14px; }
+  .composer-submit.be-send-button { min-height: 44px; }
   .reply-target {
     display: flex;
     align-items: center;
@@ -467,24 +650,5 @@ onUnmounted(() => {
   .reply-area { margin-left: 8px; padding-left: 12px; }
   .reply-toggle.muted { margin-left: 4px; }
   .comment-pagination { padding-top: 20px; }
-  .desktop-pagination { display: none; }
-  .mobile-pagination {
-    display: grid;
-    width: 100%;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: 12px;
-  }
-  .mobile-pagination button {
-    min-height: 44px;
-    padding: 0 12px;
-    color: var(--detail-accent-deep);
-    background: var(--detail-surface);
-    border: 1px solid var(--detail-line);
-    border-radius: 6px;
-    font-size: 14px;
-  }
-  .mobile-pagination button:disabled { color: var(--detail-subtle); opacity: 0.6; }
-  .mobile-pagination span { color: var(--detail-muted); font-size: 13px; white-space: nowrap; }
 }
 </style>

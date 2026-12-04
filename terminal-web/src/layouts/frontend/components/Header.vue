@@ -41,25 +41,25 @@
               <ChevronDown :size="14" class="header-more-chevron" aria-hidden="true" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
+          <DropdownMenuContent align="start" class="header-more-menu">
             <DropdownMenuItem
               :aria-current="currPath.startsWith('/category') ? 'page' : undefined"
               @select="router.push('/category/list')"
             >
-              <span :class="{ 'text-accent': currPath.startsWith('/category') }">分类</span>
+              <span :class="{ 'header-menu-selected': currPath.startsWith('/category') }">分类</span>
             </DropdownMenuItem>
             <DropdownMenuItem
               :aria-current="currPath.startsWith('/tag') ? 'page' : undefined"
               @select="router.push('/tag/list')"
             >
-              <span :class="{ 'text-accent': currPath.startsWith('/tag') }">标签</span>
+              <span :class="{ 'header-menu-selected': currPath.startsWith('/tag') }">标签</span>
             </DropdownMenuItem>
             <DropdownMenuItem
               v-if="aboutPath"
               :aria-current="currPath === aboutPath ? 'page' : undefined"
               @select="router.push(aboutPath)"
             >
-              <span :class="{ 'text-accent': currPath === aboutPath }">关于我</span>
+              <span :class="{ 'header-menu-selected': currPath === aboutPath }">关于我</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -126,7 +126,7 @@
 
         <DropdownMenu v-if="canWrite">
           <DropdownMenuTrigger>
-            <button type="button" class="theme-btn flex h-10 w-10 items-center justify-center"
+            <button type="button" class="theme-btn header-write-trigger flex h-10 w-10 items-center justify-center"
                     aria-label="写作" title="写作">
               <SquarePen :size="19" aria-hidden="true" />
             </button>
@@ -170,7 +170,7 @@
               >
                 <img v-if="frontendUserStore.userInfo.avatar" class="h-8 w-8 rounded-full object-cover"
                      :src="frontendUserStore.userInfo.avatar" alt="">
-                <UserRound v-else :size="22" class="text-gray-600 dark:text-gray-300" aria-hidden="true" />
+                <UserRound v-else :size="22" aria-hidden="true" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" :side-offset="4" @pointerenter="stopAccountMenuClose"
@@ -490,7 +490,7 @@ const openLoginDialog = (event) => {
 const logout = async () => {
   await frontendUserStore.logout()
   creatorStore.clearSession()
-  showFrontendAuthToast('退出登录成功')
+  showFrontendAuthToast('已退出登录')
   // 跳转到首页
   router.push('/')
 }
@@ -521,17 +521,19 @@ useMutationObserver(document.documentElement, () => {
 </script>
 
 <style scoped>
-.site-header-tabs {
-  --beui-primary: #087f5b;
-  --beui-primary-foreground: #fff;
-}
 .site-header-tabs :deep(.header-nav-tab) { padding-inline: 10px; }
 .header-more-trigger { min-height: 36px; }
+.header-more-trigger.nav-link { color: var(--beui-muted-foreground); }
+.header-more-trigger.nav-link:is(:hover, .active), .header-menu-selected { color: var(--beui-primary); }
+.header-more-trigger.nav-link.active::after { background: var(--beui-primary); }
 .header-more-chevron { transition: transform 0.2s ease; }
 .header-more-trigger[data-state='open'] .header-more-chevron { transform: rotate(180deg); }
+.site-header {
+  --header-icon-control-size: 36px;
+}
 .header-theme-toggle.be-theme-toggle {
-    width: 36px;
-    height: 36px;
+    width: var(--header-icon-control-size);
+    height: var(--header-icon-control-size);
     flex-shrink: 0;
     border: 1px solid var(--beui-border);
     border-radius: 50%;
@@ -567,8 +569,17 @@ useMutationObserver(document.documentElement, () => {
   max-height: 3rem;
 }
 .header-account-trigger {
-  @apply flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 p-0.5 transition-colors;
-  @apply hover:border-emerald-500 dark:border-gray-700;
+  @apply flex h-10 w-10 items-center justify-center rounded-full border p-0.5 transition-colors;
+}
+.header-account-trigger, .header-write-trigger.theme-btn {
+  border-color: var(--beui-border);
+  color: var(--beui-muted-foreground);
+}
+.header-write-trigger.theme-btn { background: var(--beui-background); }
+.header-account-trigger:is(:hover, [data-state='open']),
+.header-write-trigger.theme-btn:is(:hover, [data-state='open']) {
+  border-color: var(--beui-border-strong);
+  color: var(--beui-foreground);
 }
 @media (max-width: 1023px) {
   .site-header-logo { max-width: 120px; }
@@ -585,12 +596,16 @@ useMutationObserver(document.documentElement, () => {
 }
 .notification-trigger :deep(.notification-bell-icon) {
   position: absolute;
-  inset-block-start: 4px;
-  inset-inline-start: 5px;
-  width: 2.25rem;
-  height: 2.25rem;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: var(--header-icon-control-size);
+  height: var(--header-icon-control-size);
   border: 0;
   pointer-events: none;
+}
+.notification-trigger :deep(.be-bell-svg) {
+  width: 16px;
+  height: 16px;
 }
 .notification-trigger :deep(.be-bell-badge) {
   inset-inline-end: 0;
@@ -603,12 +618,20 @@ useMutationObserver(document.documentElement, () => {
   transform: none !important;
 }
 .header-notifications :deep(.be-expandable-button) {
-  inline-size: 2.875rem;
+  inline-size: var(--header-icon-control-size);
+  block-size: var(--header-icon-control-size);
+  min-inline-size: var(--header-icon-control-size);
+  padding: 0;
+  border-radius: calc(var(--header-icon-control-size) / 2) !important;
   transition: inline-size 300ms cubic-bezier(0.25, 0.1, 0.25, 1),
     color 150ms ease, background-color 150ms ease, border-color 150ms ease;
 }
+.header-notifications :deep(.be-expandable-icon) {
+  inline-size: calc(var(--header-icon-control-size) - 2px);
+  block-size: calc(var(--header-icon-control-size) - 2px);
+}
 .header-notifications :deep(.be-expandable-button[aria-expanded='true']) {
-  inline-size: calc(3.625rem + 2em);
+  inline-size: calc(var(--header-icon-control-size) + 2em + 0.75rem);
 }
 @media (prefers-reduced-motion: reduce) {
   .header-notifications :deep(.be-expandable-button) { transition: none; }
@@ -627,7 +650,7 @@ useMutationObserver(document.documentElement, () => {
   border-radius: 14px;
   background: var(--beui-background);
   color: var(--beui-foreground);
-  box-shadow: var(--el-box-shadow-light);
+  box-shadow: var(--beui-overlay-shadow);
 }
 .notification-preview-list {
   margin: 0;
@@ -659,7 +682,7 @@ useMutationObserver(document.documentElement, () => {
   flex: none;
   border-radius: 50%;
 }
-.notification-preview-dot.is-unread { background: #dc2626; }
+.notification-preview-dot.is-unread { background: var(--beui-destructive); }
 .notification-preview-footer {
   justify-content: space-between;
   font-weight: 600;

@@ -1,110 +1,180 @@
-<template>
+﻿<template>
+    <main class="collection-page flex-1 max-w-6xl mx-auto w-full px-4 sm:px-5 py-10">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_17rem]">
+            <section class="min-w-0" aria-labelledby="archive-title" :aria-busy="loading">
+                <h1 id="archive-title" class="mb-5 text-2xl font-semibold">归档</h1>
+                <div v-if="loading && !archives.length" class="collection-state">
+                    <Loader variant="comet" :size="24" label="正在加载归档" />
+                </div>
+                <div v-else-if="!archives.length && !failed" class="collection-state">
+                    <AgentIcon name="Folder" :size="28" aria-hidden="true" />
+                    <span>暂无归档</span>
+                </div>
+                <div v-else class="grid gap-4">
+                    <Card v-for="archive in archives" :key="archive.month" size="compact">
+                        <CardHeader>
+                            <div class="archive-month">
+                                <CardTitle as="h2">{{ archive.month }}</CardTitle>
+                                <span><AnimatedNumber :value="archive.articles.length" /> 篇</span>
+                            </div>
+                        </CardHeader>
+                        <CardContent>
+                            <SharedLayoutBg as="ul" :inset="0">
+                                <li v-for="article in archive.articles" :key="article.id">
+                                    <RouterLink :to="'/article/' + article.id" class="archive-link">
+                                        <time :datetime="article.createDate">{{ formatDay(article.createDate) }}</time>
+                                        <span class="archive-title">{{ article.title }}</span>
+                                        <img v-if="article.cover" :src="article.cover" alt="" loading="lazy">
+                                        <AgentIcon name="ChevronRight" :size="14" aria-hidden="true" />
+                                    </RouterLink>
+                                </li>
+                            </SharedLayoutBg>
+                        </CardContent>
+                    </Card>
+                </div>
+                <div v-if="failed" class="collection-state" role="status">
+                    <span>归档加载失败</span>
+                    <ButtonBase variant="outline" size="sm" @click="getArchives(failedPage)">重试</ButtonBase>
+                </div>
+                <div v-if="pages > 1" class="archive-pagination">
+                    <Pagination
+                        :page="current"
+                        :total-pages="pages"
+                        :siblings="0"
+                        :disabled="loading"
+                        :labels="paginationLabels"
+                        @change="getArchives"
+                    />
+                </div>
+            </section>
 
-  <!-- 主内容区域 -->
-  <main class="flex-1 max-w-4xl mx-auto w-full px-5 py-10">
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
-
-      <!-- 左侧：归档时间线 -->
-      <div class="lg:col-span-2">
-        <div class="timeline">
-          <div v-for="archive in archives" :key="archive.month" class="fade-in">
-            <!-- 月份标题 -->
-            <div class="tl-month">
-              <div class="flex items-center gap-3">
-                <h3 class="tl-month-title">{{ archive.month }}</h3>
-                <span class="cat-count">{{ archive.articles.length }} 篇</span>
-              </div>
-            </div>
-
-            <!-- 文章列表 -->
-            <div v-for="article in archive.articles" :key="article.id">
-              <a @click="goArticleDetailPage(article.id)" class="tl-article cursor-pointer">
-                <span class="tl-article-date">{{ formatDay(article.createDate) }}</span>
-                <span class="tl-article-dot"></span>
-                <span class="tl-article-title">{{ article.title }}</span>
-                <img v-if="article.cover" :src="article.cover" class="tl-article-thumb" alt="">
-              </a>
-            </div>
-          </div>
+            <aside class="grid min-w-0 content-start gap-4" aria-label="站点信息">
+                <UserInfoCard />
+                <CategoryListCard />
+            </aside>
         </div>
-
-        <!-- 空状态 -->
-        <div v-if="archives.length === 0" class="flex flex-col items-center justify-center py-20">
-          <svg class="w-20 h-20 text-gray-300 dark:text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
-          <p class="text-gray-400">暂无归档</p>
-        </div>
-
-        <!-- 分页 -->
-        <nav v-if="pages > 1" class="mt-10 flex justify-center">
-          <div class="flex items-center gap-2">
-            <button @click="getArchives(current - 1)" :disabled="current <= 1"
-                    class="px-3 py-1 text-sm text-gray-500 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
-              上一页
-            </button>
-            <span class="text-sm text-gray-500">{{ current }} / {{ pages }}</span>
-            <button @click="getArchives(current + 1)" :disabled="current >= pages"
-                    class="px-3 py-1 text-sm text-gray-500 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
-              下一页
-            </button>
-          </div>
-        </nav>
-      </div>
-
-      <!-- 右侧边栏 -->
-      <aside class="space-y-6">
-        <UserInfoCard></UserInfoCard>
-        <CategoryListCard></CategoryListCard>
-      </aside>
-    </div>
-  </main>
-
-  <Footer></Footer>
+    </main>
+    <Footer />
 </template>
 
 <script setup>
+import { inject, ref } from 'vue'
+import {
+    AgentIcon, AnimatedNumber, ButtonBase, Card, CardContent, CardHeader, CardTitle, Loader, Pagination, SharedLayoutBg
+} from 'beui-vue'
+import CategoryListCard from '@/layouts/frontend/components/CategoryListCard.vue'
 import Footer from '@/layouts/frontend/components/Footer.vue'
 import UserInfoCard from '@/layouts/frontend/components/UserInfoCard.vue'
-import CategoryListCard from '@/layouts/frontend/components/CategoryListCard.vue'
 import { getArchivePageList } from '@/api/frontend/archive'
-import { ref } from 'vue'
-import router from "@/router"
 
+const notifyError = inject('showFrontendToast')
 const archives = ref([])
 const current = ref(1)
 const size = ref(10)
-const total = ref(0)
 const pages = ref(0)
-
-// 格式化日期中的日（提取 dd）
-function formatDay(dateStr) {
-  if (!dateStr) return ''
-  const parts = dateStr.split(/[-/\s]/)
-  if (parts.length >= 3) {
-    return parts[2].padStart(2, '0')
-  }
-  return dateStr
+const loading = ref(false)
+const failed = ref(false)
+const failedPage = ref(1)
+const paginationLabels = {
+    label: '归档分页', previous: '上一页', next: '下一页',
+    back: '向前跳过 {count} 页', forward: '向后跳过 {count} 页', page: '第 {page} 页'
 }
 
-// 获取归档分页数据
-function getArchives(currentNo) {
-  // 上下页是否能点击判断
-  if (currentNo < 1 || (pages.value > 0 && currentNo > pages.value)) return
-  // 调用分页接口渲染数据
-  getArchivePageList({ current: currentNo, size: size.value }).then((res) => {
-    if (res.success) {
-      archives.value = res.data
-      current.value = res.current
-      size.value = res.size
-      total.value = res.total
-      pages.value = res.pages
+/**
+ * 从归档日期提取日，保留接口提供的完整日期作为时间语义。
+ */
+function formatDay(date) {
+    return String(date || '').match(/^\d{4}[-/]\d{1,2}[-/](\d{1,2})/)?.[1].padStart(2, '0') ?? date
+}
+
+/**
+ * 更新归档分页，失败时保留上一页并允许重试。
+ */
+async function getArchives(page) {
+    if (loading.value || page < 1 || (pages.value > 0 && page > pages.value)) return
+    loading.value = true
+    failed.value = false
+    try {
+        const res = await getArchivePageList({ current: page, size: size.value }, { notifyError })
+        if (!res?.success) throw new Error('归档加载失败')
+        archives.value = res.data || []
+        current.value = res.current
+        size.value = res.size
+        pages.value = res.pages
+    } catch {
+        failedPage.value = page
+        failed.value = true
+    } finally {
+        loading.value = false
     }
-  }).catch(() => {
-    // 请求提示和鉴权跳转由响应拦截器处理。
-  })
 }
-getArchives(current.value)
 
-const goArticleDetailPage = (articleId) => {
-  router.push('/article/' + articleId)
-}
+getArchives(1)
 </script>
+
+<style scoped>
+.collection-page { color: var(--beui-foreground); }
+
+.collection-state {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    padding: 48px 12px;
+    color: var(--beui-muted-foreground);
+    font-size: 14px;
+}
+
+.archive-month,
+.archive-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.archive-month {
+    justify-content: space-between;
+    color: var(--beui-muted-foreground);
+    font-size: 13px;
+}
+
+.archive-link {
+    min-height: 48px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    color: var(--beui-muted-foreground);
+}
+
+.archive-link:focus-visible {
+    outline: 2px solid var(--beui-ring);
+    outline-offset: -2px;
+}
+
+.archive-link time {
+    flex: 0 0 2ch;
+    font-variant-numeric: tabular-nums;
+}
+
+.archive-title {
+    min-width: 0;
+    flex: 1;
+    color: var(--beui-foreground);
+    overflow-wrap: anywhere;
+}
+
+.archive-link img {
+    width: 44px;
+    height: 32px;
+    flex: none;
+    border-radius: 6px;
+    object-fit: cover;
+}
+
+.archive-link svg { flex: none; }
+
+.archive-pagination {
+    display: flex;
+    justify-content: safe center;
+    padding-block: 24px 4px;
+    overflow-x: auto;
+}
+</style>

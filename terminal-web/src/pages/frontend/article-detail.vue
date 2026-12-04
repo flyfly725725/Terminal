@@ -1,9 +1,5 @@
 <template>
-  <div class="article-reading-progress" aria-hidden="true">
-    <span :style="{ width: `${readingProgress}%` }"></span>
-  </div>
-
-  <main class="article-page" :class="{ 'article-page-dark': isDark }">
+  <main class="article-page">
     <div v-if="loading" class="article-state" aria-busy="true">
       <span class="article-state-spinner"></span>
       <span>正在加载文章</span>
@@ -15,58 +11,11 @@
     </div>
 
     <template v-else>
-      <nav class="breadcrumb fade-in" aria-label="面包屑导航">
-        <button type="button" @click="router.push('/')">首页</button>
-        <span class="breadcrumb-separator">/</span>
-        <button v-if="article.categoryName" type="button" @click="goCategoryArticleListPage">
-          {{ article.categoryName }}
-        </button>
-        <span v-if="article.categoryName" class="breadcrumb-separator">/</span>
-        <span class="breadcrumb-current">{{ article.title }}</span>
-      </nav>
+      <Breadcrumb class="breadcrumb" label="面包屑导航" :items="articleBreadcrumbs" @navigate="navigateBreadcrumb" />
 
       <div class="article-content-grid">
         <aside class="article-action-rail fade-in" aria-label="文章操作">
-          <div class="article-action-rail-inner">
-            <button
-              class="rail-action"
-              :class="{ active: liked }"
-              type="button"
-              :disabled="interactionLoading"
-              :aria-label="liked ? '取消点赞' : '点赞'"
-              :title="liked ? '取消点赞' : '点赞'"
-              @click="toggleLike"
-            >
-              <span class="rail-action-icon"><el-icon><ThumbsUp /></el-icon></span>
-              <span class="rail-action-label">{{ formatNumber(article.likeNum || 0) }}</span>
-            </button>
-            <button
-              class="rail-action"
-              :class="{ active: saved }"
-              type="button"
-              :disabled="interactionLoading"
-              :aria-label="saved ? '取消收藏' : '收藏'"
-              :title="saved ? '取消收藏' : '收藏'"
-              @click="toggleFavorite"
-            >
-              <span class="rail-action-icon"><el-icon><Star /></el-icon></span>
-              <span class="rail-action-label">{{ formatNumber(article.favoriteNum || 0) }}</span>
-            </button>
-            <button class="rail-action" type="button" aria-label="查看评论" title="查看评论" @click="scrollToComments">
-              <span class="rail-action-icon"><el-icon><MessageCircle /></el-icon></span>
-              <span class="rail-action-label">{{ formatNumber(article.commentNum || 0) }}</span>
-            </button>
-            <button
-              class="rail-action"
-              type="button"
-              aria-label="分享文章"
-              title="复制分享内容"
-              @click="shareArticle"
-            >
-              <span class="rail-action-icon"><el-icon><Share /></el-icon></span>
-              <span class="rail-action-label">{{ shareLabel }}</span>
-            </button>
-          </div>
+          <ArticleActions class="article-action-rail-inner" v-bind="articleActionProps" v-on="articleActionEvents" />
         </aside>
 
         <article ref="articleRef" class="article-main fade-in">
@@ -78,7 +27,15 @@
               <span v-else>文章</span>
             </div>
 
-            <h2>{{ article.title }}</h2>
+            <TextReveal
+              as="h1"
+              class="article-title-reveal"
+              :text="article.title || ''"
+              split="char"
+              :stagger="0.016"
+              :blur="5"
+              y-offset="24%"
+            />
 
             <div class="article-meta">
               <ArticleSourceInfo v-if="!isAboutArticle" :source-type="article.sourceType" />
@@ -96,20 +53,20 @@
 
               <span v-if="article.createTime" class="meta-divider" aria-hidden="true"></span>
               <span v-if="article.createTime" class="meta-item">
-                <el-icon><Calendar /></el-icon>
+                <CalendarDays :size="16" aria-hidden="true" />
                 {{ formatArticleDate(article.createTime) }}
               </span>
 
               <span v-if="article.readTime" class="meta-divider" aria-hidden="true"></span>
               <span v-if="article.readTime" class="meta-item">
-                <el-icon><Timer /></el-icon>
+                <AgentIcon name="Clock3" :size="16" />
                 {{ article.readTime }}阅读
               </span>
 
               <span v-if="article.readNum !== null && article.readNum !== undefined" class="meta-divider"
                     aria-hidden="true"></span>
               <span v-if="article.readNum !== null && article.readNum !== undefined" class="meta-item">
-                <el-icon><View /></el-icon>
+                <Eye :size="16" aria-hidden="true" />
                 {{ formatNumber(article.readNum) }} 次阅读
               </span>
             </div>
@@ -131,12 +88,12 @@
               @click="summaryExpanded = !summaryExpanded"
             >
               <span class="ai-summary-title">
-                <span class="ai-summary-icon"><el-icon><MagicStick /></el-icon></span>
+                <span class="ai-summary-icon"><AgentIcon name="Sparkles" :size="16" /></span>
                 <span>AI 总结</span>
               </span>
               <span class="ai-summary-toggle">
                 {{ summaryExpanded ? '收起' : '展开' }}
-                <el-icon><ArrowUp v-if="summaryExpanded" /><ArrowDown v-else /></el-icon>
+                <AgentIcon :name="summaryExpanded ? 'ChevronUp' : 'ChevronDown'" :size="16" />
               </span>
             </button>
             <div
@@ -180,20 +137,8 @@
                 </button>
               </div>
 
-              <div class="article-actions">
-                <button class="action-button" :class="{ active: liked }" type="button" :disabled="interactionLoading" @click="toggleLike">
-                  <el-icon><ThumbsUp /></el-icon>
-                  <span>{{ liked ? '已点赞' : '点赞' }} {{ formatNumber(article.likeNum || 0) }}</span>
-                </button>
-                <button class="action-button" :class="{ active: saved }" type="button" :disabled="interactionLoading" @click="toggleFavorite">
-                  <el-icon><Star /></el-icon>
-                  <span>{{ saved ? '已收藏' : '收藏' }} {{ formatNumber(article.favoriteNum || 0) }}</span>
-                </button>
-                <button class="action-button" type="button" @click="shareArticle">
-                  <el-icon><Share /></el-icon>
-                  <span>{{ shareLabel }}</span>
-                </button>
-              </div>
+              <ArticleActions class="article-actions" v-bind="articleActionProps" v-on="articleActionEvents"
+                              hide-comment />
             </div>
 
             <div v-if="!isAboutArticle && (article.preArticle || article.nextArticle)" class="article-navigation">
@@ -203,7 +148,7 @@
                 type="button"
                 @click="goArticlePage(article.preArticle.articleId)"
               >
-                <small><el-icon><ArrowLeft /></el-icon>上一篇</small>
+                <small><AgentIcon name="ArrowLeft" :size="14" />上一篇</small>
                 <strong>{{ article.preArticle.articleTitle }}</strong>
               </button>
               <span v-else></span>
@@ -214,7 +159,7 @@
                 type="button"
                 @click="goArticlePage(article.nextArticle.articleId)"
               >
-                <small>下一篇<el-icon><ArrowRight /></el-icon></small>
+                <small>下一篇<AgentIcon name="ArrowRight" :size="14" /></small>
                 <strong>{{ article.nextArticle.articleTitle }}</strong>
               </button>
             </div>
@@ -282,9 +227,9 @@
               <div class="author-card-details">
                 <div class="author-card-heading">
                   <strong>{{ displayAuthor }}</strong>
-                  <span v-if="article.sourceType === 2" class="text-xs text-gray-500 dark:text-gray-400">发布者</span>
+                  <span v-if="article.sourceType === 2" class="article-publisher text-xs">发布者</span>
                   <span class="creator-badge" aria-label="创作者身份">
-                    <el-icon aria-hidden="true"><EditPen /></el-icon>
+                    <AgentIcon name="SquarePen" :size="12" />
                     创作者
                   </span>
                 </div>
@@ -295,18 +240,17 @@
                   <span
                     v-if="article.authorGender === '男' || article.authorGender === '女'"
                     class="author-gender"
-                    :class="article.authorGender === '男' ? 'male' : 'female'"
                     role="img"
                     :aria-label="article.authorGender"
                     :title="article.authorGender"
                   >
-                    <el-icon><Male v-if="article.authorGender === '男'" /><Female v-else /></el-icon>
+                    <span aria-hidden="true">{{ article.authorGender === '男' ? '♂' : '♀' }}</span>
                   </span>
                   <span
                     v-else-if="article.authorGender && article.authorGender !== '未知'"
                     class="author-gender-other"
                   >{{ article.authorGender }}</span>
-                  <el-icon v-if="article.authorOccupation" aria-hidden="true"><Briefcase /></el-icon>
+                  <BriefcaseBusiness v-if="article.authorOccupation" :size="14" aria-hidden="true" />
                   <span v-if="article.authorOccupation">{{ article.authorOccupation }}</span>
                 </p>
                 <p>{{ article.authorRemark || (article.sourceType === 2 ? '文章发布者' : '文章作者') }}</p>
@@ -329,7 +273,7 @@
     title="文章目录"
     @click="tocDrawerOpen = true"
   >
-    <el-icon><List /></el-icon>
+    <AgentIcon name="ListTodo" :size="19" />
   </button>
 
   <div v-if="tocDrawerOpen" class="toc-drawer-backdrop" @click="tocDrawerOpen = false"></div>
@@ -342,7 +286,7 @@
     <div class="toc-drawer-header">
       <h2>文章目录</h2>
       <button type="button" aria-label="关闭文章目录" title="关闭" @click="tocDrawerOpen = false">
-        <el-icon><Close /></el-icon>
+        <AgentIcon name="X" :size="18" />
       </button>
     </div>
     <ol class="article-toc">
@@ -367,7 +311,7 @@
     title="返回顶部"
     @click="scrollToTop"
   >
-    <el-icon><ArrowUp /></el-icon>
+    <AgentIcon name="ArrowUp" :size="18" />
   </button>
 
   <nav
@@ -376,58 +320,22 @@
     class="mobile-action-bar"
     aria-label="文章互动"
   >
-    <button type="button" :class="{ active: liked }" :disabled="interactionLoading"
-            :aria-pressed="liked" :aria-label="liked ? '取消点赞' : '点赞'" @click="toggleLike">
-      <ThumbsUp :size="20" :stroke-width="1.8" aria-hidden="true" />
-      <span class="mobile-action-name">{{ liked ? '已点赞' : '点赞' }}</span>
-      <span class="mobile-action-count">{{ formatNumber(article.likeNum || 0) }}</span>
-    </button>
-    <button type="button" class="favorite-action" :class="{ active: saved }" :disabled="interactionLoading"
-            :aria-pressed="saved" :aria-label="saved ? '取消收藏' : '收藏'" @click="toggleFavorite">
-      <el-icon><Star /></el-icon>
-      <span class="mobile-action-name">{{ saved ? '已收藏' : '收藏' }}</span>
-      <span class="mobile-action-count">{{ formatNumber(article.favoriteNum || 0) }}</span>
-    </button>
-    <button type="button" aria-label="查看评论" @click="scrollToComments">
-      <MessageCircle :size="20" :stroke-width="1.8" aria-hidden="true" />
-      <span class="mobile-action-name">评论</span>
-      <span class="mobile-action-count">{{ formatNumber(article.commentNum || 0) }}</span>
-    </button>
-    <button type="button" aria-label="分享文章" @click="shareArticle">
-      <el-icon><Share /></el-icon>
-      <span class="mobile-action-name">{{ shareLabel === '链接已复制' ? '已复制' : shareLabel }}</span>
-      <span class="mobile-action-count" aria-hidden="true">&nbsp;</span>
-    </button>
+    <ArticleActions v-bind="articleActionProps" v-on="articleActionEvents" />
   </nav>
 
-  <Footer />
+  <Footer class="article-site-footer" />
   <div v-if="!loading && !errorMessage" class="mobile-action-spacer" aria-hidden="true"></div>
 </template>
 
 <script setup>
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useDark } from '@vueuse/core'
-import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  ArrowUp,
-  Briefcase,
-  Calendar,
-  Close,
-  Female,
-  List,
-  MagicStick,
-  Male,
-  Share,
-  Star,
-  Timer,
-  View,
-} from '@element-plus/icons-vue'
+import { AgentIcon, Breadcrumb, TextReveal } from 'beui-vue'
 import { useRoute, useRouter } from 'vue-router'
-import { MessageCircle, ThumbsUp } from 'lucide-vue-next'
+import { BriefcaseBusiness, CalendarDays, Eye } from 'lucide-vue-next'
 import 'md-editor-v3/lib/style.css'
 import Footer from '@/layouts/frontend/components/Footer.vue'
+import ArticleActions from '@/components/article/ArticleActions.vue'
 import CommentSection from '@/components/article/CommentSection.vue'
 import ArticleSourceInfo from '@/components/ArticleSourceInfo.vue'
 import { getArticleDetail } from '@/api/frontend/article'
@@ -439,6 +347,8 @@ const route = useRoute()
 const router = useRouter()
 const MdPreview = defineAsyncComponent(() => import('md-editor-v3').then(module => module.MdPreview))
 const isDark = useDark()
+const showMessage = inject('showFrontendToast')
+const requestOptions = { notifyError: showMessage }
 const frontendUserStore = useFrontendUserStore()
 const blogSettingsStore = useBlogSettingsStore()
 
@@ -456,7 +366,6 @@ const tocDrawerOpen = ref(false)
 const saved = ref(false)
 const liked = ref(false)
 const interactionLoading = ref(false)
-const shareLabel = ref('分享')
 const authorAvatarBroken = ref(false)
 const summaryExpanded = ref(true)
 const showBackToTop = ref(false)
@@ -464,9 +373,37 @@ const commentFocused = ref(false)
 
 let headingObserver = null
 let requestSequence = 0
-let shareTimer = null
 
 const displayAuthor = computed(() => article.value.author || '匿名作者')
+const articleActionProps = computed(() => ({
+  liked: liked.value,
+  saved: saved.value,
+  loading: interactionLoading.value,
+  likeCount: Number(article.value.likeNum || 0),
+  favoriteCount: Number(article.value.favoriteNum || 0),
+  commentCount: Number(article.value.commentNum || 0),
+  shareValue: getArticleShareText
+}))
+const articleActionEvents = {
+  'like-click': event => guardInteractionClick(event, '点赞'),
+  'copy-click': copyShareOnLegacyBrowser,
+  like: toggleLike,
+  favorite: toggleFavorite,
+  comment: scrollToComments
+}
+const categoryArticleRoute = computed(() => ({
+  path: '/category/article/list',
+  query: { id: article.value.categoryId, name: article.value.categoryName }
+}))
+const articleBreadcrumbs = computed(() => [
+  { label: '首页', href: router.resolve('/').href, to: '/' },
+  ...(article.value.categoryName ? [{
+    label: article.value.categoryName,
+    href: router.resolve(categoryArticleRoute.value).href,
+    to: categoryArticleRoute.value
+  }] : []),
+  { label: article.value.title || '文章' }
+])
 const isAboutArticle = computed(() => blogSettingsStore.blogSettings.aboutId != null
   && Number(route.params.articleId) === blogSettingsStore.blogSettings.aboutId)
 const authorInitial = computed(() => displayAuthor.value.slice(0, 1).toUpperCase())
@@ -491,7 +428,7 @@ function resetArticleState() {
   tocDrawerOpen.value = false
   saved.value = false
   liked.value = false
-  shareLabel.value = '分享'
+  interactionLoading.value = false
   authorAvatarBroken.value = false
   summaryExpanded.value = true
   showBackToTop.value = false
@@ -506,7 +443,7 @@ async function refreshArticleDetail(articleId) {
   errorMessage.value = ''
 
   try {
-    const res = await getArticleDetail(articleId, true, route.query.preview === '1')
+    const res = await getArticleDetail(articleId, true, route.query.preview === '1', requestOptions)
     if (currentSequence !== requestSequence) return
 
     if (!res?.success) {
@@ -652,40 +589,35 @@ function increaseFontSize() {
   bodyFontSize.value = Math.min(20, bodyFontSize.value + 1)
 }
 
-async function copyToClipboard(text) {
-  if (navigator.clipboard && window.isSecureContext) {
-    await navigator.clipboard.writeText(text)
-    return
-  }
-
-  const textarea = document.createElement('textarea')
-  textarea.value = text
-  textarea.style.position = 'fixed'
-  textarea.style.opacity = '0'
-  document.body.appendChild(textarea)
-  textarea.select()
-  const copied = document.execCommand('copy')
-  document.body.removeChild(textarea)
-  if (!copied) throw new Error('复制失败')
+/**
+ * 点击分享时生成包含文章标题和当前地址的分享文案。
+ */
+function getArticleShareText() {
+  return `终端旁的碎语-${article.value.title || '文章'} 链接:${window.location.href}`
 }
 
 /**
- * 复制包含站点名称、文章标题和当前地址的完整分享文案。
+ * 浏览器缺少 Clipboard API 时，继续通过现有的选区复制方式分享文章。
  */
-async function shareArticle() {
-  if (shareTimer) window.clearTimeout(shareTimer)
+function copyShareOnLegacyBrowser(event) {
+  if (navigator.clipboard?.writeText) return
+  event.preventDefault()
 
+  const textarea = document.createElement('textarea')
+  textarea.value = getArticleShareText()
+  textarea.style.position = 'fixed'
+  textarea.style.opacity = '0'
+  document.body.appendChild(textarea)
   try {
-    const shareText = `终端旁的碎语-${article.value.title || '文章'} 链接:${window.location.href}`
-    await copyToClipboard(shareText)
-    shareLabel.value = '链接已复制'
-  } catch (error) {
-    shareLabel.value = '复制失败'
+    textarea.select()
+    if (!document.execCommand('copy')) throw new Error('复制失败')
+    showMessage('链接已复制')
+  } catch {
+    showMessage('复制失败', 'error')
+  } finally {
+    textarea.remove()
+    event.currentTarget?.focus({ preventScroll: true })
   }
-
-  shareTimer = window.setTimeout(() => {
-    shareLabel.value = '分享'
-  }, 1500)
 }
 
 function requireLogin(action) {
@@ -694,31 +626,73 @@ function requireLogin(action) {
   return true
 }
 
+/**
+ * 游客点击互动组件时打开登录弹窗，等待登录后再执行互动。
+ */
+function guardInteractionClick(event, action) {
+  if (requireLogin(action)) event.preventDefault()
+}
+
 async function toggleLike() {
   if (requireLogin('点赞') || interactionLoading.value) return
+  const sequence = requestSequence
   interactionLoading.value = true
   try {
-    const res = await updateArticleLike(Number(route.params.articleId), !liked.value)
+    const res = await updateArticleLike(Number(route.params.articleId), !liked.value, requestOptions)
+    if (sequence !== requestSequence || !res?.success || !res.data) return
     liked.value = Boolean(res.data.active)
     article.value.likeNum = res.data.count
-  } finally { interactionLoading.value = false }
+  } catch {
+    // 请求失败提示已由拦截器处理。
+  } finally {
+    if (sequence === requestSequence) interactionLoading.value = false
+  }
 }
 
 async function toggleFavorite() {
   if (requireLogin('收藏') || interactionLoading.value) return
+  const sequence = requestSequence
   interactionLoading.value = true
   try {
-    const res = await updateArticleFavorite(Number(route.params.articleId), !saved.value)
+    const res = await updateArticleFavorite(Number(route.params.articleId), !saved.value, requestOptions)
+    if (sequence !== requestSequence || !res?.success || !res.data) return
     saved.value = Boolean(res.data.active)
     article.value.favoriteNum = res.data.count
-  } finally { interactionLoading.value = false }
+  } catch {
+    // 请求失败提示已由拦截器处理。
+  } finally {
+    if (sequence === requestSequence) interactionLoading.value = false
+  }
 }
 
 function changeCommentCount(delta) {
   article.value.commentNum = Math.max(0, Number(article.value.commentNum || 0) + delta)
 }
 
-function handleAuthChanged() { refreshArticleDetail(route.params.articleId) }
+/**
+ * 登录后原位同步点赞和收藏，保留正文、目录以及当前阅读位置。
+ */
+async function handleAuthChanged() {
+  const articleId = route.params.articleId
+  if (!articleId) return
+  if (loading.value || errorMessage.value) return refreshArticleDetail(articleId)
+
+  const sequence = ++requestSequence
+  interactionLoading.value = true
+  try {
+    const res = await getArticleDetail(articleId, true, route.query.preview === '1', requestOptions)
+    if (sequence !== requestSequence || !res?.success || !res.data) return
+
+    liked.value = Boolean(res.data.isLiked)
+    saved.value = Boolean(res.data.isFavorited)
+    article.value.likeNum = res.data.likeNum
+    article.value.favoriteNum = res.data.favoriteNum
+  } catch {
+    // 请求失败提示已由拦截器处理。
+  } finally {
+    if (sequence === requestSequence) interactionLoading.value = false
+  }
+}
 
 function formatArticleDate(dateValue) {
   const match = String(dateValue).match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/)
@@ -732,10 +706,17 @@ function formatNumber(value) {
 }
 
 function goCategoryArticleListPage() {
-  router.push({
-    path: '/category/article/list',
-    query: { id: article.value.categoryId, name: article.value.categoryName },
-  })
+  router.push(categoryArticleRoute.value)
+}
+
+/**
+ * 普通点击使用站内导航，组合键点击沿用链接自身的打开方式。
+ */
+function navigateBreadcrumb(item, _, event) {
+  if (!item.to || event.defaultPrevented || event.metaKey || event.ctrlKey
+    || event.shiftKey || event.altKey || event.button !== 0) return
+  event.preventDefault()
+  router.push(item.to)
 }
 
 function goTagArticleListPage(id, name) {
@@ -768,61 +749,26 @@ onBeforeUnmount(() => {
   window.removeEventListener('frontend-auth-changed', handleAuthChanged)
   document.body.style.overflow = ''
   disconnectHeadingObserver()
-  if (shareTimer) window.clearTimeout(shareTimer)
 })
 
 refreshArticleDetail(route.params.articleId)
 </script>
 
 <style scoped>
+:global(:root body:has(.article-page)) {
+  background-color: var(--beui-background);
+}
+
 .article-page {
-  --detail-surface: #ffffff;
-  --detail-surface-muted: #f5f5f5;
-  --detail-ink: #1a1a1a;
-  --detail-muted: #555555;
-  --detail-subtle: #9ca3af;
-  --detail-line: #f0f0f0;
-  --detail-accent: #10b981;
-  --detail-accent-deep: #047857;
-  --detail-accent-soft: #f0fdf4;
-  --detail-quote-line: #86efac;
-  --detail-warm: #d97706;
-  --detail-code: #1e1e1e;
-  --detail-code-ink: #d4d4d4;
+  --article-action-rail-width: 108px;
+  --article-column-gap: 44px;
   width: min(1248px, calc(100% - 48px));
   min-height: calc(100vh - 150px);
   margin: 0 auto;
   padding: 28px 0 92px;
-  color: var(--detail-ink);
+  color: var(--beui-foreground);
 }
 
-.article-page-dark {
-  --detail-surface: #171b19;
-  --detail-surface-muted: #202822;
-  --detail-ink: #edf2ee;
-  --detail-muted: #b7c2bb;
-  --detail-subtle: #94a39a;
-  --detail-line: #303c34;
-  --detail-accent-deep: #6ee7b7;
-  --detail-accent-soft: rgba(16, 185, 129, 0.12);
-  --detail-quote-line: #34d399;
-  --detail-warm: #fbbf24;
-}
-
-.article-reading-progress {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 60;
-  height: 3px;
-  pointer-events: none;
-}
-
-.article-reading-progress span {
-  display: block;
-  height: 100%;
-  background: #10b981;
-  transition: width 80ms linear;
-}
 
 .article-state {
   display: flex;
@@ -830,15 +776,15 @@ refreshArticleDetail(route.params.articleId)
   align-items: center;
   justify-content: center;
   gap: 12px;
-  color: var(--detail-muted);
+  color: var(--beui-muted-foreground);
   font-size: 14px;
 }
 
 .article-state-spinner {
   width: 22px;
   height: 22px;
-  border: 2px solid var(--detail-line);
-  border-top-color: var(--detail-accent);
+  border: 2px solid var(--beui-border-strong);
+  border-top-color: var(--beui-accent-text);
   border-radius: 50%;
   animation: article-spin 700ms linear infinite;
 }
@@ -849,9 +795,9 @@ refreshArticleDetail(route.params.articleId)
 
 .article-state-error button {
   padding: 7px 12px;
-  color: var(--detail-accent-deep);
-  background: var(--detail-accent-soft);
-  border: 1px solid var(--detail-line);
+  color: var(--beui-accent-text);
+  background: var(--beui-accent-soft);
+  border: 1px solid var(--beui-border-strong);
   border-radius: 6px;
   cursor: pointer;
   font-size: 12px;
@@ -867,40 +813,30 @@ refreshArticleDetail(route.params.articleId)
   min-width: 0;
   align-items: center;
   gap: 10px;
-  margin-left: 114px;
+  margin-left: calc(var(--article-action-rail-width) + var(--article-column-gap));
   margin-bottom: 34px;
-  color: var(--detail-subtle);
+  color: var(--beui-muted-foreground);
   font-size: 12px;
 }
 
-.breadcrumb button {
-  flex: none;
-  padding: 0;
-  color: inherit;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
+.breadcrumb :deep(.be-crumb-list) {
+  flex-wrap: nowrap;
+  max-width: 100%;
+  font-size: inherit;
 }
 
-.breadcrumb button:hover {
-  color: var(--detail-accent);
-}
-
-.breadcrumb-separator {
-  color: var(--detail-line);
-}
-
-.breadcrumb-current {
-  min-width: 0;
+.breadcrumb :deep(.be-crumb-item:last-child .be-crumb-page) {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  line-height: 2rem;
 }
 
 .article-content-grid {
   display: grid;
-  grid-template-columns: 70px minmax(0, 840px) minmax(220px, 250px);
-  gap: 44px;
+  grid-template-columns: minmax(var(--article-action-rail-width), max-content) minmax(0, 840px) minmax(220px, 250px);
+  gap: var(--article-column-gap);
   align-items: start;
 }
 
@@ -910,81 +846,50 @@ refreshArticleDetail(route.params.articleId)
 }
 
 .article-action-rail {
-  position: fixed;
+  position: sticky;
   top: 96px;
-  left: max(24px, calc((100vw - 1248px) / 2));
   z-index: 10;
-  width: 70px;
 }
 
 .article-action-rail-inner {
+  --article-action-icon-size: 1.25rem;
   display: grid;
-  gap: 4px;
-  padding: 9px;
-  background: var(--detail-surface);
-  border: 1px solid var(--detail-line);
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--beui-background);
+  border: 1px solid var(--beui-border);
   border-radius: 7px;
 }
 
-.rail-action {
-  display: grid;
-  width: 50px;
-  height: 64px;
-  padding: 5px 0;
-  place-items: center;
-  align-content: center;
-  gap: 4px;
-  color: var(--detail-subtle);
-  background: transparent;
-  border: 0;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: color 160ms ease, background-color 160ms ease;
+.article-action-rail-inner.article-action-buttons :deep(button) {
+  min-height: 2.5rem;
+  justify-content: flex-start;
+  gap: 8px;
+  padding-inline: 10px;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.rail-action:hover,
-.rail-action.active {
-  color: var(--detail-accent);
-  background: var(--detail-accent-soft);
+.article-action-rail-inner :deep(:is(.be-bookmark-button-label, .be-copy-button-label)) {
+  padding: 0;
 }
 
-.rail-action:disabled {
-  cursor: wait;
-  opacity: 0.6;
+.article-action-rail-inner :deep(button svg),
+.article-action-rail-inner :deep(.be-like-icon),
+.article-action-rail-inner :deep(.be-like-heart),
+.article-action-rail-inner :deep(.be-copy-button-icon) {
+  width: var(--article-action-icon-size);
+  height: var(--article-action-icon-size);
+  flex-shrink: 0;
 }
 
-.rail-action-icon {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  place-items: center;
-  color: var(--detail-muted);
-  background: var(--detail-surface-muted);
-  border: 1px solid transparent;
-  border-radius: 50%;
-  font-size: 17px;
-  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
-}
-
-.rail-action:hover .rail-action-icon {
-  color: var(--detail-accent);
-  border-color: var(--detail-accent);
-}
-
-.rail-action.active .rail-action-icon {
-  color: #ffffff;
-  background: var(--detail-accent);
-  border-color: var(--detail-accent);
-}
-
-.rail-action-label {
-  max-width: 50px;
-  overflow: hidden;
-  font-size: 10px;
-  line-height: 14px;
-  text-overflow: ellipsis;
+.article-action-buttons :deep(button) {
+  flex-shrink: 0;
   white-space: nowrap;
 }
+
 
 .article-hero {
   margin-bottom: 12px;
@@ -992,7 +897,7 @@ refreshArticleDetail(route.params.articleId)
 
 .article-kicker {
   margin-bottom: 17px;
-  color: var(--detail-accent);
+  color: var(--beui-accent-text);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0;
@@ -1008,13 +913,13 @@ refreshArticleDetail(route.params.articleId)
 }
 
 .article-kicker button:hover {
-  color: var(--detail-accent-deep);
+  color: var(--beui-accent-text);
 }
 
-.article-hero h2 {
+.article-hero .article-title-reveal {
   max-width: 780px;
   margin: 0 0 18px;
-  color: var(--detail-ink);
+  color: var(--beui-foreground);
   overflow-wrap: anywhere;
   font-size: 38px;
   font-weight: 760;
@@ -1022,20 +927,23 @@ refreshArticleDetail(route.params.articleId)
   line-height: 1.14;
 }
 
+.article-title-reveal :deep(.word) {
+  display: inline;
+  white-space: normal;
+}
+
 .ai-summary {
   margin: 0 0 6px;
   padding: 14px 16px;
-  background: var(--detail-accent-soft);
-  border: 1px solid var(--detail-line);
-  border-left: 3px solid var(--detail-accent);
-  border-radius: 0 7px 7px 0;
-  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.05);
+  background: var(--beui-card);
+  border: 1px solid var(--beui-border-strong);
+  border-radius: 8px;
 }
 
 .article-section-divider {
   height: 1px;
   margin-bottom: 8px;
-  background: var(--detail-line);
+  background: var(--beui-border-strong);
 }
 
 .ai-summary-header {
@@ -1045,7 +953,7 @@ refreshArticleDetail(route.params.articleId)
   justify-content: space-between;
   gap: 12px;
   padding: 0;
-  color: var(--detail-ink);
+  color: var(--beui-foreground);
   background: transparent;
   border: 0;
   cursor: pointer;
@@ -1060,7 +968,7 @@ refreshArticleDetail(route.params.articleId)
 
 .ai-summary-title {
   gap: 9px;
-  color: var(--detail-accent-deep);
+  color: var(--beui-foreground);
   font-size: 12px;
   font-weight: 700;
 }
@@ -1070,21 +978,21 @@ refreshArticleDetail(route.params.articleId)
   width: 26px;
   height: 26px;
   place-items: center;
-  color: var(--detail-accent);
-  background: var(--detail-surface);
-  border: 1px solid var(--detail-line);
+  color: var(--beui-primary);
+  background: var(--beui-background);
+  border: 1px solid var(--beui-border-strong);
   border-radius: 50%;
 }
 
 .ai-summary-toggle {
   flex: none;
   gap: 4px;
-  color: var(--detail-subtle);
+  color: var(--beui-muted-foreground);
   font-size: 11px;
 }
 
 .ai-summary-header:hover .ai-summary-toggle {
-  color: var(--detail-accent);
+  color: var(--beui-foreground);
 }
 
 .ai-summary-content {
@@ -1105,7 +1013,7 @@ refreshArticleDetail(route.params.articleId)
 
 .ai-summary-content p {
   margin: 10px 0 0;
-  color: var(--detail-muted);
+  color: var(--beui-muted-foreground);
   font-size: 14px;
   line-height: 1.75;
 }
@@ -1115,7 +1023,7 @@ refreshArticleDetail(route.params.articleId)
   flex-wrap: wrap;
   align-items: center;
   gap: 14px;
-  color: var(--detail-muted);
+  color: var(--beui-muted-foreground);
   font-size: 12px;
 }
 
@@ -1128,7 +1036,7 @@ refreshArticleDetail(route.params.articleId)
 
 .author-meta {
   gap: 9px;
-  color: var(--detail-ink);
+  color: var(--beui-foreground);
   font-weight: 600;
 }
 
@@ -1139,8 +1047,8 @@ refreshArticleDetail(route.params.articleId)
   height: 28px;
   flex: none;
   place-items: center;
-  color: #ffffff;
-  background: var(--detail-accent);
+  color: var(--beui-primary-foreground);
+  background: var(--beui-primary);
   border-radius: 50%;
   object-fit: cover;
   font-size: 11px;
@@ -1150,7 +1058,7 @@ refreshArticleDetail(route.params.articleId)
 .meta-divider {
   width: 1px;
   height: 14px;
-  background: var(--detail-line);
+  background: var(--beui-border-strong);
 }
 
 .article-tags {
@@ -1164,8 +1072,8 @@ refreshArticleDetail(route.params.articleId)
 
 .article-tags button {
   padding: 5px 9px;
-  color: var(--detail-accent-deep);
-  background: var(--detail-accent-soft);
+  color: var(--beui-accent-text);
+  background: var(--beui-accent-soft);
   border: 0;
   border-radius: 4px;
   cursor: pointer;
@@ -1174,34 +1082,78 @@ refreshArticleDetail(route.params.articleId)
 }
 
 .article-tags button:hover {
-  color: #ffffff;
-  background: var(--detail-accent);
+  color: var(--beui-primary-foreground);
+  background: var(--beui-primary);
 }
 
 .article-body {
   margin-top: 0;
   min-width: 0;
   padding: 30px 36px 10px;
-  color: var(--detail-ink);
-  background: var(--detail-surface);
-  border: 1px solid var(--detail-line);
+  color: var(--beui-foreground);
+  background: var(--beui-background);
+  border: 1px solid var(--beui-border-strong);
   border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.025);
+  box-shadow: var(--beui-article-shadow);
   overflow-wrap: anywhere;
 }
 
 .article-body :deep(.md-editor) {
-  --md-bk-color: var(--detail-surface);
-  --md-color: var(--detail-ink);
+  --md-bk-color: var(--beui-background);
+  --md-color: var(--beui-foreground);
+  --md-hover-color: var(--beui-foreground);
+  --md-bk-color-outstand: var(--beui-card);
+  --md-bk-hover-color: var(--beui-muted);
+  --md-border-color: var(--beui-border-strong);
+  --md-border-hover-color: var(--beui-muted-foreground);
+  --md-border-active-color: var(--beui-accent-text);
+  --md-modal-mask: var(--beui-modal-backdrop);
+  --md-modal-shadow: var(--beui-overlay-shadow);
+  --md-scrollbar-bg-color: var(--beui-background);
+  --md-scrollbar-thumb-color: var(--beui-border-strong);
+  --md-scrollbar-thumb-hover-color: var(--beui-muted-foreground);
+  --md-scrollbar-thumb-active-color: var(--beui-muted-foreground);
 }
 
-:global(.dark .article-body) {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
-}
 
 .article-body :deep(.md-editor-preview) {
+  color: var(--beui-foreground);
   font-size: var(--article-body-size, 16px);
   line-height: 1.95;
+}
+
+.article-body :deep(.md-editor-preview a) { color: var(--beui-accent-text); }
+.article-body :deep(.md-editor-preview a:hover) { color: var(--beui-primary); }
+.article-body :deep(.md-editor-preview blockquote) {
+  color: var(--beui-muted-foreground);
+  background: var(--beui-accent-soft);
+  border-inline-start-color: var(--beui-accent);
+}
+
+.article-body :deep(.md-editor-preview :is(pre, code, .hljs)) {
+  color: var(--beui-foreground);
+  background: var(--beui-card);
+}
+
+.article-body :deep(.md-editor-preview :is(th, td, hr)) { border-color: var(--beui-border-strong); }
+.article-body :deep(.md-editor-preview table:not(.terminal-image-gallery) :is(th, tbody tr:nth-child(even) td)) {
+  background: var(--beui-card);
+}
+
+.article-body :deep(.terminal-image-gallery td:has(> img[src=''])) {
+  border-color: var(--beui-border-strong) !important;
+  background: var(--beui-card) !important;
+}
+
+.article-body :deep(.terminal-image-gallery td:has(> img[src=''])::before) {
+  color: var(--beui-muted-foreground);
+}
+
+.article-body :deep(.md-editor-preview .hljs-comment) { color: var(--beui-muted-foreground); }
+.article-body :deep(.md-editor-preview :is(.hljs-string, .hljs-regexp)) { color: var(--beui-success); }
+.article-body :deep(.md-editor-preview :is(.hljs-number, .hljs-literal)) { color: var(--beui-warning-text); }
+.article-body :deep(.md-editor-preview :is(.hljs-keyword, .hljs-title, .hljs-built_in, .hljs-attr)) {
+  color: var(--beui-accent-text);
 }
 
 .article-body :deep(.md-editor-preview > :first-child:is(h1, h2, h3, h4, h5, h6)) {
@@ -1213,10 +1165,23 @@ refreshArticleDetail(route.params.articleId)
   scroll-margin-top: 100px;
 }
 
+
+.article-page :deep(.article-source-badge.is-original) { color: var(--beui-accent-text); }
+.article-page :deep(.article-source-badge.is-reprint) { color: var(--beui-warning-text); }
+.article-page :deep(.article-source-notice) {
+  color: var(--beui-muted-foreground);
+  background: var(--beui-card);
+  border-color: var(--beui-border-strong);
+}
+.article-page :deep(.article-source-notice a) { color: var(--beui-accent-text); }
+.article-publisher, .article-site-footer :deep(.text-xs) { color: var(--beui-muted-foreground); }
+.article-site-footer { border-color: var(--beui-border-strong); }
+.article-site-footer :deep(a:hover) { color: var(--beui-accent-text); }
+
 .article-footer {
   margin-top: 60px;
   padding-top: 22px;
-  border-top: 1px solid var(--detail-line);
+  border-top: 1px solid var(--beui-border-strong);
 }
 
 .footer-tools {
@@ -1231,7 +1196,7 @@ refreshArticleDetail(route.params.articleId)
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
-  color: var(--detail-muted);
+  color: var(--beui-muted-foreground);
   font-size: 12px;
 }
 
@@ -1245,36 +1210,15 @@ refreshArticleDetail(route.params.articleId)
 }
 
 .footer-tags button:hover {
-  color: var(--detail-accent);
+  color: var(--beui-accent-text);
 }
 
 .article-actions {
   display: none;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
-.action-button {
-  display: inline-flex;
-  min-height: 36px;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 0 12px;
-  color: var(--detail-muted);
-  background: transparent;
-  border: 1px solid var(--detail-line);
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 12px;
-  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
-}
-
-.action-button:hover,
-.action-button.active {
-  color: var(--detail-accent);
-  background: var(--detail-accent-soft);
-  border-color: var(--detail-accent);
-}
 
 .article-navigation {
   display: grid;
@@ -1282,13 +1226,13 @@ refreshArticleDetail(route.params.articleId)
   gap: 28px;
   margin-top: 36px;
   padding-top: 17px;
-  border-top: 1px solid var(--detail-line);
+  border-top: 1px solid var(--beui-border-strong);
 }
 
 .article-navigation-item {
   min-width: 0;
   padding: 0;
-  color: var(--detail-muted);
+  color: var(--beui-muted-foreground);
   background: transparent;
   border: 0;
   cursor: pointer;
@@ -1299,7 +1243,7 @@ refreshArticleDetail(route.params.articleId)
   display: flex;
   align-items: center;
   gap: 7px;
-  color: var(--detail-subtle);
+  color: var(--beui-muted-foreground);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0;
@@ -1309,7 +1253,7 @@ refreshArticleDetail(route.params.articleId)
   display: block;
   max-width: 300px;
   margin-top: 5px;
-  color: var(--detail-ink);
+  color: var(--beui-foreground);
   font-size: 12px;
   font-weight: 600;
   line-height: 1.45;
@@ -1317,7 +1261,7 @@ refreshArticleDetail(route.params.articleId)
 
 .article-navigation-item:hover small,
 .article-navigation-item:hover strong {
-  color: var(--detail-accent);
+  color: var(--beui-accent-text);
 }
 
 .article-navigation-next {
@@ -1341,7 +1285,7 @@ refreshArticleDetail(route.params.articleId)
   width: 250px;
   max-height: calc(100vh - 120px);
   overflow-y: auto;
-  scrollbar-color: var(--detail-line) transparent;
+  scrollbar-color: var(--beui-border-strong) transparent;
   scrollbar-width: thin;
 }
 
@@ -1352,14 +1296,14 @@ refreshArticleDetail(route.params.articleId)
 
 .side-card {
   padding: 18px;
-  background: var(--detail-surface);
-  border: 1px solid var(--detail-line);
+  background: var(--beui-background);
+  border: 1px solid var(--beui-border-strong);
   border-radius: 7px;
 }
 
 .side-card h2 {
   margin: 0 0 15px;
-  color: var(--detail-ink);
+  color: var(--beui-foreground);
   font-size: 12px;
   font-weight: 750;
   letter-spacing: 0;
@@ -1374,13 +1318,13 @@ refreshArticleDetail(route.params.articleId)
 }
 
 .reading-stat strong {
-  color: var(--detail-accent);
+  color: var(--beui-primary);
   font-size: 26px;
   line-height: 1;
 }
 
 .reading-stat span {
-  color: var(--detail-subtle);
+  color: var(--beui-muted-foreground);
   font-size: 11px;
   text-align: right;
 }
@@ -1388,14 +1332,14 @@ refreshArticleDetail(route.params.articleId)
 .local-progress {
   height: 4px;
   overflow: hidden;
-  background: var(--detail-surface-muted);
+  background: var(--beui-muted);
   border-radius: 4px;
 }
 
 .local-progress span {
   display: block;
   height: 100%;
-  background: var(--detail-accent);
+  background: var(--beui-primary);
   border-radius: inherit;
   transition: width 80ms linear;
 }
@@ -1409,7 +1353,7 @@ refreshArticleDetail(route.params.articleId)
 }
 
 .type-tools > span {
-  color: var(--detail-subtle);
+  color: var(--beui-muted-foreground);
   font-size: 11px;
 }
 
@@ -1422,8 +1366,8 @@ refreshArticleDetail(route.params.articleId)
   width: 31px;
   height: 27px;
   padding: 0;
-  color: var(--detail-muted);
-  background: var(--detail-surface-muted);
+  color: var(--beui-muted-foreground);
+  background: var(--beui-muted);
   border: 0;
   border-radius: 4px;
   cursor: pointer;
@@ -1431,7 +1375,7 @@ refreshArticleDetail(route.params.articleId)
 }
 
 .type-buttons button:hover {
-  color: var(--detail-accent);
+  color: var(--beui-accent-text);
 }
 
 .article-toc {
@@ -1445,7 +1389,7 @@ refreshArticleDetail(route.params.articleId)
 .article-toc a {
   display: block;
   padding: 6px 8px;
-  color: var(--detail-muted);
+  color: var(--beui-muted-foreground);
   border-left: 2px solid transparent;
   overflow-wrap: anywhere;
   font-size: 12px;
@@ -1456,9 +1400,13 @@ refreshArticleDetail(route.params.articleId)
 
 .article-toc a:hover,
 .article-toc a.active {
-  color: var(--detail-accent);
-  background: var(--detail-accent-soft);
-  border-left-color: var(--detail-accent);
+  color: var(--beui-foreground);
+  background: var(--beui-muted);
+  border-left-color: var(--beui-border-strong);
+}
+
+.article-toc a.active {
+  border-left-color: var(--beui-primary);
 }
 
 .article-toc li.sub a {
@@ -1478,8 +1426,8 @@ refreshArticleDetail(route.params.articleId)
   width: 42px;
   height: 42px;
   place-items: center;
-  color: #ffffff;
-  background: var(--detail-accent);
+  color: var(--beui-primary-foreground);
+  background: var(--beui-primary);
   border-radius: 50%;
   object-fit: cover;
   font-size: 13px;
@@ -1499,7 +1447,7 @@ refreshArticleDetail(route.params.articleId)
 }
 
 .author-card strong {
-  color: var(--detail-ink);
+  color: var(--beui-foreground);
   overflow-wrap: anywhere;
   font-size: 13px;
   line-height: 1.5;
@@ -1509,19 +1457,12 @@ refreshArticleDetail(route.params.articleId)
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
+  color: var(--beui-accent-text);
   font-size: 14px;
 }
 
-.author-gender.male {
-  color: #3b82f6;
-}
-
-.author-gender.female {
-  color: #ec4899;
-}
-
 .author-gender-other {
-  color: var(--detail-subtle);
+  color: var(--beui-muted-foreground);
   font-size: 11px;
 }
 
@@ -1531,22 +1472,18 @@ refreshArticleDetail(route.params.articleId)
   align-items: center;
   gap: 3px;
   padding: 1px 6px;
-  color: var(--detail-accent-deep);
-  background: var(--detail-accent-soft);
-  border: 1px solid var(--detail-accent);
+  color: var(--beui-muted-foreground);
+  background: var(--beui-muted);
+  border: 1px solid var(--beui-border);
   border-radius: 4px;
   font-size: 10px;
   font-weight: 600;
   line-height: 16px;
 }
 
-.creator-badge .el-icon {
-  font-size: 11px;
-}
-
 .author-card p {
   margin: 0;
-  color: var(--detail-muted);
+  color: var(--beui-muted-foreground);
   overflow-wrap: anywhere;
   font-size: 11px;
   line-height: 1.5;
@@ -1560,7 +1497,7 @@ refreshArticleDetail(route.params.articleId)
   margin-bottom: 4px;
 }
 
-.author-card-profile > .el-icon {
+.author-card-profile > svg {
   flex: 0 0 auto;
   margin-top: 2px;
   font-size: 12px;
@@ -1594,34 +1531,23 @@ refreshArticleDetail(route.params.articleId)
   width: 42px;
   height: 42px;
   place-items: center;
-  color: #047857;
-  background: #ffffff;
-  border: 1px solid #d1fae5;
+  color: var(--beui-accent-text);
+  background: var(--beui-background);
+  border: 1px solid var(--beui-border-strong);
   border-radius: 6px;
-  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.14);
+  box-shadow: var(--beui-overlay-shadow);
   cursor: pointer;
   transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
 }
 
 .back-to-top-button:hover {
-  color: #ffffff;
-  background: #10b981;
-  border-color: #10b981;
+  color: var(--beui-primary-foreground);
+  background: var(--beui-primary);
+  border-color: var(--beui-primary);
   transform: translateY(-2px);
 }
 
-:global(.dark .back-to-top-button) {
-  color: #6ee7b7;
-  background: #1a1a1a;
-  border-color: #2a3b35;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
-}
 
-:global(.dark .back-to-top-button:hover) {
-  color: #ffffff;
-  background: #10b981;
-  border-color: #10b981;
-}
 
 @media (max-width: 1300px) {
   .article-page {
@@ -1668,7 +1594,7 @@ refreshArticleDetail(route.params.articleId)
     width: 230px;
   }
 
-  .article-hero h2 {
+  .article-hero .article-title-reveal {
     font-size: 46px;
   }
 }
@@ -1697,100 +1623,34 @@ refreshArticleDetail(route.params.articleId)
   }
 
   .mobile-action-bar {
-    --detail-surface: #ffffff;
-    --detail-ink: #1a1a1a;
-    --detail-muted: #555555;
-    --detail-line: #e5e7eb;
     position: fixed;
     inset: auto 0 0;
     z-index: 44;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    min-height: calc(72px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    min-height: calc(56px + env(safe-area-inset-bottom, 0px));
+    align-items: center;
     padding: 5px 12px calc(5px + env(safe-area-inset-bottom, 0px));
-    color: var(--detail-ink);
-    background: var(--detail-surface);
-    border-top: 1px solid var(--detail-line);
-    box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.07);
+    background: var(--beui-background);
+    border-top: 1px solid var(--beui-border-strong);
+    box-shadow: var(--beui-overlay-shadow);
   }
 
-  :global(.dark .mobile-action-bar) {
-    --detail-surface: #141414;
-    --detail-ink: #e5e5e5;
-    --detail-muted: #aaaaaa;
-    --detail-line: #2a2a2a;
-    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.28);
-  }
-
-  .mobile-action-bar button {
-    display: grid;
-    min-width: 0;
-    min-height: 60px;
-    grid-template-rows: 22px 17px 14px;
-    align-content: center;
-    justify-items: center;
-    gap: 1px;
-    padding: 3px 2px;
-    color: var(--detail-muted);
-    background: transparent;
-    border: 0;
-    border-radius: 6px;
-    touch-action: manipulation;
-  }
-
-  .mobile-action-bar button.active {
-    color: #047857;
-    background: #f0fdf4;
-  }
-
-  .mobile-action-bar .favorite-action.active {
-    color: #a16207;
-    background: #fffbeb;
-  }
-
-  :global(.dark .mobile-action-bar button.active) {
-    color: #6ee7b7;
-    background: rgba(16, 185, 129, 0.12);
-  }
-
-  :global(.dark .mobile-action-bar .favorite-action.active) {
-    color: #fbbf24;
-    background: rgba(251, 191, 36, 0.12);
-  }
-
-  .mobile-action-bar button:disabled {
-    opacity: 0.55;
-  }
-
-  .mobile-action-bar .el-icon {
-    font-size: 20px;
-  }
-
-  .mobile-action-name,
-  .mobile-action-count {
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .mobile-action-name {
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 17px;
-  }
-
-  .mobile-action-count {
-    font-size: 11px;
-    line-height: 14px;
+  .mobile-action-bar .article-action-buttons {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: safe center;
+    gap: 12px;
+    padding: 4px;
+    overflow-x: auto;
   }
 
   .mobile-action-spacer {
     display: block;
-    height: calc(72px + env(safe-area-inset-bottom, 0px));
+    height: calc(56px + env(safe-area-inset-bottom, 0px));
   }
 
-  .article-hero h2 {
+  .article-hero .article-title-reveal {
     font-size: 38px;
   }
 
@@ -1814,11 +1674,11 @@ refreshArticleDetail(route.params.articleId)
     align-items: center;
     justify-content: center;
     padding: 0;
-    color: #ffffff;
-    background: #10b981;
+    color: var(--beui-primary-foreground);
+    background: var(--beui-primary);
     border: 0;
     border-radius: 6px;
-    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+    box-shadow: var(--beui-overlay-shadow);
     cursor: pointer;
     font-size: 20px;
   }
@@ -1839,16 +1699,10 @@ refreshArticleDetail(route.params.articleId)
     inset: 0;
     z-index: 51;
     display: block;
-    background: rgba(0, 0, 0, 0.36);
+    background: var(--beui-modal-backdrop);
   }
 
   .toc-drawer {
-    --detail-surface: #ffffff;
-    --detail-ink: #1a1a1a;
-    --detail-muted: #555555;
-    --detail-line: #f0f0f0;
-    --detail-accent: #10b981;
-    --detail-accent-soft: #f0fdf4;
     position: fixed;
     inset: auto 0 0;
     z-index: 52;
@@ -1856,22 +1710,14 @@ refreshArticleDetail(route.params.articleId)
     max-height: 72vh;
     padding: 20px 20px calc(26px + env(safe-area-inset-bottom, 0px));
     overflow: auto;
-    color: var(--detail-ink, #1a1a1a);
-    background: var(--detail-surface, #ffffff);
-    border-top: 1px solid var(--detail-line, #f0f0f0);
-    box-shadow: 0 -14px 35px rgba(22, 42, 36, 0.14);
+    color: var(--beui-foreground);
+    background: var(--beui-background);
+    border-top: 1px solid var(--beui-border-strong);
+    box-shadow: var(--beui-overlay-shadow);
     transform: translateY(100%);
     transition: transform 180ms ease;
   }
 
-  :global(.dark .toc-drawer) {
-    --detail-surface: #141414;
-    --detail-ink: #e5e5e5;
-    --detail-muted: #aaaaaa;
-    --detail-line: #222222;
-    --detail-accent: #10b981;
-    --detail-accent-soft: rgba(16, 185, 129, 0.08);
-  }
 
   .toc-drawer.open {
     transform: translateY(0);
@@ -1886,7 +1732,7 @@ refreshArticleDetail(route.params.articleId)
 
   .toc-drawer-header h2 {
     margin: 0;
-    color: var(--detail-ink);
+    color: var(--beui-foreground);
     font-size: 13px;
     font-weight: 700;
   }
@@ -1896,7 +1742,7 @@ refreshArticleDetail(route.params.articleId)
     width: 32px;
     height: 32px;
     place-items: center;
-    color: var(--detail-muted);
+    color: var(--beui-muted-foreground);
     background: transparent;
     border: 0;
     border-radius: 6px;
@@ -1914,7 +1760,7 @@ refreshArticleDetail(route.params.articleId)
     white-space: nowrap;
   }
 
-  .article-hero h2 {
+  .article-hero .article-title-reveal {
     margin-bottom: 14px;
     font-size: 34px;
   }
@@ -1942,10 +1788,6 @@ refreshArticleDetail(route.params.articleId)
     width: 100%;
   }
 
-  .action-button {
-    flex: 1;
-  }
-
   .article-navigation {
     grid-template-columns: 1fr;
     gap: 14px;
@@ -1957,7 +1799,7 @@ refreshArticleDetail(route.params.articleId)
 
   .article-navigation-next {
     padding-top: 14px;
-    border-top: 1px solid var(--detail-line);
+    border-top: 1px solid var(--beui-border-strong);
     text-align: left;
   }
 
@@ -1971,11 +1813,8 @@ refreshArticleDetail(route.params.articleId)
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .article-reading-progress span,
   .local-progress span,
   .toc-drawer,
-  .action-button,
-  .rail-action,
   .article-tags button,
   .ai-summary-content {
     transition-duration: 0.01ms;

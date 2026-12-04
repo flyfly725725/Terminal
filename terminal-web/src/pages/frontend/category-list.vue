@@ -1,58 +1,111 @@
-<template>
-
-  <!-- 主内容区域 -->
-  <main class="flex-1 max-w-4xl mx-auto w-full px-5 py-10">
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
-
-      <!-- 左侧：分类列表 -->
-      <div class="lg:col-span-2">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div v-for="category in categories" :key="category.id" class="fade-in">
-            <div @click="goCategoryArticleListPage(category.id, category.name)" class="cat-card cursor-pointer">
-              <div class="cat-card-icon">{{ category.icon || '📁' }}</div>
-              <div class="cat-card-name">{{ category.name }}</div>
-              <div v-if="category.description" class="cat-card-desc">{{ category.description }}</div>
-              <span class="cat-count">{{ category.count }} 篇</span>
-            </div>
-          </div>
+﻿<template>
+    <main class="taxonomy-page flex-1 max-w-6xl mx-auto w-full px-4 sm:px-5 py-10">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_17rem]">
+            <section class="min-w-0" aria-labelledby="taxonomy-title" :aria-busy="loading">
+                <h1 id="taxonomy-title" class="mb-5 text-2xl font-semibold">分类</h1>
+                <div v-if="loading" class="taxonomy-state">
+                    <Loader variant="comet" :size="24" label="正在加载分类" />
+                </div>
+                <div v-else-if="failed" class="taxonomy-state" role="status">
+                    <span>分类加载失败</span>
+                    <ButtonBase size="sm" variant="outline" @click="loadItems">重试</ButtonBase>
+                </div>
+                <div v-else-if="!categories.length" class="taxonomy-state">暂无分类</div>
+                <ul v-else class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <li v-for="category in categories" :key="category.id" class="min-w-0">
+                        <Card size="compact" interactive class="h-full">
+                            <CardHeader>
+                                <div class="category-heading">
+                                    <span v-if="category.icon" aria-hidden="true">{{ category.icon }}</span>
+                                    <AgentIcon v-else name="Folder" :size="18" aria-hidden="true" />
+                                    <CardTitle as="h2">
+                                        <RouterLink
+                                            :to="{ path: '/category/article/list',
+                                                query: { id: category.id, name: category.name } }"
+                                            :class="CARD_TARGET_CLASS"
+                                        >{{ category.name }}</RouterLink>
+                                    </CardTitle>
+                                </div>
+                                <CardDescription v-if="category.description" class="break-words">
+                                    {{ category.description }}
+                                </CardDescription>
+                            </CardHeader>
+                            <CardFooter class="taxonomy-count">
+                                <span><AnimatedNumber :value="Number(category.count) || 0" /> 篇</span>
+                            </CardFooter>
+                        </Card>
+                    </li>
+                </ul>
+            </section>
+            <aside class="grid min-w-0 content-start gap-4" aria-label="站点信息">
+                <UserInfoCard />
+                <TagListCard />
+            </aside>
         </div>
-
-        <!-- 空状态 -->
-        <div v-if="categories.length === 0" class="flex flex-col items-center justify-center py-20">
-          <svg class="w-20 h-20 text-gray-300 dark:text-gray-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
-          <p class="text-gray-400">暂无分类</p>
-        </div>
-      </div>
-
-      <!-- 右侧边栏 -->
-      <aside class="space-y-6">
-        <UserInfoCard></UserInfoCard>
-        <TagListCard></TagListCard>
-      </aside>
-    </div>
-  </main>
-
-  <Footer></Footer>
+    </main>
+    <Footer />
 </template>
 
 <script setup>
+import { inject, ref } from 'vue'
+import {
+    AgentIcon, AnimatedNumber, ButtonBase, Card, CARD_TARGET_CLASS, CardDescription, CardFooter, CardHeader,
+    CardTitle, Loader
+} from 'beui-vue'
 import Footer from '@/layouts/frontend/components/Footer.vue'
 import UserInfoCard from '@/layouts/frontend/components/UserInfoCard.vue'
 import TagListCard from '@/layouts/frontend/components/TagListCard.vue'
 import { getCategoryList } from '@/api/frontend/category'
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
 
-const router = useRouter()
-
+const notifyError = inject('showFrontendToast')
 const categories = ref([])
-getCategoryList().then((res) => {
-  if (res.success) {
-    categories.value = res.data
-  }
-})
+const loading = ref(false)
+const failed = ref(false)
 
-const goCategoryArticleListPage = (id, name) => {
-  router.push({ path: '/category/article/list', query: { id, name } })
+/**
+ * 加载前台分类及文章数量，失败时显示重试入口。
+ */
+async function loadItems() {
+    loading.value = true
+    failed.value = false
+    try {
+        const res = await getCategoryList(undefined, { notifyError })
+        if (!res?.success) throw new Error('分类加载失败')
+        categories.value = res.data || []
+    } catch {
+        failed.value = true
+    } finally {
+        loading.value = false
+    }
 }
+
+loadItems()
 </script>
+
+<style scoped>
+.taxonomy-page { color: var(--beui-foreground); }
+
+.taxonomy-state {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 48px 12px;
+    color: var(--beui-muted-foreground);
+    font-size: 14px;
+}
+
+.taxonomy-count {
+    color: var(--beui-muted-foreground);
+    font-size: 13px;
+}
+
+.category-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-wrap: anywhere;
+}
+
+.category-heading svg { flex: none; }
+.taxonomy-count { margin-top: auto; }
+</style>
