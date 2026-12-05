@@ -49,7 +49,7 @@
                             <th style="min-width: 160px;">角色</th>
                             <th class="is-center" style="width: 88px;">状态</th>
                             <th style="width: 170px;">创建时间</th>
-                            <th class="is-right" style="width: 228px;">操作</th>
+                            <th class="is-right" style="width: 264px;">操作</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -100,6 +100,13 @@
                                         <ButtonBase variant="ghost" size="icon" aria-label="分配角色" title="分配角色"
                                                     @click="showAssignRoleDialog(row)">
                                             <UserCog :size="16" aria-hidden="true" />
+                                        </ButtonBase>
+                                    </ClickBurst>
+                                    <ClickBurst origin="center" :count="4" :spread="12" :colors="['#d97706']">
+                                        <ButtonBase variant="ghost" size="icon" aria-label="重置密码" title="重置密码"
+                                                    :disabled="resettingPassword"
+                                                    @click="handleResetPassword(row)">
+                                            <KeyRound :size="16" aria-hidden="true" />
                                         </ButtonBase>
                                     </ClickBurst>
                                     <LockToggle :locked="row.state === 1" :show-label="false"
@@ -194,6 +201,29 @@
             </div>
         </FormDialog>
 
+        <!-- 重置密码结果弹窗 -->
+        <CreatorDialog v-model="resetResultVisible" title="临时密码已生成" width="min(440px, calc(100vw - 32px))"
+                       :close-on-click-modal="false" @closed="clearResetResult">
+            <div class="reset-pwd-result">
+                <p class="reset-pwd-user">
+                    已为用户 <strong>{{ resetResult.username }}</strong> 重置登录密码：
+                </p>
+                <div class="reset-pwd-box">
+                    <code class="reset-pwd-code">{{ resetResult.temporaryPassword }}</code>
+                    <CopyButton :value="resetResult.temporaryPassword" :show-label="true"
+                                :labels="copyPasswordLabels" @copy="handleCopyPassword" />
+                </div>
+                <p class="admin-form-hint">
+                    临时密码仅本次展示，请及时复制并发送给用户；该用户当前登录会话已强制下线，需使用新密码重新登录。
+                </p>
+            </div>
+            <template #footer>
+                <div class="reset-pwd-footer">
+                    <ButtonBase type="button" @click="resetResultVisible = false">我知道了</ButtonBase>
+                </div>
+            </template>
+        </CreatorDialog>
+
         <Teleport to="body">
             <div v-if="previewImage" class="admin-lightbox-backdrop" @click="previewImage = ''">
                 <button type="button" class="admin-lightbox-close" aria-label="关闭预览"
@@ -208,23 +238,28 @@
 
 <script setup>
 import { inject, reactive, ref } from 'vue'
-import { ButtonBase, Checkbox, ClickBurst, DeleteButton, Input, Loader, LockToggle, RadioGroup } from 'beui-vue'
-import { Eye, EyeOff, Mail, Pencil, Plus, Search, UserCog, X } from 'lucide-vue-next'
+import { ButtonBase, Checkbox, ClickBurst, CopyButton, DeleteButton, Input, Loader, LockToggle, RadioGroup } from 'beui-vue'
+import { Eye, EyeOff, KeyRound, Mail, Pencil, Plus, Search, UserCog, X } from 'lucide-vue-next'
 import FormDialog from '@/components/FormDialog.vue'
+import CreatorDialog from '@/layouts/creator/components/CreatorDialog.vue'
 import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vue'
 import { showMessage } from '@/composables/util'
 import {
-    addUser, assignUserRole, deleteUser, getUserPageList, updateUser, updateUserState
+    addUser, assignUserRole, deleteUser, getUserPageList, resetUserPassword, updateUser, updateUserState
 } from '@/api/admin/user'
 import { getRolePageList } from '@/api/admin/role'
 import { useCrudTable } from '@/composables/useCrudTable'
 
 const confirmAction = inject('confirmCreatorAction')
 const deleteLabels = { delete: '删除用户', confirm: '确认删除', cancel: '取消', deleting: '删除中', deleted: '已删除' }
+const copyPasswordLabels = { copy: '复制密码', copied: '已复制' }
 const searchUsername = ref('')
 const searchEmail = ref('')
 const previewImage = ref('')
 const showPassword = ref(false)
+const resettingPassword = ref(false)
+const resetResultVisible = ref(false)
+const resetResult = reactive({ username: '', temporaryPassword: '' })
 
 const stateOptions = [
     { label: '正常', value: '0' },
@@ -400,6 +435,48 @@ async function handleDelete(row) {
 }
 
 /**
+ * 确认并重置目标用户密码为随机临时密码，成功后弹窗展示供管理员复制。
+ */
+async function handleResetPassword(row) {
+    if (resettingPassword.value) return
+    try {
+        await confirmAction(
+            `确定将用户「${row.username}」的密码重置为随机临时密码吗？重置后该用户当前登录会话将立即失效。`,
+            '重置用户密码'
+        )
+    } catch {
+        return
+    }
+    resettingPassword.value = true
+    try {
+        const res = await resetUserPassword(row.uuid)
+        if (res.success && res.data?.temporaryPassword) {
+            resetResult.username = res.data.username || row.username
+            resetResult.temporaryPassword = res.data.temporaryPassword
+            resetResultVisible.value = true
+            showMessage('密码已重置')
+        }
+    } finally {
+        resettingPassword.value = false
+    }
+}
+
+/**
+ * 复制临时密码成功后向管理员弹出反馈提示。
+ */
+function handleCopyPassword() {
+    showMessage('临时密码已复制到剪贴板')
+}
+
+/**
+ * 关闭重置结果弹窗后清空内存中的明文临时密码。
+ */
+function clearResetResult() {
+    resetResult.username = ''
+    resetResult.temporaryPassword = ''
+}
+
+/**
  * 确认冻结或解冻目标用户并更新列表。
  */
 async function handleToggleState(row) {
@@ -526,5 +603,42 @@ getTableData()
     border: 1px solid var(--admin-border);
     border-radius: 10px;
     background: var(--admin-soft);
+}
+
+.reset-pwd-result {
+    display: grid;
+    gap: 14px;
+}
+
+.reset-pwd-user {
+    margin: 0;
+    font-size: 14px;
+    color: var(--admin-text);
+}
+
+.reset-pwd-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    background: var(--admin-soft);
+}
+
+.reset-pwd-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--admin-text);
+    word-break: break-all;
+}
+
+.reset-pwd-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
 }
 </style>

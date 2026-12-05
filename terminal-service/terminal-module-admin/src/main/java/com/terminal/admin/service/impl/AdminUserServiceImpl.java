@@ -24,11 +24,13 @@ import com.terminal.common.utils.MailUtil;
 import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.RedisUtil;
 import com.terminal.common.utils.Result;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashMap;
@@ -46,8 +48,16 @@ import java.util.stream.Collectors;
  * @Create: 25-6-25 21:42
  * @Version 1.0
  */
+@Slf4j
 @Service
 public class AdminUserServiceImpl implements AdminUserService {
+
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private static final String TEMP_PASSWORD_UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+    private static final String TEMP_PASSWORD_LOWER = "abcdefghjkmnpqrstuvwxyz";
+    private static final String TEMP_PASSWORD_DIGIT = "23456789";
+    private static final String TEMP_PASSWORD_ALL = TEMP_PASSWORD_UPPER + TEMP_PASSWORD_LOWER + TEMP_PASSWORD_DIGIT;
+    private static final int TEMP_PASSWORD_LENGTH = 12;
 
     @Resource
     private SysUserMapper sysUserMapper;
@@ -351,6 +361,71 @@ public class AdminUserServiceImpl implements AdminUserService {
         sysUserMapper.updateById(userDO);
 
         return Result.success();
+    }
+
+    /**
+     * 管理员重置指定用户密码为随机临时密码，并强制使该用户现有会话失效。
+     *
+     * @param reqVO 管理员重置用户密码请求
+     * @return 包含重置后临时密码的响应结果
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Result resetUserPassword(ResetUserPasswordReqVO reqVO) {
+        String targetUuid = reqVO.getUuid();
+        SysUserDO userDO = sysUserMapper.selectById(targetUuid);
+        if (userDO == null || !Integer.valueOf(0).equals(userDO.getIsDeleted())) {
+            log.warn("管理员重置用户密码失败，目标用户不存在或已删除，targetUuid: {}", targetUuid);
+            throw new BizException(ResultCodeEnum.USER_NOT_FOUND);
+        }
+
+        SysUserAuthDO emailAuth = sysUserAuthMapper.findByUserUuidAndAuthType(targetUuid, AuthType.EMAIL.name());
+        if (emailAuth == null || !Integer.valueOf(0).equals(emailAuth.getIsDeleted())) {
+            log.warn("管理员重置用户密码失败，目标用户未配置邮箱密码认证，targetUuid: {}", targetUuid);
+            throw new BizException(ResultCodeEnum.PASSWORD_AUTH_NOT_FOUND);
+        }
+
+        String operatorUuid = StpUtil.getLoginIdAsString();
+        String temporaryPassword = generateTemporaryPassword();
+
+
+        emailAuth.setCredential(encoder.encode(temporaryPassword));
+        sysUserAuthMapper.updateById(emailAuth);
+
+        userDO.setUpdateTime(LocalDateTime.now());
+        sysUserMapper.updateById(userDO);
+
+        StpUtil.logout(targetUuid);
+        log.info("管理员重置用户密码成功并已强制下线，operatorUuid: {}, targetUuid: {}", operatorUuid, targetUuid);
+
+        ResetUserPasswordRspVO rspVO = ResetUserPasswordRspVO.builder()
+                .uuid(userDO.getUuid())
+                .username(userDO.getUserName())
+                .temporaryPassword(temporaryPassword)
+                .build();
+        return Result.success(rspVO);
+    }
+
+    /**
+     * 生成包含大小写字母和数字的 12 位随机临时密码，避免易混淆字符。
+     *
+     * @return 随机生成的临时明文密码
+     */
+    private String generateTemporaryPassword() {
+        char[] chars = new char[TEMP_PASSWORD_LENGTH];
+        chars[0] = TEMP_PASSWORD_UPPER.charAt(SECURE_RANDOM.nextInt(TEMP_PASSWORD_UPPER.length()));
+        chars[1] = TEMP_PASSWORD_LOWER.charAt(SECURE_RANDOM.nextInt(TEMP_PASSWORD_LOWER.length()));
+        chars[2] = TEMP_PASSWORD_DIGIT.charAt(SECURE_RANDOM.nextInt(TEMP_PASSWORD_DIGIT.length()));
+        for (int i = 3; i < TEMP_PASSWORD_LENGTH; i++) {
+            chars[i] = TEMP_PASSWORD_ALL.charAt(SECURE_RANDOM.nextInt(TEMP_PASSWORD_ALL.length()));
+        }
+        for (int i = chars.length - 1; i > 0; i--) {
+            int swapIndex = SECURE_RANDOM.nextInt(i + 1);
+            char temp = chars[i];
+            chars[i] = chars[swapIndex];
+            chars[swapIndex] = temp;
+        }
+        return new String(chars);
     }
 
     /**

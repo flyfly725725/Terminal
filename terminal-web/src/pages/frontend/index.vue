@@ -29,6 +29,7 @@
                 class="card home-article-item"
                 :class="{ 'has-cover': article.cover }"
               >
+                <span v-if="article.isTop" class="home-article-pinned-dot" title="置顶文章" aria-label="置顶文章"></span>
                 <div class="home-article-copy">
                   <div class="article-title">
                     <span class="home-article-title-text">{{ article.title }}</span>
@@ -56,7 +57,6 @@
                       <Eye :size="13" aria-hidden="true" />
                       {{ article.readNum }}
                     </span>
-                    <span v-if="article.isTop" class="home-article-pinned ml-2 rounded px-2 py-0.5 text-xs">置顶</span>
                   </div>
                 </div>
                 <img v-if="article.cover" class="home-article-cover" :src="article.cover" :alt="article.title + '封面'" />
@@ -286,8 +286,10 @@ function refreshSearch() {
   }
 }
 .home-article-item.card {
+  position: relative;
   display: block;
   min-width: 0;
+  overflow: hidden;
   padding: clamp(14px, 3vw, 20px);
   border-color: var(--beui-border-strong);
   background: var(--beui-article-background);
@@ -332,7 +334,18 @@ function refreshSearch() {
 }
 .home-author-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .home-article-copy .article-meta .dot { background: var(--beui-border-strong); }
-.home-article-pinned { background: var(--beui-destructive); color: var(--beui-destructive-foreground); }
+.home-article-pinned-dot {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--beui-destructive);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--beui-destructive) 18%, transparent);
+  pointer-events: none;
+}
 .home-article-cover {
   width: 100%;
   height: 90px;
@@ -344,5 +357,6 @@ function refreshSearch() {
 @media (max-width: 640px) {
   .home-article-item.card.has-cover { grid-template-columns: minmax(0, 1fr) 96px; gap: 12px; }
   .home-article-cover { height: 72px; }
+  .home-article-pinned-dot { top: 8px; right: 8px; width: 7px; height: 7px; }
 }
 </style>

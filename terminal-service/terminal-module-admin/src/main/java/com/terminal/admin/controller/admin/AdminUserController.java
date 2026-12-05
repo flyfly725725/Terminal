@@ -125,4 +125,17 @@ public class AdminUserController {
     public Result updateUserState(@RequestBody @Valid UpdateUserStateReqVO reqVO) {
         return userService.updateUserState(reqVO);
     }
+
+    /**
+     * 重置指定用户密码为随机临时密码并强制下线。
+     *
+     * @param reqVO 管理员重置用户密码请求
+     * @return 包含重置后临时密码的响应结果
+     */
+    @PostMapping("/user/password/reset")
+    @ApiOperation(value = "重置用户密码")
+    @ApiOperationLog(description = "重置用户密码", logResult = false)
+    public Result resetUserPassword(@RequestBody @Valid ResetUserPasswordReqVO reqVO) {
+        return userService.resetUserPassword(reqVO);
+    }
 }

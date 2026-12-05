@@ -54,3 +54,12 @@ export function updateUserState(uuid, state) {
 export function assignUserRole(userUuid, roleKeys) {
     return axios.post("/admin/role/assign", { userUuid, roleKeys })
 }
+
+/**
+ * 管理员重置指定用户密码为随机临时密码。
+ *
+ * @param {string} uuid 用户 UUID
+ */
+export function resetUserPassword(uuid) {
+    return axios.post("/admin/user/password/reset", { uuid })
+}

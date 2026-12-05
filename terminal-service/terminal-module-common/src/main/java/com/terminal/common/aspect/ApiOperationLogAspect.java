@@ -62,8 +62,9 @@ public class ApiOperationLogAspect {
             // 入参转JSON 字符串
             String argsJsonStr = Arrays.stream(args).map(toJsonStr()).collect(Collectors.joining(", "));
 
-            // 功能描述信息
-            String description = getApiOperationLogDescription(joinPoint);
+            // 获取注解元信息
+            ApiOperationLog apiOperationLog = getApiOperationLog(joinPoint);
+            String description = apiOperationLog.description();
 
             // 打印请求相关参数
             log.info("====== 请求开始 [{}], 入参: {}, 请求类 {}, 请求方法: {} =================================== ",
@@ -76,8 +77,9 @@ public class ApiOperationLogAspect {
             long executionTime = System.currentTimeMillis() - startTime;
 
             // 打印出参等相关信息
+            String resultLog = apiOperationLog.logResult() ? JsonUtil.toJsonString(result) : "[已脱敏]";
             log.info("====== 请求结束: [{}], 耗时: {}ms, 出参: {} =================================== ",
-                    description, executionTime, JsonUtil.toJsonString(result));
+                    description, executionTime, resultLog);
 
             return result;
         } finally {
@@ -86,23 +88,15 @@ public class ApiOperationLogAspect {
     }
 
     /**
-     * 获取注解的描述信息。
+     * 获取当前接口方法上的操作日志注解实例。
      *
      * @param joinPoint 切面连接点
-     * @return 接口操作日志注解的业务描述
+     * @return 接口操作日志注解实例
      */
-    private String getApiOperationLogDescription(ProceedingJoinPoint joinPoint) {
-        // 1. 从 ProceedingJoinPoint 获取 MethodSignature
+    private ApiOperationLog getApiOperationLog(ProceedingJoinPoint joinPoint) {
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();
-
-        // 2. 使用 MethodSignature 获取当前被注解的 Method
         Method method = signature.getMethod();
-
-        // 3. 从 Method 中提取 LogExecution 注解
-        ApiOperationLog apiOperationLog = method.getAnnotation(ApiOperationLog.class);
-
-        // 4. 从 LogExecution 注解中获取 description 属性
-        return apiOperationLog.description();
+        return method.getAnnotation(ApiOperationLog.class);
     }
 
     /**

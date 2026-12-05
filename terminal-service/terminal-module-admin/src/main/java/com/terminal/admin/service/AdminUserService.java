@@ -93,4 +93,12 @@ public interface AdminUserService {
      * @return 响应参数工具类
      */
     Result updateCreatorUserPassword(UpdateCreatorUserPasswordReqVO reqVO);
+
+    /**
+     * 管理员重置指定用户密码为随机临时密码并强制下线。
+     *
+     * @param reqVO 管理员重置用户密码请求
+     * @return 包含重置后临时密码的响应结果
+     */
+    Result resetUserPassword(ResetUserPasswordReqVO reqVO);
 }

@@ -22,4 +22,11 @@ public @interface ApiOperationLog {
      * @return 接口业务功能说明
      */
     String description() default "";
+
+    /**
+     * 是否在接口操作日志中记录出参，涉及临时密码等敏感返回值时应关闭。
+     *
+     * @return 是否记录出参
+     */
+    boolean logResult() default true;
 }
