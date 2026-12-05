@@ -49,7 +49,7 @@
                             <th style="width: 136px;">处理人</th>
                             <th style="width: 168px;">提交时间</th>
                             <th style="width: 168px;">处理时间</th>
-                            <th class="is-right" style="width: 120px;">操作</th>
+                            <th class="is-right" style="width: 168px;">操作</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -79,11 +79,14 @@
                             <td class="admin-cell-num">{{ row.handleTime || '—' }}</td>
                             <td class="is-right">
                                 <div class="admin-row-actions">
-                                    <button type="button" class="admin-link-btn" @click="openDetail(row)">查看</button>
-                                    <button type="button" class="admin-link-btn admin-link-btn--danger"
-                                            @click="deleteFeedback(row)">
-                                        删除
-                                    </button>
+                                    <ClickBurst origin="center" :count="4" :spread="12" :colors="['var(--beui-primary)']">
+                                        <ButtonBase variant="ghost" size="icon" aria-label="查看反馈详情" title="查看反馈详情"
+                                                    @click="openDetail(row)">
+                                            <Eye :size="16" aria-hidden="true" />
+                                        </ButtonBase>
+                                    </ClickBurst>
+                                    <DeleteButton :labels="deleteLabels" :disabled="tableLoading"
+                                                  :on-delete="() => deleteFeedbackDirect(row)" />
                                 </div>
                             </td>
                         </tr>
@@ -106,8 +109,8 @@
 
 <script setup>
 import { inject, onMounted, reactive, ref } from 'vue'
-import { ButtonBase, Input, Loader, NumberTicker } from 'beui-vue'
-import { Plus, Search } from 'lucide-vue-next'
+import { ButtonBase, ClickBurst, DeleteButton, Input, Loader, NumberTicker } from 'beui-vue'
+import { Eye, Plus, Search } from 'lucide-vue-next'
 import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vue'
 import CreatorSelect from '@/layouts/creator/components/CreatorSelect.vue'
 import FeedbackDetailDialog from '@/components/FeedbackDetailDialog.vue'
@@ -123,6 +126,7 @@ import {
 import { useCrudTable } from '@/composables/useCrudTable'
 
 const confirmAction = inject('confirmCreatorAction')
+const deleteLabels = { delete: '删除反馈', confirm: '确认删除', cancel: '取消', deleting: '删除中', deleted: '已删除' }
 const filters = reactive({ title: '', status: null })
 const summary = reactive({ total: 0, pending: 0, processing: 0, completed: 0, closed: 0 })
 
@@ -230,7 +234,19 @@ async function changeStatus(row, status) {
 }
 
 /**
- * 确认删除目标反馈并刷新列表与汇总统计。
+ * 行内二次确认后直接删除目标反馈并刷新列表与汇总统计。
+ */
+async function deleteFeedbackDirect(row) {
+    const result = await deleteAdminFeedback(row.id)
+    if (!result.success) throw new Error(result.message || '删除反馈失败')
+    showMessage('反馈已删除')
+    if (selectedFeedback.value?.id === row.id) detailVisible.value = false
+    if (tableData.value.length === 1 && current.value > 1) current.value--
+    await Promise.all([loadSummary(), getTableData()])
+}
+
+/**
+ * 详情弹窗中确认删除目标反馈并刷新列表与汇总统计。
  */
 async function deleteFeedback(row) {
     try {
@@ -238,12 +254,7 @@ async function deleteFeedback(row) {
     } catch {
         return
     }
-    const result = await deleteAdminFeedback(row.id)
-    if (!result.success) return
-    showMessage('反馈已删除')
-    if (selectedFeedback.value?.id === row.id) detailVisible.value = false
-    if (tableData.value.length === 1 && current.value > 1) current.value--
-    await Promise.all([loadSummary(), getTableData()])
+    await deleteFeedbackDirect(row)
 }
 
 onMounted(() => Promise.all([loadSummary(), getTableData()]))

@@ -40,7 +40,7 @@
                             <th class="is-center" style="width: 96px;">是否置顶</th>
                             <th style="width: 176px;">发布时间</th>
                             <th class="is-center" style="width: 96px;">是否发布</th>
-                            <th class="is-right" style="width: 168px;">操作</th>
+                            <th class="is-right" style="width: 196px;">操作</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -71,17 +71,20 @@
                             </td>
                             <td class="is-right">
                                 <div class="admin-row-actions">
-                                    <button type="button" class="admin-link-btn" @click="showEditWikiDialog(row)">
-                                        编辑
-                                    </button>
-                                    <button type="button" class="admin-link-btn admin-link-btn--muted"
-                                            @click="showEditWikiCatalogDialog(row)">
-                                        目录
-                                    </button>
-                                    <button type="button" class="admin-link-btn admin-link-btn--danger"
-                                            @click="deleteWikiSubmit(row)">
-                                        删除
-                                    </button>
+                                    <ClickBurst origin="center" :count="4" :spread="12" :colors="['var(--beui-primary)']">
+                                        <ButtonBase variant="ghost" size="icon" aria-label="编辑知识库" title="编辑知识库"
+                                                    @click="showEditWikiDialog(row)">
+                                            <Pencil :size="16" aria-hidden="true" />
+                                        </ButtonBase>
+                                    </ClickBurst>
+                                    <ClickBurst origin="center" :count="4" :spread="12" :colors="['var(--beui-accent)']">
+                                        <ButtonBase variant="ghost" size="icon" aria-label="目录管理" title="目录管理"
+                                                    @click="showEditWikiCatalogDialog(row)">
+                                            <ListTree :size="16" aria-hidden="true" />
+                                        </ButtonBase>
+                                    </ClickBurst>
+                                    <DeleteButton :labels="deleteLabels" :disabled="tableLoading"
+                                                  :on-delete="() => deleteWikiSubmit(row)" />
                                 </div>
                             </td>
                         </tr>
@@ -148,9 +151,9 @@
 </template>
 
 <script setup>
-import { inject, reactive, ref } from 'vue'
-import { ButtonBase, Input, Loader, Switch } from 'beui-vue'
-import { BookOpen, Plus, Search, Upload, X } from 'lucide-vue-next'
+import { reactive, ref } from 'vue'
+import { ButtonBase, ClickBurst, DeleteButton, Input, Loader, Switch } from 'beui-vue'
+import { BookOpen, ListTree, Pencil, Plus, Search, Upload, X } from 'lucide-vue-next'
 import FormDialog from '@/components/FormDialog.vue'
 import CreatorWikiCatalogDialog from '@/components/CreatorWikiCatalogDialog.vue'
 import CreatorDatePicker from '@/layouts/creator/components/CreatorDatePicker.vue'
@@ -162,7 +165,7 @@ import { uploadFile } from '@/api/admin/file'
 import { showMessage } from '@/composables/util'
 import { useCrudTable } from '@/composables/useCrudTable'
 
-const confirmAction = inject('confirmCreatorAction')
+const deleteLabels = { delete: '删除知识库', confirm: '确认删除', cancel: '取消', deleting: '删除中', deleted: '已删除' }
 const searchWikiTitle = ref('')
 const pickDate = ref([])
 const previewImage = ref('')
@@ -342,22 +345,17 @@ async function handleIsPublishChange(row, nextVal) {
 }
 
 /**
- * 确认删除知识库并刷新当前列表。
+ * 行内二次确认后删除知识库并刷新当前列表。
  */
 async function deleteWikiSubmit(row) {
-    try {
-        await confirmAction('是否确定要删除该知识库？', '删除知识库')
-        const res = await deleteWiki(row.id)
-        if (res.success === false) {
-            showMessage(res.message, 'error')
-            return
-        }
-        showMessage('删除成功')
-        if (tableData.value.length === 1 && current.value > 1) current.value--
-        getTableData()
-    } catch {
-        // 用户取消
+    const res = await deleteWiki(row.id)
+    if (res.success === false) {
+        showMessage(res.message, 'error')
+        throw new Error(res.message || '删除知识库失败')
     }
+    showMessage('删除成功')
+    if (tableData.value.length === 1 && current.value > 1) current.value--
+    await getTableData()
 }
 
 getTableData()

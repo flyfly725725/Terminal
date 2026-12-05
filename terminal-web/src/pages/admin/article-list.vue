@@ -58,7 +58,7 @@
                             <th class="is-center" style="width: 84px;">置顶</th>
                             <th style="min-width: 110px;">创建人</th>
                             <th style="width: 172px;">创建时间</th>
-                            <th class="is-right" style="width: 120px;">操作</th>
+                            <th class="is-right" style="width: 168px;">操作</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -104,14 +104,14 @@
                             <td class="admin-cell-num">{{ row.createTime || '—' }}</td>
                             <td class="is-right">
                                 <div class="admin-row-actions">
-                                    <button type="button" class="admin-link-btn"
-                                            @click="articleEditorRef?.openEdit(row.id)">
-                                        编辑
-                                    </button>
-                                    <button type="button" class="admin-link-btn admin-link-btn--danger"
-                                            @click="deleteArticleSubmit(row)">
-                                        删除
-                                    </button>
+                                    <ClickBurst origin="center" :count="4" :spread="12" :colors="['var(--beui-primary)']">
+                                        <ButtonBase variant="ghost" size="icon" aria-label="编辑文章" title="编辑文章"
+                                                    @click="articleEditorRef?.openEdit(row.id)">
+                                            <Pencil :size="16" aria-hidden="true" />
+                                        </ButtonBase>
+                                    </ClickBurst>
+                                    <DeleteButton :labels="deleteLabels" :disabled="tableLoading"
+                                                  :on-delete="() => deleteArticleSubmit(row)" />
                                 </div>
                             </td>
                         </tr>
@@ -141,9 +141,9 @@
 </template>
 
 <script setup>
-import { inject, reactive, ref } from 'vue'
-import { ButtonBase, Input, Loader, Switch, Tabs, TabsList, TabsTrigger } from 'beui-vue'
-import { FileText, PenLine, Search, X } from 'lucide-vue-next'
+import { reactive, ref } from 'vue'
+import { ButtonBase, ClickBurst, DeleteButton, Input, Loader, Switch, Tabs, TabsList, TabsTrigger } from 'beui-vue'
+import { FileText, PenLine, Pencil, Search, X } from 'lucide-vue-next'
 import CreatorDatePicker from '@/layouts/creator/components/CreatorDatePicker.vue'
 import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vue'
 import CreatorSelect from '@/layouts/creator/components/CreatorSelect.vue'
@@ -154,7 +154,7 @@ import ArticleEditorDialog from '@/components/ArticleEditorDialog.vue'
 import ArticleSourceInfo from '@/components/ArticleSourceInfo.vue'
 import { ARTICLE_SOURCE_OPTIONS } from '@/composables/articleSource'
 
-const confirmAction = inject('confirmCreatorAction')
+const deleteLabels = { delete: '删除文章', confirm: '确认删除', cancel: '取消', deleting: '删除中', deleted: '已删除' }
 const searchArticleTitle = ref('')
 const articleStatus = ref(null)
 const articleSourceType = ref(null)
@@ -220,19 +220,14 @@ function reset() {
 }
 
 /**
- * 管理员确认删除文章后刷新列表，删除当前页末条时自动回退上一页。
+ * 行内二次确认后删除文章并刷新列表，删除当前页末条时自动回退上一页。
  */
 async function deleteArticleSubmit(row) {
-    try {
-        await confirmAction('是否确定要删除该文章？', '删除文章')
-        const res = await deleteArticle(row.id)
-        if (!res.success) return
-        showMessage('删除成功')
-        if (tableData.value.length === 1 && current.value > 1) current.value--
-        await getTableData()
-    } catch {
-        // 取消确认或请求失败时保持列表
-    }
+    const res = await deleteArticle(row.id)
+    if (!res.success) throw new Error(res.message || '删除文章失败')
+    showMessage('删除成功')
+    if (tableData.value.length === 1 && current.value > 1) current.value--
+    await getTableData()
 }
 
 /**

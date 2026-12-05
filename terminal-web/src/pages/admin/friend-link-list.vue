@@ -52,7 +52,7 @@
                             <th class="is-center" style="width: 100px;">状态</th>
                             <th style="min-width: 110px;">拒绝理由</th>
                             <th style="width: 170px;">创建时间</th>
-                            <th class="is-right" style="width: 168px;">操作</th>
+                            <th class="is-right" style="width: 196px;">操作</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -97,17 +97,21 @@
                             <td class="admin-cell-num">{{ row.createTime || '—' }}</td>
                             <td class="is-right">
                                 <div class="admin-row-actions">
-                                    <button type="button" class="admin-link-btn" @click="showUpdateDialog(row)">
-                                        编辑
-                                    </button>
-                                    <button v-if="row.status === 0" type="button" class="admin-link-btn"
-                                            @click="showAuditDialog(row)">
-                                        审核
-                                    </button>
-                                    <button type="button" class="admin-link-btn admin-link-btn--danger"
-                                            @click="deleteFriendLinkSubmit(row)">
-                                        删除
-                                    </button>
+                                    <ClickBurst origin="center" :count="4" :spread="12" :colors="['var(--beui-primary)']">
+                                        <ButtonBase variant="ghost" size="icon" aria-label="编辑友链" title="编辑友链"
+                                                    @click="showUpdateDialog(row)">
+                                            <Pencil :size="16" aria-hidden="true" />
+                                        </ButtonBase>
+                                    </ClickBurst>
+                                    <ClickBurst v-if="row.status === 0" origin="center" :count="6" :spread="14"
+                                                :colors="['var(--beui-success)']">
+                                        <ButtonBase variant="ghost" size="icon" aria-label="审核友链" title="审核友链"
+                                                    @click="showAuditDialog(row)">
+                                            <ShieldCheck :size="16" aria-hidden="true" />
+                                        </ButtonBase>
+                                    </ClickBurst>
+                                    <DeleteButton :labels="deleteLabels" :disabled="tableLoading"
+                                                  :on-delete="() => deleteFriendLinkSubmit(row)" />
                                 </div>
                             </td>
                         </tr>
@@ -193,9 +197,9 @@
 </template>
 
 <script setup>
-import { inject, reactive, ref } from 'vue'
-import { ButtonBase, Input, Loader, RadioGroup } from 'beui-vue'
-import { Link2, Plus, Search, X } from 'lucide-vue-next'
+import { reactive, ref } from 'vue'
+import { ButtonBase, ClickBurst, DeleteButton, Input, Loader, RadioGroup } from 'beui-vue'
+import { Link2, Pencil, Plus, Search, ShieldCheck, X } from 'lucide-vue-next'
 import FormDialog from '@/components/FormDialog.vue'
 import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vue'
 import CreatorSelect from '@/layouts/creator/components/CreatorSelect.vue'
@@ -205,7 +209,7 @@ import {
 import { showMessage } from '@/composables/util'
 import { useCrudTable } from '@/composables/useCrudTable'
 
-const confirmAction = inject('confirmCreatorAction')
+const deleteLabels = { delete: '删除友链', confirm: '确认删除', cancel: '取消', deleting: '删除中', deleted: '已删除' }
 const searchName = ref('')
 const searchUrl = ref('')
 const searchStatus = ref(null)
@@ -383,22 +387,17 @@ async function onAuditSubmit() {
 }
 
 /**
- * 确认删除目标友链并刷新列表。
+ * 行内二次确认后删除目标友链并刷新列表。
  */
 async function deleteFriendLinkSubmit(row) {
-    try {
-        await confirmAction('是否确定要删除该友链？', '删除友链')
-        const res = await deleteFriendLink(row.id)
-        if (res.success) {
-            showMessage('删除成功')
-            if (tableData.value.length === 1 && current.value > 1) current.value--
-            getTableData()
-        } else {
-            showMessage(res.message, 'error')
-        }
-    } catch {
-        // 用户取消
+    const res = await deleteFriendLink(row.id)
+    if (!res.success) {
+        showMessage(res.message, 'error')
+        throw new Error(res.message || '删除友链失败')
     }
+    showMessage('删除成功')
+    if (tableData.value.length === 1 && current.value > 1) current.value--
+    await getTableData()
 }
 
 getTableData()

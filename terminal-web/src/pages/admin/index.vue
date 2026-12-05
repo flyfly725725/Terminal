@@ -103,10 +103,14 @@
                             </td>
                             <td class="admin-cell-num">{{ row.createTime || '—' }}</td>
                             <td class="is-right">
-                                <button type="button" class="admin-link-btn"
-                                        @click="articleEditorRef?.openEdit(row.id)">
-                                    编辑
-                                </button>
+                                <div class="admin-row-actions">
+                                    <ClickBurst origin="center" :count="4" :spread="12" :colors="['var(--beui-primary)']">
+                                        <ButtonBase variant="ghost" size="icon" aria-label="编辑文章" title="编辑文章"
+                                                    @click="articleEditorRef?.openEdit(row.id)">
+                                            <Pencil :size="16" aria-hidden="true" />
+                                        </ButtonBase>
+                                    </ClickBurst>
+                                </div>
                             </td>
                         </tr>
                         <tr v-if="!loading && !recentArticles.length">
@@ -123,8 +127,8 @@
 
 <script setup>
 import { defineAsyncComponent, onActivated, onScopeDispose, reactive, ref } from 'vue'
-import { ButtonBase, Loader, NumberTicker, TiltCard } from 'beui-vue'
-import { ArrowRight, PenLine } from 'lucide-vue-next'
+import { ButtonBase, ClickBurst, Loader, NumberTicker, TiltCard } from 'beui-vue'
+import { ArrowRight, PenLine, Pencil } from 'lucide-vue-next'
 import {
     getArticlePVStatisticsInfo, getBaseStatisticsInfo, getCategoryDistributionInfo,
     getPublishArticleStatisticsInfo, getTagDistributionInfo

@@ -134,7 +134,7 @@
                                 <th class="is-center" style="width: 90px;">状态</th>
                             </template>
                             <th style="width: 170px;">时间</th>
-                            <th v-if="activeTab === 'comment'" class="is-right" style="width: 130px;">操作</th>
+                            <th v-if="activeTab === 'comment'" class="is-right" style="width: 168px;">操作</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -177,18 +177,19 @@
                             <td class="admin-cell-num">{{ row.createTime || '—' }}</td>
                             <td v-if="activeTab === 'comment'" class="is-right">
                                 <div class="admin-row-actions">
-                                    <button v-if="row.status === 0" type="button" class="admin-link-btn admin-link-btn--muted"
-                                            @click="changeStatus(row, 1)">
-                                        隐藏
-                                    </button>
-                                    <button v-else-if="row.status === 1" type="button" class="admin-link-btn"
-                                            @click="changeStatus(row, 0)">
-                                        恢复
-                                    </button>
-                                    <button v-if="!row.isDeleted" type="button"
-                                            class="admin-link-btn admin-link-btn--danger" @click="remove(row)">
-                                        删除
-                                    </button>
+                                    <ClickBurst v-if="row.status === 0 || row.status === 1" origin="center" :count="4"
+                                                :spread="12"
+                                                :colors="[row.status === 0 ? 'var(--beui-warning-text)' : 'var(--beui-success)']">
+                                        <ButtonBase variant="ghost" size="icon"
+                                                    :aria-label="row.status === 0 ? '隐藏评论' : '恢复评论'"
+                                                    :title="row.status === 0 ? '隐藏评论' : '恢复评论'"
+                                                    @click="changeStatus(row, row.status === 0 ? 1 : 0)">
+                                            <EyeOff v-if="row.status === 0" :size="16" aria-hidden="true" />
+                                            <Eye v-else :size="16" aria-hidden="true" />
+                                        </ButtonBase>
+                                    </ClickBurst>
+                                    <DeleteButton v-if="!row.isDeleted" :labels="deleteLabels" :disabled="loading"
+                                                  :on-delete="() => remove(row)" />
                                 </div>
                             </td>
                         </tr>
@@ -208,16 +209,16 @@
 </template>
 
 <script setup>
-import { computed, inject, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { format } from 'date-fns'
 import {
-    AnimatedNumber, ButtonBase, Card, Input, Loader, NumberTicker,
+    AnimatedNumber, ButtonBase, Card, ClickBurst, DeleteButton, Input, Loader, NumberTicker,
     SharedLayoutBg, Tabs, TabsList, TabsTrigger
 } from 'beui-vue'
 import {
     Bookmark, CircleCheck as LucideCircleCheck, Clock as LucideClock,
-    EyeOff, FileText, MessageSquare, ThumbsUp, User as LucideUser
+    Eye, EyeOff, FileText, MessageSquare, ThumbsUp, User as LucideUser
 } from 'lucide-vue-next'
 import CreatorDatePicker from '@/layouts/creator/components/CreatorDatePicker.vue'
 import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vue'
@@ -230,7 +231,7 @@ const props = defineProps({
     scope: { type: String, required: true, validator: value => ['admin', 'creator'].includes(value) }
 })
 
-const confirmAction = inject('confirmCreatorAction', null)
+const deleteLabels = { delete: '删除评论', confirm: '确认删除', cancel: '取消', deleting: '删除中', deleted: '已删除' }
 const router = useRouter()
 const activeTab = ref('comment')
 const overview = reactive({
@@ -453,19 +454,13 @@ async function changeStatus(row, status) {
 }
 
 /**
- * 确认删除管理员选中的评论并刷新互动数据。
+ * 行内二次确认后删除管理员选中的评论并刷新互动数据。
  */
 async function remove(row) {
-    try {
-        if (confirmAction) {
-            await confirmAction('确定删除这条评论吗？', '删除评论')
-        }
-        await adminApi.deleteAdminComment(row.id)
-        showMessage('评论已删除')
-        await Promise.all([fetchOverview(), fetchRecords()])
-    } catch {
-        // 用户取消
-    }
+    const res = await adminApi.deleteAdminComment(row.id)
+    if (res && res.success === false) throw new Error(res.message || '删除评论失败')
+    showMessage('评论已删除')
+    await Promise.all([fetchOverview(), fetchRecords()])
 }
 
 onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))

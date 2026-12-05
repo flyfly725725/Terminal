@@ -267,8 +267,14 @@
     display: inline-flex;
     align-items: center;
     justify-content: flex-end;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 4px;
+    white-space: nowrap;
+}
+
+.admin-row-actions .be-lock-toggle {
+    height: 32px;
+    padding: 0 7px;
 }
 
 .admin-row-actions--center {

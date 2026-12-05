@@ -43,9 +43,14 @@
                         <td>{{ row.releaseVersion || '-' }}</td>
                         <td class="admin-cell-num">{{ row.reportTime || '-' }}</td>
                         <td class="is-right">
-                            <button type="button" class="admin-link-btn" @click="emit('detail', row.id)">
-                                详情
-                            </button>
+                            <div class="admin-row-actions">
+                                <ClickBurst origin="center" :count="4" :spread="12" :colors="['var(--beui-primary)']">
+                                    <ButtonBase variant="ghost" size="icon" aria-label="查看错误详情" title="查看错误详情"
+                                                @click="emit('detail', row.id)">
+                                        <Eye :size="16" aria-hidden="true" />
+                                    </ButtonBase>
+                                </ClickBurst>
+                            </div>
                         </td>
                     </tr>
                     <tr v-if="!loading && !value.length">
@@ -62,7 +67,8 @@
 </template>
 
 <script setup>
-import { Loader } from 'beui-vue'
+import { ButtonBase, ClickBurst, Loader } from 'beui-vue'
+import { Eye } from 'lucide-vue-next'
 import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vue'
 
 defineProps({

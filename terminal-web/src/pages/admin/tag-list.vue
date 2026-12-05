@@ -36,7 +36,7 @@
                         <tr>
                             <th>标签名称</th>
                             <th style="width: 190px;">创建时间</th>
-                            <th class="is-right" style="width: 110px;">操作</th>
+                            <th class="is-right" style="width: 150px;">操作</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -46,10 +46,10 @@
                             </td>
                             <td class="admin-cell-num">{{ row.createTime || '—' }}</td>
                             <td class="is-right">
-                                <button type="button" class="admin-link-btn admin-link-btn--danger"
-                                        @click="deleteTagSubmit(row)">
-                                    删除
-                                </button>
+                                <div class="admin-row-actions">
+                                    <DeleteButton :labels="deleteLabels" :disabled="tableLoading"
+                                                  :on-delete="() => deleteTagSubmit(row)" />
+                                </div>
                             </td>
                         </tr>
                         <tr v-if="!tableLoading && !tableData.length">
@@ -83,8 +83,8 @@
 </template>
 
 <script setup>
-import { inject, reactive, ref } from 'vue'
-import { ButtonBase, Input, Loader } from 'beui-vue'
+import { reactive, ref } from 'vue'
+import { ButtonBase, DeleteButton, Input, Loader } from 'beui-vue'
 import { Plus, Search } from 'lucide-vue-next'
 import FormDialog from '@/components/FormDialog.vue'
 import CreatorDatePicker from '@/layouts/creator/components/CreatorDatePicker.vue'
@@ -93,7 +93,7 @@ import { addTag, deleteTag, getTagList } from '@/api/admin/tag'
 import { showMessage } from '@/composables/util'
 import { useCrudTable } from '@/composables/useCrudTable'
 
-const confirmAction = inject('confirmCreatorAction')
+const deleteLabels = { delete: '删除标签', confirm: '确认删除', cancel: '取消', deleting: '删除中', deleted: '已删除' }
 const searchTagName = ref('')
 const pickDate = ref([])
 const form = reactive({ name: '' })
@@ -158,22 +158,17 @@ async function onSubmit() {
 }
 
 /**
- * 确认删除目标标签并刷新列表。
+ * 行内二次确认后删除目标标签并刷新列表。
  */
 async function deleteTagSubmit(row) {
-    try {
-        await confirmAction('是否确定要删除该标签？', '删除标签')
-        const res = await deleteTag(row.id)
-        if (res.success) {
-            showMessage('删除成功')
-            if (tableData.value.length === 1 && current.value > 1) current.value--
-            getTableData()
-        } else {
-            showMessage(res.message, 'error')
-        }
-    } catch {
-        // 用户取消
+    const res = await deleteTag(row.id)
+    if (!res.success) {
+        showMessage(res.message, 'error')
+        throw new Error(res.message || '删除标签失败')
     }
+    showMessage('删除成功')
+    if (tableData.value.length === 1 && current.value > 1) current.value--
+    await getTableData()
 }
 
 /**

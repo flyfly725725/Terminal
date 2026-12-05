@@ -36,7 +36,7 @@
                         <tr>
                             <th>分类名称</th>
                             <th style="width: 190px;">创建时间</th>
-                            <th class="is-right" style="width: 110px;">操作</th>
+                            <th class="is-right" style="width: 150px;">操作</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -44,10 +44,10 @@
                             <td>{{ row.name }}</td>
                             <td class="admin-cell-num">{{ row.createTime || '—' }}</td>
                             <td class="is-right">
-                                <button type="button" class="admin-link-btn admin-link-btn--danger"
-                                        @click="deleteCategorySubmit(row)">
-                                    删除
-                                </button>
+                                <div class="admin-row-actions">
+                                    <DeleteButton :labels="deleteLabels" :disabled="tableLoading"
+                                                  :on-delete="() => deleteCategorySubmit(row)" />
+                                </div>
                             </td>
                         </tr>
                         <tr v-if="!tableLoading && !tableData.length">
@@ -81,8 +81,8 @@
 </template>
 
 <script setup>
-import { inject, reactive, ref } from 'vue'
-import { ButtonBase, Input, Loader } from 'beui-vue'
+import { reactive, ref } from 'vue'
+import { ButtonBase, DeleteButton, Input, Loader } from 'beui-vue'
 import { Plus, Search } from 'lucide-vue-next'
 import FormDialog from '@/components/FormDialog.vue'
 import CreatorDatePicker from '@/layouts/creator/components/CreatorDatePicker.vue'
@@ -91,7 +91,7 @@ import { addCategory, deleteCategory, getCategoryList } from '@/api/admin/catego
 import { showMessage } from '@/composables/util'
 import { useCrudTable } from '@/composables/useCrudTable'
 
-const confirmAction = inject('confirmCreatorAction')
+const deleteLabels = { delete: '删除分类', confirm: '确认删除', cancel: '取消', deleting: '删除中', deleted: '已删除' }
 const searchCategoryName = ref('')
 const pickDate = ref([])
 const form = reactive({ name: '' })
@@ -156,22 +156,17 @@ async function onSubmit() {
 }
 
 /**
- * 确认删除目标分类并刷新列表。
+ * 行内二次确认后删除目标分类并刷新列表。
  */
 async function deleteCategorySubmit(row) {
-    try {
-        await confirmAction('是否确定要删除该分类？', '删除分类')
-        const res = await deleteCategory(row.id)
-        if (res.success) {
-            showMessage('删除成功')
-            if (tableData.value.length === 1 && current.value > 1) current.value--
-            getTableData()
-        } else {
-            showMessage(res.message, 'error')
-        }
-    } catch {
-        // 用户取消
+    const res = await deleteCategory(row.id)
+    if (!res.success) {
+        showMessage(res.message, 'error')
+        throw new Error(res.message || '删除分类失败')
     }
+    showMessage('删除成功')
+    if (tableData.value.length === 1 && current.value > 1) current.value--
+    await getTableData()
 }
 
 /**

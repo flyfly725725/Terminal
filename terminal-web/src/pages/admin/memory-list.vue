@@ -41,7 +41,7 @@
                             <th style="min-width: 240px;">内容</th>
                             <th style="width: 136px;">记录时间</th>
                             <th style="width: 174px;">创建时间</th>
-                            <th class="is-right" style="width: 124px;">操作</th>
+                            <th class="is-right" style="width: 168px;">操作</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -62,13 +62,14 @@
                             <td class="admin-cell-num">{{ row.createTime || '—' }}</td>
                             <td class="is-right">
                                 <div class="admin-row-actions">
-                                    <button type="button" class="admin-link-btn" @click="showUpdateDialog(row)">
-                                        编辑
-                                    </button>
-                                    <button type="button" class="admin-link-btn admin-link-btn--danger"
-                                            @click="deleteMemorySubmit(row)">
-                                        删除
-                                    </button>
+                                    <ClickBurst origin="center" :count="4" :spread="12" :colors="['var(--beui-primary)']">
+                                        <ButtonBase variant="ghost" size="icon" aria-label="编辑碎记" title="编辑碎记"
+                                                    @click="showUpdateDialog(row)">
+                                            <Pencil :size="16" aria-hidden="true" />
+                                        </ButtonBase>
+                                    </ClickBurst>
+                                    <DeleteButton :labels="deleteLabels" :disabled="tableLoading"
+                                                  :on-delete="() => deleteMemorySubmit(row)" />
                                 </div>
                             </td>
                         </tr>
@@ -88,9 +89,9 @@
 </template>
 
 <script setup>
-import { inject, ref } from 'vue'
-import { ButtonBase, Input, Loader } from 'beui-vue'
-import { Plus, Search } from 'lucide-vue-next'
+import { ref } from 'vue'
+import { ButtonBase, ClickBurst, DeleteButton, Input, Loader } from 'beui-vue'
+import { Pencil, Plus, Search } from 'lucide-vue-next'
 import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vue'
 import CreatorSelect from '@/layouts/creator/components/CreatorSelect.vue'
 import MemoryEditorDialog from '@/components/MemoryEditorDialog.vue'
@@ -98,7 +99,7 @@ import { deleteMemory, getMemoryPageList } from '@/api/admin/memory'
 import { showMessage } from '@/composables/util'
 import { useCrudTable } from '@/composables/useCrudTable'
 
-const confirmAction = inject('confirmCreatorAction')
+const deleteLabels = { delete: '删除碎记', confirm: '确认删除', cancel: '取消', deleting: '删除中', deleted: '已删除' }
 const memoryEditorRef = ref(null)
 const searchTitle = ref('')
 const searchType = ref(1)
@@ -160,22 +161,17 @@ function showUpdateDialog(row) {
 }
 
 /**
- * 确认删除目标碎记并刷新列表。
+ * 行内二次确认后删除目标碎记并刷新列表。
  */
 async function deleteMemorySubmit(row) {
-    try {
-        await confirmAction('是否确定要删除该碎记？', '删除碎记')
-        const res = await deleteMemory(row.id)
-        if (res.success) {
-            showMessage('删除成功')
-            if (tableData.value.length === 1 && current.value > 1) current.value--
-            getTableData()
-        } else {
-            showMessage(res.message, 'error')
-        }
-    } catch {
-        // 用户取消
+    const res = await deleteMemory(row.id)
+    if (!res.success) {
+        showMessage(res.message, 'error')
+        throw new Error(res.message || '删除碎记失败')
     }
+    showMessage('删除成功')
+    if (tableData.value.length === 1 && current.value > 1) current.value--
+    await getTableData()
 }
 
 getTableData()

@@ -49,7 +49,7 @@
                             <th style="min-width: 160px;">角色</th>
                             <th class="is-center" style="width: 88px;">状态</th>
                             <th style="width: 170px;">创建时间</th>
-                            <th class="is-right" style="width: 224px;">操作</th>
+                            <th class="is-right" style="width: 228px;">操作</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -90,20 +90,24 @@
                             <td class="admin-cell-num">{{ row.createTime || '—' }}</td>
                             <td class="is-right">
                                 <div class="admin-row-actions">
-                                    <button type="button" class="admin-link-btn" @click="showEditDialog(row)">
-                                        编辑
-                                    </button>
-                                    <button type="button" class="admin-link-btn" @click="showAssignRoleDialog(row)">
-                                        分配角色
-                                    </button>
-                                    <button type="button" class="admin-link-btn admin-link-btn--muted"
-                                            @click="handleToggleState(row)">
-                                        {{ row.state === 0 ? '冻结' : '解冻' }}
-                                    </button>
-                                    <button type="button" class="admin-link-btn admin-link-btn--danger"
-                                            @click="handleDelete(row)">
-                                        删除
-                                    </button>
+                                    <ClickBurst origin="center" :count="4" :spread="12" :colors="['var(--beui-primary)']">
+                                        <ButtonBase variant="ghost" size="icon" aria-label="编辑用户" title="编辑用户"
+                                                    @click="showEditDialog(row)">
+                                            <Pencil :size="16" aria-hidden="true" />
+                                        </ButtonBase>
+                                    </ClickBurst>
+                                    <ClickBurst origin="center" :count="4" :spread="12" :colors="['var(--beui-accent)']">
+                                        <ButtonBase variant="ghost" size="icon" aria-label="分配角色" title="分配角色"
+                                                    @click="showAssignRoleDialog(row)">
+                                            <UserCog :size="16" aria-hidden="true" />
+                                        </ButtonBase>
+                                    </ClickBurst>
+                                    <LockToggle :locked="row.state === 1" :show-label="false"
+                                                :labels="getLockLabels(row)"
+                                                :title="row.state === 0 ? '冻结用户' : '解冻用户'"
+                                                @update:locked="handleToggleState(row)" />
+                                    <DeleteButton :labels="deleteLabels" :disabled="tableLoading"
+                                                  :on-delete="() => handleDelete(row)" />
                                 </div>
                             </td>
                         </tr>
@@ -204,8 +208,8 @@
 
 <script setup>
 import { inject, reactive, ref } from 'vue'
-import { ButtonBase, Checkbox, Input, Loader, RadioGroup } from 'beui-vue'
-import { Eye, EyeOff, Mail, Plus, Search, X } from 'lucide-vue-next'
+import { ButtonBase, Checkbox, ClickBurst, DeleteButton, Input, Loader, LockToggle, RadioGroup } from 'beui-vue'
+import { Eye, EyeOff, Mail, Pencil, Plus, Search, UserCog, X } from 'lucide-vue-next'
 import FormDialog from '@/components/FormDialog.vue'
 import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vue'
 import { showMessage } from '@/composables/util'
@@ -216,6 +220,7 @@ import { getRolePageList } from '@/api/admin/role'
 import { useCrudTable } from '@/composables/useCrudTable'
 
 const confirmAction = inject('confirmCreatorAction')
+const deleteLabels = { delete: '删除用户', confirm: '确认删除', cancel: '取消', deleting: '删除中', deleted: '已删除' }
 const searchUsername = ref('')
 const searchEmail = ref('')
 const previewImage = ref('')
@@ -373,20 +378,25 @@ async function handleSubmit() {
 }
 
 /**
- * 确认删除目标用户并刷新列表。
+ * 为用户冻结/解冻锁切换组件提供中文无障碍提示文案。
+ */
+function getLockLabels(row) {
+    return {
+        lock: row.state === 0 ? '冻结用户' : '解冻用户',
+        locked: '已冻结',
+        unlocked: '正常'
+    }
+}
+
+/**
+ * 行内二次确认后删除目标用户并刷新列表。
  */
 async function handleDelete(row) {
-    try {
-        await confirmAction('是否确定要删除该用户？', '删除用户')
-        const res = await deleteUser(row.uuid)
-        if (res.success) {
-            showMessage('删除成功')
-            if (tableData.value.length === 1 && current.value > 1) current.value--
-            getTableData()
-        }
-    } catch {
-        // 用户取消
-    }
+    const res = await deleteUser(row.uuid)
+    if (!res.success) throw new Error(res.message || '删除用户失败')
+    showMessage('删除成功')
+    if (tableData.value.length === 1 && current.value > 1) current.value--
+    await getTableData()
 }
 
 /**

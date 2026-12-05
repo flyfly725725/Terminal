@@ -45,7 +45,7 @@
                             <th style="min-width: 200px;">描述</th>
                             <th class="is-center" style="width: 80px;">排序</th>
                             <th style="width: 176px;">创建时间</th>
-                            <th class="is-right" style="width: 140px;">操作</th>
+                            <th class="is-right" style="width: 168px;">操作</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -60,13 +60,14 @@
                             <td class="admin-cell-num">{{ row.createTime || '—' }}</td>
                             <td class="is-right">
                                 <div class="admin-row-actions">
-                                    <button type="button" class="admin-link-btn" @click="showEditDialog(row)">
-                                        编辑
-                                    </button>
-                                    <button type="button" class="admin-link-btn admin-link-btn--danger"
-                                            @click="handleDelete(row)">
-                                        删除
-                                    </button>
+                                    <ClickBurst origin="center" :count="4" :spread="12" :colors="['var(--beui-primary)']">
+                                        <ButtonBase variant="ghost" size="icon" aria-label="编辑角色" title="编辑角色"
+                                                    @click="showEditDialog(row)">
+                                            <Pencil :size="16" aria-hidden="true" />
+                                        </ButtonBase>
+                                    </ClickBurst>
+                                    <DeleteButton :labels="deleteLabels" :disabled="tableLoading"
+                                                  :on-delete="() => handleDelete(row)" />
                                 </div>
                             </td>
                         </tr>
@@ -116,16 +117,16 @@
 </template>
 
 <script setup>
-import { inject, reactive, ref } from 'vue'
-import { ButtonBase, Input, Loader } from 'beui-vue'
-import { KeyRound, Plus, Search } from 'lucide-vue-next'
+import { reactive, ref } from 'vue'
+import { ButtonBase, ClickBurst, DeleteButton, Input, Loader } from 'beui-vue'
+import { KeyRound, Pencil, Plus, Search } from 'lucide-vue-next'
 import FormDialog from '@/components/FormDialog.vue'
 import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vue'
 import { showMessage } from '@/composables/util'
 import { addRole, deleteRole, getRolePageList, updateRole } from '@/api/admin/role'
 import { useCrudTable } from '@/composables/useCrudTable'
 
-const confirmAction = inject('confirmCreatorAction')
+const deleteLabels = { delete: '删除角色', confirm: '确认删除', cancel: '取消', deleting: '删除中', deleted: '已删除' }
 const searchRoleKey = ref('')
 const searchRoleName = ref('')
 
@@ -251,20 +252,14 @@ async function handleSubmit() {
 }
 
 /**
- * 确认删除目标角色并刷新列表。
+ * 行内二次确认后删除目标角色并刷新列表。
  */
 async function handleDelete(row) {
-    try {
-        await confirmAction('是否确定要删除该角色？', '删除角色')
-        const res = await deleteRole(row.id)
-        if (res.success) {
-            showMessage('删除成功')
-            if (tableData.value.length === 1 && current.value > 1) current.value--
-            getTableData()
-        }
-    } catch {
-        // 用户取消
-    }
+    const res = await deleteRole(row.id)
+    if (!res.success) throw new Error(res.message || '删除角色失败')
+    showMessage('删除成功')
+    if (tableData.value.length === 1 && current.value > 1) current.value--
+    await getTableData()
 }
 
 getTableData()
