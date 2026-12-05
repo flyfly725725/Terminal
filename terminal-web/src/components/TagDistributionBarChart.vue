@@ -28,7 +28,7 @@ const series = computed(() => [
     {
         id: 'articles',
         name: '文章数',
-        color: 'var(--beui-accent)',
+        color: '#2563eb',
         values: counts.value
     }
 ])

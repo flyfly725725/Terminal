@@ -39,18 +39,23 @@
                                 </template>
                                 {{ group.label }}
                             </AnimatedSidebarMenuButton>
-                            <AnimatedSidebarMenuSub :open="isGroupOpen(group.id)">
-                                <AnimatedSidebarMenuSubItem v-for="item in group.items" :key="item.path">
-                                    <AnimatedSidebarMenuSubButton :is-active="route.path === item.path"
-                                                                  :data-menu-path="item.path"
-                                                                  @select="navigate(item.path)">
-                                        <template #icon>
-                                            <component :is="item.icon" :size="15" aria-hidden="true" />
-                                        </template>
-                                        {{ item.label }}
-                                    </AnimatedSidebarMenuSubButton>
-                                </AnimatedSidebarMenuSubItem>
-                            </AnimatedSidebarMenuSub>
+                            <div class="admin-sub-collapse" :class="{ 'is-open': isGroupOpen(group.id) }"
+                                 :inert="!isGroupOpen(group.id)" :aria-hidden="!isGroupOpen(group.id)">
+                                <div class="admin-sub-inner">
+                                    <ul class="be-asb-sub" data-slot="sidebar-menu-sub">
+                                        <li v-for="item in group.items" :key="item.path" class="be-asb-sub-item">
+                                            <AnimatedSidebarMenuSubButton :is-active="route.path === item.path"
+                                                                          :data-menu-path="item.path"
+                                                                          @select="navigate(item.path)">
+                                                <template #icon>
+                                                    <component :is="item.icon" :size="15" aria-hidden="true" />
+                                                </template>
+                                                {{ item.label }}
+                                            </AnimatedSidebarMenuSubButton>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
                         </AnimatedSidebarMenuItem>
                     </AnimatedSidebarMenu>
                 </AnimatedSidebarGroupContent>
@@ -96,9 +101,9 @@ import { useRoute, useRouter } from 'vue-router'
 import {
     AnimatedSidebarClose, AnimatedSidebarContent, AnimatedSidebarFooter, AnimatedSidebarGroup,
     AnimatedSidebarGroupContent, AnimatedSidebarHeader, AnimatedSidebarMenu, AnimatedSidebarMenuButton,
-    AnimatedSidebarMenuItem, AnimatedSidebarMenuSub, AnimatedSidebarMenuSubButton,
-    AnimatedSidebarMenuSubItem, AnimatedSidebarPanel, AnimatedSidebarRail, DropdownMenu,
-    DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, useAnimatedSidebar
+    AnimatedSidebarMenuItem, AnimatedSidebarMenuSubButton, AnimatedSidebarPanel, AnimatedSidebarRail,
+    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+    useAnimatedSidebar
 } from 'beui-vue'
 import {
     Activity, AlertTriangle, BookOpen, ChevronsUpDown, FileText, FolderTree, Gauge, Globe,
@@ -327,11 +332,40 @@ function cancelPreload() {
     font-weight: 600;
 }
 
+.admin-sidebar-panel :deep(.be-asb-item) {
+    transform: none !important;
+}
+
+.admin-sub-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+}
+
+.admin-sub-collapse.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+.admin-sub-inner {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 0;
+}
+
 .admin-sidebar-panel :deep(.be-asb-sub) {
     gap: 2px;
     margin: 4px 0 4px 24px;
     padding: 0 0 0 10px;
     border-left-color: var(--beui-border-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-sub-collapse {
+        transition: none;
+    }
 }
 
 .admin-sidebar-panel :deep(.be-asb-sub-button) {

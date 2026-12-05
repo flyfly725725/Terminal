@@ -7,6 +7,7 @@
 }
 
 .admin-surface-card {
+    position: relative;
     background: var(--admin-surface);
     border: 1px solid var(--admin-border);
     border-radius: 12px;
@@ -14,9 +15,13 @@
     min-width: 0;
 }
 
+.admin-surface-card:has([aria-expanded='true']) {
+    z-index: 30;
+}
+
 .admin-surface-card--flush {
     padding: 0;
-    overflow: hidden;
+    overflow: visible;
 }
 
 .admin-surface-card--table {
@@ -39,10 +44,24 @@
 }
 
 .admin-toolbar-select {
+    position: relative;
     flex: 0 0 auto;
     width: 156px;
     max-width: 100%;
     min-width: 0;
+}
+
+.admin-toolbar-select:has([aria-expanded='true']) {
+    z-index: 30;
+}
+
+.admin-layout .be-select {
+    position: relative;
+}
+
+.admin-layout .be-select-panel {
+    position: absolute;
+    z-index: 40;
 }
 
 .admin-toolbar-date {

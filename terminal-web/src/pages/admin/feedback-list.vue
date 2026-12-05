@@ -35,7 +35,7 @@
         </section>
 
         <section class="admin-surface-card admin-surface-card--table" aria-label="反馈列表">
-            <div class="admin-table-shell">
+            <div class="admin-table-shell feedback-table-shell">
                 <div v-if="tableLoading" class="admin-table-loading" role="status" aria-label="加载中">
                     <Loader variant="comet" :size="22" />
                 </div>
@@ -300,8 +300,19 @@ onMounted(() => Promise.all([loadSummary(), getTableData()]))
 }
 
 .feedback-status-select {
+    position: relative;
     width: 112px;
     margin-inline: auto;
+}
+
+.feedback-status-select:has([aria-expanded='true']) {
+    z-index: 35;
+}
+
+@media (min-width: 1024px) {
+    .feedback-table-shell {
+        overflow: visible;
+    }
 }
 
 @media (max-width: 1024px) {

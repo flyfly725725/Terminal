@@ -1,5 +1,5 @@
 <template>
-    <div class="publish-calendar-scroll">
+        <div class="publish-calendar-scroll" :style="{ '--calendar-weeks': calendarWeeks }">
         <HeatCalendar :weeks="calendarWeeks" :end-date="calendarEndDate" :values="calendarValues"
                       :max-count="maxDailyCount" unit="篇" color="var(--beui-accent)" :labels="calendarLabels">
             <HeatCalendarGrid>
@@ -73,5 +73,36 @@ const calendarValues = computed(() => {
     max-width: 100%;
     overflow-x: auto;
     padding-top: 4px;
+}
+
+.publish-calendar-scroll :deep(.heat) {
+    width: 100%;
+}
+
+.publish-calendar-scroll :deep([data-slot='heat-calendar-grid']) {
+    width: 100% !important;
+    min-width: calc(var(--calendar-weeks, 26) * 19px);
+    max-width: calc(var(--calendar-weeks, 26) * 30px);
+    grid-template-rows: 18px repeat(7, auto) !important;
+    gap: 5px !important;
+}
+
+.publish-calendar-scroll :deep(.month) {
+    font-size: 12px;
+}
+
+.publish-calendar-scroll :deep(.face) {
+    border-radius: 5px;
+}
+
+.publish-calendar-scroll :deep(.legend) {
+    max-width: calc(var(--calendar-weeks, 26) * 30px);
+    margin-top: 14px;
+}
+
+.publish-calendar-scroll :deep(.steps button) {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
 }
 </style>

@@ -24,14 +24,14 @@ const props = defineProps({
 })
 
 const segmentPalette = [
-    'var(--beui-accent)',
-    'var(--beui-primary)',
-    'var(--beui-success)',
-    'var(--beui-warning-text)',
-    'var(--beui-destructive)',
+    '#2563eb',
+    '#38bdf8',
+    '#0d9488',
+    '#fbbf24',
     '#6366f1',
+    '#a1a1aa',
     '#14b8a6',
-    '#8b5cf6'
+    '#f59e0b'
 ]
 
 const chartLabels = {

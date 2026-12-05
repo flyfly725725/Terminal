@@ -33,7 +33,7 @@ const series = computed(() => [
     {
         id: 'pv',
         name: '访问量',
-        color: 'var(--beui-accent)',
+        color: '#2563eb',
         values: counts.value
     }
 ])

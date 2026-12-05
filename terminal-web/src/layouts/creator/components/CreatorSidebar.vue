@@ -42,19 +42,24 @@
                                 </template>
                                 {{ group.title }}
                             </AnimatedSidebarMenuButton>
-                            <AnimatedSidebarMenuSub :open="isGroupOpen(group.key)">
-                                <AnimatedSidebarMenuSubItem v-for="item in group.items" :key="item.path">
-                                    <AnimatedSidebarMenuSubButton :is-active="route.path === item.path"
-                                                                  @select="navigate(item.path)"
-                                                                  @mouseenter="preloadRoute(item.path)"
-                                                                  @focus="preloadRoute(item.path)">
-                                        <template #icon>
-                                            <component :is="item.icon" :size="15" aria-hidden="true" />
-                                        </template>
-                                        {{ item.title }}
-                                    </AnimatedSidebarMenuSubButton>
-                                </AnimatedSidebarMenuSubItem>
-                            </AnimatedSidebarMenuSub>
+                            <div class="creator-sub-collapse" :class="{ 'is-open': isGroupOpen(group.key) }"
+                                 :inert="!isGroupOpen(group.key)" :aria-hidden="!isGroupOpen(group.key)">
+                                <div class="creator-sub-inner">
+                                    <ul class="be-asb-sub" data-slot="sidebar-menu-sub">
+                                        <li v-for="item in group.items" :key="item.path" class="be-asb-sub-item">
+                                            <AnimatedSidebarMenuSubButton :is-active="route.path === item.path"
+                                                                          @select="navigate(item.path)"
+                                                                          @mouseenter="preloadRoute(item.path)"
+                                                                          @focus="preloadRoute(item.path)">
+                                                <template #icon>
+                                                    <component :is="item.icon" :size="15" aria-hidden="true" />
+                                                </template>
+                                                {{ item.title }}
+                                            </AnimatedSidebarMenuSubButton>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
                         </AnimatedSidebarMenuItem>
                     </AnimatedSidebarMenu>
                 </AnimatedSidebarGroupContent>
@@ -69,8 +74,7 @@ import { useRoute, useRouter } from 'vue-router'
 import {
     AnimatedSidebarClose, AnimatedSidebarContent, AnimatedSidebarGroup, AnimatedSidebarGroupContent,
     AnimatedSidebarHeader, AnimatedSidebarMenu, AnimatedSidebarMenuButton, AnimatedSidebarMenuItem,
-    AnimatedSidebarMenuSub, AnimatedSidebarMenuSubButton, AnimatedSidebarMenuSubItem,
-    AnimatedSidebarPanel, useAnimatedSidebar
+    AnimatedSidebarMenuSubButton, AnimatedSidebarPanel, useAnimatedSidebar
 } from 'beui-vue'
 import {
     BookOpen, CircleHelp, FileText, FolderOpen, Home, LayoutDashboard,
@@ -220,10 +224,39 @@ watch(() => route.path, path => {
     font-weight: 600;
 }
 
+.creator-sidebar :deep(.be-asb-item) {
+    transform: none !important;
+}
+
+.creator-sub-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+}
+
+.creator-sub-collapse.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+.creator-sub-inner {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 0;
+}
+
 .creator-sidebar :deep(.be-asb-sub) {
     gap: 2px;
     margin: 4px 0 2px 20px;
     padding: 0 0 0 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .creator-sub-collapse {
+        transition: none;
+    }
 }
 
 .creator-sidebar :deep(.be-asb-sub-button) {
