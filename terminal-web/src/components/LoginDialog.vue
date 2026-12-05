@@ -16,61 +16,54 @@
                     </header>
                     <p v-if="view === 'login' && loginHint" class="auth-hint">{{ loginHint }}</p>
 
-                    <el-form
+                    <form
                         v-if="view === 'login'"
-                        ref="loginFormRef"
-                        :model="loginForm"
-                        :rules="loginRules"
-                        :show-message="false"
                         class="auth-form"
                         novalidate
-                        @validate="(field, valid, message) => loginErrors[field] = valid ? '' : message"
                         @submit.prevent="handleLogin"
                     >
-                        <el-form-item prop="username">
-                            <Input
-                                v-model="loginForm.username"
-                                label="Email"
-                                type="email"
-                                placeholder="you@example.com"
-                                name="username"
-                                autocomplete="username"
-                                :error="loginErrors.username"
-                                reserve-error-line
-                                @blur="loginFormRef?.validateField('username', () => {})"
-                            >
-                                <template #leftIcon>
-                                    <Mail aria-hidden="true" />
-                                </template>
-                            </Input>
-                        </el-form-item>
-                        <el-form-item prop="password">
-                            <Input
-                                v-model="loginForm.password"
-                                label="密码"
-                                :type="showPassword ? 'text' : 'password'"
-                                name="password"
-                                autocomplete="current-password"
-                                :error="loginErrors.password"
-                                reserve-error-line
-                                @blur="loginFormRef?.validateField('password', () => {})"
-                            >
-                                <template #leftIcon>
-                                    <Lock aria-hidden="true" />
-                                </template>
-                                <template #rightIcon>
-                                    <button
-                                        type="button"
-                                        :aria-label="showPassword ? '隐藏密码' : '显示密码'"
-                                        @mousedown.prevent
-                                        @click="showPassword = !showPassword"
-                                    >
-                                        <EyeOff v-if="showPassword" aria-hidden="true" />
-                                        <Eye v-else aria-hidden="true" />
-                                    </button>
-                                </template>
-                            </Input>
-                        </el-form-item>
+                        <Input
+                            v-model="loginForm.username"
+                            label="Email"
+                            type="email"
+                            placeholder="you@example.com"
+                            name="username"
+                            autocomplete="username"
+                            :error="loginErrors.username"
+                            reserve-error-line
+                            @update:model-value="loginErrors.username = ''"
+                            @blur="validateLoginField('username')"
+                        >
+                            <template #leftIcon>
+                                <Mail aria-hidden="true" />
+                            </template>
+                        </Input>
+                        <Input
+                            v-model="loginForm.password"
+                            label="密码"
+                            :type="showPassword ? 'text' : 'password'"
+                            name="password"
+                            autocomplete="current-password"
+                            :error="loginErrors.password"
+                            reserve-error-line
+                            @update:model-value="loginErrors.password = ''"
+                            @blur="validateLoginField('password')"
+                        >
+                            <template #leftIcon>
+                                <Lock aria-hidden="true" />
+                            </template>
+                            <template #rightIcon>
+                                <button
+                                    type="button"
+                                    :aria-label="showPassword ? '隐藏密码' : '显示密码'"
+                                    @mousedown.prevent
+                                    @click="showPassword = !showPassword"
+                                >
+                                    <EyeOff v-if="showPassword" aria-hidden="true" />
+                                    <Eye v-else aria-hidden="true" />
+                                </button>
+                            </template>
+                        </Input>
                         <ButtonBase
                             type="submit"
                             variant="outline"
@@ -85,91 +78,83 @@
                         <ButtonBase variant="ghost" class="auth-switch" @click="switchView('register')">
                             立即注册
                         </ButtonBase>
-                    </el-form>
+                    </form>
 
-                    <el-form
+                    <form
                         v-else
-                        ref="registerFormRef"
-                        :model="registerForm"
-                        :rules="registerRules"
-                        :show-message="false"
                         class="auth-form"
                         novalidate
-                        @validate="(field, valid, message) => registerErrors[field] = valid ? '' : message"
                         @submit.prevent="handleRegister"
                     >
-                        <el-form-item prop="email">
-                            <Input
-                                v-model="registerForm.email"
-                                label="Email"
-                                type="email"
-                                placeholder="you@example.com"
-                                name="email"
-                                autocomplete="email"
-                                :error="registerErrors.email"
-                                reserve-error-line
-                                @blur="registerFormRef?.validateField('email', () => {})"
+                        <Input
+                            v-model="registerForm.email"
+                            label="Email"
+                            type="email"
+                            placeholder="you@example.com"
+                            name="email"
+                            autocomplete="email"
+                            :error="registerErrors.email"
+                            reserve-error-line
+                            @update:model-value="registerErrors.email = ''"
+                            @blur="validateRegisterField('email')"
+                        >
+                            <template #leftIcon>
+                                <Mail aria-hidden="true" />
+                            </template>
+                        </Input>
+                        <div class="auth-code">
+                            <OTPInput
+                                v-model="registerForm.code"
+                                :length="6"
+                                label="验证码"
+                                :status="registerErrors.code ? 'error' : 'idle'"
+                                :error-message="registerErrors.code"
+                                @update:model-value="registerErrors.code = ''"
+                                @focusout="validateRegisterField('code')"
+                                @complete="validateRegisterField('code')"
+                            />
+                            <ButtonBase
+                                variant="outline"
+                                class="auth-code-button"
+                                :disabled="sendCodeLoading || codeCountdown > 0"
+                                @click="handleSendCode"
                             >
-                                <template #leftIcon>
-                                    <Mail aria-hidden="true" />
-                                </template>
-                            </Input>
-                        </el-form-item>
-                        <el-form-item prop="code">
-                            <div class="auth-code">
-                                <OTPInput
-                                    v-model="registerForm.code"
-                                    :length="6"
-                                    label="验证码"
-                                    :status="registerErrors.code ? 'error' : 'idle'"
-                                    :error-message="registerErrors.code"
-                                    @focusout="registerFormRef?.validateField('code', () => {})"
-                                    @complete="registerFormRef?.validateField('code', () => {})"
-                                />
-                                <ButtonBase
-                                    variant="outline"
-                                    class="auth-code-button"
-                                    :disabled="sendCodeLoading || codeCountdown > 0"
-                                    @click="handleSendCode"
+                                {{ codeCountdown > 0 ? `${codeCountdown} 秒后重发` : '获取验证码' }}
+                            </ButtonBase>
+                        </div>
+                        <Input
+                            v-model="registerForm.password"
+                            label="密码"
+                            :type="showPassword ? 'text' : 'password'"
+                            name="password"
+                            autocomplete="new-password"
+                            :error="registerErrors.password"
+                            reserve-error-line
+                            @update:model-value="registerErrors.password = ''"
+                            @blur="validateRegisterField('password')"
+                        >
+                            <template #leftIcon>
+                                <Lock aria-hidden="true" />
+                            </template>
+                            <template #rightIcon>
+                                <button
+                                    type="button"
+                                    :aria-label="showPassword ? '隐藏密码' : '显示密码'"
+                                    @mousedown.prevent
+                                    @click="showPassword = !showPassword"
                                 >
-                                    {{ codeCountdown > 0 ? `${codeCountdown} 秒后重发` : '获取验证码' }}
-                                </ButtonBase>
-                            </div>
-                        </el-form-item>
-                        <el-form-item prop="password">
-                            <Input
-                                v-model="registerForm.password"
-                                label="密码"
-                                :type="showPassword ? 'text' : 'password'"
-                                name="password"
-                                autocomplete="new-password"
-                                :error="registerErrors.password"
-                                reserve-error-line
-                                @blur="registerFormRef?.validateField('password', () => {})"
-                            >
-                                <template #leftIcon>
-                                    <Lock aria-hidden="true" />
-                                </template>
-                                <template #rightIcon>
-                                    <button
-                                        type="button"
-                                        :aria-label="showPassword ? '隐藏密码' : '显示密码'"
-                                        @mousedown.prevent
-                                        @click="showPassword = !showPassword"
-                                    >
-                                        <EyeOff v-if="showPassword" aria-hidden="true" />
-                                        <Eye v-else aria-hidden="true" />
-                                    </button>
-                                </template>
-                            </Input>
-                        </el-form-item>
+                                    <EyeOff v-if="showPassword" aria-hidden="true" />
+                                    <Eye v-else aria-hidden="true" />
+                                </button>
+                            </template>
+                        </Input>
                         <ButtonBase type="submit" size="lg" class="w-full" :disabled="registerLoading">
                             {{ registerLoading ? '注册中…' : '注册' }}
                         </ButtonBase>
                         <ButtonBase variant="ghost" class="auth-switch" @click="switchView('login')">
                             返回登录
                         </ButtonBase>
-                    </el-form>
+                    </form>
                 </template>
             </MorphingModal>
         </div>
@@ -181,7 +166,6 @@ import { inject, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { ButtonBase, Input, MorphingModal, OTPInput } from 'beui-vue'
 import { Eye, EyeOff, Lock, LogIn, Mail, X } from 'lucide-vue-next'
 import { webRegister, sendWebVerificationCode } from '@/api/frontend/auth'
-import { showMessage } from '@/composables/util'
 import { useCreatorStore } from '@/stores/creator'
 import { useFrontendUserStore } from '@/stores/frontend-user'
 
@@ -192,8 +176,6 @@ const showFrontendAuthToast = inject('showFrontendAuthToast')
 const viewId = ref(null)
 const loginHint = ref('')
 const showPassword = ref(false)
-const loginFormRef = ref(null)
-const registerFormRef = ref(null)
 const loginLoading = ref(false)
 const registerLoading = ref(false)
 const sendCodeLoading = ref(false)
@@ -201,23 +183,55 @@ const codeCountdown = ref(0)
 let countdownTimer
 let dialogSession = 0
 
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const loginForm = reactive({ username: '', password: '' })
 const registerForm = reactive({ email: '', code: '', password: '' })
 const loginErrors = reactive({ username: '', password: '' })
 const registerErrors = reactive({ email: '', code: '', password: '' })
-const emailRules = [
-    { required: true, message: '请输入邮箱', trigger: 'blur' },
-    { type: 'email', message: '请输入正确的邮箱格式', trigger: 'blur' }
-]
-const passwordRule = { required: true, message: '请输入密码', trigger: 'blur' }
-const loginRules = { username: emailRules, password: [passwordRule] }
-const registerRules = {
-    email: emailRules,
-    code: [
-        { required: true, message: '请输入验证码', trigger: 'blur' },
-        { pattern: /^[0-9]{6}$/, message: '请输入 6 位数字验证码', trigger: 'blur' }
-    ],
-    password: [passwordRule, { min: 6, max: 20, message: '密码长度在 6 到 20 个字符', trigger: 'blur' }]
+
+/**
+ * 校验邮箱字段非空与格式，供登录和注册表单复用。
+ */
+function getEmailError(value) {
+    const trimmed = String(value || '').trim()
+    if (!trimmed) return '请输入邮箱'
+    return emailPattern.test(trimmed) ? '' : '请输入正确的邮箱格式'
+}
+
+/**
+ * 校验登录表单中的单个字段并同步错误提示。
+ */
+function validateLoginField(field) {
+    if (field === 'username') {
+        loginErrors.username = getEmailError(loginForm.username)
+        return !loginErrors.username
+    }
+    loginErrors.password = loginForm.password ? '' : '请输入密码'
+    return !loginErrors.password
+}
+
+/**
+ * 校验注册表单中的单个字段并同步错误提示。
+ */
+function validateRegisterField(field) {
+    if (field === 'email') {
+        registerErrors.email = getEmailError(registerForm.email)
+        return !registerErrors.email
+    }
+    if (field === 'code') {
+        if (!registerForm.code) registerErrors.code = '请输入验证码'
+        else if (!/^[0-9]{6}$/.test(registerForm.code)) registerErrors.code = '请输入 6 位数字验证码'
+        else registerErrors.code = ''
+        return !registerErrors.code
+    }
+    if (!registerForm.password) {
+        registerErrors.password = '请输入密码'
+    } else if (registerForm.password.length < 6 || registerForm.password.length > 20) {
+        registerErrors.password = '密码长度在 6 到 20 个字符'
+    } else {
+        registerErrors.password = ''
+    }
+    return !registerErrors.password
 }
 
 watch(viewId, (view) => {
@@ -269,14 +283,13 @@ function switchView(view) {
  */
 async function handleLogin() {
     if (loginLoading.value) return
+    const valid = validateLoginField('username') & validateLoginField('password')
+    if (!valid || viewId.value !== 'login') return
     const session = dialogSession
     loginLoading.value = true
     try {
-        const valid = await loginFormRef.value.validate().catch(() => false)
-        if (!valid || session !== dialogSession || viewId.value !== 'login') return
-
-        const res = await frontendUserStore.login(loginForm.username, loginForm.password)
-        if (res.success) {
+        const res = await frontendUserStore.login(loginForm.username.trim(), loginForm.password)
+        if (res.success && session === dialogSession) {
             if (frontendUserStore.canEnterCreator) await creatorStore.setCreatorInfo()
             viewId.value = null
             showFrontendAuthToast('登录成功')
@@ -294,15 +307,13 @@ async function handleLogin() {
  */
 async function handleSendCode() {
     if (sendCodeLoading.value || codeCountdown.value > 0) return
+    if (!validateRegisterField('email') || viewId.value !== 'register') return
     const session = dialogSession
     sendCodeLoading.value = true
     try {
-        const valid = await registerFormRef.value.validateField('email').catch(() => false)
-        if (!valid || session !== dialogSession || viewId.value !== 'register') return
-
-        const res = await sendWebVerificationCode(registerForm.email)
+        const res = await sendWebVerificationCode(registerForm.email.trim())
         if (res.success && session === dialogSession) {
-            showMessage('验证码已发送到您的邮箱')
+            showFrontendAuthToast('验证码已发送到您的邮箱')
             codeCountdown.value = 60
             countdownTimer = setInterval(() => {
                 codeCountdown.value--
@@ -321,16 +332,18 @@ async function handleSendCode() {
  */
 async function handleRegister() {
     if (registerLoading.value) return
+    const valid = validateRegisterField('email')
+        & validateRegisterField('code')
+        & validateRegisterField('password')
+    if (!valid || viewId.value !== 'register') return
     const session = dialogSession
     registerLoading.value = true
     try {
-        const valid = await registerFormRef.value.validate().catch(() => false)
-        if (!valid || session !== dialogSession || viewId.value !== 'register') return
-
-        const { email, code, password } = registerForm
+        const email = registerForm.email.trim()
+        const { code, password } = registerForm
         const res = await webRegister(email, code, password)
         if (res.success && session === dialogSession) {
-            showMessage('注册成功，请登录')
+            showFrontendAuthToast('注册成功，请登录')
             switchView('login')
             loginForm.username = email
         }
@@ -397,10 +410,6 @@ defineExpose({ open })
 .auth-form {
     display: grid;
     gap: 8px;
-}
-
-.auth-form :deep(.el-form-item) {
-    margin: 0;
 }
 
 .auth-form :deep(.be-input) {

@@ -29,11 +29,12 @@
 </template>
 
 <script setup>
-import { provide } from 'vue'
+import { onBeforeUnmount, provide } from 'vue'
 import zhCn from 'element-plus/dist/locale/zh-cn.mjs'
 import { AnimatedToastStack, useAnimatedToastStack } from 'beui-vue'
 import 'beui-vue/style.css'
 import '@/assets/beui-theme.css'
+import { registerFrontendToast } from '@/composables/frontendToast'
 
 const locale = zhCn
 const { toasts: frontendToasts, showToast, dismissToast, pause, resume } = useAnimatedToastStack({ limit: 1 })
@@ -44,6 +45,9 @@ const { toasts: frontendToasts, showToast, dismissToast, pause, resume } = useAn
 function showFrontendToast(title, type = 'success') {
     showToast({ title, status: type === 'warning' ? 'info' : type, dismissible: false })
 }
+
+registerFrontendToast(showFrontendToast)
+onBeforeUnmount(() => registerFrontendToast(null))
 
 provide('showFrontendAuthToast', showFrontendToast)
 provide('showFrontendToast', showFrontendToast)

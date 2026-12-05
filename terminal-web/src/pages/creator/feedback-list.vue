@@ -1,96 +1,81 @@
 <template>
-    <div class="feedback-page">
-        <div class="feedback-filter-panel">
-            <div class="feedback-filter-row">
-                <el-input v-model="title" class="feedback-search" placeholder="搜索反馈标题" clearable
-                          @clear="searchFeedback" @keyup.enter="searchFeedback">
-                    <template #prefix><el-icon><Search /></el-icon></template>
-                </el-input>
-                <div class="feedback-filter-actions">
-                    <el-button type="primary" :icon="Search" :loading="loading" @click="searchFeedback">查询</el-button>
-                    <el-button :icon="RefreshLeft" @click="resetSearch">重置</el-button>
-                    <button type="button" class="feedback-submit-button" @click="editorRef?.open()">
-                        <Plus :size="16" aria-hidden="true" />
-                        提交反馈
-                    </button>
+    <div class="creator-data-table-page">
+        <div class="creator-page-filters">
+            <form class="creator-list-filters" @submit.prevent="searchFeedback">
+                <Input v-model="title" class="creator-filter-search" aria-label="搜索反馈标题"
+                       placeholder="搜索反馈标题">
+                    <template #leftIcon><Search :size="16" aria-hidden="true" /></template>
+                </Input>
+                <div class="creator-list-actions">
+                    <ButtonBase type="submit" variant="outline" :disabled="loading">查询</ButtonBase>
+                    <ButtonBase variant="ghost" @click="resetSearch">重置</ButtonBase>
+                    <ButtonBase @click="editorRef?.open()"><Plus :size="16" />提交反馈</ButtonBase>
                 </div>
-            </div>
-            <div class="feedback-status-tabs" role="tablist" aria-label="反馈状态">
-                <button v-for="item in statusOptions" :key="item.value ?? 'all'" type="button" role="tab"
-                        :aria-selected="status === item.value" :class="{ active: status === item.value }"
-                        @click="selectStatus(item.value)">
-                    <span>{{ item.label }}</span>
-                    <strong v-if="item.count !== undefined">{{ item.count }}</strong>
-                </button>
-            </div>
+            </form>
+            <Tabs :model-value="String(status ?? 'all')" class="creator-panel-tabs" variant="underline"
+                  @update:model-value="selectStatus($event === 'all' ? null : Number($event))">
+                <TabsList aria-label="反馈状态">
+                    <TabsTrigger v-for="option in statusOptions" :key="option.label" :value="String(option.value ?? 'all')">
+                        {{ option.label }} <AnimatedNumber :value="option.count ?? 0" />
+                    </TabsTrigger>
+                </TabsList>
+            </Tabs>
         </div>
 
-        <div ref="listRef" v-loading="loading" class="feedback-list">
-            <article v-for="item in records" :key="item.id" class="feedback-item">
-                <div class="feedback-item-main">
-                    <button type="button" class="feedback-item-title" @click="openDetail(item)">
-                        {{ item.title }}
+        <div ref="listRef" class="creator-data-table-area">
+            <Table :data="records" :columns="columns" :get-row-id="row => String(row.id)"
+                   :height="Math.max(48, tableHeight - 2)" :row-height="56"
+                   :min-column-width="176" :loading="loading" label="反馈列表">
+                <template #empty>暂无符合条件的反馈</template>
+                <template #cell-number="{ index }">
+                    <span class="beui-table-number">{{ (current - 1) * size + index + 1 }}</span>
+                </template>
+                <template #cell-title="{ row }">
+                    <button type="button" class="creator-table-title" :title="row.title" @click="openDetail(row)">
+                        {{ row.title }}
                     </button>
-                    <div class="feedback-item-meta">
-                        <span class="feedback-status" :class="statusMeta(item.status).className">
-                            <component :is="statusMeta(item.status).icon" :size="13" aria-hidden="true" />
-                            {{ statusMeta(item.status).label }}
-                        </span>
-                        <span class="feedback-meta-dot" aria-hidden="true"></span>
-                        <span>提交人：{{ item.submitterNickname || '用户已删除' }}</span>
-                        <span class="feedback-meta-dot" aria-hidden="true"></span>
-                        <span>{{ formatTime(item.createTime) }}</span>
+                </template>
+                <template #cell-status="{ row }">
+                    <span class="creator-table-status" :class="statusMeta(row.status).className"
+                          :title="statusMeta(row.status).label">
+                        <AgentIcon :name="statusMeta(row.status).icon" :size="16" aria-hidden="true" />
+                        <span class="sr-only">{{ statusMeta(row.status).label }}</span>
+                    </span>
+                </template>
+                <template #cell-submitterNickname="{ row }">
+                    <span :title="row.submitterNickname">{{ row.submitterNickname || '用户已删除' }}</span>
+                </template>
+                <template #cell-createTime="{ row }">{{ formatTime(row.createTime) }}</template>
+                <template #cell-actions="{ row }">
+                    <div class="creator-table-actions">
+                        <ButtonBase variant="ghost" size="icon" aria-label="查看反馈详情" title="查看反馈详情"
+                                    @click="openDetail(row)">
+                            <Eye :size="16" aria-hidden="true" />
+                        </ButtonBase>
+                        <DeleteButton v-if="row.canDelete" :labels="deleteLabels" :disabled="loading"
+                                      :on-delete="() => deleteFeedback(row)" />
                     </div>
-                </div>
-                <div class="feedback-item-actions">
-                    <button type="button" title="查看反馈详情" @click="openDetail(item)">
-                        <Eye :size="15" aria-hidden="true" />
-                        查看
-                    </button>
-                    <button v-if="item.canDelete" type="button" class="danger" title="删除反馈"
-                            @click="deleteFeedback(item)">
-                        <Trash2 :size="15" aria-hidden="true" />
-                        删除
-                    </button>
-                </div>
-            </article>
-            <div v-if="!loading && records.length === 0" class="feedback-empty">暂无符合条件的反馈</div>
+                </template>
+            </Table>
         </div>
 
-        <div v-if="total > 0" class="feedback-pagination">
-            <span>共 {{ total }} 条</span>
-            <div class="feedback-pagination-controls">
-                <el-select v-model="size" aria-label="每页条数" class="feedback-page-size" @change="changePageSize">
-                    <el-option :value="10" label="10 条/页" />
-                    <el-option :value="20" label="20 条/页" />
-                    <el-option :value="50" label="50 条/页" />
-                </el-select>
-                <button type="button" aria-label="上一页" :disabled="current <= 1" @click="goToPage(current - 1)">
-                    <ChevronLeft :size="17" />
-                </button>
-                <span>{{ current }} / {{ pageCount }}</span>
-                <button type="button" aria-label="下一页" :disabled="current >= pageCount" @click="goToPage(current + 1)">
-                    <ChevronRight :size="17" />
-                </button>
-            </div>
-        </div>
+        <CreatorPagination :current="current" :size="size" :total="total" :loading="loading"
+                           @page-change="goToPage" @size-change="changePageSize" />
 
         <FeedbackEditorDialog ref="editorRef" @saved="refreshData" />
-        <FeedbackDetailDialog v-model="detailVisible" :feedback="selectedFeedback" :loading="detailLoading"
-                              @delete="deleteFeedback" />
+        <FeedbackDetailDialog v-model="detailVisible" beui :feedback="selectedFeedback" :loading="detailLoading"
+                              @delete="confirmDeleteFeedback" />
     </div>
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
-import { RefreshLeft, Search } from '@element-plus/icons-vue'
-import {
-    ChevronLeft, ChevronRight, CircleCheck, CircleDot, CircleX, Eye, LoaderCircle,
-    Plus, Trash2
-} from 'lucide-vue-next'
+import { AgentIcon, AnimatedNumber, ButtonBase, DeleteButton, Input, Table, Tabs, TabsList, TabsTrigger } from 'beui-vue'
+import { useElementSize } from '@vueuse/core'
+import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vue'
+import { computed, inject, onMounted, reactive, ref } from 'vue'
+import { Eye, Plus, Search } from 'lucide-vue-next'
 import FeedbackDetailDialog from '@/components/FeedbackDetailDialog.vue'
 import FeedbackEditorDialog from '@/components/FeedbackEditorDialog.vue'
-import { showMessage, showModel } from '@/composables/util'
 import {
     deleteCreatorFeedback,
     getCreatorFeedbackDetail,
@@ -98,11 +83,37 @@ import {
     getCreatorFeedbackStatusSummary
 } from '@/api/creator/feedback'
 
+const showMessage = inject('showFrontendToast')
+const showModel = inject('confirmCreatorAction')
+
 const editorRef = ref(null)
 const listRef = ref(null)
+const { height: tableHeight } = useElementSize(listRef)
 const title = ref('')
 const status = ref(null)
 const records = ref([])
+const deleteLabels = {
+    delete: '删除反馈',
+    confirm: '确认删除',
+    cancel: '取消删除',
+    deleting: '删除中',
+    deleted: '已删除'
+}
+const feedbackStatuses = {
+    1: { label: '待处理', className: 'pending', icon: 'Clock3' },
+    2: { label: '处理中', className: 'processing', icon: 'LoaderCircle' },
+    3: { label: '已完成', className: 'completed', icon: 'CircleCheck' },
+    4: { label: '已关闭', className: 'closed', icon: 'CircleX' }
+}
+const unknownFeedbackStatus = { label: '未知状态', className: 'unknown', icon: 'CircleHelp' }
+const columns = [
+    { key: 'number', header: 'ID', width: '48px', align: 'center' },
+    { key: 'title', header: '标题' },
+    { key: 'status', header: '处理状态', width: '108px', align: 'center' },
+    { key: 'submitterNickname', header: '提交人', width: '132px' },
+    { key: 'createTime', header: '提交时间', width: '160px' },
+    { key: 'actions', header: '操作', width: '148px', align: 'right' }
+]
 const loading = ref(false)
 const current = ref(1)
 const size = ref(10)
@@ -126,12 +137,7 @@ const statusOptions = computed(() => [
  * 将反馈状态转换为创作者中心使用的图标和颜色。
  */
 function statusMeta(value) {
-    return ({
-        1: { label: '待处理', className: 'pending', icon: CircleDot },
-        2: { label: '处理中', className: 'processing', icon: LoaderCircle },
-        3: { label: '已完成', className: 'completed', icon: CircleCheck },
-        4: { label: '已关闭', className: 'closed', icon: CircleX }
-    })[value] || { label: '未知状态', className: 'unknown', icon: CircleDot }
+    return feedbackStatuses[value] ?? unknownFeedbackStatus
 }
 
 /**
@@ -147,7 +153,7 @@ function formatTime(value) {
 async function loadFeedbacks() {
     const requestId = ++listRequestId
     loading.value = true
-    listRef.value?.scrollTo({ top: 0 })
+    listRef.value?.querySelector('.table-scroll')?.scrollTo({ top: 0 })
     try {
         const result = await getCreatorFeedbackPageList({
             current: current.value,
@@ -254,17 +260,25 @@ async function openDetail(row) {
 }
 
 /**
- * 按后端返回的权限删除本人状态从未变更的待处理反馈。
+ * 保留反馈详情弹窗的删除确认，确认后复用表格的删除请求。
  */
-async function deleteFeedback(row) {
+async function confirmDeleteFeedback(row) {
     if (!row?.canDelete) return
     try {
         await showModel('确定删除这条反馈吗？删除后无法恢复。')
+        await deleteFeedback(row)
     } catch {
-        return
+        // 取消或请求失败时保留当前反馈。
     }
+}
+
+/**
+ * 删除已确认的反馈，并同步详情弹窗、列表和状态统计。
+ */
+async function deleteFeedback(row) {
+    if (!row?.canDelete) throw new Error('当前反馈无法删除')
     const result = await deleteCreatorFeedback(row.id)
-    if (!result.success) return
+    if (!result.success) throw new Error('删除反馈失败')
     showMessage('反馈已删除')
     if (selectedFeedback.value?.id === row.id) detailVisible.value = false
     await refreshData()
@@ -272,165 +286,3 @@ async function deleteFeedback(row) {
 
 onMounted(() => refreshData())
 </script>
-
-<style scoped>
-.feedback-page { display: flex; height: 100%; min-height: 0; flex-direction: column; gap: 16px; }
-.feedback-submit-button {
-    display: inline-flex;
-    min-height: 38px;
-    align-items: center;
-    gap: 7px;
-    padding: 0 14px;
-    border: 0;
-    border-radius: 6px;
-    color: #fff;
-    background: #10b981;
-    font-size: 13px;
-    font-weight: 500;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background-color 150ms ease;
-}
-.feedback-submit-button:hover { background: #059669; }
-.feedback-filter-panel { flex: none; padding-bottom: 2px; border-bottom: 1px solid #eee; container-type: inline-size; }
-.feedback-filter-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
-.feedback-search { width: 100% !important; min-width: 0; }
-.feedback-filter-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.feedback-filter-actions :deep(.el-button + .el-button) { margin-left: 0; }
-.feedback-status-tabs { display: flex; align-items: center; gap: 22px; margin-top: 14px; overflow-x: auto; }
-.feedback-status-tabs button {
-    display: inline-flex;
-    min-height: 40px;
-    align-items: center;
-    gap: 6px;
-    padding: 0 2px;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    color: #888;
-    background: transparent;
-    font-size: 13px;
-    white-space: nowrap;
-    cursor: pointer;
-}
-.feedback-status-tabs button:hover, .feedback-status-tabs button.active { color: #059669; }
-.feedback-status-tabs button.active { border-bottom-color: #10b981; font-weight: 600; }
-.feedback-status-tabs strong {
-    min-width: 18px;
-    padding: 1px 5px;
-    border-radius: 9px;
-    color: #888;
-    background: #f0f2f1;
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 16px;
-    text-align: center;
-}
-.feedback-status-tabs button.active strong { color: #047857; background: #d1fae5; }
-.feedback-list { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
-.feedback-item {
-    display: flex;
-    min-height: 76px;
-    align-items: center;
-    justify-content: space-between;
-    gap: 18px;
-    padding: 14px 0;
-    border-bottom: 1px solid #eee;
-}
-.feedback-item-main { min-width: 0; flex: 1; }
-.feedback-item-title {
-    display: block;
-    max-width: 100%;
-    overflow: hidden;
-    padding: 0;
-    border: 0;
-    color: #333;
-    background: transparent;
-    font-size: 15px;
-    font-weight: 500;
-    text-align: left;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    cursor: pointer;
-}
-.feedback-item-title:hover { color: #059669; }
-.feedback-item-meta {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px 8px;
-    margin-top: 8px;
-    color: #999;
-    font-size: 12px;
-}
-.feedback-status { display: inline-flex; align-items: center; gap: 4px; }
-.feedback-status.pending { color: #b45309; }
-.feedback-status.processing { color: #2563eb; }
-.feedback-status.completed { color: #059669; }
-.feedback-status.closed { color: #777; }
-.feedback-status.unknown { color: #777; }
-.feedback-meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #c7cfca; }
-.feedback-item-actions { display: flex; flex: 0 0 auto; gap: 4px; }
-.feedback-item-actions button {
-    display: inline-flex;
-    min-height: 34px;
-    align-items: center;
-    gap: 4px;
-    padding: 0 6px;
-    border: 0;
-    border-radius: 4px;
-    color: #777;
-    background: transparent;
-    font-size: 12px;
-    cursor: pointer;
-}
-.feedback-item-actions button:hover { color: #059669; background: #eef8f3; }
-.feedback-item-actions button.danger:hover { color: #dc2626; background: #fef2f2; }
-.feedback-empty { padding: 64px 0; color: #999; font-size: 14px; text-align: center; }
-.feedback-pagination {
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 12px 0 0;
-    border-top: 1px solid #eee;
-    color: #888;
-    font-size: 12px;
-}
-.feedback-pagination-controls { display: flex; align-items: center; gap: 8px; }
-.feedback-page-size { width: 106px; margin-right: 4px; }
-.feedback-pagination-controls button {
-    display: flex;
-    width: 34px;
-    height: 34px;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid #e5e7eb;
-    border-radius: 5px;
-    color: #666;
-    background: transparent;
-}
-.feedback-pagination-controls button:hover:not(:disabled) { border-color: #10b981; color: #059669; }
-.feedback-pagination-controls button:disabled { opacity: .4; cursor: not-allowed; }
-:global(.dark .feedback-item-title) { color: #e5e5e5; }
-:global(.dark .feedback-item-meta) { color: #999; }
-:global(.dark .feedback-item-actions button),
-:global(.dark .feedback-pagination) { color: #a6b2a9; }
-:global(.dark .feedback-filter-panel),
-:global(.dark .feedback-pagination),
-:global(.dark .feedback-item) { border-color: #252525; }
-:global(.dark .feedback-status-tabs strong) { color: #aaa; background: #222; }
-:global(.dark .feedback-status-tabs button.active strong) { color: #6ee7b7; background: #123428; }
-:global(.dark .feedback-item-actions button:hover) { color: #34d399; background: #123428; }
-:global(.dark .feedback-item-actions button.danger:hover) { color: #f87171; background: #3b1717; }
-:global(.dark .feedback-pagination-controls button) { border-color: #333; color: #aaa; }
-@container (max-width: 500px) {
-    .feedback-filter-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-    .feedback-filter-actions { width: 100%; }
-}
-@media (max-width: 600px) {
-    .feedback-item { align-items: stretch; flex-direction: column; gap: 4px; }
-    .feedback-item-actions { align-self: flex-end; }
-    .feedback-pagination { align-items: flex-start; flex-direction: column; }
-}
-</style>

@@ -1,17 +1,18 @@
 <template>
-    <div class="markdown-editor-with-gallery" :class="$attrs.class" :style="$attrs.style">
+    <div class="markdown-editor-with-gallery" :class="[$attrs.class, { 'is-beui': beui }]" :style="$attrs.style">
         <MdEditor ref="editorRef" v-bind="{ ...$attrs, class: undefined, style: undefined }"
                   class="gallery-editor" :model-value="modelValue" :toolbars="toolbars"
                   @update:model-value="emit('update:modelValue', $event)" @onFocus="hasFocused = true">
             <template #defToolbars>
                 <NormalToolbar class="gallery-toolbar-button" title="多图排版" aria-label="多图排版"
                                @onClick="openGallery">
-                    <el-icon class="gallery-toolbar-icon"><PictureRounded /></el-icon>
+                    <Images v-if="beui" :size="16" class="gallery-toolbar-icon" aria-hidden="true" />
+                    <el-icon v-else class="gallery-toolbar-icon"><PictureRounded /></el-icon>
                     <span>多图排版</span>
                 </NormalToolbar>
             </template>
         </MdEditor>
-        <MarkdownGalleryDialog v-model="galleryVisible" @insert="insertGallery" />
+        <MarkdownGalleryDialog v-model="galleryVisible" :beui="beui" @insert="insertGallery" />
     </div>
 </template>
 
@@ -19,11 +20,15 @@
 import { ref } from 'vue'
 import { MdEditor, NormalToolbar, allToolbar } from 'md-editor-v3'
 import { PictureRounded } from '@element-plus/icons-vue'
+import { Images } from 'lucide-vue-next'
 import 'md-editor-v3/lib/style.css'
 import MarkdownGalleryDialog from '@/components/MarkdownGalleryDialog.vue'
 
 defineOptions({ inheritAttrs: false })
-defineProps({ modelValue: { type: String, default: '' } })
+defineProps({
+    modelValue: { type: String, default: '' },
+    beui: { type: Boolean, default: false }
+})
 const emit = defineEmits(['update:modelValue'])
 const editorRef = ref(null)
 const galleryVisible = ref(false)
@@ -80,6 +85,9 @@ function insertGallery(content) {
     white-space: nowrap;
     font-size: 13px;
     color: var(--el-color-primary);
+}
+.is-beui .gallery-toolbar-button {
+    color: var(--beui-accent-text);
 }
 .gallery-toolbar-icon { width: 18px; height: 18px; font-size: 18px; }
 </style>

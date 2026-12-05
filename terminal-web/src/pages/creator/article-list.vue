@@ -1,131 +1,112 @@
 <template>
-  <div class="creator-article-page">
-    <!-- 搜索和筛选栏 -->
-    <div class="article-filter-panel">
-      <div class="article-filter-grid">
-        <el-input
-          v-model="searchTitle"
-          placeholder="搜索文章标题"
-          class="filter-control"
-          @keyup.enter="searchArticles"
-        >
-          <template #prefix>
-            <el-icon><Search /></el-icon>
-          </template>
-        </el-input>
-        <el-select
-          :model-value="articleSourceType"
-          placeholder="全部"
-          aria-label="文章类型"
-          clearable
-          class="filter-control"
-          @change="selectSourceType"
-        >
-          <el-option v-for="option in ARTICLE_SOURCE_OPTIONS" :key="option.value"
-                     :label="option.label" :value="option.value" />
-        </el-select>
-        <div class="filter-actions">
-          <el-button type="primary" :icon="Search" :loading="tableLoading" @click="searchArticles">查询</el-button>
-          <el-button :icon="RefreshLeft" @click="resetSearch">重置</el-button>
-          <button type="button" @click="showPublishDialog"
-                  class="inline-flex items-center justify-center gap-2 whitespace-nowrap px-3 py-2
-                         bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-sm font-medium transition-colors">
-            <PlusIcon :size="16" />
-            写文章
-          </button>
+    <div class="creator-data-table-page">
+        <div class="creator-page-filters">
+            <form class="creator-list-filters" @submit.prevent="searchArticles">
+                <Input v-model="searchTitle" class="creator-filter-search" aria-label="搜索文章标题"
+                       placeholder="搜索文章标题">
+                    <template #leftIcon><Search :size="16" aria-hidden="true" /></template>
+                </Input>
+                <CreatorSelect class="creator-filter-select" :model-value="articleSourceType" :options="sourceOptions"
+                               label="文章来源" @update:model-value="selectSourceType" />
+                <div class="creator-list-actions">
+                    <ButtonBase type="submit" variant="outline" :disabled="tableLoading">查询</ButtonBase>
+                    <ButtonBase variant="ghost" @click="resetSearch">重置</ButtonBase>
+                    <ButtonBase @click="showPublishDialog"><PlusIcon :size="16" />写文章</ButtonBase>
+                </div>
+            </form>
+            <Tabs :model-value="String(articleStatus ?? 'all')" class="creator-panel-tabs" variant="underline"
+                  @update:model-value="selectStatus($event === 'all' ? null : Number($event))">
+                <TabsList aria-label="文章状态">
+                    <TabsTrigger v-for="option in statusOptions" :key="option.label" :value="String(option.value ?? 'all')">
+                        {{ option.label }}
+                    </TabsTrigger>
+                </TabsList>
+            </Tabs>
         </div>
-      </div>
-      <div class="article-status-tabs" role="tablist" aria-label="文章状态">
-        <button
-          v-for="option in statusOptions"
-          :key="option.label"
-          type="button"
-          role="tab"
-          :aria-selected="articleStatus === option.value"
-          :class="{ active: articleStatus === option.value }"
-          @click="selectStatus(option.value)"
-        >
-          {{ option.label }}
-        </button>
-      </div>
-    </div>
 
-    <!-- 文章列表 -->
-    <div ref="articleListRef" v-loading="tableLoading" class="creator-article-list">
-      <article v-for="article in tableData" :key="article.id" class="article-item creator-article-item">
-        <img v-if="article.cover" class="creator-article-cover" :src="article.cover" :alt="article.title + '封面'" />
-        <div v-else class="creator-article-cover creator-article-cover-default" role="img" aria-label="暂无封面">
-          <img :src="defaultCover" alt="" />
+        <div ref="articleListRef" class="creator-data-table-area">
+            <Table :data="tableData" :columns="columns" :get-row-id="row => String(row.id)"
+                   :height="Math.max(48, tableHeight - 2)" :row-height="72"
+                   :min-column-width="220" :loading="tableLoading" label="文章列表">
+                <template #empty>暂无符合条件的文章</template>
+                <template #cell-number="{ index }">
+                    <span class="beui-table-number">{{ (current - 1) * size + index + 1 }}</span>
+                </template>
+                <template #cell-title="{ row }">
+                    <button type="button" class="creator-table-title creator-article-title" :title="row.title"
+                            @click="goArticleDetail(row.id)">
+                        {{ row.title }}
+                    </button>
+                </template>
+                <template #cell-cover="{ row }">
+                    <img v-if="row.cover" class="creator-table-cover" :src="row.cover"
+                         :alt="row.title + '封面'" loading="lazy" />
+                    <div v-else class="creator-table-cover creator-table-cover-default" role="img" aria-label="暂无封面">
+                        <img :src="defaultCover" alt="" />
+                    </div>
+                </template>
+                <template #cell-sourceType="{ row }">
+                    <ArticleSourceInfo :source-type="row.sourceType" />
+                </template>
+                <template #cell-isPublish="{ row }">
+                    <span class="creator-publish-badge" :data-status="row.isPublish ? 'active' : 'suspended'">
+                        {{ row.isPublish ? '已发布' : '草稿' }}
+                    </span>
+                    <span v-if="row.isTop" class="creator-table-pinned">置顶</span>
+                </template>
+                <template #cell-createTime="{ row }">
+                    {{ row.createTime ? formatDate(row.createTime) : '—' }}
+                </template>
+                <template #cell-stats="{ row }">
+                    <div class="creator-table-stats">
+                        <span :title="'阅读 ' + (row.readNum ?? 0)">
+                            <Eye :size="14" aria-hidden="true" />
+                            <span class="sr-only">阅读</span>{{ row.readNum ?? 0 }}
+                        </span>
+                        <span :title="'点赞 ' + (row.likeNum ?? 0)">
+                            <Heart :size="14" aria-hidden="true" />
+                            <span class="sr-only">点赞</span>{{ row.likeNum ?? 0 }}
+                        </span>
+                        <span :title="'评论 ' + (row.commentNum ?? 0)">
+                            <MessageCircle :size="14" aria-hidden="true" />
+                            <span class="sr-only">评论</span>{{ row.commentNum ?? 0 }}
+                        </span>
+                    </div>
+                </template>
+                <template #cell-actions="{ row }">
+                    <div class="creator-table-actions">
+                        <ClickBurst origin="center" :count="4" :spread="12" :colors="['var(--beui-primary)']">
+                            <ButtonBase variant="ghost" size="icon" aria-label="编辑文章" title="编辑文章"
+                                        @click="showUpdateDialog(row)">
+                                <Pencil :size="16" aria-hidden="true" />
+                            </ButtonBase>
+                        </ClickBurst>
+                        <DeleteButton :labels="deleteLabels" :disabled="tableLoading"
+                                      :on-delete="() => handleDelete(row)" />
+                    </div>
+                </template>
+            </Table>
         </div>
-        <div class="creator-article-content">
-          <button type="button" class="creator-article-title" @click="goArticleDetail(article.id)">
-            <span class="article-title">
-              {{ article.title }}
-            </span>
-          </button>
-          <div class="creator-article-stats">
-            <span><Eye :size="14" aria-hidden="true" /> {{ article.readNum ?? 0 }}</span>
-            <span><Heart :size="14" aria-hidden="true" /> {{ article.likeNum ?? 0 }}</span>
-            <span><MessageCircle :size="14" aria-hidden="true" /> {{ article.commentNum ?? 0 }}</span>
-          </div>
-          <div class="article-meta creator-article-meta">
-            <ArticleSourceInfo :source-type="article.sourceType" />
-            <span v-if="article.createTime" class="article-date">{{ formatDate(article.createTime) }}</span>
-            <span v-if="article.createTime" class="dot"></span>
-            <span class="article-status" :class="article.isPublish ? 'published' : 'draft'">
-              <CircleCheck v-if="article.isPublish" :size="14" aria-hidden="true" />
-              <FilePenLine v-else :size="14" aria-hidden="true" />
-              {{ article.isPublish ? '已发布' : '草稿' }}
-            </span>
-            <span v-if="article.isTop" class="dot"></span>
-            <span v-if="article.isTop">置顶</span>
-          </div>
-        </div>
-        <div class="creator-article-actions">
-          <button type="button" @click="showUpdateDialog(article)" title="编辑文章">
-            <Pencil :size="15" aria-hidden="true" />编辑
-          </button>
-          <button type="button" class="danger" @click="handleDelete(article)" title="删除文章">
-            <Trash2 :size="15" aria-hidden="true" />删除
-          </button>
-        </div>
-      </article>
-      <div v-if="!tableLoading && tableData.length === 0" class="creator-article-empty">暂无符合条件的文章</div>
-    </div>
 
-    <!-- 分页固定在文章区下方 -->
-    <div v-if="total > 0" class="creator-pagination">
-      <span class="creator-pagination-total">共 {{ total }} 篇</span>
-      <div class="creator-pagination-controls">
-        <el-select v-model="size" aria-label="每页条数" class="creator-page-size" @change="handleSizeChange">
-          <el-option :value="10" label="10 条/页" />
-          <el-option :value="20" label="20 条/页" />
-          <el-option :value="50" label="50 条/页" />
-        </el-select>
-        <button type="button" aria-label="上一页" :disabled="current <= 1" @click="goToPage(current - 1)">
-          <ChevronLeft :size="17" />
-        </button>
-        <span class="creator-page-number">{{ current }} / {{ pageCount }}</span>
-        <button type="button" aria-label="下一页" :disabled="current >= pageCount" @click="goToPage(current + 1)">
-          <ChevronRight :size="17" />
-        </button>
-      </div>
-    </div>
+        <CreatorPagination :current="current" :size="size" :total="total" :loading="tableLoading" unit="篇"
+                           @page-change="goToPage" @size-change="handleSizeChange" />
 
-    <ArticleEditorDialog ref="articleEditorRef" scope="creator" @saved="loadArticles" />
-  </div>
+        <ArticleEditorDialog ref="articleEditorRef" scope="creator" @saved="loadArticles" />
+    </div>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { ButtonBase, ClickBurst, DeleteButton, Input, Table, Tabs, TabsList, TabsTrigger } from 'beui-vue'
+import { useElementSize } from '@vueuse/core'
+import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vue'
+import CreatorSelect from '@/layouts/creator/components/CreatorSelect.vue'
+import { inject, computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { RefreshLeft, Search } from '@element-plus/icons-vue'
 import {
-  ChevronLeft, ChevronRight, CircleCheck, Eye, FilePenLine,
-  Heart, MessageCircle, Pencil, Plus as PlusIcon, Trash2
+  Eye,
+  Heart, MessageCircle, Pencil, Plus as PlusIcon, Search
 } from 'lucide-vue-next'
 import defaultCover from '@/assets/noimage.png'
-import { showMessage, showModel } from '@/composables/util'
 import ArticleEditorDialog from '@/components/ArticleEditorDialog.vue'
 import ArticleSourceInfo from '@/components/ArticleSourceInfo.vue'
 import { ARTICLE_SOURCE_OPTIONS } from '@/composables/articleSource'
@@ -134,6 +115,8 @@ import {
   deleteCreatorArticle
 } from '@/api/creator/article'
 
+const showMessage = inject('showFrontendToast')
+
 const router = useRouter()
 const articleEditorRef = ref(null)
 
@@ -141,6 +124,7 @@ const articleEditorRef = ref(null)
 const searchTitle = ref('')
 const articleStatus = ref(null)
 const articleSourceType = ref(null)
+const sourceOptions = [{ label: '全部来源', value: null }, ...ARTICLE_SOURCE_OPTIONS]
 const statusOptions = [
   { label: '全部', value: null },
   { label: '已发布', value: 1 },
@@ -150,7 +134,25 @@ const statusOptions = [
 // 表格相关
 const tableLoading = ref(false)
 const tableData = ref([])
+const deleteLabels = {
+    delete: '删除文章',
+    confirm: '确认删除',
+    cancel: '取消删除',
+    deleting: '删除中',
+    deleted: '已删除'
+}
+const columns = [
+    { key: 'number', header: 'ID', width: '48px', align: 'center' },
+    { key: 'title', header: '文章' },
+    { key: 'cover', header: '封面', width: '52px', align: 'center' },
+    { key: 'sourceType', header: '来源', width: '80px' },
+    { key: 'isPublish', header: '发布状态', width: '120px' },
+    { key: 'createTime', header: '创建日期', width: '116px' },
+    { key: 'stats', header: '互动数据', width: '164px' },
+    { key: 'actions', header: '操作', width: '148px', align: 'right' }
+]
 const articleListRef = ref(null)
+const { height: tableHeight } = useElementSize(articleListRef)
 const current = ref(1)
 const total = ref(0)
 const size = ref(10)
@@ -167,7 +169,7 @@ function formatDate(value) {
 // 加载文章列表
 function loadArticles() {
   const requestId = ++listRequestId
-  articleListRef.value?.scrollTo({ top: 0 })
+  articleListRef.value?.querySelector('.table-scroll')?.scrollTo({ top: 0 })
   tableLoading.value = true
   getCreatorArticlePageList({
     current: current.value,
@@ -251,16 +253,14 @@ const showUpdateDialog = (row) => {
   articleEditorRef.value?.openEdit(row.id)
 }
 
-// 删除文章
-const handleDelete = (row) => {
-  showModel('是否确定要删除该文章？').then(() => {
-    deleteCreatorArticle(row.id).then((res) => {
-      if (res.success) {
-        showMessage('删除成功')
-        loadArticles()
-      }
-    })
-  })
+/**
+ * 行内确认后删除文章并刷新分页列表。
+ */
+async function handleDelete(row) {
+    const result = await deleteCreatorArticle(row.id)
+    if (!result.success) throw new Error('删除文章失败')
+    showMessage('删除成功')
+    loadArticles()
 }
 
 // 预览文章
@@ -273,178 +273,31 @@ loadArticles()
 </script>
 
 <style scoped>
-.creator-article-page {
-  display: flex;
-  height: 100%;
-  min-height: 0;
-  flex-direction: column;
-  gap: 16px;
+.creator-data-table-area :deep(th[data-key='cover'] .plain),
+.creator-data-table-area :deep(td.cell:has(> .creator-table-cover)) { padding-inline: 8px; }
+.creator-table-cover {
+    display: block;
+    width: 28px;
+    height: 28px;
+    margin-inline: auto;
+    border-radius: 5px;
+    object-fit: cover;
 }
-.article-filter-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 160px auto;
-  gap: 12px;
-  align-items: center;
+.creator-table-cover-default { display: grid; place-items: center; background: var(--beui-article-cover); }
+.creator-table-cover-default img { width: 20px; height: 20px; object-fit: contain; }
+.creator-table-pinned { margin-left: 6px; font-size: 12px; color: var(--beui-muted-foreground); }
+.creator-table-stats { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
+.creator-table-stats > span { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.creator-article-title { min-width: 0; max-width: 280px; }
+.creator-table-stats > span { flex: 0 0 auto; }
+.creator-table-stats svg { flex: 0 0 14px; }
+.creator-publish-badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; }
+.creator-publish-badge[data-status='active'] {
+    background: color-mix(in srgb, var(--beui-success) 12%, transparent);
+    color: var(--beui-success);
 }
-.article-filter-panel {
-  padding-bottom: 0;
-  border-bottom: 1px solid #eee;
-  container-type: inline-size;
-}
-.filter-control { width: 100% !important; min-width: 0; }
-.filter-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.filter-actions :deep(.el-button + .el-button) { margin-left: 0; }
-.filter-actions :deep(.el-button) { min-width: 0; }
-.article-status-tabs { display: flex; align-items: center; gap: 24px; margin-top: 15px; }
-.article-status-tabs button {
-  min-height: 42px;
-  padding: 0 2px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: #888;
-  font-size: 13px;
-  cursor: pointer;
-}
-.article-status-tabs button:hover,
-.article-status-tabs button.active { color: #059669; }
-.article-status-tabs button.active { border-bottom-color: #10b981; font-weight: 600; }
-.article-status-tabs button:focus-visible { outline: 2px solid #10b981; outline-offset: 2px; }
-
-.creator-article-list {
-  min-height: 0;
-  flex: 1;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
-  container-type: inline-size;
-}
-.creator-article-item {
-  display: flex;
-  min-height: 102px;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 24px;
-}
-.creator-article-item:last-of-type { border-bottom: 0; }
-.creator-article-cover {
-  width: 108px;
-  height: 76px;
-  flex: 0 0 108px;
-  border-radius: 5px;
-  background: #f1f5f9;
-  object-fit: cover;
-}
-.creator-article-cover-default {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  border: 1px solid #e0e9e3;
-  background: #edf2ee;
-}
-.creator-article-cover-default img { width: 25px; height: 25px; object-fit: contain; }
-.creator-article-content { min-width: 0; flex: 1; }
-.creator-article-title {
-  max-width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-}
-.creator-article-title .article-title { margin-bottom: 0; overflow-wrap: anywhere; }
-.creator-article-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  margin-top: 5px;
-  color: #888;
-  font-size: 12px;
-}
-.creator-article-stats span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-.creator-article-meta { flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-.creator-article-meta .article-date { margin-bottom: 0; font-size: 12px; }
-.article-status { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
-.article-status.published { color: #059669; }
-.article-status.draft { color: #b45309; }
-.creator-article-actions { display: flex; flex: 0 0 auto; align-self: flex-end; gap: 4px; margin-bottom: -8px; }
-.creator-article-actions button {
-  display: inline-flex;
-  min-height: 40px;
-  align-items: center;
-  gap: 4px;
-  padding: 0 6px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: #777;
-  font-size: 12px;
-  cursor: pointer;
-}
-.creator-article-actions button:hover { background: #eef8f3; color: #059669; }
-.creator-article-actions button.danger:hover { background: #fef2f2; color: #dc2626; }
-.creator-article-empty { padding: 64px 0; color: #999; font-size: 14px; text-align: center; }
-.creator-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px 0 0;
-  border-top: 1px solid #eee;
-  color: #888;
-  font-size: 12px;
-}
-.creator-pagination-controls { display: flex; align-items: center; gap: 8px; }
-.creator-page-size { width: 106px; margin-right: 8px; }
-.creator-pagination-controls button {
-  display: flex;
-  width: 34px;
-  height: 34px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #e5e7eb;
-  border-radius: 5px;
-  background: transparent;
-  color: #666;
-}
-.creator-pagination-controls button:hover:not(:disabled) { border-color: #10b981; color: #059669; }
-.creator-pagination-controls button:disabled { opacity: .4; cursor: not-allowed; }
-.creator-page-number { min-width: 48px; text-align: center; white-space: nowrap; }
-:global(.dark .article-filter-panel),
-:global(.dark .creator-pagination) { border-color: #252525; }
-:global(.dark .article-status.published) { color: #34d399; }
-:global(.dark .article-status.draft) { color: #fbbf24; }
-:global(.dark .creator-article-cover) { background: #1e293b; }
-:global(.dark .creator-article-cover-default) { border-color: #34443a; background: #202b24; }
-:global(.dark .creator-article-stats) { color: #9ca3af; }
-:global(.dark .creator-article-meta .article-date),
-:global(.dark .creator-article-actions button),
-:global(.dark .creator-pagination) { color: #a6b2a9; }
-:global(.dark .creator-article-actions button:hover) { background: #123428; color: #34d399; }
-:global(.dark .creator-article-actions button.danger:hover) { background: #3b1717; color: #f87171; }
-:global(.dark .creator-pagination-controls button) { border-color: #333; color: #aaa; }
-
-@container (max-width: 700px) {
-  .article-filter-grid { grid-template-columns: minmax(0, 1fr) 160px; }
-  .filter-actions { grid-column: 1 / -1; justify-self: end; }
-}
-@container (max-width: 440px) {
-  .article-filter-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .filter-actions { width: 100%; }
-}
-@container (max-width: 600px) {
-  .creator-article-item { display: grid; grid-template-columns: 84px minmax(0, 1fr); min-height: 0; gap: 4px 12px; }
-  .creator-article-cover { width: 84px; height: 70px; }
-  .creator-article-actions { grid-column: 2; justify-content: flex-end; margin-left: 0; }
-}
-@container (max-width: 430px) {
-  .creator-pagination { align-items: flex-start; flex-direction: column; }
+.creator-publish-badge[data-status='suspended'] {
+    background: color-mix(in srgb, var(--beui-destructive) 12%, transparent);
+    color: color-mix(in oklch, var(--beui-destructive) 80%, var(--beui-foreground));
 }
 </style>

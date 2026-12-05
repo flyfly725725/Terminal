@@ -1,191 +1,86 @@
 <template>
-  <header class="creator-header">
-    <div class="creator-header-inner">
-      <router-link class="creator-brand" to="/" aria-label="返回首页">
-        <SiteBrand :name="blogSettingsStore.blogSettings.name || '终端旁的碎语'" />
-      </router-link>
-
-      <div class="creator-header-content">
-        <strong>创作者中心</strong>
-        <div class="creator-header-actions">
-          <el-tooltip content="切换主题" placement="bottom">
-            <button class="creator-tool-button" type="button" aria-label="切换主题" @click="toggleDark()">
-              <Sun v-if="isDark" :size="18" />
-              <Moon v-else :size="18" />
-            </button>
-          </el-tooltip>
-          <button class="creator-tool-button creator-mobile-only" type="button" aria-label="打开导航菜单"
-                  @click="$emit('toggle-mobile-menu')">
-            <Menu :size="20" />
-          </button>
+    <header class="creator-header">
+        <div class="creator-header-inner">
+            <router-link class="creator-brand" to="/" aria-label="返回首页">
+                <SiteBrand :name="blogSettingsStore.blogSettings.name || '终端旁的碎语'" />
+            </router-link>
+            <div class="creator-header-leading">
+                <AnimatedSidebarTrigger class="creator-sidebar-toggle creator-desktop-toggle"
+                                        :aria-label="sidebar.open.value ? '收起侧栏' : '展开侧栏'"
+                                        :title="sidebar.open.value ? '收起侧栏 (Ctrl+B)' : '展开侧栏 (Ctrl+B)'">
+                    <PanelLeftClose v-if="sidebar.open.value" :size="18" aria-hidden="true" />
+                    <PanelLeftOpen v-else :size="18" aria-hidden="true" />
+                </AnimatedSidebarTrigger>
+                <strong class="creator-header-title">创作者中心</strong>
+            </div>
+            <div class="creator-header-actions">
+                <ThemeToggle class="creator-theme-toggle" variant="circle" start="top-right"
+                             :labels="themeToggleLabels" :title="isDark ? themeToggleLabels.switchToLight : themeToggleLabels.switchToDark" />
+                <AnimatedSidebarTrigger class="creator-sidebar-toggle creator-mobile-toggle" aria-label="创作者导航">
+                    <Menu :size="18" aria-hidden="true" />
+                </AnimatedSidebarTrigger>
+            </div>
         </div>
-      </div>
-    </div>
-  </header>
+    </header>
 </template>
 
 <script setup>
-import { Menu, Moon, Sun } from 'lucide-vue-next'
+import { Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-vue-next'
+import { AnimatedSidebarTrigger, ThemeToggle, useAnimatedSidebar } from 'beui-vue'
+import { useDark, useMutationObserver } from '@vueuse/core'
 import { useBlogSettingsStore } from '@/stores/blogsettings'
-import { useDark, useToggle } from '@vueuse/core'
 import SiteBrand from '@/components/SiteBrand.vue'
 
 const blogSettingsStore = useBlogSettingsStore()
+const sidebar = useAnimatedSidebar()
+const isDark = useDark()
+const themeToggleLabels = { switchToLight: '切换到浅色模式', switchToDark: '切换到深色模式' }
 
-// 暗色模式
-const isDark = useDark({
-  onChanged(dark) {
-    if (dark) {
-      document.documentElement.classList.add('dark')
-    } else {
-      document.documentElement.classList.remove('dark')
-    }
-  },
-})
-const toggleDark = useToggle(isDark)
-
-defineEmits(['toggle-mobile-menu'])
+useMutationObserver(document.documentElement, () => {
+    const dark = document.documentElement.classList.contains('dark')
+    if (dark !== isDark.value) isDark.value = dark
+}, { attributes: true, attributeFilter: ['class'] })
 </script>
 
 <style scoped>
 .creator-header {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  height: 61px;
-  border-bottom: 1px solid #eee;
-  background: rgba(250, 250, 250, .88);
-  backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    border-bottom: 1px solid var(--beui-border);
+    background: color-mix(in srgb, var(--beui-background) 92%, transparent);
+    backdrop-filter: blur(12px);
 }
-
 .creator-header-inner {
-  display: flex;
-  height: 60px;
-  max-width: 1152px;
-  margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 2vw, 24px);
+    width: var(--creator-width);
+    height: 60px;
+    margin-inline: auto;
 }
-
-.creator-brand {
-  display: flex;
-  width: 184px;
-  flex: 0 0 184px;
-  align-items: center;
-  padding: 0 18px;
-  color: #1a1a1a;
-  text-decoration: none;
+.creator-brand { display: flex; flex: 0 0 var(--sidebar-width); min-width: 0; color: inherit; }
+.creator-header-leading { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.creator-header-title { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.creator-header-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.creator-theme-toggle.be-theme-toggle { width: 36px; height: 36px; }
+.creator-sidebar-toggle {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--beui-border-strong);
+    border-radius: 999px;
+    background: var(--beui-background);
+    color: var(--beui-muted-foreground);
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
 }
-
-.creator-header-content {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 0 20px 0 32px;
+.creator-sidebar-toggle:hover {
+    background: var(--beui-muted);
+    color: var(--beui-foreground);
 }
-
-.creator-location {
-  min-width: 0;
-  align-items: center;
-  gap: 10px;
-  color: #888;
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.creator-location strong {
-  overflow: hidden;
-  color: #1a1a1a;
-  font-weight: 600;
-  text-overflow: ellipsis;
-}
-
-.creator-location-divider {
-  color: #bbb;
-}
-
-.creator-header-actions {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-}
-
-.creator-tool-button {
-  display: inline-flex;
-  height: 36px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #eee;
-  border-radius: 10px;
-  background: #fff;
-  color: #777;
-  transition: border-color 150ms ease, color 150ms ease;
-}
-
-.creator-tool-button {
-  width: 36px;
-}
-
-.creator-tool-button:hover {
-  border-color: #10b981;
-  color: #059669;
-}
-
-.creator-mobile-only {
-  display: none;
-}
-
-:global(.dark .creator-header) {
-  border-color: #222;
-  background: rgba(10, 10, 10, .88);
-}
-
-:global(.dark .creator-brand) {
-  color: #edf1f2;
-}
-
-:global(.dark .creator-location),
-:global(.dark .creator-tool-button) {
-  color: #a5b0b8;
-}
-
-:global(.dark .creator-tool-button) {
-  border-color: #222;
-  background: #141414;
-}
-
-:global(.dark .creator-location strong) {
-  color: #edf1f2;
-}
-
-:global(.dark .creator-location-divider) {
-  color: #718089;
-}
-
-:global(.dark .creator-tool-button:hover) {
-  border-color: #10b981;
-  color: #74e0b7;
-}
-
+.creator-mobile-toggle { display: none; }
 @media (max-width: 767px) {
-  .creator-mobile-only {
-    display: inline-flex;
-  }
-
-  .creator-brand {
-    width: auto;
-    min-width: 0;
-    flex: 1;
-    padding: 0 12px;
-    border-right: 0;
-  }
-
-  .creator-header-content {
-    flex: 0 0 auto;
-    padding: 0 8px 0 0;
-  }
+    .creator-brand { flex: 1 1 auto; }
+    .creator-header-leading { display: none; }
+    .creator-mobile-toggle { display: inline-flex; }
 }
 </style>

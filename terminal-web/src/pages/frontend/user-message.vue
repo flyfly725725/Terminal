@@ -2,7 +2,9 @@
     <main class="message-center mx-auto w-full max-w-5xl px-4 py-8 sm:px-5">
         <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
             <h1 class="text-xl font-semibold">消息中心</h1>
-            <el-button :disabled="!messageStore.unread[activeKey]" @click="markAllRead">全部已读</el-button>
+            <ButtonBase variant="outline" size="sm" :disabled="!messageStore.unread[activeKey]" @click="markAllRead">
+                全部已读
+            </ButtonBase>
         </div>
         <Tabs
             :model-value="category"
@@ -10,7 +12,7 @@
             :labels="{ list: '消息分类' }"
             @value-change="selectCategory"
         >
-            <div class="message-toolbar mb-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <div class="message-toolbar mb-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pb-1">
                 <TabsList class="message-tabs">
                     <TabsTrigger v-for="item in categories" :key="item.value" :value="item.value">
                         {{ item.label }}
@@ -19,16 +21,19 @@
                         </span>
                     </TabsTrigger>
                 </TabsList>
-                <el-checkbox v-model="onlyUnread" label="只看未读" />
+                <Checkbox v-model="onlyUnread" label="只看未读" />
             </div>
 
             <TabsContent v-for="tab in categories" :key="tab.value" :value="tab.value">
-                <div v-if="category === tab.value" v-loading="loading" class="min-h-48">
-                    <div v-if="loadError && !loading" class="message-alert py-12 text-center text-sm">
-                        {{ loadError }}
-                        <el-button link type="primary" @click="loadMessages">重试</el-button>
+                <div v-if="category === tab.value" class="min-h-48" :aria-busy="loading">
+                    <div v-if="loading" class="message-loader" role="status" aria-label="正在加载消息">
+                        <Loader variant="comet" :size="24" />
                     </div>
-                    <SharedLayoutBg v-else-if="!loading && messages.length" as="ul" :inset="0" aria-label="消息列表">
+                    <div v-else-if="loadError" class="message-alert flex items-center justify-center gap-2 py-12 text-center text-sm">
+                        <span>{{ loadError }}</span>
+                        <ButtonBase variant="ghost" size="sm" @click="loadMessages">重试</ButtonBase>
+                    </div>
+                    <SharedLayoutBg v-else-if="messages.length" as="ul" :inset="0" aria-label="消息列表">
                         <li v-for="item in messages" :key="item.id" class="message-row">
                             <button type="button" class="message-row-button" @click="openMessage(item)">
                                 <span class="relative mt-0.5 h-10 w-10 shrink-0">
@@ -63,22 +68,28 @@
                             </button>
                         </li>
                     </SharedLayoutBg>
-                    <div v-else-if="!loading" class="message-secondary py-16 text-center text-sm">暂无消息</div>
+                    <div v-else class="message-secondary py-16 text-center text-sm">暂无消息</div>
                 </div>
                 <div v-if="category === tab.value && total > size" class="mt-6 flex justify-end">
-                    <el-pagination v-model:current-page="current" :page-size="size" :total="total"
-                                   layout="prev, pager, next" @current-change="loadMessages" />
+                    <Pagination
+                        :page="current"
+                        :total-pages="Math.max(1, Math.ceil(total / size))"
+                        :siblings="0"
+                        :disabled="loading"
+                        :labels="paginationLabels"
+                        @change="changePage"
+                    />
                 </div>
             </TabsContent>
         </Tabs>
-        <FeedbackDetailDialog v-model="detailVisible" :feedback="selectedFeedback" :loading="detailLoading" />
+        <FeedbackDetailDialog v-model="detailVisible" beui :feedback="selectedFeedback" :loading="detailLoading" />
     </main>
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, inject, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { SharedLayoutBg, Tabs, TabsContent, TabsList, TabsTrigger } from 'beui-vue'
+import { ButtonBase, Checkbox, Loader, Pagination, SharedLayoutBg, Tabs, TabsContent, TabsList, TabsTrigger } from 'beui-vue'
 import { Bell, ChevronRight } from 'lucide-vue-next'
 import FeedbackDetailDialog from '@/components/FeedbackDetailDialog.vue'
 import { getAdminFeedbackDetail } from '@/api/admin/feedback'
@@ -86,12 +97,20 @@ import { getCreatorFeedbackDetail } from '@/api/creator/feedback'
 import { getMessagePage, readAllMessages, readMessage } from '@/api/frontend/message'
 import { useFrontendUserStore } from '@/stores/frontend-user'
 import { useMessageStore } from '@/stores/message'
-import { showMessage } from '@/composables/util'
 
 const route = useRoute()
 const router = useRouter()
+const showMessage = inject('showFrontendToast')
 const userStore = useFrontendUserStore()
 const messageStore = useMessageStore()
+const paginationLabels = {
+    label: '消息分页',
+    previous: '上一页',
+    next: '下一页',
+    back: '向前 {count} 页',
+    forward: '向后 {count} 页',
+    page: '第 {page} 页'
+}
 const categories = [
     { value: 'ALL', label: '全部', key: 'total' },
     { value: 'LIKE', label: '点赞', key: 'like' },
@@ -126,6 +145,15 @@ onMounted(() => loadMessages())
  */
 function selectCategory(value) {
     router.push({ path: '/user/message', query: { category: value } })
+}
+
+/**
+ * 切换消息列表页码并重新加载当前分类消息。
+ */
+function changePage(page) {
+    if (page === current.value || loading.value) return
+    current.value = page
+    loadMessages()
 }
 
 /**
@@ -165,7 +193,7 @@ async function markOpenedMessagesRead() {
         if (!result?.success) throw new Error('标记已读失败')
         await messageStore.refresh()
     } catch {
-        showMessage('消息自动标记已读失败', 'warning')
+        showMessage?.('消息自动标记已读失败', 'warning')
     }
 }
 
@@ -198,7 +226,7 @@ async function openMessage(item) {
 }
 
 /**
- * 在消息中心的普通弹窗中展示当前可用的反馈详情。
+ * 在消息中心的 BeUI 弹窗中展示当前可用的反馈详情。
  */
 async function openFeedback(id) {
     selectedFeedback.value = null
@@ -210,7 +238,7 @@ async function openFeedback(id) {
         selectedFeedback.value = result.data
     } catch {
         detailVisible.value = false
-        showMessage('反馈已不可用', 'warning')
+        showMessage?.('反馈已不可用', 'warning')
     } finally {
         detailLoading.value = false
     }
@@ -228,6 +256,12 @@ function formatTime(value) {
 .message-center { color: var(--beui-foreground); }
 .message-secondary { color: var(--beui-muted-foreground); }
 .message-alert { color: var(--beui-destructive); }
+.message-loader {
+    display: grid;
+    place-items: center;
+    min-height: 12rem;
+    color: var(--beui-muted-foreground);
+}
 
 .message-toolbar {
     border-bottom: 1px solid var(--beui-border-strong);

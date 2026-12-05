@@ -1,24 +1,30 @@
 <template>
-    <el-dialog v-model="visible" class="feedback-detail-dialog" :show-close="false"
+    <component :is="beui ? CreatorDialog : ElDialog" v-model="visible" :title="beui ? '反馈详情' : undefined"
+               :width="beui ? '760px' : undefined" class="feedback-detail-dialog" :show-close="false"
                :close-on-click-modal="false" destroy-on-close>
         <template #header>
             <div class="feedback-detail-header">
                 <div class="feedback-detail-heading">
-                    <span class="feedback-detail-kicker">反馈详情</span>
+                    <span v-if="!beui" class="feedback-detail-kicker">反馈详情</span>
                     <h3>{{ feedback?.title || '反馈详情' }}</h3>
                 </div>
                 <div class="feedback-detail-header-actions">
-                    <el-tag v-if="feedback" :type="statusType(feedback.status)" size="small">
+                    <span v-if="feedback && beui" class="creator-feedback-status" :data-status="statusType(feedback.status)">
+                        {{ statusText(feedback.status) }}
+                    </span>
+                    <el-tag v-else-if="feedback" :type="statusType(feedback.status)" size="small">
                         {{ statusText(feedback.status) }}
                     </el-tag>
-                    <el-button text circle aria-label="关闭反馈详情" @click="visible = false">
+                    <ButtonBase v-if="beui" variant="ghost" size="icon" aria-label="关闭反馈详情"
+                                @click="visible = false"><X :size="18" /></ButtonBase>
+                    <el-button v-else text circle aria-label="关闭反馈详情" @click="visible = false">
                         <el-icon><Close /></el-icon>
                     </el-button>
                 </div>
             </div>
         </template>
 
-        <div v-loading="loading" class="feedback-detail-body">
+        <div v-loading="loading && !beui" class="feedback-detail-body" :aria-busy="loading">
             <template v-if="feedback">
                 <div class="feedback-detail-meta">
                     <span>提交人：{{ feedback.submitterNickname || '用户已删除' }}</span>
@@ -33,28 +39,39 @@
                                preview-theme="github" />
                 </div>
             </template>
-            <div v-else class="feedback-detail-empty">正在加载反馈内容</div>
+            <div v-else class="feedback-detail-empty">
+                <Loader v-if="beui && loading" variant="comet" aria-label="正在加载反馈内容" />
+                <span v-else>{{ loading ? '正在加载反馈内容' : '暂无反馈内容' }}</span>
+            </div>
         </div>
 
         <template #footer>
             <div class="feedback-detail-footer">
-                <el-button v-if="feedback?.canDelete" type="danger" plain @click="$emit('delete', feedback)">
+                <ButtonBase v-if="beui && feedback?.canDelete" variant="outline" class="creator-danger"
+                            @click="$emit('delete', feedback)">删除反馈</ButtonBase>
+                <el-button v-else-if="feedback?.canDelete" type="danger" plain @click="$emit('delete', feedback)">
                     删除反馈
                 </el-button>
-                <el-button @click="visible = false">关闭</el-button>
+                <ButtonBase v-if="beui" variant="outline" @click="visible = false">关闭</ButtonBase>
+                <el-button v-else @click="visible = false">关闭</el-button>
             </div>
         </template>
-    </el-dialog>
+    </component>
 </template>
 
 <script setup>
 import { computed, defineAsyncComponent } from 'vue'
 import { Close } from '@element-plus/icons-vue'
+import { ButtonBase, Loader } from 'beui-vue'
+import { ElDialog } from 'element-plus'
+import { X } from 'lucide-vue-next'
+import CreatorDialog from '@/layouts/creator/components/CreatorDialog.vue'
 import { useDark } from '@vueuse/core'
 import 'md-editor-v3/lib/style.css'
 
 const MdPreview = defineAsyncComponent(() => import('md-editor-v3').then((module) => module.MdPreview))
 const props = defineProps({
+    beui: Boolean,
     modelValue: { type: Boolean, default: false },
     feedback: { type: Object, default: null },
     loading: { type: Boolean, default: false }
@@ -141,4 +158,10 @@ function statusType(status) {
     .feedback-detail-body { max-height: 64vh; }
     .feedback-detail-heading h3 { max-width: 55vw; }
 }
+.creator-feedback-status { border-radius: 999px; padding: 4px 8px; background: var(--beui-card); color: var(--beui-muted-foreground); font-size: 12px; }
+.creator-feedback-status[data-status="success"] { color: var(--beui-success); }
+.creator-feedback-status[data-status="warning"] { color: var(--beui-warning-text); }
+.creator-dialog-content .feedback-detail-header { margin-bottom: 12px; }
+.creator-dialog-content .feedback-detail-footer { margin-top: 12px; }
+.creator-dialog-content .feedback-markdown { isolation: isolate; }
 </style>

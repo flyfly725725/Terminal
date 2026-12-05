@@ -1,7 +1,7 @@
 import router from '@/router/index'
 import {getToken} from '@/composables/cookie'
-import {showMessage} from '@/composables/util'
-import {showPageLoading, hidePageLoading} from '@/composables/util'
+import { showAdaptiveMessage } from '@/composables/frontendToast'
+import { showPageLoading, hidePageLoading } from '@/composables/util'
 import { useBlogSettingsStore } from '@/stores/blogsettings'
 import { useUserStore } from '@/stores/user'
 import { getUserInfo as getCreatorInfo } from '@/api/creator/auth'
@@ -23,14 +23,14 @@ router.beforeEach((to, from, next) => {
     // 未登录访问受保护页面时回到公开首页
     if (!token && (to.path.startsWith('/admin') || to.path.startsWith('/creator')
         || to.path === '/user/message')) {
-        showMessage('请先登录', 'warning')
+        showAdaptiveMessage('请先登录', 'warning', from.path || '/')
         next({path: '/'})
         return
     }
 
     // 已登录访问登录页 → 跳转后台首页
     if (token && to.path === '/login') {
-        showMessage('请勿重复登录', 'warning')
+        showAdaptiveMessage('请勿重复登录', 'warning', from.path || '/admin/index')
         next({path: '/admin/index'})
         return
     }
@@ -54,7 +54,7 @@ router.beforeEach((to, from, next) => {
             } else {
                 // token 无效
                 userStore.clearSession()
-                showMessage('登录已过期，请重新登录', 'warning')
+                showAdaptiveMessage('登录已过期，请重新登录', 'warning', to.path)
                 next({path: '/'})
             }
         }).catch(() => {
@@ -63,7 +63,7 @@ router.beforeEach((to, from, next) => {
                 return
             }
             userStore.clearSession()
-            showMessage('登录已过期，请重新登录', 'warning')
+            showAdaptiveMessage('登录已过期，请重新登录', 'warning', to.path)
             next({path: '/'})
         })
         return
@@ -162,5 +162,5 @@ router.onError((error) => {
         return
     }
 
-    showMessage('页面资源加载失败，请刷新后重试', 'error')
+    showAdaptiveMessage('页面资源加载失败，请刷新后重试', 'error', router.currentRoute.value.path)
 })

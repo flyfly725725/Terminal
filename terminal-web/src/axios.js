@@ -1,7 +1,7 @@
 import axios from "axios";
 import {getToken} from "@/composables/cookie"
 import { useUserStore } from '@/stores/user'
-import { showMessage} from '@/composables/util'
+import { showAdaptiveMessage } from '@/composables/frontendToast'
 import router from '@/router'
 import { reportApiError } from '@/monitor/collectors/error'
 
@@ -48,7 +48,8 @@ instance.interceptors.request.use(function (config) {
 instance.interceptors.response.use(function (response) {
     // 2xx 范围内的状态码都会触发该函数。
     const data = response.data
-    const notifyError = response.config.notifyError ?? showMessage
+    const currentPath = router.currentRoute.value.path
+    const notifyError = response.config.notifyError ?? ((msg, type) => showAdaptiveMessage(msg, type, currentPath))
 
     // 检测未登录状态
     if (data.errorCode === '10004') {
@@ -56,7 +57,6 @@ instance.interceptors.response.use(function (response) {
             return Promise.reject(data)
         }
         // 如果已经在登录页或首页，不再弹窗和跳转
-        const currentPath = router.currentRoute.value.path
         if (currentPath === '/login' || currentPath === '/') {
             return Promise.reject(data)
         }
@@ -86,7 +86,8 @@ instance.interceptors.response.use(function (response) {
         return Promise.reject(error)
     }
     const status = error.response?.status
-    const notifyError = error.config?.notifyError ?? showMessage
+    const currentPath = router.currentRoute.value.path
+    const notifyError = error.config?.notifyError ?? ((msg, type) => showAdaptiveMessage(msg, type, currentPath))
 
     // 状态码 401
     if (status === 401) {

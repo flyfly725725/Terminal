@@ -38,9 +38,12 @@
                     <!-- <span v-if="article.createTime" class="article-date">{{ formatDate(article.createTime) }}</span> -->
                     <!-- <span v-if="article.createTime" class="dot"></span> -->
                     <span v-if="article.author" class="inline-flex items-center gap-1">
-                      <el-avatar :size="20" :src="article.authorAvatar" :alt="article.author + '的头像'">
-                        <el-icon><User /></el-icon>
-                      </el-avatar>
+                      <span class="home-author-avatar">
+                        <img v-if="article.authorAvatar && !article.avatarFailed"
+                             :src="article.authorAvatar" :alt="article.author + '的头像'"
+                             @error="article.avatarFailed = true" />
+                        <UserRound v-else :size="12" aria-hidden="true" />
+                      </span>
                       {{ article.author }}
                     </span>
                     <span v-if="article.author" class="dot"></span>
@@ -49,8 +52,8 @@
                     <span v-if="article.wordCount" class="dot"></span>
                     <span v-if="article.wordCount">{{ article.wordCount }} 字</span>
                     <span v-if="article.readNum" class="dot"></span>
-                    <span v-if="article.readNum" class="inline-flex items-center gap-0.5">
-                      <el-icon><View /></el-icon>
+                    <span v-if="article.readNum" class="inline-flex items-center gap-1">
+                      <Eye :size="13" aria-hidden="true" />
                       {{ article.readNum }}
                     </span>
                     <span v-if="article.isTop" class="home-article-pinned ml-2 rounded px-2 py-0.5 text-xs">置顶</span>
@@ -111,7 +114,7 @@
 import ScrollToTopButton from '@/layouts/frontend/components/ScrollToTopButton.vue'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { User } from '@element-plus/icons-vue'
+import { Eye, UserRound } from 'lucide-vue-next'
 import { InfiniteMasonry, Loader, TiltCard } from 'beui-vue'
 import { getArticlePageList } from '@/api/frontend/article'
 import { getArticleSearchPageList } from '@/api/frontend/search'
@@ -315,6 +318,19 @@ function refreshSearch() {
 .home-article-title-text { min-width: 0; overflow-wrap: anywhere; }
 .home-article-copy .article-summary { max-width: none; color: var(--beui-muted-foreground); }
 .home-article-copy .article-meta { flex-wrap: wrap; gap: 6px 12px; color: var(--beui-muted-foreground); }
+.home-author-avatar {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--beui-muted);
+  color: var(--beui-muted-foreground);
+}
+.home-author-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .home-article-copy .article-meta .dot { background: var(--beui-border-strong); }
 .home-article-pinned { background: var(--beui-destructive); color: var(--beui-destructive-foreground); }
 .home-article-cover {

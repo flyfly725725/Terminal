@@ -8,7 +8,7 @@ import { LineChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import { init, use } from 'echarts/core'
-import { watch, onMounted, ref, onBeforeUnmount } from 'vue'
+import { watch, onActivated, onMounted, ref, onBeforeUnmount } from 'vue'
 import { useDark, useThrottleFn } from '@vueuse/core'
 
 use([GridComponent, TooltipComponent, LineChart, CanvasRenderer])
@@ -17,6 +17,7 @@ const isDark = useDark()
 
 // 对外暴露的属性值
 const props = defineProps({
+  beui: Boolean,
   value: {
     type: Object,
     default: () => ({})
@@ -26,21 +27,32 @@ const props = defineProps({
 const chartRef = ref(null)
 let myChart = null
 let resizeObserver = null
+let lastWidth = 0
+let lastHeight = 0
+let themeDirty = false
 
+/**
+ * 生成访问趋势图，创作者入口使用站点的 BeUI 主题色。
+ */
 function getOption() {
   const pvDates = props.value?.pvDates || []
   const pvCounts = props.value?.pvCounts || []
+  const styles = getComputedStyle(chartRef.value)
+  const primary = props.beui ? styles.getPropertyValue('--beui-primary').trim() : '#767BFA'
+  const labelColor = props.beui ? styles.getPropertyValue('--beui-muted-foreground').trim() : isDark.value ? '#9ca3af' : '#6b7280'
+  const panelColor = props.beui ? styles.getPropertyValue('--beui-background').trim() : isDark.value ? '#333' : '#fff'
+  const borderColor = props.beui ? styles.getPropertyValue('--beui-border-strong').trim() : isDark.value ? '#555' : '#e5e7eb'
 
   return {
     tooltip: {
       trigger: 'axis',
-      backgroundColor: isDark.value ? '#333' : '#fff',
-      borderColor: isDark.value ? '#555' : '#e5e7eb',
+      backgroundColor: panelColor,
+      borderColor,
       textStyle: {
-        color: isDark.value ? '#eee' : '#333',
+        color: props.beui ? primary : isDark.value ? '#eee' : '#333',
         fontSize: 12
       },
-      formatter: '{b}<br/>PV: {c}'
+      formatter: props.beui ? '{b}<br/>访问量：{c}' : '{b}<br/>PV: {c}'
     },
     grid: {
       left: '3%',
@@ -55,11 +67,11 @@ function getOption() {
       data: pvDates,
       axisLine: {
         lineStyle: {
-          color: isDark.value ? '#4b5563' : '#d1d5db'
+          color: props.beui ? borderColor : isDark.value ? '#4b5563' : '#d1d5db'
         }
       },
       axisLabel: {
-        color: isDark.value ? '#9ca3af' : '#6b7280',
+        color: labelColor,
         fontSize: 11,
         rotate: 30
       },
@@ -71,12 +83,12 @@ function getOption() {
       minInterval: 1,
       axisLine: { show: false },
       axisLabel: {
-        color: isDark.value ? '#9ca3af' : '#6b7280',
+        color: labelColor,
         fontSize: 11
       },
       splitLine: {
         lineStyle: {
-          color: isDark.value ? '#374151' : '#f3f4f6',
+          color: props.beui ? borderColor : isDark.value ? '#374151' : '#f3f4f6',
           type: 'dashed'
         }
       }
@@ -90,14 +102,14 @@ function getOption() {
         symbolSize: 6,
         lineStyle: {
           width: 2,
-          color: '#767BFA'
+          color: primary
         },
         itemStyle: {
-          color: '#767BFA',
+          color: primary,
           borderWidth: 2,
-          borderColor: '#fff'
+          borderColor: props.beui ? panelColor : '#fff'
         },
-        areaStyle: {
+        areaStyle: props.beui ? { color: primary, opacity: 0.08 } : {
           color: {
             type: 'linear',
             x: 0, y: 0, x2: 0, y2: 1,
@@ -124,21 +136,48 @@ function initLineChat() {
   myChart.setOption(getOption(), true)
 }
 
+/**
+ * 仅在图表容器尺寸实际变化且可见时触发重绘，避免初始化和隐藏态的无效 resize。
+ */
+const resizeChart = useThrottleFn(() => {
+  const el = chartRef.value
+  if (!el || !myChart) return
+  const width = el.clientWidth
+  const height = el.clientHeight
+  if (!width || !height || (width === lastWidth && height === lastHeight)) return
+  lastWidth = width
+  lastHeight = height
+  myChart.resize()
+}, 180, true)
+
 onMounted(() => {
   initLineChat()
-  resizeObserver = new ResizeObserver(useThrottleFn(() => myChart?.resize(), 180, true))
+  lastWidth = chartRef.value?.clientWidth || 0
+  lastHeight = chartRef.value?.clientHeight || 0
+  resizeObserver = new ResizeObserver(resizeChart)
   resizeObserver.observe(chartRef.value)
+})
+
+onActivated(() => {
+  if (themeDirty) {
+    themeDirty = false
+    initLineChat()
+  }
+  resizeChart()
 })
 
 watch(
   () => [props.value?.pvDates, props.value?.pvCounts],
   () => {
     initLineChat()
-  },
-  { immediate: true }
+  }
 )
 
 watch(isDark, () => {
+  if (!chartRef.value?.isConnected) {
+    themeDirty = true
+    return
+  }
   initLineChat()
 })
 

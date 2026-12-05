@@ -1,15 +1,19 @@
 <template>
     <div :class="scope === 'creator' ? 'creator-interactions' : 'space-y-4'">
-        <div :class="scope === 'creator' ? 'interaction-metrics' : 'grid grid-cols-1 sm:grid-cols-3 gap-3'">
+        <component :is="scope === 'creator' ? Card : 'div'"
+            :class="scope === 'creator' ? 'interaction-metrics' : 'grid grid-cols-1 sm:grid-cols-3 gap-3'">
             <div v-for="item in metrics" :key="item.key" class="metric-panel">
-                <el-icon v-if="scope === 'creator'" class="metric-icon"><component :is="item.icon" /></el-icon>
+                <span v-if="scope === 'creator'" class="metric-icon">
+                    <component :is="item.creatorIcon" :size="18" aria-hidden="true" />
+                </span>
                 <div class="metric-content">
                     <span>{{ item.label }}</span>
-                    <strong>{{ formatNumber(overview[item.key]) }}</strong>
+                    <strong v-if="scope === 'creator'"><AnimatedNumber :value="Number(overview[item.key] || 0)" /></strong>
+                    <strong v-else>{{ formatNumber(overview[item.key]) }}</strong>
                     <small>近 7 天 +{{ formatNumber(overview[item.recentKey]) }}</small>
                 </div>
             </div>
-        </div>
+        </component>
 
         <component :is="scope === 'creator' ? 'div' : ElCard" shadow="never"
             :class="scope === 'creator' ? 'interaction-filter-panel' : 'filter-card !border-gray-200 dark:!border-gray-700'">
@@ -23,12 +27,17 @@
                 </button>
             </div>
 
-            <div class="filter-grid" :class="{ 'has-status': activeTab === 'comment', 'admin-filter-bar': scope === 'admin' }">
-                <el-select v-if="scope === 'creator'" :model-value="activeTab" aria-label="互动类型"
-                    class="filter-control" @change="handleTabChange">
-                    <template #prefix><el-icon><component :is="activeTabOption.icon" /></el-icon></template>
-                    <el-option v-for="item in tabOptions" :key="item.value" :label="item.label" :value="item.value" />
-                </el-select>
+            <div v-if="scope === 'creator'" class="creator-list-filters">
+                <CreatorSelect :model-value="activeTab" :options="tabOptions" label="互动类型"
+                               class="creator-filter-select" @update:model-value="handleTabChange" />
+                <CreatorDatePicker :model-value="dateRange" :presets="creatorDatePresets" class="creator-filter-date"
+                                   @update:model-value="changeCreatorDateRange" />
+                <div class="creator-list-actions">
+                    <ButtonBase variant="outline" :disabled="loading" @click="search">查询</ButtonBase>
+                    <ButtonBase variant="ghost" @click="reset">重置</ButtonBase>
+                </div>
+            </div>
+            <div v-else class="filter-grid" :class="{ 'has-status': activeTab === 'comment', 'admin-filter-bar': scope === 'admin' }">
                 <el-input v-if="scope === 'admin'" v-model="filters.articleTitle" placeholder="搜索文章标题"
                     clearable class="filter-control"
                     @clear="search" @keyup.enter="search">
@@ -57,43 +66,33 @@
         </component>
 
         <template v-if="scope === 'creator'">
-            <div ref="listRef" v-loading="loading" class="interaction-list" aria-live="polite" :aria-busy="loading">
-                <article v-for="item in records" :key="item.id" class="interaction-item">
-                    <div class="interaction-item-meta">
-                        <span class="interaction-user"><User :size="14" aria-hidden="true" />{{ item.nickname || '用户已删除' }}</span>
-                        <time>{{ formatTime(item.createTime) }}</time>
-                        <span v-if="activeTab === 'comment'" class="interaction-status" :class="statusType(item.status)">
-                            <el-icon><component :is="statusIcon(item.status)" /></el-icon>{{ statusText(item.status) }}
-                        </span>
-                    </div>
-                    <p v-if="activeTab === 'comment'" class="interaction-comment">{{ item.content }}</p>
-                    <div class="interaction-article-row">
-                        <span class="interaction-action-label">{{ activeTab === 'comment' ? '评论了' : activeTab === 'like' ? '点赞了' : '收藏了' }}</span>
-                        <button type="button" class="interaction-article-title" @click="openArticle(item.articleId)">
-                            {{ item.articleTitle || '未命名文章' }}
-                        </button>
-                    </div>
-                </article>
-                <div v-if="!loading && records.length === 0" class="interaction-empty">
-                    <el-icon :size="28"><component :is="activeTabOption.icon" /></el-icon>
+            <div ref="listRef" class="interaction-list" aria-live="polite" :aria-busy="loading">
+                <div v-if="loading" class="creator-list-loader" role="status" aria-label="加载中"><Loader variant="comet" /></div>
+                <SharedLayoutBg v-else-if="records.length" :inset="0">
+                    <article v-for="item in records" :key="item.id" class="interaction-item">
+                        <div class="interaction-item-meta">
+                            <span class="interaction-user"><LucideUser :size="14" aria-hidden="true" />{{ item.nickname || '用户已删除' }}</span>
+                            <time>{{ formatTime(item.createTime) }}</time>
+                            <span v-if="activeTab === 'comment'" class="interaction-status" :class="statusType(item.status)">
+                                <component :is="statusIcon(item.status)" :size="14" aria-hidden="true" />{{ statusText(item.status) }}
+                            </span>
+                        </div>
+                        <p v-if="activeTab === 'comment'" class="interaction-comment">{{ item.content }}</p>
+                        <div class="interaction-article-row">
+                            <span class="interaction-action-label">{{ activeTab === 'comment' ? '评论了' : activeTab === 'like' ? '点赞了' : '收藏了' }}</span>
+                            <button type="button" class="interaction-article-title" @click="openArticle(item.articleId)">
+                                {{ item.articleTitle || '未命名文章' }}
+                            </button>
+                        </div>
+                    </article>
+                </SharedLayoutBg>
+                <div v-else class="interaction-empty">
+                    <component :is="activeTabOption.creatorIcon" :size="26" aria-hidden="true" />
                     <p>暂无符合条件的{{ activeTabOption.label }}记录</p>
                 </div>
             </div>
-            <footer v-if="total > 0" class="interaction-pagination">
-                <span>共 {{ formatNumber(total) }} 条</span>
-                <div class="interaction-pagination-controls">
-                    <el-select v-model="size" aria-label="每页条数" class="interaction-page-size" @change="handleSizeChange">
-                        <el-option v-for="count in [10, 20, 50]" :key="count" :value="count" :label="`${count} 条/页`" />
-                    </el-select>
-                    <button type="button" aria-label="上一页" :disabled="current <= 1" @click="goToPage(current - 1)">
-                        <ArrowLeft />
-                    </button>
-                    <span class="interaction-page-number">{{ current }} / {{ pageCount }}</span>
-                    <button type="button" aria-label="下一页" :disabled="current >= pageCount" @click="goToPage(current + 1)">
-                        <ArrowRight />
-                    </button>
-                </div>
-            </footer>
+            <CreatorPagination :current="current" :size="size" :total="total" :loading="loading"
+                               @page-change="goToPage" @size-change="handleSizeChange" />
         </template>
         <el-card v-else shadow="never" class="!border-gray-200 dark:!border-gray-700">
             <el-table :data="records" stripe v-loading="loading">
@@ -132,10 +131,19 @@
 </template>
 
 <script setup>
+import { AnimatedNumber, ButtonBase, Card, Loader, SharedLayoutBg } from 'beui-vue'
+import { format } from 'date-fns'
+import {
+    Bookmark, CircleCheck as LucideCircleCheck, Clock as LucideClock,
+    EyeOff, MessageSquare, ThumbsUp, User as LucideUser
+} from 'lucide-vue-next'
+import CreatorDatePicker from '@/layouts/creator/components/CreatorDatePicker.vue'
+import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vue'
+import CreatorSelect from '@/layouts/creator/components/CreatorSelect.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
 import {
-    ArrowLeft, ArrowRight, ChatDotRound, CircleCheck, Clock, CollectionTag, Document,
-    Filter, Hide, Pointer, RefreshLeft, Search, User
+    ChatDotRound, CollectionTag, Document,
+    Filter, Pointer, RefreshLeft, Search, User
 } from '@element-plus/icons-vue'
 import { ElCard, ElMessageBox } from 'element-plus'
 import { useRouter } from 'vue-router'
@@ -162,15 +170,15 @@ const filters = reactive({ articleTitle: '', userKeyword: '', status: null })
 const listRef = ref(null)
 let listRequestId = 0
 const metrics = [
-    { label: '评论', key: 'commentTotal', recentKey: 'sevenDayCommentCount', icon: ChatDotRound },
-    { label: '点赞', key: 'likeTotal', recentKey: 'sevenDayLikeCount', icon: Pointer },
-    { label: '收藏', key: 'favoriteTotal', recentKey: 'sevenDayFavoriteCount', icon: CollectionTag },
+    { label: '评论', key: 'commentTotal', recentKey: 'sevenDayCommentCount', icon: ChatDotRound, creatorIcon: MessageSquare },
+    { label: '点赞', key: 'likeTotal', recentKey: 'sevenDayLikeCount', icon: Pointer, creatorIcon: ThumbsUp },
+    { label: '收藏', key: 'favoriteTotal', recentKey: 'sevenDayFavoriteCount', icon: CollectionTag, creatorIcon: Bookmark },
 ]
 const api = computed(() => props.scope === 'admin' ? adminApi : creatorApi)
 const tabOptions = [
-    { label: '评论', value: 'comment', totalKey: 'commentTotal', icon: ChatDotRound },
-    { label: '点赞', value: 'like', totalKey: 'likeTotal', icon: Pointer },
-    { label: '收藏', value: 'favorite', totalKey: 'favoriteTotal', icon: CollectionTag },
+    { label: '评论', value: 'comment', totalKey: 'commentTotal', icon: ChatDotRound, creatorIcon: MessageSquare },
+    { label: '点赞', value: 'like', totalKey: 'likeTotal', icon: Pointer, creatorIcon: ThumbsUp },
+    { label: '收藏', value: 'favorite', totalKey: 'favoriteTotal', icon: CollectionTag, creatorIcon: Bookmark },
 ]
 const activeTabOption = computed(() => tabOptions.find(item => item.value === activeTab.value))
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / size.value)))
@@ -184,6 +192,19 @@ const dateShortcuts = [
     { text: '最近 30 天', value: () => createDateRange(29) },
     { text: '本月', value: () => [new Date(new Date().getFullYear(), new Date().getMonth(), 1), new Date()] },
 ]
+const creatorDatePresets = dateShortcuts.map(({ text, value }) => {
+    const [from, to] = value()
+    return { label: text, value: { from: format(from, 'yyyy-MM-dd'), to: format(to, 'yyyy-MM-dd') } }
+})
+
+/**
+ * 日期范围完整选择或清空后，用新条件查询创作者互动。
+ */
+function changeCreatorDateRange(value) {
+    dateRange.value = value
+    search()
+}
+
 
 /**
  * 加载各类互动总量及最近七天的增量。
@@ -297,13 +318,14 @@ function formatTime(value) {
  * 为评论状态提供可识别的图标，避免只依赖颜色区分。
  */
 function statusIcon(status) {
-    return ({ 0: CircleCheck, 1: Hide, 2: Clock })[status] || Clock
+    return ({ 0: LucideCircleCheck, 1: EyeOff, 2: LucideClock })[status] || LucideClock
 }
 
 /**
  * 更改每页条数后从首页重新查询互动记录。
  */
-function handleSizeChange() {
+function handleSizeChange(chooseSize) {
+    if (typeof chooseSize === 'number') size.value = chooseSize
     search()
 }
 
@@ -391,11 +413,11 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
 }
 
 .creator-interactions {
-    --interaction-border: #eee;
-    --interaction-text: #333;
-    --interaction-muted: #888;
-    --interaction-accent: #059669;
-    --interaction-surface: #f7faf8;
+    --interaction-border: var(--beui-border);
+    --interaction-text: var(--beui-foreground);
+    --interaction-muted: var(--beui-muted-foreground);
+    --interaction-accent: var(--beui-accent-text);
+    --interaction-surface: var(--beui-card);
     display: flex;
     height: 100%;
     min-height: 0;
@@ -407,8 +429,9 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
 .interaction-metrics {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0;
     border: 1px solid var(--interaction-border);
-    border-radius: 8px;
+    border-radius: 12px;
     background: var(--interaction-surface);
 }
 .creator-interactions .metric-panel {
@@ -425,6 +448,8 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
 }
 .creator-interactions .metric-panel:last-child { border-right: 0; }
 .metric-icon {
+    display: grid;
+    place-items: center;
     width: 32px;
     height: 32px;
     flex: 0 0 auto;
@@ -453,34 +478,6 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
     border-bottom: 1px solid var(--interaction-border);
     container-type: inline-size;
 }
-.creator-interactions .filter-grid {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 12px;
-    margin-top: 0;
-}
-.creator-interactions .filter-control {
-    flex: 0 1 160px;
-    width: auto !important;
-    max-width: 100%;
-}
-.creator-interactions .date-filter {
-    flex: 0 1 300px;
-    width: auto !important;
-    max-width: 100%;
-    box-sizing: border-box;
-}
-.creator-interactions .filter-grid :deep(.el-input__wrapper),
-.creator-interactions .filter-grid :deep(.el-select__wrapper) { min-height: 36px; min-width: 0; }
-.creator-interactions .date-filter :deep(.el-range-input) { flex: 1; width: 0; min-width: 0; }
-.creator-interactions .date-filter :deep(.el-range-separator) { flex: none; padding: 0 8px; }
-.creator-interactions .filter-actions {
-    flex: 0 0 auto;
-    grid-template-columns: repeat(2, minmax(76px, 1fr));
-    margin-left: auto;
-}
-.creator-interactions .filter-actions :deep(.el-button) { height: 36px; }
 .interaction-list {
     min-height: 0;
     flex: 1;
@@ -488,8 +485,7 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
 }
-.interaction-item { padding: 16px 0; border-bottom: 1px solid var(--interaction-border); }
-.interaction-item:first-child { padding-top: 4px; }
+.interaction-item { padding: 14px 12px; border-bottom: 1px solid var(--interaction-border); border-radius: 10px; }
 .interaction-item:last-child { border-bottom: 0; }
 .interaction-item-meta {
     display: flex;
@@ -503,7 +499,7 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
 .interaction-user svg { width: 14px; height: 14px; flex-shrink: 0; }
 .interaction-status { display: inline-flex; align-items: center; gap: 4px; }
 .interaction-status.success { color: var(--interaction-accent); }
-.interaction-status.warning { color: #b45309; }
+.interaction-status.warning { color: var(--beui-warning-text); }
 .interaction-comment {
     margin: 10px 0;
     color: var(--interaction-text);
@@ -525,57 +521,23 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
     cursor: pointer;
 }
 .interaction-article-title:hover { color: var(--interaction-accent); }
-.interaction-empty { padding: 56px 0; color: var(--interaction-muted); font-size: 14px; text-align: center; }
+.interaction-empty { display: grid; justify-items: center; padding: 56px 0; color: var(--interaction-muted); font-size: 14px; text-align: center; }
 .interaction-empty p { margin-top: 10px; }
-.interaction-pagination {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 12px;
-    padding-top: 12px;
-    border-top: 1px solid var(--interaction-border);
-    color: var(--interaction-muted);
-    font-size: 12px;
-}
-.interaction-pagination-controls { display: flex; align-items: center; gap: 8px; }
-.interaction-page-size { width: 106px; margin-right: 8px; }
-.interaction-pagination-controls button {
-    display: flex;
-    width: 34px;
-    height: 34px;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--interaction-border);
-    border-radius: 5px;
-    background: transparent;
-    color: var(--interaction-muted);
-}
-.interaction-pagination-controls button svg { width: 17px; height: 17px; }
-.interaction-pagination-controls button:hover:not(:disabled) { border-color: #10b981; color: var(--interaction-accent); }
-.interaction-pagination-controls button:disabled { opacity: .4; cursor: not-allowed; }
-.interaction-page-number { min-width: 48px; text-align: center; white-space: nowrap; }
-.creator-interactions button:focus-visible { outline: 2px solid #10b981; outline-offset: 2px; }
 :global(.dark .creator-interactions) {
-    --interaction-border: #2b342f;
-    --interaction-text: #e5ece7;
-    --interaction-muted: #a1ada5;
-    --interaction-accent: #34d399;
-    --interaction-surface: #1b211e;
+    --interaction-border: var(--beui-border);
+    --interaction-text: var(--beui-foreground);
+    --interaction-muted: var(--beui-muted-foreground);
+    --interaction-accent: var(--beui-accent-text);
+    --interaction-surface: var(--beui-card);
 }
-:global(.dark .interaction-status.warning) { color: #fbbf24; }
+:global(.dark .interaction-status.warning) { color: var(--beui-warning-text); }
 @container (max-width: 600px) {
     .creator-interactions .metric-panel { gap: 8px; padding: 12px; }
     .creator-interactions .metric-icon { display: none; }
 }
 @container (max-width: 440px) {
-    .creator-interactions .filter-control { flex-basis: 100%; }
-    .creator-interactions .date-filter,
-    .creator-interactions .filter-actions { flex-basis: 100%; }
-    .interaction-pagination { gap: 6px; }
-    .interaction-pagination-controls { gap: 5px; }
-    .interaction-page-size { width: 96px; margin-right: 0; }
-    .interaction-pagination-controls button { width: 30px; height: 32px; }
-    .interaction-page-number { min-width: 38px; }
+    .creator-interactions .creator-filter-select,
+    .creator-interactions .creator-filter-date,
+    .creator-interactions .creator-list-actions { width: 100%; }
 }
 </style>

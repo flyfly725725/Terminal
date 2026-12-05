@@ -240,13 +240,20 @@
                   @click="openMemoryEditor">写碎记</button>
         </div>
         <a
-          @click="router.push(frontendUserStore.canEnterCreator ? '/creator/index' : '/admin/index'); mobileMenuOpen = false"
+          v-if="frontendUserStore.canEnterCreator"
+          @click="router.push('/creator/index'); mobileMenuOpen = false"
           class="flex items-center gap-2 py-3 text-sm text-emerald-600 dark:text-emerald-400 font-medium cursor-pointer"
         >
           <img v-if="frontendUserStore.userInfo.avatar" class="w-5 h-5 rounded-full object-cover" :src="frontendUserStore.userInfo.avatar" alt="头像">
-          {{ frontendUserStore.canEnterCreator ? '创作者中心' : '管理后台' }}
+          创作者中心
         </a>
-        <a v-if="frontendUserStore.isAdmin" @click="router.push('/admin/index'); mobileMenuOpen = false" class="block py-3 text-sm text-gray-500 cursor-pointer">管理后台</a>
+        <a
+          v-if="frontendUserStore.isAdmin"
+          @click="router.push('/admin/index'); mobileMenuOpen = false"
+          class="block py-3 text-sm text-gray-500 hover:text-gray-900 dark:hover:text-white cursor-pointer"
+        >
+          管理后台
+        </a>
         <a @click="logout(); mobileMenuOpen = false" class="block py-3 text-sm text-gray-500 hover:text-gray-900 dark:hover:text-white cursor-pointer">退出登录</a>
       </div>
     </div>
@@ -254,13 +261,13 @@
 
   <!-- 登录弹窗 -->
   <LoginDialog ref="loginDialogRef" />
-  <ArticleEditorDialog v-if="canWrite" ref="articleEditorRef" :scope="writeScope" />
-  <MemoryEditorDialog v-if="canWrite" ref="memoryEditorRef" :scope="writeScope" />
+  <ArticleEditorDialog v-if="canWrite && articleEditorMounted" ref="articleEditorRef" :scope="writeScope" beui />
+  <MemoryEditorDialog v-if="canWrite && memoryEditorMounted" ref="memoryEditorRef" :scope="writeScope" beui />
 
 </template>
 
 <script setup>
-import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useBlogSettingsStore } from '@/stores/blogsettings'
 import { useUserStore } from '@/stores/user'
 import { useCreatorStore } from '@/stores/creator'
@@ -279,8 +286,9 @@ import { getMessagePage } from '@/api/frontend/message'
 import { useMessageStore } from '@/stores/message'
 import SiteBrand from '@/components/SiteBrand.vue'
 import LoginDialog from '@/components/LoginDialog.vue'
-import ArticleEditorDialog from '@/components/ArticleEditorDialog.vue'
-import MemoryEditorDialog from '@/components/MemoryEditorDialog.vue'
+
+const ArticleEditorDialog = defineAsyncComponent(() => import('@/components/ArticleEditorDialog.vue'))
+const MemoryEditorDialog = defineAsyncComponent(() => import('@/components/MemoryEditorDialog.vue'))
 
 const router = useRouter()
 const route = useRoute()
@@ -304,6 +312,10 @@ const { start: startAccountMenuClose, stop: stopAccountMenuClose } = useTimeoutF
 }, 180, { immediate: false })
 const articleEditorRef = ref(null)
 const memoryEditorRef = ref(null)
+const articleEditorMounted = ref(false)
+const memoryEditorMounted = ref(false)
+const pendingArticleOpen = ref(false)
+const pendingMemoryOpen = ref(false)
 const desktopNavItems = [
   { path: '/', label: '首页', icon: House },
   { path: '/archive/list', label: '归档', icon: Archive },
@@ -395,20 +407,44 @@ function openAccountWorkspace(event) {
 }
 
 /**
- * 从首页 Header 直接打开当前身份对应的文章编辑器。
+ * 从首页 Header 按需加载并打开当前身份对应的 BeUI 文章编辑器。
  */
 function openArticleEditor() {
   mobileMenuOpen.value = false
-  articleEditorRef.value?.openCreate()
+  if (articleEditorRef.value) {
+    articleEditorRef.value.openCreate()
+    return
+  }
+  pendingArticleOpen.value = true
+  articleEditorMounted.value = true
 }
 
 /**
- * 从首页 Header 直接打开当前身份对应的碎记编辑器。
+ * 从首页 Header 按需加载并打开当前身份对应的 BeUI 碎记编辑器。
  */
 function openMemoryEditor() {
   mobileMenuOpen.value = false
-  memoryEditorRef.value?.openCreate()
+  if (memoryEditorRef.value) {
+    memoryEditorRef.value.openCreate()
+    return
+  }
+  pendingMemoryOpen.value = true
+  memoryEditorMounted.value = true
 }
+
+watch(articleEditorRef, instance => {
+  if (instance && pendingArticleOpen.value) {
+    pendingArticleOpen.value = false
+    instance.openCreate()
+  }
+})
+
+watch(memoryEditorRef, instance => {
+  if (instance && pendingMemoryOpen.value) {
+    pendingMemoryOpen.value = false
+    instance.openCreate()
+  }
+})
 
 // 当前路由地址
 const currPath = ref(route.path)

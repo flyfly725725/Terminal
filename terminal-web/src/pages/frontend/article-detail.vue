@@ -1087,6 +1087,7 @@ refreshArticleDetail(route.params.articleId)
 }
 
 .article-body {
+  isolation: isolate;
   margin-top: 0;
   min-width: 0;
   padding: 30px 36px 10px;
@@ -1133,6 +1134,11 @@ refreshArticleDetail(route.params.articleId)
 .article-body :deep(.md-editor-preview :is(pre, code, .hljs)) {
   color: var(--beui-foreground);
   background: var(--beui-card);
+}
+
+/* 登录弹窗的半透明面板会透出正文里的吸顶工具栏。 */
+:global(body:has(.frontend-auth-panel) .article-body .md-editor-code-head) {
+  visibility: hidden;
 }
 
 .article-body :deep(.md-editor-preview :is(th, td, hr)) { border-color: var(--beui-border-strong); }

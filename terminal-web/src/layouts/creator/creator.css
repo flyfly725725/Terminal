@@ -1,0 +1,108 @@
+.creator-shell {
+    --creator-width: min(1280px, calc(100% - 48px));
+    --sidebar-width: 212px;
+    --sidebar-width-icon: 62px;
+    --sidebar-width-mobile: 268px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    background: var(--beui-background);
+    color: var(--beui-foreground);
+}
+.creator-workspace {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    width: var(--creator-width);
+    margin-inline: auto;
+    padding-block: 24px;
+}
+.creator-main {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    min-height: calc(100dvh - 109px);
+    padding: clamp(16px, 2.3vw, 28px);
+    border: 1px solid var(--beui-border);
+    border-radius: 16px;
+    background: var(--beui-background);
+}
+.creator-main.creator-list-main {
+    height: calc(100dvh - 109px);
+    min-height: 480px;
+}
+.creator-page-enter { animation: creator-page-in 220ms ease-out both; }
+@keyframes creator-page-in {
+    from { opacity: 0; translate: 0 6px; }
+    to { opacity: 1; translate: 0 0; }
+}
+.creator-data-table-page {
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    flex-direction: column;
+    gap: 16px;
+}
+.creator-data-table-area {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+.creator-data-table-area > .beui-table { border-radius: 12px; }
+/* BeUI 将行高同时用于表头，单独收紧表头以保留封面和行内控件的空间。 */
+.creator-data-table-area .beui-table thead :is(tr, th, .header) { height: 48px !important; }
+:is(.creator-data-table-area, .creator-wiki-table) .beui-table-number {
+    font-variant-numeric: tabular-nums;
+}
+:is(.creator-data-table-area .beui-table, .creator-wiki-table) :is(th[data-key='number'] .plain, td.cell:first-child) {
+    padding-inline: 6px;
+}
+.creator-table-title {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    font-weight: 600;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.creator-table-title:hover { color: var(--beui-accent-text); }
+.creator-table-status { display: inline-flex; align-items: center; vertical-align: middle; }
+.creator-table-status.completed { color: var(--beui-success); }
+.creator-table-status.pending { color: var(--beui-warning-text); }
+.creator-table-status.processing { color: var(--beui-accent-text); }
+.creator-table-status:is(.closed, .unknown) { color: var(--beui-muted-foreground); }
+.creator-table-actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+
+.creator-page-filters { display: grid; gap: 10px; }
+.creator-list-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.creator-filter-search { width: min(100%, 220px); }
+.creator-filter-select { width: 136px; }
+.creator-filter-date { width: min(100%, 240px); }
+.creator-list-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.creator-list-actions .be-button { white-space: nowrap; }
+.creator-list-loader { display: grid; justify-items: center; padding: 28px 12px; color: var(--beui-muted-foreground); }
+.creator-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.creator-field-label { display: block; margin: 0 0 6px; font-size: 13px; font-weight: 600; }
+.creator-panel-tabs { min-width: 0; max-width: 100%; }
+.creator-panel-tabs [role='tablist'] { flex-wrap: wrap; }
+.creator-main :where(a, button):not(:focus-visible),
+.creator-sidebar :where(a, button):not(:focus-visible) { caret-color: transparent; }
+
+@media (max-width: 767px) {
+    .creator-shell { --creator-width: calc(100% - 24px); }
+    .creator-workspace { display: block; padding-block: 12px; }
+    .creator-list-filters .creator-filter-search { flex: 1 1 146px; width: auto; min-width: 0; }
+    .creator-main.creator-list-main { height: calc(100dvh - 85px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .creator-page-enter { animation: none; }
+}
+
+.creator-danger, .creator-main .danger { color: var(--beui-destructive); }
