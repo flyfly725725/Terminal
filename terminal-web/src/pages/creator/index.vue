@@ -1,84 +1,69 @@
 <template>
     <div class="creator-dashboard">
-        <Card class="dashboard-stats">
-            <button type="button" class="dashboard-stat text-left" :disabled="!frontendUserStore.isCreator"
-                    @click="router.push('/creator/article/list')">
-                <span class="stat-icon"><FileText :size="18" aria-hidden="true" /></span>
-                <span class="stat-content">
-                    <span class="stat-label">文章</span>
-                    <span class="stat-number">
-                        <strong class="stat-value"><AnimatedNumber :value="Number(stats.articleCount || 0)" /></strong><span class="stat-unit">篇</span>
-                    </span>
-                </span>
-            </button>
-            <button type="button" class="dashboard-stat text-left" :disabled="!frontendUserStore.isCreator"
-                    @click="router.push('/creator/wiki/list')">
-                <span class="stat-icon"><BookOpen :size="18" aria-hidden="true" /></span>
-                <span class="stat-content">
-                    <span class="stat-label">知识库</span>
-                    <span class="stat-number">
-                        <strong class="stat-value"><AnimatedNumber :value="Number(stats.wikiCount || 0)" /></strong><span class="stat-unit">个</span>
-                    </span>
-                </span>
-            </button>
-            <button type="button" class="dashboard-stat text-left" :disabled="!frontendUserStore.isCreator"
-                    @click="router.push('/creator/memory/list')">
-                <span class="stat-icon"><NotebookPen :size="18" aria-hidden="true" /></span>
-                <span class="stat-content">
-                    <span class="stat-label">碎记</span>
-                    <span class="stat-number">
-                        <strong class="stat-value"><AnimatedNumber :value="Number(stats.memoryCount || 0)" /></strong><span class="stat-unit">条</span>
-                    </span>
-                </span>
-            </button>
-            <div class="dashboard-stat">
-                <span class="stat-icon"><Eye :size="18" aria-hidden="true" /></span>
-                <span class="stat-content">
-                    <span class="stat-label">浏览量</span>
-                    <span class="stat-number">
-                        <strong class="stat-value"><AnimatedNumber :value="Number(stats.viewCount || 0)" /></strong><span class="stat-unit">次</span>
-                    </span>
-                </span>
-            </div>
+        <section class="dashboard-stats" aria-label="创作数据概览">
+            <TiltCard v-for="item in statCards" :key="item.key" :max="2" :glare="false"
+                      class-name="dashboard-stat-tilt">
+                <Card size="compact" :interactive="item.clickable" class="dashboard-stat-card">
+                    <CardContent class="dashboard-stat-body">
+                        <span class="stat-label">{{ item.label }}</span>
+                        <div class="stat-number">
+                            <NumberTicker :value="item.value" locale="zh-CN" :duration="0.55"
+                                          class-name="stat-value" />
+                            <span class="stat-unit">{{ item.unit }}</span>
+                        </div>
+                        <button v-if="item.clickable" type="button" :class="['stat-card-trigger', CARD_TARGET_CLASS]"
+                                :aria-label="`${item.label} ${item.value} ${item.unit}，进入${item.label}管理`"
+                                @click="router.push(item.to)" />
+                    </CardContent>
+                </Card>
+            </TiltCard>
+        </section>
+
+        <section v-if="frontendUserStore.isCreator" class="dashboard-actions" aria-label="快捷操作">
+            <SharedLayoutBg :inset="0" pill-class="dashboard-action-pill" class="dashboard-action-grid">
+                <button type="button" class="dashboard-action-item is-primary" @click="openArticleEditor">
+                    写文章
+                </button>
+                <button type="button" class="dashboard-action-item" @click="openMemoryEditor">
+                    写碎记
+                </button>
+                <router-link :to="{ path: '/creator/wiki/list', query: { action: 'create' } }"
+                             class="dashboard-action-item">
+                    新建知识库
+                </router-link>
+                <router-link to="/" class="dashboard-action-item">
+                    返回首页
+                </router-link>
+            </SharedLayoutBg>
+        </section>
+
+        <Card size="compact" class="dashboard-section-card">
+            <CardHeader class="dashboard-section-header">
+                <CardTitle as="h2" class="dashboard-card-title">近一年文章发布</CardTitle>
+            </CardHeader>
+            <CardContent class="dashboard-section-body">
+                <div class="dashboard-calendar-scroll">
+                    <HeatCalendar v-if="calendarReady" :weeks="calendarWeeks" :end-date="calendarEndDate"
+                                  :values="calendarValues" :max-count="maxDailyCount" unit="篇"
+                                  :labels="calendarLabels" />
+                    <div v-else class="dashboard-chart-placeholder dashboard-calendar-placeholder" role="status" aria-label="加载发布日历">
+                        <Loader variant="comet" />
+                    </div>
+                </div>
+            </CardContent>
         </Card>
 
-        <section v-if="frontendUserStore.isCreator" class="dashboard-actions">
-            <h2 class="dashboard-section-title mb-4">快捷操作</h2>
-            <div class="dashboard-action-list">
-                <router-link to="/" class="action-button">
-                    <Home :size="28" aria-hidden="true" /><span>首页</span>
-                </router-link>
-                <ButtonBase variant="outline" class="action-button" @click="openArticleEditor">
-                    <Plus :size="28" aria-hidden="true" /><span>写文章</span>
-                </ButtonBase>
-                <ButtonBase variant="outline" class="action-button" @click="openMemoryEditor">
-                    <NotebookPen :size="28" aria-hidden="true" /><span>写碎记</span>
-                </ButtonBase>
-                <router-link to="/creator/wiki/list" class="action-button">
-                    <BookOpen :size="28" aria-hidden="true" /><span>新建知识库</span>
-                </router-link>
-            </div>
-        </section>
-
-        <section class="dashboard-calendar">
-            <h2 class="dashboard-section-title mb-3">近一年文章发布</h2>
-            <div class="dashboard-calendar-scroll">
-                <HeatCalendar v-if="calendarReady" :weeks="calendarWeeks" :end-date="calendarEndDate"
-                              :values="calendarValues" :max-count="maxDailyCount" unit="篇"
-                              :labels="calendarLabels" />
-                <div v-else class="dashboard-chart-placeholder dashboard-calendar-placeholder" role="status" aria-label="加载发布日历">
+        <Card size="compact" class="dashboard-section-card">
+            <CardHeader class="dashboard-section-header">
+                <CardTitle as="h2" class="dashboard-card-title">近一周文章访问量</CardTitle>
+            </CardHeader>
+            <CardContent class="dashboard-section-body">
+                <ArticlePVLineChat v-if="pvReady" class="dashboard-pv-chart" :value="stats.pvStatistics" :height="160" beui />
+                <div v-else class="dashboard-chart-placeholder dashboard-pv-placeholder" role="status" aria-label="加载访问量图表">
                     <Loader variant="comet" />
                 </div>
-            </div>
-        </section>
-
-        <section class="dashboard-pv">
-            <h2 class="dashboard-section-title mb-3">近一周文章访问量</h2>
-            <ArticlePVLineChat v-if="pvReady" :value="stats.pvStatistics" beui />
-            <div v-else class="dashboard-chart-placeholder dashboard-pv-placeholder" role="status" aria-label="加载访问量图表">
-                <Loader variant="comet" />
-            </div>
-        </section>
+            </CardContent>
+        </Card>
     </div>
 
     <ArticleEditorDialog v-if="frontendUserStore.isCreator && articleEditorMounted" ref="articleEditorRef"
@@ -88,10 +73,12 @@
 </template>
 
 <script setup>
-import { AnimatedNumber, ButtonBase, Card, HeatCalendar, Loader } from 'beui-vue'
+import {
+    CARD_TARGET_CLASS, Card, CardContent, CardHeader, CardTitle,
+    HeatCalendar, Loader, NumberTicker, SharedLayoutBg, TiltCard
+} from 'beui-vue'
 import { computed, defineAsyncComponent, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { BookOpen, Eye, FileText, Home, NotebookPen, Plus } from 'lucide-vue-next'
 import { addDays, differenceInCalendarWeeks, format, startOfWeek, subDays, subMonths, subWeeks } from 'date-fns'
 import { useFrontendUserStore } from '@/stores/frontend-user'
 import { getCreatorStatistics } from '@/api/creator/dashboard'
@@ -138,6 +125,44 @@ const stats = ref({
     viewCount: 0,
     publishCalendar: {},
     pvStatistics: createEmptyPVStatistics()
+})
+
+const statCards = computed(() => {
+    const isCreator = frontendUserStore.isCreator
+    return [
+        {
+            key: 'article',
+            label: '文章',
+            value: Number(stats.value.articleCount || 0),
+            unit: '篇',
+            to: '/creator/article/list',
+            clickable: isCreator
+        },
+        {
+            key: 'wiki',
+            label: '知识库',
+            value: Number(stats.value.wikiCount || 0),
+            unit: '个',
+            to: '/creator/wiki/list',
+            clickable: isCreator
+        },
+        {
+            key: 'memory',
+            label: '碎记',
+            value: Number(stats.value.memoryCount || 0),
+            unit: '条',
+            to: '/creator/memory/list',
+            clickable: isCreator
+        },
+        {
+            key: 'view',
+            label: '浏览量',
+            value: Number(stats.value.viewCount || 0),
+            unit: '次',
+            to: '',
+            clickable: false
+        }
+    ]
 })
 
 const today = new Date()
@@ -273,117 +298,202 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .creator-dashboard {
-    --dashboard-border: var(--beui-border-strong);
-    --dashboard-surface: var(--beui-background);
-    --dashboard-hover: color-mix(in srgb, var(--beui-foreground) 6%, var(--beui-card));
-    --dashboard-text: var(--beui-foreground);
-    --dashboard-muted: var(--beui-muted-foreground);
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 12px;
     container-type: inline-size;
 }
+
 .dashboard-stats {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    overflow: hidden;
-    border: 1px solid var(--dashboard-border);
-    border-radius: 8px;
-    background: var(--dashboard-surface);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
 }
-.dashboard-stat {
-    display: flex;
+
+.dashboard-stats :deep(.dashboard-stat-tilt) {
     min-width: 0;
-    min-height: 84px;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 18px;
-    border: 0;
-    border-right: 1px solid var(--dashboard-border);
-    background: transparent;
-    color: var(--dashboard-text);
-    text-decoration: none;
-    transition: background-color 150ms ease;
+    height: 100%;
+    overflow: visible;
+    will-change: auto;
 }
-.dashboard-stat:nth-child(2n) { border-right: 0; }
-.dashboard-stat:nth-child(n + 3) { border-top: 1px solid var(--dashboard-border); }
-button.dashboard-stat:not(:disabled) { cursor: pointer; }
-button.dashboard-stat:not(:disabled):hover { background: var(--dashboard-hover); }
-.stat-icon {
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+    .dashboard-stats :deep(.dashboard-stat-tilt) {
+        transform: none !important;
+    }
+}
+
+.dashboard-stat-card {
+    --be-card-inset: 14px;
+    padding-block: 11px;
+    border-radius: 12px;
+    border-color: var(--beui-border-strong);
+    background: var(--beui-card);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .dashboard-stat-card[data-interactive]:hover {
+        border-color: color-mix(in srgb, var(--beui-accent) 44%, var(--beui-border-strong));
+        background: color-mix(in srgb, var(--beui-foreground) 2.5%, var(--beui-card));
+    }
+}
+
+.dashboard-stat-body {
     display: flex;
-    width: 32px;
-    height: 32px;
-    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.stat-label {
+    color: var(--beui-muted-foreground);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.stat-number {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    column-gap: 4px;
+    min-width: 0;
+}
+
+.stat-number :deep(.stat-value) {
+    color: var(--beui-foreground);
+    font-size: 24px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-unit {
+    color: var(--beui-muted-foreground);
+    font-size: 12px;
+}
+
+.stat-card-trigger {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.dashboard-actions {
+    min-width: 0;
+}
+
+.dashboard-action-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.dashboard-action-grid :deep(.dashboard-action-pill) {
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--beui-foreground) 7%, var(--beui-card));
+}
+
+.dashboard-action-item {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid var(--dashboard-border);
-    border-radius: 7px;
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--beui-border-strong);
+    border-radius: 10px;
+    background: var(--beui-card);
+    color: var(--beui-foreground);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease, opacity 150ms ease;
+}
+
+.dashboard-action-item:hover {
+    border-color: color-mix(in srgb, var(--beui-accent) 44%, var(--beui-border-strong));
+    background: transparent;
+}
+
+.dashboard-action-item.is-primary {
+    border-color: var(--beui-primary);
+    background: var(--beui-primary);
+    color: var(--beui-primary-foreground);
+}
+
+.dashboard-action-item.is-primary:hover {
+    border-color: var(--beui-primary);
+    background: var(--beui-primary);
+    color: var(--beui-primary-foreground);
+    opacity: 0.9;
+}
+
+.dashboard-action-item:focus-visible {
+    outline: 2px solid var(--beui-foreground);
+    outline-offset: -2px;
+}
+
+.dashboard-section-card {
+    --be-card-inset: 16px;
+    gap: 8px;
+    padding-block: 12px;
+    border-radius: 12px;
+    border-color: var(--beui-border);
     background: var(--beui-background);
-    color: var(--dashboard-muted);
 }
-.stat-content { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
-.stat-label { color: var(--dashboard-muted); font-size: 12px; line-height: 1.5; }
-.stat-number { display: flex; min-width: 0; align-items: baseline; flex-wrap: wrap; column-gap: 5px; }
-.stat-value {
-    min-width: 0;
-    color: var(--dashboard-text);
-    font-size: 22px;
+
+.dashboard-section-header {
+    gap: 0;
+}
+
+.dashboard-card-title {
+    font-size: 13px;
     font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.25;
-    overflow-wrap: anywhere;
 }
-.stat-unit { color: var(--dashboard-muted); font-size: 11px; }
-.dashboard-section-title { color: var(--dashboard-text); font-size: 14px; font-weight: 600; line-height: 1.5; }
-.dashboard-calendar { padding-bottom: 20px; border-bottom: 1px solid var(--dashboard-border); }
-.dashboard-pv { padding-bottom: 24px; }
-.dashboard-calendar-scroll { max-width: 100%; overflow-x: auto; }
+
+.dashboard-section-body {
+    padding-top: 0;
+}
+
+.dashboard-calendar-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.dashboard-pv-chart {
+    min-height: 168px;
+}
+
 .dashboard-chart-placeholder {
     display: grid;
     place-items: center;
-    color: var(--dashboard-muted);
-}
-.dashboard-calendar-placeholder { min-height: 142px; }
-.dashboard-pv-placeholder { min-height: 240px; }
-.dashboard-actions {
-    padding-bottom: 28px;
-    border-bottom: 1px solid var(--dashboard-border);
-}
-.dashboard-action-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.action-button {
-    display: flex;
-    min-height: 112px;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 16px;
-    border: 1px solid var(--beui-border-strong);
-    border-radius: 6px;
-    background: transparent;
     color: var(--beui-muted-foreground);
-    font-size: 14px;
-    text-decoration: none;
-    transition: border-color 150ms ease, background-color 150ms ease;
 }
-.action-button:hover { border-color: var(--beui-success); background: var(--beui-accent-soft); }
-button.dashboard-stat:focus-visible, .action-button:focus-visible {
-    outline: 2px solid var(--beui-accent-text);
-    outline-offset: -3px;
+
+.dashboard-calendar-placeholder {
+    min-height: 140px;
 }
-@media (min-width: 768px) {
-    .dashboard-action-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.dashboard-pv-placeholder {
+    min-height: 184px;
 }
-@container (min-width: 640px) {
-    .dashboard-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .dashboard-stat:nth-child(n) { border-top: 0; border-right: 1px solid var(--dashboard-border); }
-    .dashboard-stat:last-child { border-right: 0; }
+
+@container (max-width: 680px) {
+    .dashboard-stats,
+    .dashboard-action-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
-@container (max-width: 520px) {
-    .dashboard-stat { min-height: 78px; gap: 10px; padding: 12px; }
-    .stat-icon { width: 28px; height: 28px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-action-item {
+        transition: none;
+    }
 }
-.dashboard-stats { padding: 0; background: var(--beui-card); }
-.dashboard-calendar, .dashboard-pv { border-radius: 12px; border: 1px solid var(--beui-border); padding: 18px; }
-.action-button { min-height: 88px; }
 </style>

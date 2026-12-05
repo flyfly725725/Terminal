@@ -1,101 +1,144 @@
 <template>
-    <main class="space-y-4">
-        <el-card shadow="never" class="monitor-filter-card !border-gray-200 dark:!border-gray-700">
-            <div class="filter-grid admin-filter-bar">
-                <el-select v-model="period" class="period-filter" aria-label="查询时间范围"
-                           @change="handlePeriodChange">
-                    <el-option label="今天" value="today"/>
-                    <el-option label="最近 7 天" value="last7"/>
-                    <el-option label="最近 30 天" value="last30"/>
-                    <el-option label="最近 90 天" value="last90"/>
-                    <el-option label="自定义" value="custom"/>
-                </el-select>
-                <el-date-picker v-if="period === 'custom'" v-model="dateRange" type="daterange"
-                                range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期"
-                                value-format="YYYY-MM-DD" :clearable="false" class="date-filter"
-                                @change="handleSearch"/>
-                <div class="filter-actions">
-                    <el-button type="primary" :icon="Search" :loading="loading" @click="handleSearch">查询</el-button>
-                    <el-button :icon="RefreshLeft" @click="resetFilters">重置</el-button>
+    <main class="admin-page-stack">
+        <section class="admin-surface-card" aria-label="监控时间筛选">
+            <div class="admin-toolbar">
+                <CreatorSelect class="admin-toolbar-select" :model-value="period"
+                               :options="periodOptions" label="查询时间范围"
+                               @update:model-value="handlePeriodChange" />
+
+                <CreatorDatePicker v-if="period === 'custom'" v-model="dateRange"
+                                   class="admin-toolbar-date" label="选择日期范围"
+                                   @update:model-value="handleSearch" />
+
+                <div class="admin-toolbar-actions">
+                    <ButtonBase type="button" :disabled="loading" @click="handleSearch">
+                        <Search :size="14" aria-hidden="true" />
+                        查询
+                    </ButtonBase>
+                    <ButtonBase type="button" variant="outline" @click="resetFilters">
+                        <RotateCcw :size="14" aria-hidden="true" />
+                        重置
+                    </ButtonBase>
                 </div>
             </div>
-        </el-card>
+        </section>
 
-        <el-card v-loading="loading" shadow="never" class="monitor-content-card !border-gray-200 dark:!border-gray-700">
-            <div v-if="section === 'traffic'" class="mb-5 flex flex-wrap items-center justify-between gap-2">
+        <section class="admin-surface-card monitor-content-card" aria-label="监控内容">
+            <div v-if="loading" class="admin-table-loading" role="status" aria-label="加载监控数据">
+                <Loader variant="comet" :size="24" />
+            </div>
+
+            <div v-if="section === 'traffic'" class="monitor-overview-header">
                 <div>
-                    <h2 class="text-base font-semibold text-gray-900 dark:text-gray-100">监控概览</h2>
-                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">当前筛选范围内的访问与运行状态</p>
+                    <h2 class="monitor-heading-title">监控概览</h2>
+                    <p class="monitor-heading-desc">当前筛选范围内的访问与运行状态</p>
                 </div>
-                <el-button :icon="Refresh" circle title="刷新监控数据" :loading="loading" @click="loadAll"/>
+                <ButtonBase variant="outline" size="icon" title="刷新监控数据" aria-label="刷新监控数据"
+                            :disabled="loading" @click="loadAll">
+                    <RotateCw :size="15" aria-hidden="true" />
+                </ButtonBase>
             </div>
 
             <template v-if="section === 'traffic'">
-                <MonitorOverview :value="overview"/>
-                <el-divider class="!my-5"/>
-                <MonitorTraffic :value="traffic"/>
+                <MonitorOverview :value="overview" />
+                <div class="monitor-divider"></div>
+                <MonitorTraffic :value="traffic" />
             </template>
-            <MonitorPerformance v-else-if="section === 'performance'" :value="performance"/>
+
+            <MonitorPerformance v-else-if="section === 'performance'" :value="performance" />
+
             <MonitorErrors v-else-if="section === 'errors'" :value="errors.data" :loading="tableLoading"
                            :total="errors.total" :current="errors.current" :size="errors.size"
-                           @detail="openErrorDetail" @page-change="loadErrors" @size-change="handleErrorSizeChange"/>
+                           @detail="openErrorDetail" @page-change="loadErrors"
+                           @size-change="handleErrorSizeChange" />
+
             <div v-else-if="section === 'visits'" class="visit-log-layout">
                 <section>
                     <h3 class="section-title">访问时段</h3>
-                    <VisitHourlyChart :value="visitHourly"/>
+                    <VisitHourlyChart :value="visitHourly" />
                 </section>
                 <section class="visit-table-panel">
                     <VisitLogTable :value="visits.data" :loading="tableLoading" :total="visits.total"
                                    :current="visits.current" :size="visits.size" @page-change="loadVisits"
-                                   @size-change="handleVisitSizeChange"/>
+                                   @size-change="handleVisitSizeChange" />
                 </section>
             </div>
-            <MonitorUptime v-else-if="section === 'uptime'" :value="uptime"/>
-        </el-card>
 
-        <el-drawer v-model="detailVisible" title="错误详情" size="min(680px, 92vw)" destroy-on-close>
-            <template v-if="errorDetail">
-                <h3 class="detail-section-title">基本信息</h3>
-                <el-descriptions :column="1" border>
-                    <el-descriptions-item label="错误类型">
-                        <el-tag :type="errorTypeTag(errorDetail.errorType)" size="small">
-                            {{ errorTypeText(errorDetail.errorType) }}
-                        </el-tag>
-                    </el-descriptions-item>
-                    <el-descriptions-item label="错误信息">{{ errorDetail.message || '-' }}</el-descriptions-item>
-                    <el-descriptions-item label="发生页面">{{ errorDetail.pagePath || '-' }}</el-descriptions-item>
-                    <el-descriptions-item label="上报时间">
-                        {{ errorDetail.reportTime || '-' }}
-                    </el-descriptions-item>
-                    <el-descriptions-item label="发布版本">{{ errorDetail.releaseVersion || '-' }}</el-descriptions-item>
-                </el-descriptions>
+            <MonitorUptime v-else-if="section === 'uptime'" :value="uptime" />
+        </section>
 
-                <template v-if="hasRequestDetail(errorDetail)">
-                    <h3 class="detail-section-title mt-6">请求信息</h3>
-                    <el-descriptions :column="1" border>
-                        <el-descriptions-item label="请求地址">
-                            {{ errorDetail.requestPath || errorDetail.resourceUrl || errorDetail.sourceUrl || '-' }}
-                        </el-descriptions-item>
-                        <el-descriptions-item label="请求方法">
-                            {{ errorDetail.requestMethod || '-' }}
-                        </el-descriptions-item>
-                        <el-descriptions-item label="状态码">
-                            {{ errorDetail.httpStatus || '-' }}
-                        </el-descriptions-item>
-                    </el-descriptions>
-                </template>
+        <Drawer v-model:open="detailVisible" side="right" aria-label="错误详情" :labels="{ close: '关闭' }"
+                v-slot="{ close }">
+            <div class="error-drawer-body" data-drawer-no-drag>
+                <div class="error-drawer-header">
+                    <h2>错误详情</h2>
+                    <ButtonBase variant="ghost" size="icon" aria-label="关闭错误详情" @click="close">
+                        <X :size="18" aria-hidden="true" />
+                    </ButtonBase>
+                </div>
 
-                <h3 class="detail-section-title mt-6">堆栈信息</h3>
-                <pre class="error-stack">{{ errorDetail.stackTrace || '暂无堆栈信息' }}</pre>
-            </template>
-        </el-drawer>
+                <div v-if="errorDetail" class="error-drawer-scroll">
+                    <h3 class="detail-section-title">基本信息</h3>
+                    <dl class="detail-kv-list">
+                        <div class="detail-kv-row">
+                            <dt>错误类型</dt>
+                            <dd>
+                                <span class="admin-badge" :class="errorTypeBadge(errorDetail.errorType)">
+                                    {{ errorTypeText(errorDetail.errorType) }}
+                                </span>
+                            </dd>
+                        </div>
+                        <div class="detail-kv-row">
+                            <dt>错误信息</dt>
+                            <dd>{{ errorDetail.message || '-' }}</dd>
+                        </div>
+                        <div class="detail-kv-row">
+                            <dt>发生页面</dt>
+                            <dd>{{ errorDetail.pagePath || '-' }}</dd>
+                        </div>
+                        <div class="detail-kv-row">
+                            <dt>上报时间</dt>
+                            <dd class="admin-cell-num">{{ errorDetail.reportTime || '-' }}</dd>
+                        </div>
+                        <div class="detail-kv-row">
+                            <dt>发布版本</dt>
+                            <dd>{{ errorDetail.releaseVersion || '-' }}</dd>
+                        </div>
+                    </dl>
+
+                    <template v-if="hasRequestDetail(errorDetail)">
+                        <h3 class="detail-section-title detail-section-gap">请求信息</h3>
+                        <dl class="detail-kv-list">
+                            <div class="detail-kv-row">
+                                <dt>请求地址</dt>
+                                <dd>{{ errorDetail.requestPath || errorDetail.resourceUrl || errorDetail.sourceUrl || '-' }}</dd>
+                            </div>
+                            <div class="detail-kv-row">
+                                <dt>请求方法</dt>
+                                <dd>{{ errorDetail.requestMethod || '-' }}</dd>
+                            </div>
+                            <div class="detail-kv-row">
+                                <dt>状态码</dt>
+                                <dd class="admin-cell-num">{{ errorDetail.httpStatus || '-' }}</dd>
+                            </div>
+                        </dl>
+                    </template>
+
+                    <h3 class="detail-section-title detail-section-gap">堆栈信息</h3>
+                    <pre class="error-stack">{{ errorDetail.stackTrace || '暂无堆栈信息' }}</pre>
+                </div>
+            </div>
+        </Drawer>
     </main>
 </template>
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { Refresh, RefreshLeft, Search } from '@element-plus/icons-vue'
+import { ButtonBase, Drawer, Loader } from 'beui-vue'
+import { RotateCcw, RotateCw, Search, X } from 'lucide-vue-next'
+import CreatorDatePicker from '@/layouts/creator/components/CreatorDatePicker.vue'
+import CreatorSelect from '@/layouts/creator/components/CreatorSelect.vue'
 import MonitorErrors from '@/components/monitor/MonitorErrors.vue'
 import MonitorOverview from '@/components/monitor/MonitorOverview.vue'
 import MonitorPerformance from '@/components/monitor/MonitorPerformance.vue'
@@ -114,7 +157,7 @@ import {
     getMonitorVisitPage
 } from '@/api/admin/monitor'
 
-defineOptions({name: 'AdminMonitor'})
+defineOptions({ name: 'AdminMonitor' })
 
 const route = useRoute()
 const section = computed(() => route.meta.monitorSection)
@@ -124,14 +167,23 @@ const detailVisible = ref(false)
 const errorDetail = ref(null)
 const period = ref(defaultPeriod())
 const dateRange = ref(periodDateRange(period.value))
-const filters = reactive({appCode: 'TERMINAL_WEB'})
+const filters = reactive({ appCode: 'TERMINAL_WEB' })
 const overview = ref({})
-const traffic = ref({trends: [], topRoutes: []})
-const performance = ref({slowRoutes: []})
+const traffic = ref({ trends: [], topRoutes: [] })
+const performance = ref({ slowRoutes: [] })
 const uptime = ref(emptyUptimeDashboard())
-const errors = reactive({data: [], current: 1, size: 10, total: 0})
-const visits = reactive({data: [], current: 1, size: 10, total: 0})
+const errors = reactive({ data: [], current: 1, size: 10, total: 0 })
+const visits = reactive({ data: [], current: 1, size: 10, total: 0 })
 const visitHourly = ref([])
+
+const periodOptions = [
+    { label: '今天', value: 'today' },
+    { label: '最近 7 天', value: 'last7' },
+    { label: '最近 30 天', value: 'last30' },
+    { label: '最近 90 天', value: 'last90' },
+    { label: '自定义', value: 'custom' }
+]
+
 onMounted(loadAll)
 watch(section, () => {
     period.value = defaultPeriod()
@@ -149,7 +201,8 @@ async function loadAll() {
     try {
         if (section.value === 'traffic') {
             const results = await Promise.allSettled([
-                getMonitorOverview(baseQuery()), getMonitorTraffic(baseQuery())
+                getMonitorOverview(baseQuery()),
+                getMonitorTraffic(baseQuery())
             ])
             if (results[0].status === 'fulfilled' && results[0].value.success) overview.value = results[0].value.data
             if (results[1].status === 'fulfilled' && results[1].value.success) traffic.value = results[1].value.data
@@ -175,9 +228,9 @@ async function loadAll() {
 async function loadErrors(page = errors.current) {
     tableLoading.value = true
     try {
-        const res = await getMonitorErrorPage({...baseQuery(), current: page, size: errors.size})
+        const res = await getMonitorErrorPage({ ...baseQuery(), current: page, size: errors.size })
         if (res.success) {
-            Object.assign(errors, {data: res.data || [], current: res.current, size: res.size, total: res.total})
+            Object.assign(errors, { data: res.data || [], current: res.current, size: res.size, total: res.total })
         }
     } finally {
         tableLoading.value = false
@@ -190,9 +243,9 @@ async function loadErrors(page = errors.current) {
 async function loadVisits(page = visits.current) {
     tableLoading.value = true
     try {
-        const res = await getMonitorVisitPage({...baseQuery(), current: page, size: visits.size})
+        const res = await getMonitorVisitPage({ ...baseQuery(), current: page, size: visits.size })
         if (res.success) {
-            Object.assign(visits, {data: res.data || [], current: res.current, size: res.size, total: res.total})
+            Object.assign(visits, { data: res.data || [], current: res.current, size: res.size, total: res.total })
         }
     } finally {
         tableLoading.value = false
@@ -216,7 +269,7 @@ async function loadVisitHourlyTrend() {
 }
 
 /**
- * 获取错误详情并打开详情抽屉。
+ * 获取错误详情并打开 BeUI 详情抽屉。
  */
 async function openErrorDetail(id) {
     const res = await getMonitorErrorDetail(id)
@@ -250,8 +303,9 @@ function resetFilters() {
  * 选择快捷时段后立即更新日期并重新查询；自定义时段等待用户选择日期。
  */
 function handlePeriodChange(value) {
-    if (value === 'custom') return
-    dateRange.value = periodDateRange(value)
+    period.value = value || defaultPeriod()
+    if (period.value === 'custom') return
+    dateRange.value = periodDateRange(period.value)
     handleSearch()
 }
 
@@ -286,7 +340,7 @@ function baseQuery() {
  * 构造可用性页面接口失败或尚未返回时使用的空数据结构。
  */
 function emptyUptimeDashboard() {
-    return {uptimeRate: 0, sslExpireTime: null, targets: [], dailyStatus: [], responseTrend: [], failureRecords: []}
+    return { uptimeRate: 0, sslExpireTime: null, targets: [], dailyStatus: [], responseTrend: [], failureRecords: [] }
 }
 
 /**
@@ -319,9 +373,6 @@ function nextDate(value) {
  * 将本地日期格式化为按天筛选使用的日期文本。
  */
 function formatDate(value) {
-    /**
-     * 将日期数字补齐为两位文本。
-     */
     const pad = number => String(number).padStart(2, '0')
     return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`
 }
@@ -330,16 +381,21 @@ function formatDate(value) {
  * 将错误类型编码转换为后台展示文本。
  */
 function errorTypeText(type) {
-    return ({VUE: 'Vue 异常', ROUTE: '路由异常', API: '接口异常', RESOURCE: '资源异常', JS: 'JS 异常',
-        PROMISE: 'Promise 异常', CUSTOM: '自定义异常'})[type] || type || '未知'
+    return ({
+        VUE: 'Vue 异常', ROUTE: '路由异常', API: '接口异常', RESOURCE: '资源异常',
+        JS: 'JS 异常', PROMISE: 'Promise 异常', CUSTOM: '自定义异常'
+    })[type] || type || '未知'
 }
 
 /**
- * 根据错误类型选择 Element Plus 标签状态。
+ * 根据错误类型返回对应的后台徽标样式类。
  */
-function errorTypeTag(type) {
-    return ({API: 'danger', RESOURCE: 'warning', ROUTE: 'warning', VUE: 'danger', JS: 'danger',
-        PROMISE: 'warning', CUSTOM: 'info'})[type] || 'info'
+function errorTypeBadge(type) {
+    return ({
+        API: 'admin-badge--danger', RESOURCE: 'admin-badge--warning', ROUTE: 'admin-badge--warning',
+        VUE: 'admin-badge--danger', JS: 'admin-badge--danger', PROMISE: 'admin-badge--warning',
+        CUSTOM: ''
+    })[type] || ''
 }
 
 /**
@@ -351,34 +407,142 @@ function hasRequestDetail(detail) {
 </script>
 
 <style scoped>
-.monitor-filter-card :deep(.el-card__body) { padding: 16px 18px; }
-.filter-grid { display: grid; grid-template-columns: 160px minmax(0, 360px) auto; gap: 12px; align-items: center; }
-.period-filter { width: 160px; }
-.date-filter { width: 100% !important; }
-.filter-actions { display: flex; white-space: nowrap; }
-.monitor-content-card :deep(.el-card__body) { padding: 20px; }
-.visit-log-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
-.visit-table-panel { min-width: 0; }
-.section-title { margin-bottom: 12px; color: #374151; font-size: 14px; font-weight: 600; }
-:global(.dark .section-title) { color: #e5e7eb; }
-.detail-section-title { margin-bottom: 10px; color: #374151; font-size: 14px; font-weight: 600; }
-.error-stack { max-height: 360px; margin: 0; padding: 14px; overflow: auto; color: #374151; background: #f3f4f6;
-    border: 1px solid #e5e7eb; border-radius: 6px; font-size: 12px; line-height: 1.65; white-space: pre-wrap;
-    overflow-wrap: anywhere; }
-:global(.dark .detail-section-title) { color: #e5e7eb; }
-:global(.dark .error-stack) { color: #d1d5db; background: #111827; border-color: #374151; }
-
-@media (max-width: 900px) {
-    .filter-grid { grid-template-columns: 160px minmax(0, 1fr); }
-    .filter-actions { grid-column: 1 / -1; }
+.monitor-content-card {
+    position: relative;
 }
 
-@media (max-width: 640px) {
-    .monitor-filter-card :deep(.el-card__body), .monitor-content-card :deep(.el-card__body) { padding: 14px; }
-    .filter-grid { grid-template-columns: 1fr; gap: 10px; }
-    .period-filter { width: 100%; }
-    .filter-actions { grid-column: 1; }
-    .filter-actions :deep(.el-button) { flex: 1; }
-    .date-filter { max-width: 100%; }
+.monitor-overview-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.monitor-heading-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--admin-text);
+}
+
+.monitor-heading-desc {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--admin-muted);
+}
+
+.monitor-divider {
+    height: 1px;
+    margin: 20px 0;
+    background: var(--admin-border);
+}
+
+.visit-log-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+}
+
+.visit-table-panel {
+    min-width: 0;
+}
+
+.section-title {
+    margin: 0 0 12px;
+    color: var(--admin-text);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.error-drawer-body {
+    display: flex;
+    flex-direction: column;
+    width: min(640px, 92vw);
+    height: 100%;
+    padding: 20px 24px;
+    background: var(--beui-background);
+    color: var(--beui-foreground);
+}
+
+.error-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--beui-border);
+}
+
+.error-drawer-header h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 650;
+}
+
+.error-drawer-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding-top: 16px;
+}
+
+.detail-section-title {
+    margin: 0 0 10px;
+    color: var(--beui-foreground);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.detail-section-gap {
+    margin-top: 20px;
+}
+
+.detail-kv-list {
+    margin: 0;
+    border: 1px solid var(--beui-border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.detail-kv-row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    border-bottom: 1px solid var(--beui-border);
+}
+
+.detail-kv-row:last-child {
+    border-bottom: 0;
+}
+
+.detail-kv-row dt {
+    padding: 10px 12px;
+    background: var(--beui-muted);
+    color: var(--beui-muted-foreground);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.detail-kv-row dd {
+    margin: 0;
+    padding: 10px 12px;
+    color: var(--beui-foreground);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.error-stack {
+    max-height: 360px;
+    margin: 0;
+    padding: 14px;
+    overflow: auto;
+    color: var(--beui-foreground);
+    background: var(--beui-muted);
+    border: 1px solid var(--beui-border);
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 </style>

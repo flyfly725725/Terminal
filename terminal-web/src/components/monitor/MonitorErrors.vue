@@ -1,48 +1,76 @@
 <template>
     <div>
-        <el-table :data="value" stripe v-loading="loading" empty-text="暂无错误日志">
-            <el-table-column label="类型" width="130">
-                <template #default="scope">
-                    <el-tag :type="errorTypeTag(scope.row.errorType)" size="small" effect="plain">
-                        {{ errorTypeText(scope.row.errorType) }}
-                    </el-tag>
-                </template>
-            </el-table-column>
-            <el-table-column prop="message" label="错误信息" min-width="260" show-overflow-tooltip/>
-            <el-table-column prop="pagePath" label="页面" min-width="190" show-overflow-tooltip/>
-            <el-table-column label="状态码" width="100" align="center">
-                <template #default="scope">
-                    <el-tag v-if="scope.row.httpStatus" :type="statusTag(scope.row.httpStatus)" size="small">
-                        {{ scope.row.httpStatus }}
-                    </el-tag>
-                    <span v-else class="text-gray-400">-</span>
-                </template>
-            </el-table-column>
-            <el-table-column label="版本" width="130">
-                <template #default="scope">{{ scope.row.releaseVersion || '-' }}</template>
-            </el-table-column>
-            <el-table-column prop="reportTime" label="时间" width="180"/>
-            <el-table-column label="操作" width="80" fixed="right" align="center">
-                <template #default="scope">
-                    <el-button type="primary" link size="small" @click="emit('detail', scope.row.id)">详情</el-button>
-                </template>
-            </el-table-column>
-        </el-table>
-        <div class="mt-4 flex justify-end">
-            <el-pagination :current-page="current" :page-size="size" :page-sizes="[10, 20, 50]" :total="total"
-                           layout="total, sizes, prev, pager, next" @size-change="value => emit('size-change', value)"
-                           @current-change="page => emit('page-change', page)"/>
+        <div class="admin-table-shell">
+            <div v-if="loading" class="admin-table-loading" role="status" aria-label="加载中">
+                <Loader variant="comet" :size="22" />
+            </div>
+
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th style="width: 112px;">类型</th>
+                        <th style="min-width: 240px;">错误信息</th>
+                        <th style="min-width: 180px;">页面</th>
+                        <th class="is-center" style="width: 96px;">状态码</th>
+                        <th style="width: 124px;">版本</th>
+                        <th style="width: 174px;">时间</th>
+                        <th class="is-right" style="width: 80px;">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="row in value" :key="row.id">
+                        <td>
+                            <span class="admin-badge" :class="errorTypeBadge(row.errorType)">
+                                {{ errorTypeText(row.errorType) }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="admin-cell-truncate error-msg-cell" :title="row.message || ''">
+                                {{ row.message || '-' }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="admin-cell-truncate error-path-cell" :title="row.pagePath || ''">
+                                {{ row.pagePath || '-' }}
+                            </span>
+                        </td>
+                        <td class="is-center">
+                            <span v-if="row.httpStatus" class="admin-badge" :class="statusBadge(row.httpStatus)">
+                                {{ row.httpStatus }}
+                            </span>
+                            <span v-else class="error-empty-dash">-</span>
+                        </td>
+                        <td>{{ row.releaseVersion || '-' }}</td>
+                        <td class="admin-cell-num">{{ row.reportTime || '-' }}</td>
+                        <td class="is-right">
+                            <button type="button" class="admin-link-btn" @click="emit('detail', row.id)">
+                                详情
+                            </button>
+                        </td>
+                    </tr>
+                    <tr v-if="!loading && !value.length">
+                        <td colspan="7" class="admin-table-empty">暂无错误日志</td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
+
+        <CreatorPagination :current="current" :size="size" :total="total" :loading="loading" unit="条"
+                           @page-change="page => emit('page-change', page)"
+                           @size-change="val => emit('size-change', val)" />
     </div>
 </template>
 
 <script setup>
+import { Loader } from 'beui-vue'
+import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vue'
+
 defineProps({
-    value: {type: Array, default: () => []},
+    value: { type: Array, default: () => [] },
     loading: Boolean,
-    total: {type: Number, default: 0},
-    current: {type: Number, default: 1},
-    size: {type: Number, default: 10}
+    total: { type: Number, default: 0 },
+    current: { type: Number, default: 1 },
+    size: { type: Number, default: 10 }
 })
 const emit = defineEmits(['detail', 'page-change', 'size-change'])
 
@@ -50,25 +78,44 @@ const emit = defineEmits(['detail', 'page-change', 'size-change'])
  * 将错误类型编码转换为列表展示文本。
  */
 function errorTypeText(type) {
-    return ({VUE: 'Vue', ROUTE: '路由', API: '接口', RESOURCE: '资源', JS: 'JavaScript',
-        PROMISE: 'Promise', CUSTOM: '自定义'})[type] || type || '未知'
+    return ({
+        VUE: 'Vue', ROUTE: '路由', API: '接口', RESOURCE: '资源',
+        JS: 'JavaScript', PROMISE: 'Promise', CUSTOM: '自定义'
+    })[type] || type || '未知'
 }
 
 /**
- * 根据错误类型选择标签状态。
+ * 根据错误类型选择对应的徽标样式类。
  */
-function errorTypeTag(type) {
-    return ({API: 'danger', RESOURCE: 'warning', ROUTE: 'warning', VUE: 'danger', JS: 'danger',
-        PROMISE: 'warning', CUSTOM: 'info'})[type] || 'info'
+function errorTypeBadge(type) {
+    return ({
+        API: 'admin-badge--danger', RESOURCE: 'admin-badge--warning', ROUTE: 'admin-badge--warning',
+        VUE: 'admin-badge--danger', JS: 'admin-badge--danger', PROMISE: 'admin-badge--warning',
+        CUSTOM: ''
+    })[type] || ''
 }
 
 /**
- * 根据 HTTP 状态码选择标签状态。
+ * 根据 HTTP 状态码选择徽标样式类。
  */
-function statusTag(status) {
-    if (status >= 500) return 'danger'
-    if (status >= 400) return 'warning'
-    if (status >= 200 && status < 400) return 'success'
-    return 'info'
+function statusBadge(status) {
+    if (status >= 500) return 'admin-badge--danger'
+    if (status >= 400) return 'admin-badge--warning'
+    if (status >= 200 && status < 400) return 'admin-badge--success'
+    return ''
 }
 </script>
+
+<style scoped>
+.error-msg-cell {
+    max-width: 320px;
+}
+
+.error-path-cell {
+    max-width: 220px;
+}
+
+.error-empty-dash {
+    color: var(--admin-muted);
+}
+</style>

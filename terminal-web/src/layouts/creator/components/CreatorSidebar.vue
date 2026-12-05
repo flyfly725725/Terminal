@@ -86,7 +86,7 @@ const sidebar = useAnimatedSidebar()
 const expanded = reactive({ content: true, help: true })
 
 const primaryItems = [
-    { path: '/', title: '首页', icon: Home },
+    { path: '/', title: '返回首页', icon: Home },
     { path: '/creator/index', title: '数据看板', icon: LayoutDashboard },
     { path: '/creator/profile', title: '个人信息', icon: UserRound }
 ]

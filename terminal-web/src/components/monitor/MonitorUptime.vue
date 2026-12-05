@@ -1,168 +1,180 @@
 <template>
-    <div class="uptime-dashboard">
-        <section class="uptime-stat-grid">
-            <article class="uptime-stat-card">
-                <div class="stat-icon stat-icon-success"><el-icon><CircleCheckFilled/></el-icon></div>
-                <div class="stat-content">
+    <TooltipProvider :delay="150" :skip-delay="240">
+        <div class="uptime-dashboard">
+            <section class="uptime-stat-grid">
+                <article class="uptime-stat-card">
                     <div class="stat-label">当前范围可用率</div>
                     <strong class="stat-value">{{ formatRate(value.uptimeRate) }}</strong>
                     <span class="stat-note">按心跳检查结果计算</span>
-                </div>
-            </article>
-            <article class="uptime-stat-card">
-                <div :class="['stat-icon', certificateWarning ? 'stat-icon-warning' : 'stat-icon-primary']">
-                    <el-icon><Lock/></el-icon>
-                </div>
-                <div class="stat-content">
+                </article>
+                <article class="uptime-stat-card">
                     <div class="stat-label">SSL 证书到期</div>
                     <strong :class="['stat-value', certificateWarning ? 'text-warning' : '']">
                         {{ certificateRemainingText }}
                     </strong>
                     <span class="stat-note">{{ certificateExpiryText }}</span>
-                </div>
-            </article>
-            <article class="uptime-stat-card">
-                <div class="stat-icon stat-icon-primary"><el-icon><Monitor/></el-icon></div>
-                <div class="stat-content">
+                </article>
+                <article class="uptime-stat-card">
                     <div class="stat-label">监控目标</div>
                     <strong class="stat-value">{{ targets.length }}</strong>
                     <span class="stat-note">当前配置目标数</span>
-                </div>
-            </article>
-            <article class="uptime-stat-card">
-                <div :class="['stat-icon', failureRecords.length ? 'stat-icon-danger' : 'stat-icon-success']">
-                    <el-icon><WarningFilled/></el-icon>
-                </div>
-                <div class="stat-content">
+                </article>
+                <article class="uptime-stat-card">
                     <div class="stat-label">故障记录</div>
                     <strong :class="['stat-value', failureRecords.length ? 'text-danger' : '']">
                         {{ failureRecords.length }}
                     </strong>
                     <span class="stat-note">最多展示最近 50 条</span>
-                </div>
-            </article>
-        </section>
+                </article>
+            </section>
 
-        <section class="uptime-section">
-            <div class="section-heading">
-                <div>
-                    <h3>可用性状态</h3>
-                    <p>按检查日期展示当前筛选范围内的运行状态</p>
-                </div>
-                <div class="timeline-legend">
-                    <span><i class="legend-dot is-up"></i>正常</span>
-                    <span><i class="legend-dot is-down"></i>故障</span>
-                    <span><i class="legend-dot is-no-data"></i>无数据</span>
-                </div>
-            </div>
-            <div v-if="dailyStatus.length" class="timeline-wrap">
-                <div class="timeline-cells">
-                    <el-tooltip v-for="item in dailyStatus" :key="item.date" :content="dailyTooltip(item)"
-                                placement="top">
-                        <span :class="['timeline-cell', `is-${item.status}`]"></span>
-                    </el-tooltip>
-                </div>
-                <div class="timeline-footer">
-                    <span>{{ formatTimelineDate(dailyStatus[0].date) }}</span>
-                    <span>{{ formatTimelineDate(dailyStatus[dailyStatus.length - 1].date) }}</span>
-                </div>
-            </div>
-            <el-empty v-else description="暂无可用性状态数据" :image-size="72"/>
-        </section>
-
-        <section class="uptime-section">
-            <div class="section-heading">
-                <div>
-                    <h3>响应时间趋势</h3>
-                    <p>按小时统计平均响应时间</p>
-                </div>
-            </div>
-            <div class="response-chart-wrap">
-                <div ref="responseChartRef" class="response-chart"></div>
-                <el-empty v-if="!responseTrend.length" description="暂无响应时间数据" :image-size="72"
-                          class="chart-empty"/>
-            </div>
-        </section>
-
-        <div class="uptime-detail-grid">
             <section class="uptime-section">
                 <div class="section-heading">
                     <div>
-                        <h3>监控目标</h3>
-                        <p>展示每个目标最近一次检查状态和当前范围可用率</p>
+                        <h3>可用性状态</h3>
+                        <p>按检查日期展示当前筛选范围内的运行状态</p>
+                    </div>
+                    <div class="timeline-legend">
+                        <span><i class="legend-dot is-up"></i>正常</span>
+                        <span><i class="legend-dot is-down"></i>故障</span>
+                        <span><i class="legend-dot is-no-data"></i>无数据</span>
                     </div>
                 </div>
-                <div class="target-grid">
-                    <article v-for="target in targets" :key="target.targetCode || target.latestCheckTime"
-                             class="target-item">
-                        <div class="target-heading">
-                            <div class="target-name-wrap">
-                                <span :class="['target-status-dot', targetStatusClass(target)]"></span>
-                                <strong>{{ target.targetCode || '未知目标' }}</strong>
+                <div v-if="dailyStatus.length" class="timeline-wrap">
+                    <div class="timeline-cells">
+                        <Tooltip v-for="item in dailyStatus" :key="item.date" side="top" :side-offset="6">
+                            <TooltipTrigger as-child>
+                                <span tabindex="0" :class="['timeline-cell', `is-${item.status}`]"
+                                      :aria-label="dailyTooltip(item)"></span>
+                            </TooltipTrigger>
+                            <TooltipContent>{{ dailyTooltip(item) }}</TooltipContent>
+                        </Tooltip>
+                    </div>
+                    <div class="timeline-footer">
+                        <span>{{ formatTimelineDate(dailyStatus[0].date) }}</span>
+                        <span>{{ formatTimelineDate(dailyStatus[dailyStatus.length - 1].date) }}</span>
+                    </div>
+                </div>
+                <div v-else class="uptime-empty">暂无可用性状态数据</div>
+            </section>
+
+            <section class="uptime-section uptime-chart-section">
+                <div class="section-heading">
+                    <div>
+                        <h3>响应时间趋势</h3>
+                        <p>按小时统计平均响应时间</p>
+                    </div>
+                </div>
+                <div class="response-chart-wrap">
+                    <LineChart v-if="responseTrend.length" :series="responseSeries" :categories="responseCategories"
+                               variant="area" curve="monotone" label="响应时间趋势"
+                               :format-value="formatMs" :format-tick="formatMsTick" :labels="lineLabels">
+                        <LineChartPlot :height="250" show-grid :stroke-width="2" />
+                        <LineChartTooltip />
+                    </LineChart>
+                    <div v-else class="uptime-empty">暂无响应时间数据</div>
+                </div>
+            </section>
+
+            <div class="uptime-detail-grid">
+                <section class="uptime-section">
+                    <div class="section-heading">
+                        <div>
+                            <h3>监控目标</h3>
+                            <p>展示每个目标最近一次检查状态和当前范围可用率</p>
+                        </div>
+                    </div>
+                    <div v-if="targets.length" class="target-grid">
+                        <article v-for="target in targets" :key="target.targetCode || target.latestCheckTime"
+                                 class="target-item">
+                            <div class="target-heading">
+                                <div class="target-name-wrap">
+                                    <span :class="['target-status-dot', targetStatusClass(target)]"></span>
+                                    <strong>{{ target.targetCode || '未知目标' }}</strong>
+                                </div>
+                                <span class="admin-badge" :class="availabilityBadge(target.latestStatusCode)">
+                                    {{ availabilityText(target.latestStatusCode) }}
+                                </span>
                             </div>
-                            <el-tag :type="availabilityTag(target.latestStatusCode)" size="small" effect="plain">
-                                {{ availabilityText(target.latestStatusCode) }}
-                            </el-tag>
-                        </div>
-                        <div class="target-metrics">
-                            <span>可用率 <b>{{ formatRate(target.uptimeRate) }}</b></span>
-                            <span>状态码 <b>{{ target.latestStatusCode || '-' }}</b></span>
-                            <span>响应 <b>{{ formatResponse(target.latestResponseTimeMs) }}</b></span>
-                        </div>
-                    </article>
-                </div>
-                <el-empty v-if="!targets.length" description="暂无监控目标" :image-size="72"/>
-            </section>
-
-            <section class="uptime-section">
-                <div class="section-heading">
-                    <div>
-                        <h3>故障记录</h3>
-                        <p>最近一次检查失败的目标和原因</p>
+                            <div class="target-metrics">
+                                <span>可用率 <b>{{ formatRate(target.uptimeRate) }}</b></span>
+                                <span>状态码 <b>{{ target.latestStatusCode || '-' }}</b></span>
+                                <span>响应 <b>{{ formatResponse(target.latestResponseTimeMs) }}</b></span>
+                            </div>
+                        </article>
                     </div>
-                </div>
-                <el-table :data="failurePageData" stripe empty-text="暂无故障记录">
-                    <el-table-column prop="checkTime" label="时间" width="180">
-                        <template #default="scope">{{ formatDateTime(scope.row.checkTime) }}</template>
-                    </el-table-column>
-                    <el-table-column prop="targetCode" label="监控目标" width="150" show-overflow-tooltip/>
-                    <el-table-column label="状态码" width="100" align="center">
-                        <template #default="scope">
-                            <el-tag type="danger" size="small" effect="plain">{{ scope.row.statusCode || '-' }}</el-tag>
-                        </template>
-                    </el-table-column>
-                    <el-table-column label="响应时间" width="130" align="right">
-                        <template #default="scope">{{ formatResponse(scope.row.responseTimeMs) }}</template>
-                    </el-table-column>
-                    <el-table-column prop="errorMessage" label="错误信息" min-width="220" show-overflow-tooltip>
-                        <template #default="scope">{{ scope.row.errorMessage || '请求失败' }}</template>
-                    </el-table-column>
-                </el-table>
-                <div v-if="failureRecords.length > failurePageSize" class="failure-pagination">
-                    <el-pagination :current-page="failurePage" :page-size="failurePageSize"
-                                   :total="failureRecords.length" layout="total, prev, pager, next"
-                                   @current-change="failurePage = $event"/>
-                </div>
-            </section>
+                    <div v-else class="uptime-empty">暂无监控目标</div>
+                </section>
+
+                <section class="uptime-section">
+                    <div class="section-heading">
+                        <div>
+                            <h3>故障记录</h3>
+                            <p>最近一次检查失败的目标和原因</p>
+                        </div>
+                    </div>
+                    <div class="admin-table-shell">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 168px;">时间</th>
+                                    <th style="width: 136px;">监控目标</th>
+                                    <th class="is-center" style="width: 84px;">状态码</th>
+                                    <th class="is-right" style="width: 108px;">响应时间</th>
+                                    <th style="min-width: 180px;">错误信息</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(row, idx) in failurePageData" :key="(row.checkTime || '') + ':' + idx">
+                                    <td class="admin-cell-num">{{ formatDateTime(row.checkTime) }}</td>
+                                    <td>
+                                        <span class="admin-cell-truncate" :title="row.targetCode || ''">
+                                            {{ row.targetCode || '-' }}
+                                        </span>
+                                    </td>
+                                    <td class="is-center">
+                                        <span class="admin-badge admin-badge--danger">
+                                            {{ row.statusCode || '-' }}
+                                        </span>
+                                    </td>
+                                    <td class="is-right admin-cell-num">{{ formatResponse(row.responseTimeMs) }}</td>
+                                    <td>
+                                        <span class="admin-cell-truncate" :title="row.errorMessage || '请求失败'">
+                                            {{ row.errorMessage || '请求失败' }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr v-if="!failurePageData.length">
+                                    <td colspan="5" class="admin-table-empty">暂无故障记录</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <CreatorPagination v-if="failureRecords.length > failurePageSize"
+                                       :current="failurePage" :size="failurePageSize"
+                                       :total="failureRecords.length" :size-options="[]" unit="条"
+                                       @page-change="page => failurePage = page" />
+                </section>
+            </div>
         </div>
-    </div>
+    </TooltipProvider>
 </template>
 
 <script setup>
-import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
-import {useDark, useThrottleFn} from '@vueuse/core'
-import * as echarts from 'echarts'
-import {CircleCheckFilled, Lock, Monitor, WarningFilled} from '@element-plus/icons-vue'
+import { computed, ref, watch } from 'vue'
+import {
+    LineChart, LineChartPlot, LineChartTooltip,
+    Tooltip, TooltipContent, TooltipProvider, TooltipTrigger
+} from 'beui-vue'
+import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vue'
 
 const props = defineProps({
     value: {
         type: Object,
-        default: () => ({uptimeRate: 0, targets: [], dailyStatus: [], responseTrend: [], failureRecords: []})
+        default: () => ({ uptimeRate: 0, targets: [], dailyStatus: [], responseTrend: [], failureRecords: [] })
     }
 })
 
-const isDark = useDark()
-const responseChartRef = ref(null)
 const failurePage = ref(1)
 const failurePageSize = 10
 const targets = computed(() => props.value.targets || [])
@@ -173,9 +185,31 @@ const failurePageData = computed(() => {
     const start = (failurePage.value - 1) * failurePageSize
     return failureRecords.value.slice(start, start + failurePageSize)
 })
-const certificateDays = computed(() => {
-    return getCertificateDays(props.value.sslExpireTime)
-})
+
+const responseCategories = computed(() => responseTrend.value.map(item => formatTrendTime(item.time)))
+const responseSeries = computed(() => [
+    {
+        id: 'responseTime',
+        name: '平均响应时间',
+        color: 'var(--beui-accent)',
+        values: responseTrend.value.map(item => item.averageResponseTime == null ? null : Number(item.averageResponseTime))
+    }
+])
+
+const lineLabels = {
+    label: '响应时间趋势',
+    loading: '加载中',
+    loadingStatus: '加载中',
+    inspect: '查看响应时间',
+    noData: '暂无响应时间数据',
+    missing: '—',
+    dataCaption: '平均响应时间趋势',
+    category: '时间',
+    series: '指标',
+    seriesValue: '{name}：{value}'
+}
+
+const certificateDays = computed(() => getCertificateDays(props.value.sslExpireTime))
 const certificateWarning = computed(() => certificateDays.value !== null && certificateDays.value < 30)
 const certificateRemainingText = computed(() => {
     if (certificateDays.value === null) return '--'
@@ -186,29 +220,10 @@ const certificateRemainingText = computed(() => {
 const certificateExpiryText = computed(() => {
     return props.value.sslExpireTime ? `到期时间 ${formatDateTime(props.value.sslExpireTime)}` : '暂无证书数据'
 })
-let responseChart = null
-let resizeObserver = null
 
-watch(() => props.value.responseTrend, updateResponseChart, {deep: true})
 watch(() => props.value.failureRecords, () => {
     failurePage.value = 1
-}, {deep: true})
-watch(isDark, updateResponseChart)
-
-onMounted(() => {
-    if (responseChartRef.value) {
-        responseChart = echarts.init(responseChartRef.value)
-        resizeObserver = new ResizeObserver(useThrottleFn(() => responseChart?.resize(), 180, true))
-        resizeObserver.observe(responseChartRef.value)
-        updateResponseChart()
-    }
-})
-
-onUnmounted(() => {
-    resizeObserver?.disconnect()
-    responseChart?.dispose()
-    responseChart = null
-})
+}, { deep: true })
 
 /**
  * 判断 HTTP 状态码是否代表目标可用。
@@ -226,15 +241,15 @@ function availabilityText(status) {
 }
 
 /**
- * 根据最近一次心跳状态选择标签颜色。
+ * 根据最近一次心跳状态选择徽标样式类。
  */
-function availabilityTag(status) {
-    if (status == null) return 'info'
-    return isAvailable(status) ? 'success' : 'danger'
+function availabilityBadge(status) {
+    if (status == null) return ''
+    return isAvailable(status) ? 'admin-badge--success' : 'admin-badge--danger'
 }
 
 /**
- * 根据目标状态选择时间线圆点颜色。
+ * 根据目标状态选择圆点颜色样式类。
  */
 function targetStatusClass(target) {
     if (target.latestStatusCode == null) return 'is-unknown'
@@ -245,7 +260,7 @@ function targetStatusClass(target) {
  * 格式化可用率并保留最多两位小数。
  */
 function formatRate(value) {
-    return `${Number(value || 0).toLocaleString('zh-CN', {maximumFractionDigits: 2})}%`
+    return `${Number(value || 0).toLocaleString('zh-CN', { maximumFractionDigits: 2 })}%`
 }
 
 /**
@@ -253,6 +268,20 @@ function formatRate(value) {
  */
 function formatResponse(value) {
     return value == null ? '-' : `${value} ms`
+}
+
+/**
+ * 格式化折线图悬浮提示的响应耗时文本。
+ */
+function formatMs(value) {
+    return `${Math.round(Number(value || 0)).toLocaleString('zh-CN')} ms`
+}
+
+/**
+ * 格式化折线图纵轴耗时刻度。
+ */
+function formatMsTick(value) {
+    return `${Math.round(Number(value || 0))}ms`
 }
 
 /**
@@ -297,50 +326,6 @@ function dailyTooltip(item) {
 }
 
 /**
- * 根据响应时间趋势和当前主题刷新折线图。
- */
-function updateResponseChart() {
-    if (!responseChart) return
-    const trend = responseTrend.value
-    responseChart.setOption({
-        tooltip: {
-            trigger: 'axis',
-            backgroundColor: isDark.value ? '#1f2937' : '#ffffff',
-            borderColor: isDark.value ? '#4b5563' : '#e5e7eb',
-            textStyle: {color: isDark.value ? '#f3f4f6' : '#374151'}
-        },
-        grid: {
-            left: 12, right: 24, top: 18, bottom: 34,
-            outerBoundsMode: 'same', outerBoundsContain: 'axisLabel'
-        },
-        xAxis: {
-            type: 'category',
-            data: trend.map(item => formatTrendTime(item.time)),
-            axisLine: {lineStyle: {color: isDark.value ? '#4b5563' : '#d1d5db'}},
-            axisLabel: {color: isDark.value ? '#9ca3af' : '#6b7280', hideOverlap: true}
-        },
-        yAxis: {
-            type: 'value',
-            minInterval: 1,
-            name: 'ms',
-            nameTextStyle: {color: isDark.value ? '#9ca3af' : '#6b7280'},
-            axisLabel: {color: isDark.value ? '#9ca3af' : '#6b7280'},
-            splitLine: {lineStyle: {color: isDark.value ? '#374151' : '#f3f4f6', type: 'dashed'}}
-        },
-        series: [{
-            name: '平均响应时间',
-            type: 'line',
-            smooth: true,
-            symbolSize: 6,
-            itemStyle: {color: '#2563eb'},
-            lineStyle: {color: '#2563eb', width: 2},
-            areaStyle: {color: isDark.value ? 'rgba(37, 99, 235, 0.14)' : 'rgba(37, 99, 235, 0.08)'},
-            data: trend.map(item => item.averageResponseTime)
-        }]
-    }, true)
-}
-
-/**
  * 将趋势时间转换为紧凑的横轴标签。
  */
 function formatTrendTime(value) {
@@ -350,85 +335,268 @@ function formatTrendTime(value) {
 </script>
 
 <style scoped>
-.uptime-dashboard { display: flex; flex-direction: column; gap: 20px; }
-.uptime-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.uptime-stat-card { display: flex; min-width: 0; align-items: center; gap: 14px; padding: 18px 20px;
-    border: 1px solid #e5e7eb; border-radius: 8px; background: #ffffff; }
-.stat-icon { display: inline-flex; width: 42px; height: 42px; flex: 0 0 auto; align-items: center;
-    justify-content: center;
-    border-radius: 10px; font-size: 21px; }
-.stat-icon-success { color: #059669; background: #ecfdf5; }
-.stat-icon-primary { color: #2563eb; background: #eff6ff; }
-.stat-icon-warning { color: #d97706; background: #fffbeb; }
-.stat-icon-danger { color: #dc2626; background: #fef2f2; }
-.stat-content { display: flex; min-width: 0; flex-direction: column; }
-.stat-label { color: #6b7280; font-size: 12px; }
-.stat-value { margin-top: 4px; color: #111827; font-size: 24px; line-height: 1.2; }
-.stat-note { margin-top: 5px; overflow: hidden; color: #9ca3af; font-size: 11px; text-overflow: ellipsis;
-    white-space: nowrap; }
-.text-warning { color: #d97706; }
-.text-danger { color: #dc2626; }
-.uptime-section { padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px; background: #ffffff; }
-.section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
-    margin-bottom: 16px; }
-.section-heading h3 { margin: 0; color: #374151; font-size: 15px; font-weight: 600; }
-.section-heading p { margin: 5px 0 0; color: #9ca3af; font-size: 12px; }
-.timeline-wrap { width: 100%; overflow: hidden; }
-.timeline-cells { display: grid; grid-template-columns: repeat(auto-fit, minmax(12px, 1fr)); gap: 5px;
-    min-height: 34px; }
-.timeline-cell { display: block; min-width: 8px; height: 30px; border-radius: 3px; cursor: help; }
-.timeline-cell.is-up, .legend-dot.is-up { background: #69d9a1; }
-.timeline-cell.is-down, .legend-dot.is-down { background: #ff7875; }
-.timeline-cell.is-noData, .legend-dot.is-no-data { background: #d1d5db; }
-.timeline-footer { display: flex; justify-content: space-between; margin-top: 8px; color: #9ca3af; font-size: 11px; }
-.timeline-legend { display: flex; flex-wrap: wrap; gap: 12px; color: #6b7280; font-size: 12px; }
-.timeline-legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-.legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; }
-.response-chart { width: 100%; height: 300px; }
-.response-chart-wrap { position: relative; }
-.chart-empty { position: absolute; inset: 0; background: rgb(255 255 255 / 88%); }
-.uptime-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.uptime-detail-grid > .uptime-section { min-width: 0; }
-.target-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-.target-item { min-width: 0; padding: 14px 16px; border: 1px solid #e5e7eb; border-radius: 6px; background: #f9fafb; }
-.target-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.target-name-wrap { display: flex; min-width: 0; align-items: center; gap: 8px; }
-.target-name-wrap strong { overflow: hidden; color: #374151; font-size: 14px; text-overflow: ellipsis;
-    white-space: nowrap; }
-.target-status-dot { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; }
-.target-status-dot.is-up { background: #10b981; }
-.target-status-dot.is-down { background: #ef4444; }
-.target-status-dot.is-unknown { background: #9ca3af; }
-.target-metrics { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; color: #6b7280; font-size: 12px; }
-.target-metrics b { margin-left: 3px; color: #374151; font-weight: 600; }
-.failure-pagination { display: flex; justify-content: flex-end; margin-top: 16px; }
-:global(.dark .uptime-stat-card), :global(.dark .uptime-section) { border-color: #374151; background: #1f2937; }
-:global(.dark .stat-icon-success) { color: #6ee7b7; background: rgba(6, 78, 59, 0.45); }
-:global(.dark .stat-icon-primary) { color: #93c5fd; background: rgba(30, 64, 175, 0.45); }
-:global(.dark .stat-icon-warning) { color: #fcd34d; background: rgba(120, 53, 15, 0.45); }
-:global(.dark .stat-icon-danger) { color: #fca5a5; background: rgba(127, 29, 29, 0.45); }
-:global(.dark .stat-label), :global(.dark .section-heading p), :global(.dark .stat-note),
-:global(.dark .timeline-legend), :global(.dark .timeline-footer), :global(.dark .target-metrics) { color: #9ca3af; }
-:global(.dark .stat-value), :global(.dark .section-heading h3), :global(.dark .target-name-wrap strong),
-:global(.dark .target-metrics b) { color: #f3f4f6; }
-:global(.dark .target-item) { border-color: #374151; background: #111827; }
-:global(.dark .chart-empty) { background: rgb(31 41 55 / 88%); }
-:global(.dark .text-warning) { color: #fbbf24; }
-:global(.dark .text-danger) { color: #fca5a5; }
+.uptime-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.uptime-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.uptime-stat-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 18px;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    background: var(--admin-soft);
+}
+
+.stat-label {
+    color: var(--admin-secondary);
+    font-size: 12px;
+}
+
+.stat-value {
+    color: var(--admin-text);
+    font-size: 24px;
+    font-weight: 650;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-note {
+    overflow: hidden;
+    color: var(--admin-muted);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.text-warning {
+    color: var(--admin-warning);
+}
+
+.text-danger {
+    color: var(--admin-danger);
+}
+
+.uptime-section {
+    padding: 18px;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    background: var(--admin-surface);
+}
+
+.uptime-chart-section {
+    overflow: visible;
+}
+
+.section-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+}
+
+.section-heading h3 {
+    margin: 0;
+    color: var(--admin-text);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.section-heading p {
+    margin: 4px 0 0;
+    color: var(--admin-muted);
+    font-size: 12px;
+}
+
+.timeline-wrap {
+    width: 100%;
+    overflow: hidden;
+}
+
+.timeline-cells {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12px, 1fr));
+    gap: 5px;
+    min-height: 34px;
+}
+
+.timeline-cell {
+    display: block;
+    min-width: 8px;
+    height: 30px;
+    border-radius: 4px;
+    cursor: help;
+}
+
+.timeline-cell.is-up,
+.legend-dot.is-up {
+    background: var(--beui-success);
+}
+
+.timeline-cell.is-down,
+.legend-dot.is-down {
+    background: var(--beui-destructive);
+}
+
+.timeline-cell.is-noData,
+.legend-dot.is-no-data {
+    background: var(--beui-border-strong);
+}
+
+.timeline-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    color: var(--admin-muted);
+    font-size: 11px;
+}
+
+.timeline-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    color: var(--admin-secondary);
+    font-size: 12px;
+}
+
+.timeline-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+}
+
+.response-chart-wrap {
+    width: 100%;
+    min-width: 0;
+}
+
+.uptime-empty {
+    display: grid;
+    place-items: center;
+    min-height: 180px;
+    padding: 24px 16px;
+    color: var(--admin-muted);
+    font-size: 13px;
+}
+
+.uptime-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.uptime-detail-grid > .uptime-section {
+    min-width: 0;
+}
+
+.target-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+.target-item {
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: var(--admin-soft);
+}
+
+.target-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.target-name-wrap {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+}
+
+.target-name-wrap strong {
+    overflow: hidden;
+    color: var(--admin-text);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.target-status-dot {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+}
+
+.target-status-dot.is-up { background: var(--beui-success); }
+.target-status-dot.is-down { background: var(--beui-destructive); }
+.target-status-dot.is-unknown { background: var(--beui-muted-foreground); }
+
+.target-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 10px;
+    color: var(--admin-muted);
+    font-size: 12px;
+}
+
+.target-metrics b {
+    margin-left: 3px;
+    color: var(--admin-text);
+    font-weight: 600;
+}
 
 @media (max-width: 1100px) {
-    .uptime-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .uptime-detail-grid { grid-template-columns: 1fr; }
+    .uptime-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .uptime-detail-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-width: 700px) {
-    .uptime-section { padding: 14px; }
-    .section-heading { flex-direction: column; }
-    .timeline-legend { gap: 8px; }
+    .uptime-section {
+        padding: 14px;
+    }
+
+    .section-heading {
+        flex-direction: column;
+    }
+
+    .timeline-legend {
+        gap: 8px;
+    }
 }
 
 @media (max-width: 520px) {
-    .uptime-stat-grid { grid-template-columns: 1fr; }
-    .uptime-stat-card { padding: 15px 16px; }
+    .uptime-stat-grid {
+        grid-template-columns: 1fr;
+    }
 }
 </style>

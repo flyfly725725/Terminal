@@ -1,152 +1,227 @@
 <template>
-    <div :class="scope === 'creator' ? 'creator-interactions' : 'space-y-4'">
-        <component :is="scope === 'creator' ? Card : 'div'"
-            :class="scope === 'creator' ? 'interaction-metrics' : 'grid grid-cols-1 sm:grid-cols-3 gap-3'">
+    <div :class="scope === 'creator' ? 'creator-interactions' : 'admin-page-stack'">
+        <!-- 顶部互动统计 -->
+        <Card v-if="scope === 'creator'" class="interaction-metrics">
             <div v-for="item in metrics" :key="item.key" class="metric-panel">
-                <span v-if="scope === 'creator'" class="metric-icon">
-                    <component :is="item.creatorIcon" :size="18" aria-hidden="true" />
+                <span class="metric-icon">
+                    <component :is="item.icon" :size="18" aria-hidden="true" />
                 </span>
                 <div class="metric-content">
                     <span>{{ item.label }}</span>
-                    <strong v-if="scope === 'creator'"><AnimatedNumber :value="Number(overview[item.key] || 0)" /></strong>
-                    <strong v-else>{{ formatNumber(overview[item.key]) }}</strong>
+                    <strong><AnimatedNumber :value="Number(overview[item.key] || 0)" /></strong>
                     <small>近 7 天 +{{ formatNumber(overview[item.recentKey]) }}</small>
                 </div>
             </div>
-        </component>
-
-        <component :is="scope === 'creator' ? 'div' : ElCard" shadow="never"
-            :class="scope === 'creator' ? 'interaction-filter-panel' : 'filter-card !border-gray-200 dark:!border-gray-700'">
-            <div v-if="scope === 'admin'" class="interaction-options" role="tablist" aria-label="互动类型">
-                <button v-for="item in tabOptions" :key="item.value" type="button" role="tab"
-                    class="interaction-option" :class="{ active: activeTab === item.value }"
-                    :aria-selected="activeTab === item.value" @click="handleTabChange(item.value)">
-                    <el-icon><component :is="item.icon" /></el-icon>
-                    <span>{{ item.label }}</span>
-                    <strong>{{ formatNumber(overview[item.totalKey]) }}</strong>
-                </button>
+        </Card>
+        <div v-else class="admin-interaction-metrics">
+            <div v-for="item in metrics" :key="item.key" class="admin-interaction-metric">
+                <span class="admin-interaction-label">{{ item.label }}</span>
+                <NumberTicker :value="Number(overview[item.key] || 0)" class="admin-interaction-value" />
+                <small class="admin-interaction-recent">近 7 天 +{{ formatNumber(overview[item.recentKey]) }}</small>
             </div>
+        </div>
 
-            <div v-if="scope === 'creator'" class="creator-list-filters">
+        <!-- 筛选区域 -->
+        <div v-if="scope === 'creator'" class="interaction-filter-panel">
+            <div class="creator-list-filters">
                 <CreatorSelect :model-value="activeTab" :options="tabOptions" label="互动类型"
                                class="creator-filter-select" @update:model-value="handleTabChange" />
                 <CreatorDatePicker :model-value="dateRange" :presets="creatorDatePresets" class="creator-filter-date"
-                                   @update:model-value="changeCreatorDateRange" />
+                                   @update:model-value="changeDateRange" />
                 <div class="creator-list-actions">
                     <ButtonBase variant="outline" :disabled="loading" @click="search">查询</ButtonBase>
                     <ButtonBase variant="ghost" @click="reset">重置</ButtonBase>
                 </div>
             </div>
-            <div v-else class="filter-grid" :class="{ 'has-status': activeTab === 'comment', 'admin-filter-bar': scope === 'admin' }">
-                <el-input v-if="scope === 'admin'" v-model="filters.articleTitle" placeholder="搜索文章标题"
-                    clearable class="filter-control"
-                    @clear="search" @keyup.enter="search">
-                    <template #prefix><el-icon><Document /></el-icon></template>
-                </el-input>
-                <el-input v-if="scope === 'admin'" v-model="filters.userKeyword" placeholder="搜索用户昵称或邮箱"
-                    clearable class="filter-control"
-                    @clear="search" @keyup.enter="search">
-                    <template #prefix><el-icon><User /></el-icon></template>
-                </el-input>
-                <el-select v-if="scope === 'admin' && activeTab === 'comment'" v-model="filters.status"
-                    clearable placeholder="全部评论状态"
-                    class="filter-control" @change="search">
-                    <template #prefix><el-icon><Filter /></el-icon></template>
-                    <el-option v-for="item in commentStatusOptions" :key="item.value" :label="item.label"
-                        :value="item.value" />
-                </el-select>
-                <el-date-picker v-model="dateRange" type="daterange" value-format="YYYY-MM-DD" range-separator="至"
-                    start-placeholder="开始日期" end-placeholder="结束日期" :shortcuts="dateShortcuts"
-                    class="date-filter" @change="search" />
-                <div class="filter-actions">
-                    <el-button type="primary" :icon="Search" :loading="loading" @click="search">查询</el-button>
-                    <el-button :icon="RefreshLeft" @click="reset">重置</el-button>
-                </div>
+        </div>
+        <section v-else class="admin-surface-card admin-surface-card--flush" aria-label="互动筛选">
+            <div class="admin-interaction-tabs">
+                <Tabs :model-value="activeTab" variant="underline" @update:model-value="handleTabChange">
+                    <TabsList aria-label="互动类型">
+                        <TabsTrigger v-for="item in tabOptions" :key="item.value" :value="item.value">
+                            {{ item.label }}
+                            <span class="admin-tab-badge">{{ formatNumber(overview[item.totalKey]) }}</span>
+                        </TabsTrigger>
+                    </TabsList>
+                </Tabs>
             </div>
-        </component>
 
+            <form class="admin-toolbar admin-interaction-toolbar" @submit.prevent="search">
+                <Input v-model="filters.articleTitle" class="admin-toolbar-input"
+                       placeholder="搜索文章标题" aria-label="文章标题">
+                    <template #leftIcon>
+                        <FileText :size="15" aria-hidden="true" />
+                    </template>
+                </Input>
+
+                <Input v-model="filters.userKeyword" class="admin-toolbar-input"
+                       placeholder="搜索用户昵称或邮箱" aria-label="用户昵称或邮箱">
+                    <template #leftIcon>
+                        <LucideUser :size="15" aria-hidden="true" />
+                    </template>
+                </Input>
+
+                <CreatorSelect v-if="activeTab === 'comment'" class="admin-toolbar-select"
+                               :model-value="filters.status" :options="commentStatusFilterOptions"
+                               label="评论状态" @update:model-value="handleAdminStatusChange" />
+
+                <CreatorDatePicker :model-value="dateRange" :presets="creatorDatePresets"
+                                   class="admin-toolbar-date" @update:model-value="changeDateRange" />
+
+                <div class="admin-toolbar-actions">
+                    <ButtonBase type="submit" :disabled="loading">查询</ButtonBase>
+                    <ButtonBase type="button" variant="outline" @click="reset">重置</ButtonBase>
+                </div>
+            </form>
+        </section>
+
+        <!-- 创作者列表视图 -->
         <template v-if="scope === 'creator'">
             <div ref="listRef" class="interaction-list" aria-live="polite" :aria-busy="loading">
-                <div v-if="loading" class="creator-list-loader" role="status" aria-label="加载中"><Loader variant="comet" /></div>
+                <div v-if="loading" class="creator-list-loader" role="status" aria-label="加载中">
+                    <Loader variant="comet" />
+                </div>
                 <SharedLayoutBg v-else-if="records.length" :inset="0">
                     <article v-for="item in records" :key="item.id" class="interaction-item">
                         <div class="interaction-item-meta">
-                            <span class="interaction-user"><LucideUser :size="14" aria-hidden="true" />{{ item.nickname || '用户已删除' }}</span>
+                            <span class="interaction-user">
+                                <LucideUser :size="14" aria-hidden="true" />
+                                {{ item.nickname || '用户已删除' }}
+                            </span>
                             <time>{{ formatTime(item.createTime) }}</time>
-                            <span v-if="activeTab === 'comment'" class="interaction-status" :class="statusType(item.status)">
-                                <component :is="statusIcon(item.status)" :size="14" aria-hidden="true" />{{ statusText(item.status) }}
+                            <span v-if="activeTab === 'comment'" class="interaction-status"
+                                  :class="statusType(item.status)">
+                                <component :is="statusIcon(item.status)" :size="14" aria-hidden="true" />
+                                {{ statusText(item.status) }}
                             </span>
                         </div>
                         <p v-if="activeTab === 'comment'" class="interaction-comment">{{ item.content }}</p>
                         <div class="interaction-article-row">
-                            <span class="interaction-action-label">{{ activeTab === 'comment' ? '评论了' : activeTab === 'like' ? '点赞了' : '收藏了' }}</span>
-                            <button type="button" class="interaction-article-title" @click="openArticle(item.articleId)">
+                            <span class="interaction-action-label">
+                                {{ activeTab === 'comment' ? '评论了' : activeTab === 'like' ? '点赞了' : '收藏了' }}
+                            </span>
+                            <button type="button" class="interaction-article-title"
+                                    @click="openArticle(item.articleId)">
                                 {{ item.articleTitle || '未命名文章' }}
                             </button>
                         </div>
                     </article>
                 </SharedLayoutBg>
                 <div v-else class="interaction-empty">
-                    <component :is="activeTabOption.creatorIcon" :size="26" aria-hidden="true" />
+                    <component :is="activeTabOption.icon" :size="26" aria-hidden="true" />
                     <p>暂无符合条件的{{ activeTabOption.label }}记录</p>
                 </div>
             </div>
             <CreatorPagination :current="current" :size="size" :total="total" :loading="loading"
                                @page-change="goToPage" @size-change="handleSizeChange" />
         </template>
-        <el-card v-else shadow="never" class="!border-gray-200 dark:!border-gray-700">
-            <el-table :data="records" stripe v-loading="loading">
-                <el-table-column prop="articleTitle" label="文章" min-width="190" show-overflow-tooltip>
-                    <template #default="scope"><button class="article-link" type="button" @click="openArticle(scope.row.articleId)">{{ scope.row.articleTitle }}</button></template>
-                </el-table-column>
-                <el-table-column label="用户" min-width="150">
-                    <template #default="scope">
-                        <div class="flex items-center gap-2">
-                            <el-avatar :size="28" :src="scope.row.avatar">{{ scope.row.nickname?.slice(0, 1) }}</el-avatar>
-                            <div class="min-w-0"><div class="truncate">{{ scope.row.nickname }}</div><small v-if="scope.row.email" class="text-gray-400">{{ scope.row.email }}</small></div>
-                        </div>
-                    </template>
-                </el-table-column>
-                <template v-if="activeTab === 'comment'">
-                    <el-table-column prop="content" label="评论内容" min-width="260" show-overflow-tooltip />
-                    <el-table-column prop="ipAddress" label="IP" width="135" v-if="scope === 'admin'" />
-                    <el-table-column prop="status" label="状态" width="90" align="center">
-                        <template #default="scopeData"><el-tag :type="statusType(scopeData.row.status)" size="small">{{ statusText(scopeData.row.status) }}</el-tag></template>
-                    </el-table-column>
-                </template>
-                <el-table-column prop="createTime" label="时间" width="170" />
-                <el-table-column v-if="activeTab === 'comment' && scope === 'admin'" label="操作" width="150" fixed="right">
-                    <template #default="scopeData">
-                        <el-button v-if="scopeData.row.status === 0" type="warning" link @click="changeStatus(scopeData.row, 1)">隐藏</el-button>
-                        <el-button v-else-if="scopeData.row.status === 1" type="success" link @click="changeStatus(scopeData.row, 0)">恢复</el-button>
-                        <el-button v-if="!scopeData.row.isDeleted" type="danger" link @click="remove(scopeData.row)">删除</el-button>
-                    </template>
-                </el-table-column>
-            </el-table>
-            <div class="mt-4 flex justify-end">
-                <el-pagination v-model:current-page="current" v-model:page-size="size" :page-sizes="[10, 20, 50]" :total="total" layout="total, sizes, prev, pager, next" @size-change="fetchRecords" @current-change="fetchRecords" />
+
+        <!-- 管理员表格视图 -->
+        <section v-else class="admin-surface-card admin-surface-card--table" aria-label="互动明细列表">
+            <div class="admin-table-shell">
+                <div v-if="loading" class="admin-table-loading" role="status" aria-label="加载中">
+                    <Loader variant="comet" :size="22" />
+                </div>
+
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th style="min-width: 190px;">文章</th>
+                            <th style="min-width: 160px;">用户</th>
+                            <template v-if="activeTab === 'comment'">
+                                <th style="min-width: 240px;">评论内容</th>
+                                <th style="width: 132px;">IP</th>
+                                <th class="is-center" style="width: 90px;">状态</th>
+                            </template>
+                            <th style="width: 170px;">时间</th>
+                            <th v-if="activeTab === 'comment'" class="is-right" style="width: 130px;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="row in records" :key="row.id">
+                            <td>
+                                <button class="article-link" type="button" :title="row.articleTitle"
+                                        @click="openArticle(row.articleId)">
+                                    {{ row.articleTitle }}
+                                </button>
+                            </td>
+                            <td>
+                                <div class="admin-interaction-user">
+                                    <span class="admin-thumb admin-thumb--avatar admin-interaction-avatar">
+                                        <img v-if="row.avatar" :src="row.avatar" :alt="row.nickname || '用户'" />
+                                        <span v-else>{{ (row.nickname || '?').slice(0, 1).toUpperCase() }}</span>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <div class="admin-cell-truncate admin-interaction-nick">
+                                            {{ row.nickname || '用户已删除' }}
+                                        </div>
+                                        <small v-if="row.email" class="admin-cell-truncate admin-interaction-email">
+                                            {{ row.email }}
+                                        </small>
+                                    </div>
+                                </div>
+                            </td>
+                            <template v-if="activeTab === 'comment'">
+                                <td>
+                                    <span class="admin-cell-truncate admin-interaction-comment" :title="row.content">
+                                        {{ row.content }}
+                                    </span>
+                                </td>
+                                <td class="admin-cell-num">{{ row.ipAddress || '—' }}</td>
+                                <td class="is-center">
+                                    <span class="admin-badge" :class="badgeClass(row.status)">
+                                        {{ statusText(row.status) }}
+                                    </span>
+                                </td>
+                            </template>
+                            <td class="admin-cell-num">{{ row.createTime || '—' }}</td>
+                            <td v-if="activeTab === 'comment'" class="is-right">
+                                <div class="admin-row-actions">
+                                    <button v-if="row.status === 0" type="button" class="admin-link-btn admin-link-btn--muted"
+                                            @click="changeStatus(row, 1)">
+                                        隐藏
+                                    </button>
+                                    <button v-else-if="row.status === 1" type="button" class="admin-link-btn"
+                                            @click="changeStatus(row, 0)">
+                                        恢复
+                                    </button>
+                                    <button v-if="!row.isDeleted" type="button"
+                                            class="admin-link-btn admin-link-btn--danger" @click="remove(row)">
+                                        删除
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr v-if="!loading && !records.length">
+                            <td :colspan="activeTab === 'comment' ? 7 : 3" class="admin-table-empty">
+                                暂无符合条件的{{ activeTabOption.label }}记录
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
-        </el-card>
+
+            <CreatorPagination :current="current" :size="size" :total="total" :loading="loading" unit="条"
+                               @page-change="goToPage" @size-change="handleSizeChange" />
+        </section>
     </div>
 </template>
 
 <script setup>
-import { AnimatedNumber, ButtonBase, Card, Loader, SharedLayoutBg } from 'beui-vue'
+import { computed, inject, onMounted, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { format } from 'date-fns'
 import {
+    AnimatedNumber, ButtonBase, Card, Input, Loader, NumberTicker,
+    SharedLayoutBg, Tabs, TabsList, TabsTrigger
+} from 'beui-vue'
+import {
     Bookmark, CircleCheck as LucideCircleCheck, Clock as LucideClock,
-    EyeOff, MessageSquare, ThumbsUp, User as LucideUser
+    EyeOff, FileText, MessageSquare, ThumbsUp, User as LucideUser
 } from 'lucide-vue-next'
 import CreatorDatePicker from '@/layouts/creator/components/CreatorDatePicker.vue'
 import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vue'
 import CreatorSelect from '@/layouts/creator/components/CreatorSelect.vue'
-import { computed, onMounted, reactive, ref } from 'vue'
-import {
-    ChatDotRound, CollectionTag, Document,
-    Filter, Pointer, RefreshLeft, Search, User
-} from '@element-plus/icons-vue'
-import { ElCard, ElMessageBox } from 'element-plus'
-import { useRouter } from 'vue-router'
 import { showMessage } from '@/composables/util'
 import * as adminApi from '@/api/admin/interaction'
 import * as creatorApi from '@/api/creator/interaction'
@@ -154,6 +229,8 @@ import * as creatorApi from '@/api/creator/interaction'
 const props = defineProps({
     scope: { type: String, required: true, validator: value => ['admin', 'creator'].includes(value) }
 })
+
+const confirmAction = inject('confirmCreatorAction', null)
 const router = useRouter()
 const activeTab = ref('comment')
 const overview = reactive({
@@ -169,42 +246,52 @@ const dateRange = ref([])
 const filters = reactive({ articleTitle: '', userKeyword: '', status: null })
 const listRef = ref(null)
 let listRequestId = 0
+
 const metrics = [
-    { label: '评论', key: 'commentTotal', recentKey: 'sevenDayCommentCount', icon: ChatDotRound, creatorIcon: MessageSquare },
-    { label: '点赞', key: 'likeTotal', recentKey: 'sevenDayLikeCount', icon: Pointer, creatorIcon: ThumbsUp },
-    { label: '收藏', key: 'favoriteTotal', recentKey: 'sevenDayFavoriteCount', icon: CollectionTag, creatorIcon: Bookmark },
+    { label: '评论', key: 'commentTotal', recentKey: 'sevenDayCommentCount', icon: MessageSquare },
+    { label: '点赞', key: 'likeTotal', recentKey: 'sevenDayLikeCount', icon: ThumbsUp },
+    { label: '收藏', key: 'favoriteTotal', recentKey: 'sevenDayFavoriteCount', icon: Bookmark }
 ]
 const api = computed(() => props.scope === 'admin' ? adminApi : creatorApi)
 const tabOptions = [
-    { label: '评论', value: 'comment', totalKey: 'commentTotal', icon: ChatDotRound, creatorIcon: MessageSquare },
-    { label: '点赞', value: 'like', totalKey: 'likeTotal', icon: Pointer, creatorIcon: ThumbsUp },
-    { label: '收藏', value: 'favorite', totalKey: 'favoriteTotal', icon: CollectionTag, creatorIcon: Bookmark },
+    { label: '评论', value: 'comment', totalKey: 'commentTotal', icon: MessageSquare },
+    { label: '点赞', value: 'like', totalKey: 'likeTotal', icon: ThumbsUp },
+    { label: '收藏', value: 'favorite', totalKey: 'favoriteTotal', icon: Bookmark }
 ]
 const activeTabOption = computed(() => tabOptions.find(item => item.value === activeTab.value))
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / size.value)))
-const commentStatusOptions = [
+
+const commentStatusFilterOptions = [
+    { label: '全部评论状态', value: null },
     { label: '正常', value: 0 },
     { label: '已隐藏', value: 1 },
-    { label: '待审核', value: 2 },
+    { label: '待审核', value: 2 }
 ]
-const dateShortcuts = [
-    { text: '最近 7 天', value: () => createDateRange(6) },
-    { text: '最近 30 天', value: () => createDateRange(29) },
-    { text: '本月', value: () => [new Date(new Date().getFullYear(), new Date().getMonth(), 1), new Date()] },
-]
-const creatorDatePresets = dateShortcuts.map(({ text, value }) => {
-    const [from, to] = value()
-    return { label: text, value: { from: format(from, 'yyyy-MM-dd'), to: format(to, 'yyyy-MM-dd') } }
-})
+
+const creatorDatePresets = [
+    { label: '最近 7 天', range: createDateRange(6) },
+    { label: '最近 30 天', range: createDateRange(29) },
+    { label: '本月', range: [new Date(new Date().getFullYear(), new Date().getMonth(), 1), new Date()] }
+].map(({ label, range }) => ({
+    label,
+    value: { from: format(range[0], 'yyyy-MM-dd'), to: format(range[1], 'yyyy-MM-dd') }
+}))
 
 /**
- * 日期范围完整选择或清空后，用新条件查询创作者互动。
+ * 日期范围完整选择或清空后，立即按新条件重新查询互动列表。
  */
-function changeCreatorDateRange(value) {
+function changeDateRange(value) {
     dateRange.value = value
     search()
 }
 
+/**
+ * 切换管理员评论状态筛选项并从第一页刷新列表。
+ */
+function handleAdminStatusChange(value) {
+    filters.status = value
+    search()
+}
 
 /**
  * 加载各类互动总量及最近七天的增量。
@@ -215,7 +302,7 @@ async function fetchOverview() {
         const res = await fn()
         if (res.success) Object.assign(overview, res.data || {})
     } catch {
-        // 请求拦截器已提示错误，统计加载失败不影响列表查询。
+        // 请求拦截器已提示错误，统计加载失败不影响列表查询
     }
 }
 
@@ -243,14 +330,14 @@ async function fetchRecords() {
         records.value = res.data || []
         total.value = res.total || 0
     } catch {
-        // 请求拦截器统一提示查询错误，结束本次加载状态以便重试。
+        // 请求拦截器统一提示查询错误
     } finally {
         if (requestId === listRequestId) loading.value = false
     }
 }
 
 /**
- * 使用当前筛选条件从第一页查询互动。
+ * 使用当前筛选条件从第一页查询互动记录。
  */
 function search() {
     current.value = 1
@@ -258,7 +345,7 @@ function search() {
 }
 
 /**
- * 清空文章、用户、状态和日期条件，保留当前互动类型。
+ * 清空文章、用户、状态和日期筛选条件，保留当前互动类型。
  */
 function reset() {
     Object.assign(filters, { articleTitle: '', userKeyword: '', status: null })
@@ -267,7 +354,7 @@ function reset() {
 }
 
 /**
- * 切换互动类型并保留通用搜索条件，清除评论专属状态。
+ * 切换互动类型并清空评论专属状态筛选。
  */
 function handleTabChange(tab) {
     if (activeTab.value === tab) return
@@ -287,17 +374,24 @@ function openArticle(id) {
 }
 
 /**
- * 为互动列表提供评论状态说明。
+ * 为互动列表提供评论状态说明文案。
  */
 function statusText(status) {
     return ({ 0: '正常', 1: '已隐藏', 2: '待审核' })[status] || '未知'
 }
 
 /**
- * 将评论状态映射为项目支持的状态色。
+ * 将评论状态映射为创作者列表的状态样式类。
  */
 function statusType(status) {
     return ({ 0: 'success', 1: 'info', 2: 'warning' })[status] || 'info'
+}
+
+/**
+ * 将评论状态映射为管理后台徽标样式类。
+ */
+function badgeClass(status) {
+    return ({ 0: 'admin-badge--success', 1: '', 2: 'admin-badge--warning' })[status] || ''
 }
 
 /**
@@ -315,14 +409,14 @@ function formatTime(value) {
 }
 
 /**
- * 为评论状态提供可识别的图标，避免只依赖颜色区分。
+ * 为评论状态提供可识别的图标。
  */
 function statusIcon(status) {
     return ({ 0: LucideCircleCheck, 1: EyeOff, 2: LucideClock })[status] || LucideClock
 }
 
 /**
- * 更改每页条数后从首页重新查询互动记录。
+ * 更改每页条数后从第一页重新查询互动记录。
  */
 function handleSizeChange(chooseSize) {
     if (typeof chooseSize === 'number') size.value = chooseSize
@@ -349,7 +443,7 @@ function createDateRange(days) {
 }
 
 /**
- * 在管理员审核评论后同步刷新列表和互动统计。
+ * 管理员修改评论展示状态后同步刷新列表和统计。
  */
 async function changeStatus(row, status) {
     if (props.scope !== 'admin') return
@@ -359,59 +453,148 @@ async function changeStatus(row, status) {
 }
 
 /**
- * 确认删除管理员选中的评论并更新互动数据。
+ * 确认删除管理员选中的评论并刷新互动数据。
  */
 async function remove(row) {
-    await ElMessageBox.confirm('确定删除这条评论吗？', '删除评论', { type: 'warning' })
-    await adminApi.deleteAdminComment(row.id)
-    showMessage('评论已删除')
-    await Promise.all([fetchOverview(), fetchRecords()])
+    try {
+        if (confirmAction) {
+            await confirmAction('确定删除这条评论吗？', '删除评论')
+        }
+        await adminApi.deleteAdminComment(row.id)
+        showMessage('评论已删除')
+        await Promise.all([fetchOverview(), fetchRecords()])
+    } catch {
+        // 用户取消
+    }
 }
 
 onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
 </script>
 
 <style scoped>
-.metric-panel { min-height: 104px; padding: 18px 20px; border: 1px solid #e5e7eb; border-radius: 8px; background: white; }
-:global(.dark .metric-panel) { border-color: #374151; background: #1f2937; }
-.metric-panel span, .metric-panel small { display: block; color: #9ca3af; font-size: 12px; }
-.metric-panel strong { display: block; margin: 6px 0 2px; color: #111827; font-size: 26px; line-height: 1; }
-:global(.dark .metric-panel strong) { color: #f3f4f6; }
-.filter-card { container-type: inline-size; }
-.filter-card :deep(.el-card__body) { padding: 16px 18px 18px; }
-.interaction-options { display: inline-grid; grid-template-columns: repeat(3, minmax(108px, 1fr)); gap: 4px; padding: 4px; border: 1px solid #e5e7eb; border-radius: 7px; background: #f3f4f6; }
-.interaction-option { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 12px; color: #6b7280; background: transparent; border: 0; border-radius: 5px; cursor: pointer; transition: color 0.2s, background-color 0.2s, box-shadow 0.2s; }
-.interaction-option:hover { color: #374151; background: rgb(255 255 255 / 70%); }
-.interaction-option:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
-.interaction-option.active { color: #2563eb; background: #fff; box-shadow: 0 1px 3px rgb(15 23 42 / 12%); }
-.interaction-option span { font-size: 14px; font-weight: 500; }
-.interaction-option strong { min-width: 18px; padding: 1px 5px; color: #6b7280; background: #e5e7eb; border-radius: 9px; font-size: 11px; font-weight: 600; line-height: 16px; }
-.interaction-option.active strong { color: #1d4ed8; background: #dbeafe; }
-.filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
-.filter-control, .date-filter { width: 100% !important; min-width: 0; }
-.filter-grid :deep(.el-date-editor),
-.filter-grid :deep(.el-range-input) { min-width: 0; }
-.filter-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; }
-.filter-actions :deep(.el-button) { min-width: 0; margin-left: 0; }
-:global(.dark .interaction-options) { border-color: #374151; background: #111827; }
-:global(.dark .interaction-option:hover) { color: #e5e7eb; background: rgb(55 65 81 / 55%); }
-:global(.dark .interaction-option.active) { color: #93c5fd; background: #374151; box-shadow: none; }
-:global(.dark .interaction-option strong) { color: #9ca3af; background: #4b5563; }
-:global(.dark .interaction-option.active strong) { color: #bfdbfe; background: #1e3a8a; }
-.article-link { max-width: 100%; overflow: hidden; color: #2563eb; background: none; border: 0; cursor: pointer; text-overflow: ellipsis; white-space: nowrap; }
-
-@container (max-width: 600px) {
-  .filter-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+/* 管理后台互动视图样式 */
+.admin-interaction-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
 }
 
-@media (max-width: 640px) {
-  .filter-card :deep(.el-card__body) { padding: 14px; }
-  .interaction-options { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .interaction-option { min-width: 0; padding: 0 6px; }
-  .interaction-option strong { display: none; }
-  .filter-grid { margin-top: 14px; }
+.admin-interaction-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 20px;
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    background: var(--admin-surface);
 }
 
+.admin-interaction-label {
+    font-size: 12px;
+    color: var(--admin-secondary);
+}
+
+.admin-interaction-value {
+    font-size: 26px;
+    font-weight: 650;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    color: var(--admin-text);
+}
+
+.admin-interaction-recent {
+    font-size: 12px;
+    color: var(--admin-muted);
+}
+
+.admin-interaction-tabs {
+    padding: 8px 20px 0;
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.admin-tab-badge {
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--admin-soft);
+    color: var(--admin-secondary);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.admin-interaction-toolbar {
+    padding: 16px 20px;
+}
+
+.article-link {
+    display: block;
+    max-width: 240px;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--admin-accent);
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.article-link:hover {
+    text-decoration: underline;
+}
+
+.admin-interaction-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.admin-interaction-avatar {
+    width: 30px;
+    height: 30px;
+    flex: none;
+    background: var(--admin-accent-soft);
+    color: var(--admin-accent);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.admin-interaction-nick {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--admin-text);
+    max-width: 140px;
+}
+
+.admin-interaction-email {
+    font-size: 11px;
+    color: var(--admin-muted);
+    max-width: 140px;
+}
+
+.admin-interaction-comment {
+    max-width: 280px;
+}
+
+@media (max-width: 639px) {
+    .admin-interaction-metrics {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-interaction-tabs {
+        padding: 8px 14px 0;
+    }
+
+    .admin-interaction-toolbar {
+        padding: 14px;
+    }
+}
+
+/* 创作者中心互动视图样式 */
 .creator-interactions {
     --interaction-border: var(--beui-border);
     --interaction-text: var(--beui-foreground);
@@ -460,6 +643,7 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
 }
 .creator-interactions .metric-content { min-width: 0; }
 .creator-interactions .metric-panel strong {
+    display: block;
     margin: 4px 0;
     color: var(--interaction-text);
     font-size: 22px;
@@ -469,7 +653,7 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
     overflow-wrap: anywhere;
 }
 .creator-interactions .metric-panel span,
-.creator-interactions .metric-panel small { color: var(--interaction-muted); }
+.creator-interactions .metric-panel small { display: block; color: var(--interaction-muted); font-size: 12px; }
 .creator-interactions .metric-panel small { font-size: 11px; }
 .interaction-filter-panel {
     display: flex;
@@ -523,14 +707,6 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
 .interaction-article-title:hover { color: var(--interaction-accent); }
 .interaction-empty { display: grid; justify-items: center; padding: 56px 0; color: var(--interaction-muted); font-size: 14px; text-align: center; }
 .interaction-empty p { margin-top: 10px; }
-:global(.dark .creator-interactions) {
-    --interaction-border: var(--beui-border);
-    --interaction-text: var(--beui-foreground);
-    --interaction-muted: var(--beui-muted-foreground);
-    --interaction-accent: var(--beui-accent-text);
-    --interaction-surface: var(--beui-card);
-}
-:global(.dark .interaction-status.warning) { color: var(--beui-warning-text); }
 @container (max-width: 600px) {
     .creator-interactions .metric-panel { gap: 8px; padding: 12px; }
     .creator-interactions .metric-icon { display: none; }

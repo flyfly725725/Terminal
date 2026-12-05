@@ -1,94 +1,83 @@
 <template>
     <div class="location-chart-wrap">
-        <div ref="chartRef" class="location-chart"></div>
-        <el-empty v-if="!hasData" description="暂无归属地数据" :image-size="72" class="chart-empty"/>
+        <BarChart v-if="hasData" :series="series" :categories="categories" orientation="horizontal"
+                  sort="descending" label="访客归属地分布" :format-value="formatValue"
+                  :format-tick="formatTick" :labels="barLabels">
+            <BarChartPlot :label-width="110" show-grid />
+            <BarChartTooltip />
+        </BarChart>
+        <div v-else class="chart-empty">暂无归属地数据</div>
     </div>
 </template>
 
 <script setup>
-import {computed, onMounted, onUnmounted, ref, watch} from 'vue'
-import {useDark, useThrottleFn} from '@vueuse/core'
-import * as echarts from 'echarts'
+import { computed } from 'vue'
+import { BarChart, BarChartPlot, BarChartTooltip } from 'beui-vue'
 
-const props = defineProps({value: {type: Array, default: () => []}})
-const isDark = useDark()
-const chartRef = ref(null)
+const props = defineProps({ value: { type: Array, default: () => [] } })
+
 const locationStats = computed(() => buildLocationStats(props.value))
 const hasData = computed(() => locationStats.value.length > 0)
-let chart = null
-let resizeObserver = null
+const categories = computed(() => locationStats.value.map(item => item.location))
+const series = computed(() => [
+    {
+        id: 'visits',
+        name: '访问量',
+        color: 'var(--beui-accent)',
+        values: locationStats.value.map(item => item.visitCount)
+    }
+])
 
-watch(() => props.value, updateChart, {deep: true})
-watch(isDark, updateChart)
-
-onMounted(() => {
-    chart = echarts.init(chartRef.value)
-    resizeObserver = new ResizeObserver(useThrottleFn(() => chart?.resize(), 180, true))
-    resizeObserver.observe(chartRef.value)
-    updateChart()
-})
-
-onUnmounted(() => {
-    resizeObserver?.disconnect()
-    chart?.dispose()
-    chart = null
-})
+const barLabels = {
+    label: '访客归属地分布',
+    inspect: '查看归属地访问量',
+    noData: '暂无归属地数据',
+    missing: '—',
+    dataCaption: '访客归属地统计',
+    category: '归属地',
+    total: '合计',
+    series: '指标',
+    seriesValue: '{name}：{value}',
+    totalValue: '共 {value}'
+}
 
 /**
- * 按访问量整理归属地统计，并限制图表展示的类别数量。
+ * 按访问量整理归属地统计，并限制图表展示的前 8 个地区。
  */
 function buildLocationStats(values) {
-    return (values || []).filter(item => Number(item.visitCount || 0) > 0)
-        .map(item => ({location: item.location || '未知', visitCount: Number(item.visitCount || 0)}))
+    return (values || [])
+        .filter(item => Number(item.visitCount || 0) > 0)
+        .map(item => ({ location: item.location || '未知', visitCount: Number(item.visitCount || 0) }))
         .sort((left, right) => right.visitCount - left.visitCount)
         .slice(0, 8)
 }
 
 /**
- * 根据归属地统计和当前主题刷新横向柱状图。
+ * 格式化悬浮提示中的归属地访问次数。
  */
-function updateChart() {
-    if (!chart) return
-    const stats = locationStats.value
-    chart.setOption({
-        tooltip: {
-            trigger: 'axis',
-            axisPointer: {type: 'shadow'},
-            backgroundColor: isDark.value ? '#1f2937' : '#ffffff',
-            borderColor: isDark.value ? '#4b5563' : '#e5e7eb',
-            textStyle: {color: isDark.value ? '#f3f4f6' : '#374151'}
-        },
-        grid: {
-            left: 12, right: 24, top: 12, bottom: 12,
-            outerBoundsMode: 'same', outerBoundsContain: 'axisLabel'
-        },
-        xAxis: {
-            type: 'value',
-            minInterval: 1,
-            axisLabel: {color: isDark.value ? '#9ca3af' : '#6b7280'},
-            splitLine: {lineStyle: {color: isDark.value ? '#374151' : '#f3f4f6', type: 'dashed'}}
-        },
-        yAxis: {
-            type: 'category',
-            inverse: true,
-            data: stats.map(item => item.location),
-            axisLine: {lineStyle: {color: isDark.value ? '#4b5563' : '#d1d5db'}},
-            axisLabel: {color: isDark.value ? '#d1d5db' : '#4b5563', width: 120, overflow: 'truncate'}
-        },
-        series: [{
-            name: '访问量',
-            type: 'bar',
-            barMaxWidth: 24,
-            itemStyle: {color: '#2563eb', borderRadius: [0, 4, 4, 0]},
-            data: stats.map(item => item.visitCount)
-        }]
-    }, true)
+function formatValue(value) {
+    return `${Math.round(Number(value || 0)).toLocaleString('zh-CN')} 次`
+}
+
+/**
+ * 格式化数值轴整数刻度。
+ */
+function formatTick(value) {
+    return Math.round(Number(value || 0)).toLocaleString('zh-CN')
 }
 </script>
 
 <style scoped>
-.location-chart-wrap { position: relative; height: 400px; }
-.location-chart { width: 100%; height: 100%; }
-.chart-empty { position: absolute; inset: 0; background: rgb(255 255 255 / 88%); }
-:global(.dark .chart-empty) { background: rgb(31 41 55 / 88%); }
+.location-chart-wrap {
+    width: 100%;
+    min-width: 0;
+}
+
+.chart-empty {
+    display: grid;
+    min-height: 280px;
+    place-items: center;
+    color: var(--admin-muted);
+    font-size: 13px;
+}
 </style>

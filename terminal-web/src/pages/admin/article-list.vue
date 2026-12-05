@@ -1,104 +1,179 @@
 <template>
-    <div class="admin-articles">
-        <section class="admin-panel article-filter-panel" aria-label="文章筛选与操作">
-            <div class="article-status-tabs" role="group" aria-label="文章发布状态">
-                <button v-for="item in statusOptions" :key="String(item.value)" type="button"
-                        :class="{ active: articleStatus === item.value }" :aria-pressed="articleStatus === item.value"
-                        @click="changeStatus(item.value)">{{ item.label }}</button>
+    <div class="admin-page-stack">
+        <section class="admin-surface-card admin-surface-card--flush" aria-label="文章筛选与操作">
+            <div class="article-tabs-bar">
+                <Tabs :model-value="String(articleStatus ?? 'all')" variant="underline"
+                      @update:model-value="changeStatus($event === 'all' ? null : Number($event))">
+                    <TabsList aria-label="文章发布状态">
+                        <TabsTrigger v-for="item in statusOptions" :key="item.label"
+                                     :value="String(item.value ?? 'all')">
+                            {{ item.label }}
+                        </TabsTrigger>
+                    </TabsList>
+                </Tabs>
                 <span class="article-result-count">共 {{ total }} 篇文章</span>
             </div>
-            <el-form class="article-filters admin-filter-bar" @submit.prevent="searchTableData">
-                <el-input v-model="searchArticleTitle" placeholder="搜索文章标题" aria-label="文章标题">
-                    <template #prefix><el-icon><Search /></el-icon></template>
-                </el-input>
-                <el-select v-model="articleSourceType" placeholder="全部文章来源" clearable aria-label="文章来源"
-                           @change="searchTableData">
-                    <el-option v-for="option in ARTICLE_SOURCE_OPTIONS" :key="option.value"
-                               :label="option.label" :value="option.value" />
-                </el-select>
-                <el-date-picker v-model="pickDate" type="daterange" value-format="YYYY-MM-DD" :shortcuts="shortcuts"
-                                range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" />
-                <el-button type="primary" native-type="submit">查询</el-button>
-                <el-button @click="reset">重置</el-button>
-                <div class="article-create-action">
-                    <el-button type="primary" :icon="EditPen" @click="articleEditorRef?.openCreate()">写文章</el-button>
-                </div>
-            </el-form>
-        </section>
-        <section class="admin-panel article-panel" aria-label="文章列表">
-            <el-table :data="tableData" v-loading="tableLoading" class="article-table">
-                <el-table-column prop="id" label="ID" width="78" />
-                <el-table-column label="文章" min-width="300">
-                    <template #default="{ row }">
-                        <div class="article-identity">
-                            <el-image v-if="row.cover" :src="row.cover" :preview-src-list="[row.cover]"
-                                      preview-teleported fit="cover" class="article-cover" />
-                            <span v-else class="article-cover article-placeholder"><el-icon><Document /></el-icon></span>
-                            <router-link :to="{ path: '/article/' + row.id, query: { preview: '1' } }"
-                                         class="article-title">{{ row.title }}</router-link>
-                        </div>
+
+            <form class="admin-toolbar article-filters" @submit.prevent="searchTableData">
+                <Input v-model="searchArticleTitle" class="admin-toolbar-input"
+                       placeholder="搜索文章标题" aria-label="文章标题">
+                    <template #leftIcon>
+                        <Search :size="15" aria-hidden="true" />
                     </template>
-                </el-table-column>
-                <el-table-column label="来源" width="90"><template #default="{ row }">
-                    <ArticleSourceInfo v-if="row.sourceType" :source-type="row.sourceType" />
-                    <span v-else>未标注</span>
-                </template></el-table-column>
-                <el-table-column label="状态" width="106"><template #default="{ row }">
-                    <el-tag :type="row.isPublish ? 'success' : 'warning'" size="small">
-                        {{ row.isPublish ? '已发布' : '草稿' }}</el-tag>
-                </template></el-table-column>
-                <el-table-column label="置顶" width="88" align="center"><template #default="{ row }">
-                    <el-switch v-model="row.isTop" :loading="pendingTopIds.has(row.id)"
-                               :aria-label="'置顶文章：' + row.title" @change="handleIsTopChange(row)" />
-                </template></el-table-column>
-                <el-table-column label="创建人" min-width="120" show-overflow-tooltip>
-                    <template #default="{ row }">{{ row.creatorNickName || '—' }}</template>
-                </el-table-column>
-                <el-table-column prop="createTime" label="创建时间" width="174" />
-                <el-table-column label="操作" width="130" fixed="right"><template #default="{ row }">
-                    <el-button type="primary" link @click="articleEditorRef?.openEdit(row.id)">编辑</el-button>
-                    <el-button type="danger" link @click="deleteArticleSubmit(row)">删除</el-button>
-                </template></el-table-column>
-            </el-table>
-            <div class="article-pagination">
-                <el-pagination v-model:current-page="current" v-model:page-size="size" :page-sizes="[10, 20, 50]"
-                               :total="total" layout="total, sizes, prev, pager, next"
-                               @size-change="handleSizeChange" @current-change="getTableData" />
-            </div>
+                </Input>
+
+                <CreatorSelect class="admin-toolbar-select" :model-value="articleSourceType"
+                               :options="sourceOptions" label="文章来源"
+                               @update:model-value="handleSourceChange" />
+
+                <CreatorDatePicker v-model="pickDate" class="admin-toolbar-date" label="选择创建日期" />
+
+                <div class="admin-toolbar-actions">
+                    <ButtonBase type="submit" :disabled="tableLoading">查询</ButtonBase>
+                    <ButtonBase type="button" variant="outline" @click="reset">重置</ButtonBase>
+                </div>
+
+                <div class="admin-toolbar-spacer">
+                    <ButtonBase type="button" @click="articleEditorRef?.openCreate()">
+                        <PenLine :size="15" aria-hidden="true" />
+                        写文章
+                    </ButtonBase>
+                </div>
+            </form>
         </section>
-        <ArticleEditorDialog ref="articleEditorRef" scope="admin" @saved="getTableData" />
+
+        <section class="admin-surface-card admin-surface-card--table" aria-label="文章列表">
+            <div class="admin-table-shell">
+                <div v-if="tableLoading" class="admin-table-loading" role="status" aria-label="加载中">
+                    <Loader variant="comet" :size="22" />
+                </div>
+
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 72px;">ID</th>
+                            <th style="min-width: 280px;">文章</th>
+                            <th style="width: 96px;">来源</th>
+                            <th style="width: 96px;">状态</th>
+                            <th class="is-center" style="width: 84px;">置顶</th>
+                            <th style="min-width: 110px;">创建人</th>
+                            <th style="width: 172px;">创建时间</th>
+                            <th class="is-right" style="width: 120px;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="row in tableData" :key="row.id">
+                            <td class="admin-cell-num">{{ row.id }}</td>
+                            <td>
+                                <div class="article-identity">
+                                    <button v-if="row.cover" type="button"
+                                            class="admin-thumb admin-thumb--cover admin-thumb-button"
+                                            :aria-label="'预览封面：' + row.title"
+                                            @click="previewImage = row.cover">
+                                        <img :src="row.cover" :alt="row.title" loading="lazy" />
+                                    </button>
+                                    <span v-else class="admin-thumb admin-thumb--cover article-placeholder">
+                                        <FileText :size="18" aria-hidden="true" />
+                                    </span>
+                                    <router-link :to="{ path: '/article/' + row.id, query: { preview: '1' } }"
+                                                 class="article-title">
+                                        {{ row.title }}
+                                    </router-link>
+                                </div>
+                            </td>
+                            <td>
+                                <ArticleSourceInfo v-if="row.sourceType" :source-type="row.sourceType" />
+                                <span v-else class="article-muted">未标注</span>
+                            </td>
+                            <td>
+                                <span class="admin-badge"
+                                      :class="row.isPublish ? 'admin-badge--success' : 'admin-badge--warning'">
+                                    {{ row.isPublish ? '已发布' : '草稿' }}
+                                </span>
+                            </td>
+                            <td class="is-center">
+                                <Switch :checked="Boolean(row.isTop)" :disabled="pendingTopIds.has(row.id)"
+                                        :aria-label="'置顶文章：' + row.title"
+                                        @update:checked="val => handleIsTopChange(row, val)" />
+                            </td>
+                            <td>
+                                <span class="admin-cell-truncate" :title="row.creatorNickName || '—'">
+                                    {{ row.creatorNickName || '—' }}
+                                </span>
+                            </td>
+                            <td class="admin-cell-num">{{ row.createTime || '—' }}</td>
+                            <td class="is-right">
+                                <div class="admin-row-actions">
+                                    <button type="button" class="admin-link-btn"
+                                            @click="articleEditorRef?.openEdit(row.id)">
+                                        编辑
+                                    </button>
+                                    <button type="button" class="admin-link-btn admin-link-btn--danger"
+                                            @click="deleteArticleSubmit(row)">
+                                        删除
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr v-if="!tableLoading && !tableData.length">
+                            <td colspan="8" class="admin-table-empty">暂无符合条件的文章</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <CreatorPagination :current="current" :size="size" :total="total" :loading="tableLoading" unit="篇"
+                               @page-change="handlePageChange" @size-change="handleSizeChange" />
+        </section>
+
+        <ArticleEditorDialog ref="articleEditorRef" scope="admin" beui @saved="getTableData" />
+
+        <Teleport to="body">
+            <div v-if="previewImage" class="admin-lightbox-backdrop" @click="previewImage = ''">
+                <button type="button" class="admin-lightbox-close" aria-label="关闭预览"
+                        @click.stop="previewImage = ''">
+                    <X :size="20" aria-hidden="true" />
+                </button>
+                <img :src="previewImage" alt="封面预览" class="admin-lightbox-img" @click.stop />
+            </div>
+        </Teleport>
     </div>
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
-import { Document, EditPen, Search } from '@element-plus/icons-vue'
+import { inject, reactive, ref } from 'vue'
+import { ButtonBase, Input, Loader, Switch, Tabs, TabsList, TabsTrigger } from 'beui-vue'
+import { FileText, PenLine, Search, X } from 'lucide-vue-next'
+import CreatorDatePicker from '@/layouts/creator/components/CreatorDatePicker.vue'
+import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vue'
+import CreatorSelect from '@/layouts/creator/components/CreatorSelect.vue'
 import { deleteArticle, getArticlePageList, updateArticleIsTop } from '@/api/admin/article'
-import { showMessage, showModel } from '@/composables/util'
+import { showMessage } from '@/composables/util'
 import { useCrudTable } from '@/composables/useCrudTable'
 import ArticleEditorDialog from '@/components/ArticleEditorDialog.vue'
 import ArticleSourceInfo from '@/components/ArticleSourceInfo.vue'
 import { ARTICLE_SOURCE_OPTIONS } from '@/composables/articleSource'
 
+const confirmAction = inject('confirmCreatorAction')
 const searchArticleTitle = ref('')
 const articleStatus = ref(null)
 const articleSourceType = ref(null)
-const pickDate = ref(null)
+const pickDate = ref([])
 const articleEditorRef = ref(null)
+const previewImage = ref('')
 const pendingTopIds = reactive(new Set())
-const shortcuts = [
-    { text: '最近一周', days: 7 }, { text: '最近一个月', days: 30 }, { text: '最近三个月', days: 90 }
-].map(item => ({
-    text: item.text,
-    value: () => {
-        const end = new Date()
-        const start = new Date()
-        start.setDate(start.getDate() - item.days)
-        return [start, end]
-    }
-}))
-const statusOptions = [{ label: '全部文章', value: null }, { label: '已发布', value: 1 }, { label: '草稿', value: 0 }]
-const { tableData, tableLoading, current, size, total, getTableData, searchTableData, handleSizeChange } = useCrudTable({
+
+const sourceOptions = [{ label: '全部文章来源', value: null }, ...ARTICLE_SOURCE_OPTIONS]
+const statusOptions = [
+    { label: '全部文章', value: null },
+    { label: '已发布', value: 1 },
+    { label: '草稿', value: 0 }
+]
+
+const {
+    tableData, tableLoading, current, size, total,
+    getTableData, searchTableData, handleSizeChange
+} = useCrudTable({
     fetchApi: getArticlePageList,
     searchParams: () => ({
         title: searchArticleTitle.value,
@@ -110,11 +185,27 @@ const { tableData, tableLoading, current, size, total, getTableData, searchTable
 })
 
 /**
- * 切换发布状态时保留标题及日期条件，从第一页查询匹配文章。
+ * 切换文章发布状态筛选并重新查询第一页数据。
  */
 function changeStatus(status) {
     articleStatus.value = status
     searchTableData()
+}
+
+/**
+ * 切换文章来源筛选后立即刷新列表。
+ */
+function handleSourceChange(value) {
+    articleSourceType.value = value
+    searchTableData()
+}
+
+/**
+ * 切换分页页码并拉取目标页文章数据。
+ */
+function handlePageChange(page) {
+    current.value = page
+    getTableData()
 }
 
 /**
@@ -124,37 +215,42 @@ function reset() {
     searchArticleTitle.value = ''
     articleStatus.value = null
     articleSourceType.value = null
-    pickDate.value = null
+    pickDate.value = []
     searchTableData()
 }
 
 /**
- * 管理员确认删除后刷新列表，删除末条记录时回到上一页。
+ * 管理员确认删除文章后刷新列表，删除当前页末条时自动回退上一页。
  */
 async function deleteArticleSubmit(row) {
     try {
-        await showModel('是否确定要删除该文章？')
+        await confirmAction('是否确定要删除该文章？', '删除文章')
         const res = await deleteArticle(row.id)
         if (!res.success) return
         showMessage('删除成功')
         if (tableData.value.length === 1 && current.value > 1) current.value--
         await getTableData()
     } catch {
-        // 用户取消操作或请求失败时保留列表，请求错误由统一拦截器提示。
+        // 取消确认或请求失败时保持列表
     }
 }
 
 /**
- * 保存文章置顶状态，防止重复提交，并在失败时还原当前开关。
+ * 保存文章置顶状态，防止重复提交，并在失败时回滚开关状态。
  */
-async function handleIsTopChange(row) {
+async function handleIsTopChange(row, nextVal) {
+    const prevVal = Boolean(row.isTop)
+    row.isTop = nextVal
     pendingTopIds.add(row.id)
     try {
-        const res = await updateArticleIsTop({ id: row.id, isTop: row.isTop })
-        if (res.success) showMessage(row.isTop ? '置顶成功' : '已取消置顶')
-        else row.isTop = !row.isTop
+        const res = await updateArticleIsTop({ id: row.id, isTop: nextVal })
+        if (res.success) {
+            showMessage(nextVal ? '置顶成功' : '已取消置顶')
+        } else {
+            row.isTop = prevVal
+        }
     } catch {
-        row.isTop = !row.isTop
+        row.isTop = prevVal
     } finally {
         pendingTopIds.delete(row.id)
     }
@@ -164,29 +260,64 @@ getTableData()
 </script>
 
 <style scoped>
-.admin-articles { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.article-panel { padding: 0; overflow: hidden; }
-.article-status-tabs { display: flex; align-items: center; gap: 26px; padding: 0 24px;
-    border-bottom: 1px solid var(--admin-border); }
-.article-status-tabs button { position: relative; min-height: 55px; border: 0; background: transparent;
-    color: var(--admin-secondary); font-size: 14px; cursor: pointer; }
-.article-status-tabs button.active { color: var(--admin-accent); font-weight: 600; }
-.article-status-tabs button.active::after { position: absolute; right: 0; bottom: 0; left: 0;
-    height: 2px; background: var(--admin-accent); content: ''; }
-.article-result-count { margin-left: auto; color: var(--admin-secondary); font-size: 12px; }
-.article-filters { padding: 22px 24px; }
-.article-create-action { margin-left: auto; }
-.article-identity { display: flex; align-items: center; gap: 14px; padding: 6px 0; }
-.article-cover { width: 64px; height: 44px; flex: none; border-radius: 6px; }
-.article-placeholder { display: grid; place-items: center; background: var(--admin-accent-soft);
-    color: var(--admin-accent); font-size: 20px; }
-.article-title { color: var(--admin-text); font-size: 14px; font-weight: 500; }
-.article-title:hover { color: var(--admin-accent); }
-.article-pagination { display: flex; justify-content: flex-end; padding: 20px 24px; overflow-x: auto; }
+.article-tabs-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 20px 0;
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.article-result-count {
+    margin-bottom: 8px;
+    color: var(--admin-secondary);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.article-filters {
+    padding: 16px 20px;
+}
+
+.article-identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.article-placeholder {
+    background: var(--admin-accent-soft);
+    color: var(--admin-accent);
+}
+
+.article-title {
+    color: var(--admin-text);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.article-title:hover {
+    color: var(--admin-accent);
+}
+
+.article-muted {
+    color: var(--admin-muted);
+    font-size: 12px;
+}
+
 @media (max-width: 767px) {
-    .article-status-tabs { padding: 0 16px; gap: 20px; }
-    .article-result-count { display: none; }
-    .article-filters { padding: 16px; }
-    .article-pagination { justify-content: flex-start; padding: 16px; }
+    .article-tabs-bar {
+        padding: 8px 14px 0;
+    }
+
+    .article-result-count {
+        display: none;
+    }
+
+    .article-filters {
+        padding: 14px;
+    }
 }
 </style>

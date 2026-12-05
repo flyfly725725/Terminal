@@ -62,4 +62,11 @@ defineExpose({ open })
 .creator-confirm-panel { padding: 20px 24px; width: min(380px, calc(100vw - 48px)); }
 .creator-confirm-panel h2 { font-size: 19px; font-weight: 650; }
 .creator-confirm-panel p { margin-top: 12px; color: var(--beui-muted-foreground); }
+.creator-confirm-panel .creator-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+}
 </style>

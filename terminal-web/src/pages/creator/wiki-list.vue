@@ -116,7 +116,8 @@
 </template>
 
 <script setup>
-import { inject, reactive, ref } from 'vue'
+import { inject, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { format, subDays } from 'date-fns'
 import { ButtonBase, ClickBurst, DeleteButton, Input, Loader, Switch, Table } from 'beui-vue'
 import { ListTree, Pencil, Plus, Search } from 'lucide-vue-next'
@@ -130,6 +131,8 @@ import {
 } from '@/api/creator/wiki'
 
 const showMessage = inject('showFrontendToast')
+const route = useRoute()
+const router = useRouter()
 const searchTitle = ref('')
 const pickDate = ref([])
 const today = new Date()
@@ -329,6 +332,14 @@ function showCatalogDialog(row) {
 }
 
 loadWikis()
+
+watch(() => route.query.action, action => {
+    if (action !== 'create') return
+    showAddDialog()
+    const nextQuery = { ...route.query }
+    delete nextQuery.action
+    router.replace({ query: nextQuery })
+}, { immediate: true, flush: 'post' })
 </script>
 
 <style scoped>

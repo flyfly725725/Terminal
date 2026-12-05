@@ -1,301 +1,438 @@
 <template>
-  <div class="friend-link-page space-y-4">
-    <el-card shadow="never" class="!border-gray-200">
-      <div class="admin-filter-bar">
-        <el-input v-model="searchName" placeholder="搜索友链名称" clearable class="!w-52" @keyup.enter="searchTableData">
-          <template #prefix>
-            <el-icon><Search /></el-icon>
-          </template>
-        </el-input>
-        <el-input v-model="searchUrl" placeholder="搜索友链地址" clearable class="!w-52" @keyup.enter="searchTableData">
-          <template #prefix>
-            <el-icon><Search /></el-icon>
-          </template>
-        </el-input>
-        <el-select v-model="searchStatus" clearable placeholder="选择状态" class="!w-40">
-          <el-option label="待审核" :value="0"/>
-          <el-option label="审核通过" :value="1"/>
-          <el-option label="审核未通过" :value="2"/>
-        </el-select>
-        <el-button type="primary" @click="searchTableData">查询</el-button>
-        <el-button @click="reset">重置</el-button>
-      </div>
-    </el-card>
+    <div class="admin-page-stack">
+        <section class="admin-surface-card" aria-label="友链筛选">
+            <form class="admin-toolbar" @submit.prevent="searchTableData">
+                <Input v-model="searchName" class="admin-toolbar-input"
+                       placeholder="搜索友链名称" aria-label="友链名称">
+                    <template #leftIcon>
+                        <Search :size="15" aria-hidden="true" />
+                    </template>
+                </Input>
 
-    <el-card shadow="never" class="!border-gray-200">
-      <div class="mb-4">
-        <el-button type="primary" @click="addFriendLinkBtnClick">
-          <el-icon class="mr-1"><Plus/></el-icon>
-          新增
-        </el-button>
-      </div>
+                <Input v-model="searchUrl" class="admin-toolbar-input"
+                       placeholder="搜索友链地址" aria-label="友链地址">
+                    <template #leftIcon>
+                        <Link2 :size="15" aria-hidden="true" />
+                    </template>
+                </Input>
 
-      <el-table :data="tableData" stripe v-loading="tableLoading">
-        <el-table-column prop="id" label="ID" width="60"/>
-        <el-table-column prop="name" label="友链名称" min-width="120"/>
-        <el-table-column prop="url" label="友链地址" min-width="200">
-          <template #default="scope">
-            <a :href="scope.row.url" target="_blank" class="text-blue-500 hover:text-blue-700">{{ scope.row.url }}</a>
-          </template>
-        </el-table-column>
-        <el-table-column prop="logo" label="Logo" width="88" align="center" class-name="friend-link-logo-column">
-          <template #default="scope">
-            <el-image v-if="scope.row.logo" class="friend-link-logo" :src="scope.row.logo"
-                      :alt="`${scope.row.name} Logo`" fit="cover" :preview-src-list="[scope.row.logo]"
-                      preview-teleported/>
-          </template>
-        </el-table-column>
-        <el-table-column prop="description" label="描述" min-width="150" show-overflow-tooltip/>
-        <el-table-column prop="email" label="站长邮箱" min-width="150"/>
-        <el-table-column prop="status" label="状态" width="100" align="center">
-          <template #default="scope">
-            <el-tag v-if="scope.row.status === 0" type="warning" size="small">待审核</el-tag>
-            <el-tag v-else-if="scope.row.status === 1" type="success" size="small">审核通过</el-tag>
-            <el-tag v-else-if="scope.row.status === 2" type="danger" size="small">审核未通过</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="reason" label="拒绝理由" min-width="120" show-overflow-tooltip/>
-        <el-table-column prop="createTime" label="创建时间" width="180"/>
-        <el-table-column label="操作" width="220" fixed="right">
-          <template #default="scope">
-            <el-button type="primary" link size="small" @click="showUpdateDialog(scope.row)">编辑</el-button>
-            <el-button type="danger" link size="small" @click="deleteFriendLinkSubmit(scope.row)">删除</el-button>
-            <el-button v-if="scope.row.status === 0" type="success" link size="small" @click="showAuditDialog(scope.row)">审核</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+                <CreatorSelect class="admin-toolbar-select" :model-value="searchStatus"
+                               :options="statusFilterOptions" label="友链状态"
+                               @update:model-value="handleStatusChange" />
 
-      <div class="mt-4 flex justify-end">
-        <el-pagination v-model:current-page="current" v-model:page-size="size" :page-sizes="[10, 20, 50]" :total="total" layout="total, sizes, prev, pager, next" @size-change="handleSizeChange" @current-change="getTableData"/>
-      </div>
-    </el-card>
+                <div class="admin-toolbar-actions">
+                    <ButtonBase type="submit" :disabled="tableLoading">查询</ButtonBase>
+                    <ButtonBase type="button" variant="outline" @click="reset">重置</ButtonBase>
+                </div>
+            </form>
+        </section>
 
-    <!-- 新增友链弹窗 -->
-    <FormDialog ref="addFormDialogRef" title="添加友链" destroyOnClose @submit="onAddSubmit" @close="resetAddForm">
-      <el-form ref="addFormRef" :rules="addRules" :model="addForm" label-position="top">
-        <el-form-item label="站点名称" prop="name">
-          <el-input v-model="addForm.name" placeholder="请输入站点名称" maxlength="50" show-word-limit clearable/>
-        </el-form-item>
-        <el-form-item label="站点链接" prop="url">
-          <el-input v-model="addForm.url" placeholder="请输入站点链接" clearable/>
-        </el-form-item>
-        <el-form-item label="站点Logo" prop="logo">
-          <el-input v-model="addForm.logo" placeholder="请输入站点Logo地址" clearable/>
-        </el-form-item>
-        <el-form-item label="站点描述" prop="description">
-          <el-input v-model="addForm.description" type="textarea" :rows="3" placeholder="请输入站点描述（最长200字）" maxlength="200" show-word-limit clearable/>
-        </el-form-item>
-        <el-form-item label="站长邮箱" prop="email">
-          <el-input v-model="addForm.email" placeholder="请输入站长邮箱" clearable/>
-        </el-form-item>
-      </el-form>
-    </FormDialog>
+        <section class="admin-surface-card admin-surface-card--table" aria-label="友链列表">
+            <div class="admin-section-bar">
+                <ButtonBase type="button" @click="addFriendLinkBtnClick">
+                    <Plus :size="15" aria-hidden="true" />
+                    新增
+                </ButtonBase>
+            </div>
 
-    <!-- 编辑友链弹窗 -->
-    <FormDialog ref="updateFormDialogRef" title="编辑友链" destroyOnClose @submit="onUpdateSubmit" @close="resetUpdateForm">
-      <el-form ref="updateFormRef" :rules="addRules" :model="updateForm" label-position="top">
-        <el-form-item label="站点名称" prop="name">
-          <el-input v-model="updateForm.name" placeholder="请输入站点名称" maxlength="50" show-word-limit clearable/>
-        </el-form-item>
-        <el-form-item label="站点链接" prop="url">
-          <el-input v-model="updateForm.url" placeholder="请输入站点链接" clearable/>
-        </el-form-item>
-        <el-form-item label="站点Logo" prop="logo">
-          <el-input v-model="updateForm.logo" placeholder="请输入站点Logo地址" clearable/>
-        </el-form-item>
-        <el-form-item label="站点描述" prop="description">
-          <el-input v-model="updateForm.description" type="textarea" :rows="3" placeholder="请输入站点描述（最长200字）" maxlength="200" show-word-limit clearable/>
-        </el-form-item>
-        <el-form-item label="站长邮箱" prop="email">
-          <el-input v-model="updateForm.email" placeholder="请输入站长邮箱" clearable/>
-        </el-form-item>
-      </el-form>
-    </FormDialog>
+            <div class="admin-table-shell">
+                <div v-if="tableLoading" class="admin-table-loading" role="status" aria-label="加载中">
+                    <Loader variant="comet" :size="22" />
+                </div>
 
-    <!-- 审核友链弹窗 -->
-    <FormDialog ref="auditFormDialogRef" title="审核友链" destroyOnClose @submit="onAuditSubmit" @close="resetAuditForm">
-      <el-form ref="auditFormRef" :model="auditForm" label-position="top">
-        <el-form-item label="审核结果">
-          <el-radio-group v-model="auditForm.status">
-            <el-radio :label="1">通过</el-radio>
-            <el-radio :label="2">拒绝</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item v-if="auditForm.status === 2" label="拒绝原因" prop="reason">
-          <el-input v-model="auditForm.reason" type="textarea" :rows="3" placeholder="请输入拒绝原因" clearable/>
-        </el-form-item>
-      </el-form>
-    </FormDialog>
-  </div>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 60px;">ID</th>
+                            <th style="min-width: 120px;">友链名称</th>
+                            <th style="min-width: 180px;">友链地址</th>
+                            <th class="is-center" style="width: 76px;">Logo</th>
+                            <th style="min-width: 150px;">描述</th>
+                            <th style="min-width: 140px;">站长邮箱</th>
+                            <th class="is-center" style="width: 100px;">状态</th>
+                            <th style="min-width: 110px;">拒绝理由</th>
+                            <th style="width: 170px;">创建时间</th>
+                            <th class="is-right" style="width: 168px;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="row in tableData" :key="row.id">
+                            <td class="admin-cell-num">{{ row.id }}</td>
+                            <td class="friend-name-cell">{{ row.name }}</td>
+                            <td>
+                                <a :href="row.url" target="_blank" rel="noopener noreferrer" class="friend-url-link"
+                                   :title="row.url">
+                                    {{ row.url }}
+                                </a>
+                            </td>
+                            <td class="is-center">
+                                <button v-if="row.logo" type="button"
+                                        class="admin-thumb admin-thumb--square admin-thumb-button"
+                                        :aria-label="'预览 Logo：' + row.name"
+                                        @click="previewImage = row.logo">
+                                    <img :src="row.logo" :alt="row.name + ' Logo'" loading="lazy" />
+                                </button>
+                                <span v-else class="friend-empty-dash">—</span>
+                            </td>
+                            <td>
+                                <span class="admin-cell-truncate friend-desc-cell" :title="row.description || ''">
+                                    {{ row.description || '—' }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="admin-cell-truncate" :title="row.email || ''">
+                                    {{ row.email || '—' }}
+                                </span>
+                            </td>
+                            <td class="is-center">
+                                <span v-if="row.status === 0" class="admin-badge admin-badge--warning">待审核</span>
+                                <span v-else-if="row.status === 1" class="admin-badge admin-badge--success">审核通过</span>
+                                <span v-else-if="row.status === 2" class="admin-badge admin-badge--danger">审核未通过</span>
+                            </td>
+                            <td>
+                                <span class="admin-cell-truncate friend-reason-cell" :title="row.reason || ''">
+                                    {{ row.reason || '—' }}
+                                </span>
+                            </td>
+                            <td class="admin-cell-num">{{ row.createTime || '—' }}</td>
+                            <td class="is-right">
+                                <div class="admin-row-actions">
+                                    <button type="button" class="admin-link-btn" @click="showUpdateDialog(row)">
+                                        编辑
+                                    </button>
+                                    <button v-if="row.status === 0" type="button" class="admin-link-btn"
+                                            @click="showAuditDialog(row)">
+                                        审核
+                                    </button>
+                                    <button type="button" class="admin-link-btn admin-link-btn--danger"
+                                            @click="deleteFriendLinkSubmit(row)">
+                                        删除
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr v-if="!tableLoading && !tableData.length">
+                            <td colspan="10" class="admin-table-empty">暂无友链数据</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <CreatorPagination :current="current" :size="size" :total="total" :loading="tableLoading" unit="条"
+                               @page-change="handlePageChange" @size-change="handleSizeChange" />
+        </section>
+
+        <!-- 新增 / 编辑友链弹窗 -->
+        <FormDialog ref="linkDialogRef" :title="isEditMode ? '编辑友链' : '添加友链'" width="500px"
+                    destroy-on-close @submit="onLinkSubmit" @closed="resetLinkForm">
+            <form class="admin-form-grid" novalidate @submit.prevent="onLinkSubmit">
+                <label class="admin-form-field">
+                    <span class="admin-form-label">站点名称 <span class="admin-form-required">*</span></span>
+                    <Input v-model="linkForm.name" placeholder="请输入站点名称（最长50字）" maxlength="50"
+                           @update:model-value="linkErrors.name = ''" />
+                    <p v-if="linkErrors.name" class="admin-form-error">{{ linkErrors.name }}</p>
+                </label>
+
+                <label class="admin-form-field">
+                    <span class="admin-form-label">站点链接 <span class="admin-form-required">*</span></span>
+                    <Input v-model="linkForm.url" placeholder="请输入站点链接"
+                           @update:model-value="linkErrors.url = ''" />
+                    <p v-if="linkErrors.url" class="admin-form-error">{{ linkErrors.url }}</p>
+                </label>
+
+                <label class="admin-form-field">
+                    <span class="admin-form-label">站点 Logo <span class="admin-form-required">*</span></span>
+                    <Input v-model="linkForm.logo" placeholder="请输入站点 Logo 地址"
+                           @update:model-value="linkErrors.logo = ''" />
+                    <p v-if="linkErrors.logo" class="admin-form-error">{{ linkErrors.logo }}</p>
+                </label>
+
+                <label class="admin-form-field">
+                    <span class="admin-form-label">站点描述</span>
+                    <textarea v-model="linkForm.description" class="admin-textarea" rows="3" maxlength="200"
+                              placeholder="请输入站点描述（最长200字）" />
+                </label>
+
+                <label class="admin-form-field">
+                    <span class="admin-form-label">站长邮箱</span>
+                    <Input v-model="linkForm.email" type="email" placeholder="请输入站长邮箱" />
+                </label>
+            </form>
+        </FormDialog>
+
+        <!-- 审核友链弹窗 -->
+        <FormDialog ref="auditDialogRef" title="审核友链" width="440px" destroy-on-close
+                    @submit="onAuditSubmit" @closed="resetAuditForm">
+            <form class="admin-form-grid" novalidate @submit.prevent="onAuditSubmit">
+                <div class="admin-form-field">
+                    <span class="admin-form-label">审核结果</span>
+                    <RadioGroup :model-value="String(auditForm.status)" orientation="horizontal"
+                                :options="auditOptions" label="审核结果"
+                                @update:model-value="handleAuditChoice" />
+                </div>
+
+                <label v-if="auditForm.status === 2" class="admin-form-field">
+                    <span class="admin-form-label">拒绝原因 <span class="admin-form-required">*</span></span>
+                    <textarea v-model="auditForm.reason" class="admin-textarea" rows="3"
+                              placeholder="请输入拒绝原因" @input="auditReasonError = ''" />
+                    <p v-if="auditReasonError" class="admin-form-error">{{ auditReasonError }}</p>
+                </label>
+            </form>
+        </FormDialog>
+
+        <Teleport to="body">
+            <div v-if="previewImage" class="admin-lightbox-backdrop" @click="previewImage = ''">
+                <button type="button" class="admin-lightbox-close" aria-label="关闭预览"
+                        @click.stop="previewImage = ''">
+                    <X :size="20" aria-hidden="true" />
+                </button>
+                <img :src="previewImage" alt="Logo 预览" class="admin-lightbox-img" @click.stop />
+            </div>
+        </Teleport>
+    </div>
 </template>
 
 <script setup>
-import { Search, Plus } from '@element-plus/icons-vue'
-import { reactive, ref } from 'vue'
+import { inject, reactive, ref } from 'vue'
+import { ButtonBase, Input, Loader, RadioGroup } from 'beui-vue'
+import { Link2, Plus, Search, X } from 'lucide-vue-next'
 import FormDialog from '@/components/FormDialog.vue'
-import { getFriendLinkPageList, addFriendLink, deleteFriendLink, updateFriendLink, auditFriendLink } from '@/api/admin/friend-link'
-import { showMessage, showModel } from '@/composables/util'
+import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vue'
+import CreatorSelect from '@/layouts/creator/components/CreatorSelect.vue'
+import {
+    addFriendLink, auditFriendLink, deleteFriendLink, getFriendLinkPageList, updateFriendLink
+} from '@/api/admin/friend-link'
+import { showMessage } from '@/composables/util'
 import { useCrudTable } from '@/composables/useCrudTable'
 
-// 搜索参数
+const confirmAction = inject('confirmCreatorAction')
 const searchName = ref('')
 const searchUrl = ref('')
-const searchStatus = ref('')
+const searchStatus = ref(null)
+const previewImage = ref('')
+const linkDialogRef = ref(null)
+const auditDialogRef = ref(null)
+const isEditMode = ref(false)
+const auditReasonError = ref('')
 
-// 使用通用 CRUD 表格 composable（友链接口返回嵌套格式）
+const statusFilterOptions = [
+    { label: '全部状态', value: null },
+    { label: '待审核', value: 0 },
+    { label: '审核通过', value: 1 },
+    { label: '审核未通过', value: 2 }
+]
+
+const auditOptions = [
+    { label: '通过', value: '1' },
+    { label: '拒绝', value: '2' }
+]
+
 const {
-  tableData, tableLoading, current, size, total,
-  getTableData, searchTableData, handleSizeChange
+    tableData, tableLoading, current, size, total,
+    getTableData, searchTableData, handleSizeChange
 } = useCrudTable({
-  fetchApi: getFriendLinkPageList,
-  searchParams: () => ({
-    name: searchName.value,
-    url: searchUrl.value,
-    status: searchStatus.value
-  }),
-  paginationFieldMap: { records: 'records' }
+    fetchApi: getFriendLinkPageList,
+    searchParams: () => ({
+        name: searchName.value,
+        url: searchUrl.value,
+        status: searchStatus.value ?? ''
+    }),
+    paginationFieldMap: { records: 'records' }
 })
 
-// 表单默认值
-const addFormDefault = { name: '', url: '', logo: '', description: '', email: '' }
-const updateFormDefault = { id: null, name: '', url: '', logo: '', description: '', email: '' }
-const auditFormDefault = { id: null, status: 1, reason: '' }
+const linkForm = reactive({ id: null, name: '', url: '', logo: '', description: '', email: '' })
+const linkErrors = reactive({ name: '', url: '', logo: '' })
+const auditForm = reactive({ id: null, status: 1, reason: '' })
 
-// 新增表单
-const addFormDialogRef = ref(null)
-const addFormRef = ref(null)
-const addForm = reactive({ ...addFormDefault })
-
-// 编辑表单
-const updateFormDialogRef = ref(null)
-const updateFormRef = ref(null)
-const updateForm = reactive({ ...updateFormDefault })
-
-// 审核表单
-const auditFormDialogRef = ref(null)
-const auditFormRef = ref(null)
-const auditForm = reactive({ ...auditFormDefault })
-
-// 表单验证规则
-const addRules = {
-  name: [{ required: true, message: '站点名称不能为空', trigger: 'blur' }],
-  url: [{ required: true, message: '站点链接不能为空', trigger: 'blur' }],
-  logo: [{ required: true, message: '站点Logo不能为空', trigger: 'blur' }]
+/**
+ * 切换友链分页页码并加载对应页数据。
+ */
+function handlePageChange(page) {
+    current.value = page
+    getTableData()
 }
 
-// 重置搜索
-const reset = () => {
-  searchName.value = ''
-  searchUrl.value = ''
-  searchStatus.value = ''
-  searchTableData()
+/**
+ * 切换友链状态筛选并立即查询第一页。
+ */
+function handleStatusChange(value) {
+    searchStatus.value = value
+    searchTableData()
 }
 
-// 新增按钮点击
-const addFriendLinkBtnClick = () => {
-  addFormDialogRef.value.open()
+/**
+ * 重置所有友链筛选条件并刷新列表。
+ */
+function reset() {
+    searchName.value = ''
+    searchUrl.value = ''
+    searchStatus.value = null
+    searchTableData()
 }
 
-// 显示编辑弹窗
-const showUpdateDialog = (row) => {
-  Object.assign(updateForm, {
-    id: row.id,
-    name: row.name,
-    url: row.url,
-    logo: row.logo,
-    description: row.description,
-    email: row.email
-  })
-  updateFormDialogRef.value.open()
+/**
+ * 清理新增/编辑友链表单内容与错误提示。
+ */
+function resetLinkForm() {
+    Object.assign(linkForm, { id: null, name: '', url: '', logo: '', description: '', email: '' })
+    Object.assign(linkErrors, { name: '', url: '', logo: '' })
 }
 
-// 显示审核弹窗
-const showAuditDialog = (row) => {
-  Object.assign(auditForm, { id: row.id, status: 1, reason: '' })
-  auditFormDialogRef.value.open()
+/**
+ * 清理审核表单内容与错误提示。
+ */
+function resetAuditForm() {
+    Object.assign(auditForm, { id: null, status: 1, reason: '' })
+    auditReasonError.value = ''
 }
 
-// 新增提交
-const onAddSubmit = () => {
-  addFormRef.value.validate((valid) => {
-    if (!valid) return
-    addFormDialogRef.value.showBtnLoading()
-    addFriendLink(addForm).then((res) => {
-      if (res.success) {
-        showMessage('添加成功')
-        addFormDialogRef.value.close()
-        getTableData()
-      } else {
-        showMessage(res.message, 'error')
-      }
-    }).finally(() => addFormDialogRef.value.closeBtnLoading())
-  })
+/**
+ * 打开新增友链弹窗。
+ */
+function addFriendLinkBtnClick() {
+    isEditMode.value = false
+    resetLinkForm()
+    linkDialogRef.value?.open()
 }
 
-// 编辑提交
-const onUpdateSubmit = () => {
-  updateFormRef.value.validate((valid) => {
-    if (!valid) return
-    updateFormDialogRef.value.showBtnLoading()
-    updateFriendLink(updateForm).then((res) => {
-      if (res.success) {
-        showMessage('更新成功')
-        updateFormDialogRef.value.close()
-        getTableData()
-      } else {
-        showMessage(res.message, 'error')
-      }
-    }).finally(() => updateFormDialogRef.value.closeBtnLoading())
-  })
-}
-
-// 审核提交
-const onAuditSubmit = () => {
-  if (auditForm.status === 2 && !auditForm.reason) {
-    showMessage('请填写拒绝原因', 'error')
-    return
-  }
-  auditFormDialogRef.value.showBtnLoading()
-  auditFriendLink(auditForm).then((res) => {
-    if (res.success) {
-      showMessage('审核成功')
-      auditFormDialogRef.value.close()
-      getTableData()
-    } else {
-      showMessage(res.message, 'error')
-    }
-  }).finally(() => auditFormDialogRef.value.closeBtnLoading())
-}
-
-// 删除友链
-const deleteFriendLinkSubmit = (row) => {
-  showModel('是否确定要删除该友链？').then(() => {
-    deleteFriendLink(row.id).then((res) => {
-      if (res.success) {
-        showMessage('删除成功')
-        getTableData()
-      } else {
-        showMessage(res.message, 'error')
-      }
+/**
+ * 打开编辑友链弹窗并填充当前行数据。
+ */
+function showUpdateDialog(row) {
+    isEditMode.value = true
+    Object.assign(linkForm, {
+        id: row.id,
+        name: row.name || '',
+        url: row.url || '',
+        logo: row.logo || '',
+        description: row.description || '',
+        email: row.email || ''
     })
-  })
+    Object.assign(linkErrors, { name: '', url: '', logo: '' })
+    linkDialogRef.value?.open()
 }
 
-// 表单重置
-const resetAddForm = () => { Object.assign(addForm, addFormDefault) }
-const resetUpdateForm = () => { Object.assign(updateForm, updateFormDefault) }
-const resetAuditForm = () => { Object.assign(auditForm, auditFormDefault) }
+/**
+ * 打开友链审核弹窗。
+ */
+function showAuditDialog(row) {
+    Object.assign(auditForm, { id: row.id, status: 1, reason: '' })
+    auditReasonError.value = ''
+    auditDialogRef.value?.open()
+}
 
-// 初始加载
+/**
+ * 切换审核单选项并清除拒绝原因校验提示。
+ */
+function handleAuditChoice(value) {
+    auditForm.status = Number(value)
+    auditReasonError.value = ''
+}
+
+/**
+ * 校验友链名称、链接与 Logo 必填项。
+ */
+function validateLinkForm() {
+    linkErrors.name = linkForm.name.trim() ? '' : '站点名称不能为空'
+    linkErrors.url = linkForm.url.trim() ? '' : '站点链接不能为空'
+    linkErrors.logo = linkForm.logo.trim() ? '' : '站点 Logo 不能为空'
+    return !linkErrors.name && !linkErrors.url && !linkErrors.logo
+}
+
+/**
+ * 提交新增或编辑友链请求并刷新列表。
+ */
+async function onLinkSubmit() {
+    if (!validateLinkForm()) return
+    linkDialogRef.value?.showBtnLoading()
+    try {
+        const res = isEditMode.value ? await updateFriendLink(linkForm) : await addFriendLink(linkForm)
+        if (res.success) {
+            showMessage(isEditMode.value ? '更新成功' : '添加成功')
+            linkDialogRef.value?.close()
+            getTableData()
+        } else {
+            showMessage(res.message, 'error')
+        }
+    } finally {
+        linkDialogRef.value?.closeBtnLoading()
+    }
+}
+
+/**
+ * 提交友链审核结果并刷新列表。
+ */
+async function onAuditSubmit() {
+    if (auditForm.status === 2 && !auditForm.reason.trim()) {
+        auditReasonError.value = '请填写拒绝原因'
+        return
+    }
+    auditDialogRef.value?.showBtnLoading()
+    try {
+        const res = await auditFriendLink(auditForm)
+        if (res.success) {
+            showMessage('审核成功')
+            auditDialogRef.value?.close()
+            getTableData()
+        } else {
+            showMessage(res.message, 'error')
+        }
+    } finally {
+        auditDialogRef.value?.closeBtnLoading()
+    }
+}
+
+/**
+ * 确认删除目标友链并刷新列表。
+ */
+async function deleteFriendLinkSubmit(row) {
+    try {
+        await confirmAction('是否确定要删除该友链？', '删除友链')
+        const res = await deleteFriendLink(row.id)
+        if (res.success) {
+            showMessage('删除成功')
+            if (tableData.value.length === 1 && current.value > 1) current.value--
+            getTableData()
+        } else {
+            showMessage(res.message, 'error')
+        }
+    } catch {
+        // 用户取消
+    }
+}
+
 getTableData()
 </script>
 
 <style scoped>
-.friend-link-page :deep(.friend-link-logo-column .cell) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-overflow: clip;
+.friend-name-cell {
+    font-weight: 500;
+    color: var(--admin-text);
 }
-.friend-link-logo { display: block; width: 50px; height: 50px; flex-shrink: 0; }
+
+.friend-url-link {
+    display: block;
+    max-width: 210px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--admin-accent);
+    text-decoration: none;
+}
+
+.friend-url-link:hover {
+    text-decoration: underline;
+}
+
+.friend-desc-cell {
+    max-width: 200px;
+}
+
+.friend-reason-cell {
+    max-width: 150px;
+}
+
+.friend-empty-dash {
+    color: var(--admin-muted);
+}
 </style>

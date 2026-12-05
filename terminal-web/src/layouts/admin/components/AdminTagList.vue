@@ -1,129 +1,200 @@
 <template>
-    <div class="admin-tag-bar sticky top-0 z-40 flex h-[44px] min-w-0 items-center overflow-hidden px-3">
-        <el-tabs :model-value="activeTab" :before-leave="tabChange" type="card"
-                 class="admin-tag-tabs min-w-0 flex-1" @tab-remove="removeTab">
-            <el-tab-pane v-for="item in tabList" :key="item.path" :label="item.title" :name="item.path"
-                         :closable="item.path != '/admin/index'">
-            </el-tab-pane>
-        </el-tabs>
+    <div class="admin-tag-bar">
+        <div ref="scrollRef" class="admin-tag-scroll" role="tablist" aria-label="已打开页面"
+             @wheel="handleWheel">
+            <div v-for="item in tabList" :key="item.path" class="admin-tag-item"
+                 :class="{ 'is-active': activeTab === item.path }" :data-tab-path="item.path">
+                <button type="button" role="tab" class="admin-tag-trigger"
+                        :aria-selected="activeTab === item.path" @click="tabChange(item.path)">
+                    {{ item.title }}
+                </button>
+                <button v-if="item.path !== '/admin/index'" type="button" class="admin-tag-close"
+                        :aria-label="'关闭 ' + item.title" @click="removeTab(item.path)">
+                    <X :size="13" aria-hidden="true" />
+                </button>
+            </div>
+        </div>
 
-        <el-dropdown class="ml-2" @command="handleCloseTab">
-            <button class="admin-tab-menu-trigger" type="button" title="标签操作" aria-label="标签操作">
-                <el-icon><ArrowDown /></el-icon>
-            </button>
-            <template #dropdown>
-                <el-dropdown-menu>
-                    <el-dropdown-item command="closeOthers">关闭其他</el-dropdown-item>
-                    <el-dropdown-item command="closeAll">关闭全部</el-dropdown-item>
-                </el-dropdown-menu>
-            </template>
-        </el-dropdown>
+        <DropdownMenu>
+            <DropdownMenuTrigger>
+                <button class="admin-tab-menu-trigger" type="button" title="标签操作" aria-label="标签操作">
+                    <ChevronDown :size="15" aria-hidden="true" />
+                </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" :side-offset="6">
+                <DropdownMenuItem @select="handleCloseTab('closeOthers')">
+                    关闭其他
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem tone="destructive" @select="handleCloseTab('closeAll')">
+                    关闭全部
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
     </div>
 </template>
 
 <script setup>
+import { nextTick, ref, watch } from 'vue'
+import {
+    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger
+} from 'beui-vue'
+import { ChevronDown, X } from 'lucide-vue-next'
 import { useTabList } from '@/composables/useTagList.js'
 
 const { activeTab, tabList, tabChange, removeTab, handleCloseTab } = useTabList()
-</script>
+const scrollRef = ref(null)
 
-<style scoped>
-.admin-tag-tabs :deep(.el-tabs__item) {
-    height: 32px;
-    margin-right: 4px;
-    padding: 0 12px;
-    border: 0 !important;
-    border-radius: 6px !important;
-    background: transparent;
-    color: var(--admin-muted);
-    font-size: 12px;
-    line-height: 32px;
-    transition: background 140ms ease, color 140ms ease;
+/**
+ * 切换标签后将当前激活项滚动到可视区域，避免标签过多时被裁切在视口外。
+ */
+async function scrollActiveTabIntoView(path) {
+    await nextTick()
+    const container = scrollRef.value
+    if (!container || !path) return
+    const target = Array.from(container.children).find((el) => el.dataset?.tabPath === path)
+    if (!target) return
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest', inline: 'nearest' })
 }
 
-.admin-tag-tabs :deep(.el-tabs__item:hover) {
-    background: var(--admin-background);
-    color: var(--admin-text);
-}
-
-.admin-tag-tabs :deep(.el-tabs__item.is-active) {
-    background: #edf3ff;
-    color: #1d4ed8;
-    font-weight: 600;
-}
-
-.admin-tag-tabs {
-    height: 32px;
-}
-
-.admin-tag-tabs :deep(.el-tabs__header),
-.admin-tag-tabs :deep(.el-tabs__nav) {
-    margin-bottom: 0;
-    border: 0;
-}
-
-:global(.dark .admin-tag-tabs .el-tabs__item.is-active) {
-    background: #273850;
-    color: #b9d0ff;
-}
-
-:global(.dark .admin-tag-tabs .el-tabs__nav-prev),
-:global(.dark .admin-tag-tabs .el-tabs__nav-next) {
-    color: #fff;
-}
-
-:global(.dark .admin-tag-tabs .el-tabs__nav-prev:hover),
-:global(.dark .admin-tag-tabs .el-tabs__nav-next:hover) {
-    color: var(--el-color-primary);
-}
-
-.admin-tag-tabs :deep(.el-tabs__nav-prev),
-.admin-tag-tabs :deep(.el-tabs__nav-next) {
-    line-height: 32px;
-}
-
-.admin-tag-tabs :deep(.is-disabled) {
-    cursor: not-allowed;
-    color: #d1d5db;
-}
-
-.admin-tag-bar {
-    border-bottom: 1px solid var(--admin-border);
-    background: var(--admin-surface);
-    transition: left 180ms cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: left;
-}
-
-.admin-tab-menu-trigger {
-    display: grid;
-    width: 32px;
-    height: 32px;
-    place-items: center;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--admin-muted);
-    cursor: pointer;
-}
-
-.admin-tab-menu-trigger:hover,
-.admin-tab-menu-trigger:focus-visible {
-    background: var(--admin-background);
-    color: var(--admin-text);
-}
-
-@media (max-width: 767px) {
-    .admin-tag-bar {
-        left: 0 !important;
+/**
+ * 在标签栏横向溢出时将鼠标滚轮纵向滚动转为横向滚动，方便快速浏览多标签。
+ */
+function handleWheel(event) {
+    const container = scrollRef.value
+    if (!container || container.scrollWidth <= container.clientWidth) return
+    if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+        event.preventDefault()
+        container.scrollLeft += event.deltaY
     }
 }
 
-:global(.dark .admin-tag-tabs .is-disabled) {
-    color: #79858d;
+watch(activeTab, scrollActiveTabIntoView, { immediate: true })
+</script>
+
+<style scoped>
+.admin-tag-bar {
+    display: flex;
+    flex: none;
+    height: 44px;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--beui-border);
+    background: var(--beui-background);
+}
+
+.admin-tag-scroll {
+    display: flex;
+    flex: 1 1 0%;
+    min-width: 0;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.admin-tag-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.admin-tag-item {
+    display: inline-flex;
+    flex: none;
+    height: 30px;
+    align-items: center;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--admin-muted);
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+.admin-tag-item.is-active {
+    background: var(--admin-active-bg);
+    color: var(--beui-foreground);
+    font-weight: 600;
+}
+
+.admin-tag-trigger {
+    display: inline-flex;
+    height: 100%;
+    align-items: center;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.admin-tag-item:has(.admin-tag-close) .admin-tag-trigger {
+    padding-right: 4px;
+}
+
+.admin-tag-close {
+    display: inline-grid;
+    width: 20px;
+    height: 20px;
+    margin-right: 5px;
+    place-items: center;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: inherit;
+    opacity: 0.65;
+    cursor: pointer;
+    transition: background-color 120ms ease, opacity 120ms ease;
+}
+
+.admin-tag-trigger:focus-visible,
+.admin-tag-close:focus-visible,
+.admin-tab-menu-trigger:focus-visible {
+    outline: 2px solid var(--admin-accent);
+    outline-offset: -2px;
+}
+
+.admin-tab-menu-trigger {
+    display: inline-grid;
+    width: 30px;
+    height: 30px;
+    flex: none;
+    place-items: center;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--admin-muted);
+    cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .admin-tag-item:not(.is-active):hover {
+        background: var(--admin-hover);
+        color: var(--beui-foreground);
+    }
+
+    .admin-tag-close:hover {
+        opacity: 1;
+        background: color-mix(in srgb, currentColor 12%, transparent);
+    }
+
+    .admin-tab-menu-trigger:hover {
+        background: var(--admin-hover);
+        color: var(--beui-foreground);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .admin-tag-bar {
+    .admin-tag-item,
+    .admin-tag-close,
+    .admin-tab-menu-trigger {
         transition: none;
     }
 }

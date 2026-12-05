@@ -1,120 +1,193 @@
 <template>
-  <div class="space-y-4">
-    <el-card shadow="never" class="!border-gray-200">
-      <div class="admin-filter-bar">
-        <el-input v-model="searchTitle" placeholder="搜索标题关键词" clearable class="!w-52" @keyup.enter="searchTableData">
-          <template #prefix>
-            <el-icon><Search /></el-icon>
-          </template>
-        </el-input>
-        <el-select v-model="searchType" placeholder="选择类型" class="!w-40">
-          <el-option label="人间碎记" :value="1"/>
-          <el-option label="厨神记" :value="2"/>
-        </el-select>
-        <el-button type="primary" @click="searchTableData">查询</el-button>
-        <el-button @click="reset">重置</el-button>
-      </div>
-    </el-card>
+    <div class="admin-page-stack">
+        <section class="admin-surface-card" aria-label="碎记筛选">
+            <form class="admin-toolbar" @submit.prevent="searchTableData">
+                <Input v-model="searchTitle" class="admin-toolbar-input"
+                       placeholder="搜索标题关键词" aria-label="碎记标题">
+                    <template #leftIcon>
+                        <Search :size="15" aria-hidden="true" />
+                    </template>
+                </Input>
 
-    <el-card shadow="never" class="!border-gray-200">
-      <div class="mb-4">
-        <el-button type="primary" @click="addMemoryBtnClick">
-          <el-icon class="mr-1"><Plus/></el-icon>
-          新增
-        </el-button>
-      </div>
+                <CreatorSelect class="admin-toolbar-select" :model-value="searchType"
+                               :options="typeOptions" label="碎记类型"
+                               @update:model-value="handleTypeChange" />
 
-      <el-table :data="tableData" stripe v-loading="tableLoading">
-        <el-table-column prop="title" label="标题" min-width="180"/>
-        <el-table-column prop="type" label="类型" width="100" align="center">
-          <template #default="scope">
-            <el-tag :type="scope.row.type === 1 ? 'info' : 'success'" size="small">
-              {{ scope.row.type === 1 ? '人间碎记' : '厨神记' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="content" label="内容" min-width="260">
-          <template #default="scope">
-            <div class="truncate">{{ scope.row.content || '-' }}</div>
-          </template>
-        </el-table-column>
-        <el-table-column prop="recordTime" label="记录时间" width="140"/>
-        <el-table-column prop="createTime" label="创建时间" width="180"/>
-        <el-table-column label="操作" width="160" fixed="right">
-          <template #default="scope">
-            <el-button type="primary" link size="small" @click="showUpdateDialog(scope.row)">编辑</el-button>
-            <el-button type="danger" link size="small" @click="deleteMemorySubmit(scope.row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+                <div class="admin-toolbar-actions">
+                    <ButtonBase type="submit" :disabled="tableLoading">查询</ButtonBase>
+                    <ButtonBase type="button" variant="outline" @click="reset">重置</ButtonBase>
+                </div>
+            </form>
+        </section>
 
-      <div class="mt-4 flex justify-end">
-        <el-pagination v-model:current-page="current" v-model:page-size="size" :page-sizes="[10, 20, 50]" :total="total" layout="total, sizes, prev, pager, next" @size-change="handleSizeChange" @current-change="getTableData"/>
-      </div>
-    </el-card>
+        <section class="admin-surface-card admin-surface-card--table" aria-label="碎记列表">
+            <div class="admin-section-bar">
+                <ButtonBase type="button" @click="addMemoryBtnClick">
+                    <Plus :size="15" aria-hidden="true" />
+                    新增
+                </ButtonBase>
+            </div>
 
-    <MemoryEditorDialog ref="memoryEditorRef" scope="admin" @saved="getTableData" />
-  </div>
+            <div class="admin-table-shell">
+                <div v-if="tableLoading" class="admin-table-loading" role="status" aria-label="加载中">
+                    <Loader variant="comet" :size="22" />
+                </div>
+
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th style="min-width: 180px;">标题</th>
+                            <th class="is-center" style="width: 110px;">类型</th>
+                            <th style="min-width: 240px;">内容</th>
+                            <th style="width: 136px;">记录时间</th>
+                            <th style="width: 174px;">创建时间</th>
+                            <th class="is-right" style="width: 124px;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="row in tableData" :key="row.id">
+                            <td class="memory-title-cell">{{ row.title }}</td>
+                            <td class="is-center">
+                                <span class="admin-badge"
+                                      :class="row.type === 1 ? 'admin-badge--primary' : 'admin-badge--success'">
+                                    {{ row.type === 1 ? '人间碎记' : '厨神记' }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="admin-cell-truncate memory-content-cell" :title="row.content || '-'">
+                                    {{ row.content || '-' }}
+                                </span>
+                            </td>
+                            <td class="admin-cell-num">{{ row.recordTime || '—' }}</td>
+                            <td class="admin-cell-num">{{ row.createTime || '—' }}</td>
+                            <td class="is-right">
+                                <div class="admin-row-actions">
+                                    <button type="button" class="admin-link-btn" @click="showUpdateDialog(row)">
+                                        编辑
+                                    </button>
+                                    <button type="button" class="admin-link-btn admin-link-btn--danger"
+                                            @click="deleteMemorySubmit(row)">
+                                        删除
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr v-if="!tableLoading && !tableData.length">
+                            <td colspan="6" class="admin-table-empty">暂无碎记数据</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <CreatorPagination :current="current" :size="size" :total="total" :loading="tableLoading" unit="条"
+                               @page-change="handlePageChange" @size-change="handleSizeChange" />
+        </section>
+
+        <MemoryEditorDialog ref="memoryEditorRef" scope="admin" beui @saved="getTableData" />
+    </div>
 </template>
 
 <script setup>
-import { Search, Plus } from '@element-plus/icons-vue'
-import { ref } from 'vue'
-import { deleteMemory, getMemoryPageList } from '@/api/admin/memory'
-import { showMessage, showModel } from '@/composables/util'
-import { useCrudTable } from '@/composables/useCrudTable'
+import { inject, ref } from 'vue'
+import { ButtonBase, Input, Loader } from 'beui-vue'
+import { Plus, Search } from 'lucide-vue-next'
+import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vue'
+import CreatorSelect from '@/layouts/creator/components/CreatorSelect.vue'
 import MemoryEditorDialog from '@/components/MemoryEditorDialog.vue'
+import { deleteMemory, getMemoryPageList } from '@/api/admin/memory'
+import { showMessage } from '@/composables/util'
+import { useCrudTable } from '@/composables/useCrudTable'
 
+const confirmAction = inject('confirmCreatorAction')
 const memoryEditorRef = ref(null)
-
-// 搜索参数
 const searchTitle = ref('')
 const searchType = ref(1)
 
-// 使用通用 CRUD 表格 composable（碎记接口使用 pageNum/pageSize 字段名）
+const typeOptions = [
+    { label: '人间碎记', value: 1 },
+    { label: '厨神记', value: 2 }
+]
+
 const {
-  tableData, tableLoading, current, size, total,
-  getTableData, searchTableData, handleSizeChange
+    tableData, tableLoading, current, size, total,
+    getTableData, searchTableData, handleSizeChange
 } = useCrudTable({
-  fetchApi: getMemoryPageList,
-  searchParams: () => ({
-    title: searchTitle.value,
-    type: searchType.value
-  }),
-  paginationFieldMap: { current: 'pageNum', size: 'pageSize' }
+    fetchApi: getMemoryPageList,
+    searchParams: () => ({
+        title: searchTitle.value,
+        type: searchType.value
+    }),
+    paginationFieldMap: { current: 'pageNum', size: 'pageSize' }
 })
 
-// 重置搜索
-const reset = () => {
-  searchTitle.value = ''
-  searchType.value = 1
-  searchTableData()
+/**
+ * 切换碎记分页页码并拉取目标页数据。
+ */
+function handlePageChange(page) {
+    current.value = page
+    getTableData()
 }
 
 /**
- * 按当前筛选类型打开管理员碎记写作区。
+ * 切换碎记类型筛选后立即刷新第一页列表。
  */
-const addMemoryBtnClick = () => memoryEditorRef.value?.openCreate(searchType.value)
-
-/**
- * 打开所选碎记的编辑区。
- */
-const showUpdateDialog = row => memoryEditorRef.value?.openEdit(row.id)
-
-// 删除碎记
-const deleteMemorySubmit = (row) => {
-  showModel('是否确定要删除该碎记？').then(() => {
-    deleteMemory(row.id).then((res) => {
-      if (res.success) {
-        showMessage('删除成功')
-        getTableData()
-      } else {
-        showMessage(res.message, 'error')
-      }
-    })
-  })
+function handleTypeChange(value) {
+    searchType.value = value ?? 1
+    searchTableData()
 }
 
-// 初始加载
+/**
+ * 清空碎记筛选条件并恢复默认类型查询。
+ */
+function reset() {
+    searchTitle.value = ''
+    searchType.value = 1
+    searchTableData()
+}
+
+/**
+ * 按当前筛选类型打开管理员碎记写作弹窗。
+ */
+function addMemoryBtnClick() {
+    memoryEditorRef.value?.openCreate(searchType.value)
+}
+
+/**
+ * 打开所选碎记的编辑弹窗。
+ */
+function showUpdateDialog(row) {
+    memoryEditorRef.value?.openEdit(row.id)
+}
+
+/**
+ * 确认删除目标碎记并刷新列表。
+ */
+async function deleteMemorySubmit(row) {
+    try {
+        await confirmAction('是否确定要删除该碎记？', '删除碎记')
+        const res = await deleteMemory(row.id)
+        if (res.success) {
+            showMessage('删除成功')
+            if (tableData.value.length === 1 && current.value > 1) current.value--
+            getTableData()
+        } else {
+            showMessage(res.message, 'error')
+        }
+    } catch {
+        // 用户取消
+    }
+}
+
 getTableData()
 </script>
+
+<style scoped>
+.memory-title-cell {
+    font-weight: 500;
+    color: var(--admin-text);
+}
+
+.memory-content-cell {
+    max-width: 340px;
+}
+</style>

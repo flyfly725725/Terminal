@@ -1,221 +1,312 @@
 <template>
-  <div>
-    <el-card shadow="never" class="admin-setting-panel">
-      <el-form ref="formRef" :model="form" :label-width="isMobile ? 'auto' : '160px'"
-               :label-position="isMobile ? 'top' : 'right'" :rules="rules">
-        <el-form-item label="博客名称" prop="name">
-          <el-input v-model="form.name" clearable/>
-        </el-form-item>
-        <el-form-item label="作者名" prop="author">
-          <el-input v-model="form.author" clearable/>
-        </el-form-item>
-        <el-form-item label="博客 LOGO" prop="logo">
-          <el-upload class="avatar-uploader" action="#" :on-change="handleLogoChange" :auto-upload="false" :show-file-list="false">
-            <img v-if="form.logo" :src="form.logo" class="avatar"/>
-            <el-icon v-else class="avatar-uploader-icon"><Plus/></el-icon>
-          </el-upload>
-        </el-form-item>
-        <el-form-item label="作者头像" prop="avatar">
-          <el-upload class="avatar-uploader" action="#" :on-change="handleAvatarChange" :auto-upload="false" :show-file-list="false">
-            <img v-if="form.avatar" :src="form.avatar" class="avatar"/>
-            <el-icon v-else class="avatar-uploader-icon"><Plus/></el-icon>
-          </el-upload>
-        </el-form-item>
-        <el-form-item label="介绍语" prop="introduction">
-          <el-input v-model="form.introduction" type="textarea" :rows="4"/>
-        </el-form-item>
-        <el-form-item label="关于我关联文章" prop="aboutId">
-          <el-select v-model="form.aboutId" clearable filterable placeholder="请选择文章" class="w-full"
-                     @clear="form.aboutId = null"
-                     :loading="aboutOptionsLoading" :disabled="aboutOptionsLoading">
-            <el-option v-for="article in aboutOptions" :key="article.value"
-                       :label="article.label" :value="article.value"/>
-          </el-select>
-        </el-form-item>
+    <div class="admin-page-stack">
+        <section class="admin-surface-card setting-panel" aria-label="博客基础与社交配置">
+            <form class="setting-form" novalidate @submit.prevent="onSubmit">
+                <div class="setting-section">
+                    <h3 class="setting-section-title">站点信息</h3>
+                    <div class="admin-form-row">
+                        <label class="admin-form-field">
+                            <span class="admin-form-label">博客名称 <span class="admin-form-required">*</span></span>
+                            <Input v-model="form.name" placeholder="请输入博客名称"
+                                   @update:model-value="errors.name = ''" />
+                            <p v-if="errors.name" class="admin-form-error">{{ errors.name }}</p>
+                        </label>
 
-        <!-- 第三方平台配置 -->
-        <template v-for="platform in platforms" :key="platform.key">
-          <el-form-item :label="`开启 ${platform.label} 访问`">
-            <el-switch v-model="platformStates[platform.key]" inline-prompt :active-icon="Check" :inactive-icon="Close" @change="onPlatformSwitchChange(platform)"/>
-          </el-form-item>
-          <el-form-item :label="`${platform.label} 主页访问地址`" v-if="platformStates[platform.key]">
-            <el-input v-model="form[platform.field]" clearable :placeholder="`请输入 ${platform.label} 主页访问的 URL`"/>
-          </el-form-item>
-        </template>
+                        <label class="admin-form-field">
+                            <span class="admin-form-label">作者名 <span class="admin-form-required">*</span></span>
+                            <Input v-model="form.author" placeholder="请输入作者名"
+                                   @update:model-value="errors.author = ''" />
+                            <p v-if="errors.author" class="admin-form-error">{{ errors.author }}</p>
+                        </label>
+                    </div>
 
-        <el-form-item>
-          <el-button type="primary" :loading="btnLoading" @click="onSubmit">保存</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-  </div>
+                    <div class="admin-form-row">
+                        <div class="admin-form-field">
+                            <span class="admin-form-label">博客 LOGO <span class="admin-form-required">*</span></span>
+                            <label class="admin-upload-box admin-upload-box--square">
+                                <img v-if="form.logo" :src="form.logo" alt="博客 LOGO" />
+                                <span v-else class="admin-upload-placeholder">
+                                    <Upload :size="18" aria-hidden="true" />
+                                    <span>上传 LOGO</span>
+                                </span>
+                                <input type="file" accept="image/*" @change="e => handleImageUpload(e, 'logo')" />
+                            </label>
+                            <p v-if="errors.logo" class="admin-form-error">{{ errors.logo }}</p>
+                        </div>
+
+                        <div class="admin-form-field">
+                            <span class="admin-form-label">作者头像 <span class="admin-form-required">*</span></span>
+                            <label class="admin-upload-box admin-upload-box--square">
+                                <img v-if="form.avatar" :src="form.avatar" alt="作者头像" />
+                                <span v-else class="admin-upload-placeholder">
+                                    <Upload :size="18" aria-hidden="true" />
+                                    <span>上传头像</span>
+                                </span>
+                                <input type="file" accept="image/*" @change="e => handleImageUpload(e, 'avatar')" />
+                            </label>
+                            <p v-if="errors.avatar" class="admin-form-error">{{ errors.avatar }}</p>
+                        </div>
+                    </div>
+
+                    <label class="admin-form-field">
+                        <span class="admin-form-label">介绍语 <span class="admin-form-required">*</span></span>
+                        <textarea v-model="form.introduction" class="admin-textarea" rows="4"
+                                  placeholder="请输入站点介绍语" @input="errors.introduction = ''" />
+                        <p v-if="errors.introduction" class="admin-form-error">{{ errors.introduction }}</p>
+                    </label>
+
+                    <div class="admin-form-field">
+                        <span class="admin-form-label">关于我关联文章</span>
+                        <CreatorSelect :model-value="form.aboutId" :options="aboutSelectOptions"
+                                       label="关于我关联文章" placeholder="请选择文章"
+                                       :disabled="aboutOptionsLoading"
+                                       @update:model-value="val => form.aboutId = val" />
+                    </div>
+                </div>
+
+                <div class="setting-divider"></div>
+
+                <div class="setting-section">
+                    <h3 class="setting-section-title">第三方平台主页</h3>
+                    <div class="setting-platforms">
+                        <div v-for="platform in platforms" :key="platform.key" class="setting-platform-item">
+                            <div class="setting-platform-head">
+                                <span class="setting-platform-label">开启 {{ platform.label }} 访问</span>
+                                <Switch :checked="platformStates[platform.key]"
+                                        :aria-label="'开启 ' + platform.label + ' 访问'"
+                                        @update:checked="val => onPlatformSwitchChange(platform, val)" />
+                            </div>
+                            <Input v-if="platformStates[platform.key]" v-model="form[platform.field]"
+                                   :placeholder="`请输入 ${platform.label} 主页访问的 URL`" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="setting-footer">
+                    <ButtonBase type="submit" :disabled="btnLoading">
+                        {{ btnLoading ? '保存中...' : '保存设置' }}
+                    </ButtonBase>
+                </div>
+            </form>
+        </section>
+    </div>
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
-import { useMediaQuery } from '@vueuse/core'
-import { getAboutArticleOptions, getBlogSettingsDetail, updateBlogSettings } from '@/api/admin/blogsettings'
+import { computed, reactive, ref } from 'vue'
+import { ButtonBase, Input, Switch } from 'beui-vue'
+import { Upload } from 'lucide-vue-next'
+import CreatorSelect from '@/layouts/creator/components/CreatorSelect.vue'
+import {
+    getAboutArticleOptions, getBlogSettingsDetail, updateBlogSettings
+} from '@/api/admin/blogsettings'
+import { uploadFile } from '@/api/admin/file'
 import { useBlogSettingsStore } from '@/stores/blogsettings'
 import { showMessage } from '@/composables/util'
-import { useFileUpload } from '@/composables/useFileUpload'
-import { Check, Close } from '@element-plus/icons-vue'
 
-// 使用文件上传 composable
-const { createUploader } = useFileUpload()
-const isMobile = useMediaQuery('(max-width: 640px)')
-
-// 按钮 loading 状态
 const btnLoading = ref(false)
-// 表单引用
-const formRef = ref(null)
 const aboutOptions = ref([])
 const aboutOptionsLoading = ref(false)
 const blogSettingsStore = useBlogSettingsStore()
 
-// 第三方平台配置
 const platforms = [
-  { key: 'github', label: 'GitHub', field: 'githubHomepage' },
-  { key: 'gitee', label: 'Gitee', field: 'giteeHomepage' },
-  { key: 'zhihu', label: '知乎', field: 'zhihuHomepage' },
-  { key: 'csdn', label: 'CSDN', field: 'csdnHomepage' }
+    { key: 'github', label: 'GitHub', field: 'githubHomepage' },
+    { key: 'gitee', label: 'Gitee', field: 'giteeHomepage' },
+    { key: 'zhihu', label: '知乎', field: 'zhihuHomepage' },
+    { key: 'csdn', label: 'CSDN', field: 'csdnHomepage' }
 ]
 
-// 平台开关状态
 const platformStates = reactive({
-  github: false,
-  gitee: false,
-  zhihu: false,
-  csdn: false
+    github: false,
+    gitee: false,
+    zhihu: false,
+    csdn: false
 })
 
-// 平台开关变化处理
-const onPlatformSwitchChange = (platform) => {
-  if (!platformStates[platform.key]) {
-    form[platform.field] = ''
-  }
-}
-
-// 表单对象
 const form = reactive({
-  name: '',
-  author: '',
-  logo: '',
-  avatar: '',
-  introduction: '',
-  aboutId: null,
-  githubHomepage: '',
-  giteeHomepage: '',
-  zhihuHomepage: '',
-  csdnHomepage: ''
+    name: '',
+    author: '',
+    logo: '',
+    avatar: '',
+    introduction: '',
+    aboutId: null,
+    githubHomepage: '',
+    giteeHomepage: '',
+    zhihuHomepage: '',
+    csdnHomepage: ''
 })
 
-// 规则校验
-const rules = {
-  name: [{ required: true, message: '请输入博客名称', trigger: 'blur' }],
-  author: [{ required: true, message: '请输入作者名', trigger: 'blur' }],
-  logo: [{ required: true, message: '请上传博客 LOGO', trigger: 'blur' }],
-  avatar: [{ required: true, message: '请上传作者头像', trigger: 'blur' }],
-  introduction: [{ required: true, message: '请输入介绍语', trigger: 'blur' }]
-}
+const errors = reactive({
+    name: '',
+    author: '',
+    logo: '',
+    avatar: '',
+    introduction: ''
+})
 
-// 上传 LOGO
-const handleLogoChange = createUploader((url) => { form.logo = url })
+const aboutSelectOptions = computed(() => [
+    { label: '不关联文章', value: null },
+    ...aboutOptions.value.map(item => ({ label: item.label, value: item.value }))
+])
 
-// 上传作者头像
-const handleAvatarChange = createUploader((url) => { form.avatar = url })
-
-// 初始化博客设置数据
-function initBlogSettings() {
-  getBlogSettingsDetail().then((res) => {
-    if (res.success) {
-      form.name = res.data.name
-      form.author = res.data.author
-      form.logo = res.data.logo
-      form.avatar = res.data.avatar
-      form.introduction = res.data.introduction
-      form.aboutId = res.data.aboutId ?? null
-
-      // 设置第三方平台信息
-      platforms.forEach(platform => {
-        const value = res.data[platform.field]
-        platformStates[platform.key] = !!value
-        if (value) {
-          form[platform.field] = value
-        }
-      })
-    }
-  })
+/**
+ * 切换第三方平台开关，关闭时同步清空对应的主页地址。
+ */
+function onPlatformSwitchChange(platform, checked) {
+    platformStates[platform.key] = checked
+    if (!checked) form[platform.field] = ''
 }
 
 /**
- * 读取可公开展示的负 ID 文章供博客设置选择。
+ * 上传站点 LOGO 或作者头像并回填图片地址。
  */
-function loadAboutArticleOptions() {
-  aboutOptionsLoading.value = true
-  getAboutArticleOptions().then((res) => {
-    if (res.success) aboutOptions.value = res.data || []
-  }).finally(() => { aboutOptionsLoading.value = false })
+async function handleImageUpload(event, field) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    const formData = new FormData()
+    formData.append('file', file)
+    try {
+        const res = await uploadFile(formData)
+        if (!res.success) {
+            showMessage(res.message || '上传失败', 'error')
+            return
+        }
+        form[field] = res.data.url
+        errors[field] = ''
+        showMessage('上传成功')
+    } catch {
+        // 请求拦截器已提示错误
+    }
 }
 
-// 保存博客设置
-const onSubmit = () => {
-  formRef.value.validate((valid) => {
-    if (!valid) return
+/**
+ * 加载博客基础设置并初始化平台开关状态。
+ */
+async function initBlogSettings() {
+    const res = await getBlogSettingsDetail()
+    if (!res.success) return
+    form.name = res.data.name || ''
+    form.author = res.data.author || ''
+    form.logo = res.data.logo || ''
+    form.avatar = res.data.avatar || ''
+    form.introduction = res.data.introduction || ''
+    form.aboutId = res.data.aboutId ?? null
+    platforms.forEach((platform) => {
+        const value = res.data[platform.field]
+        platformStates[platform.key] = Boolean(value)
+        form[platform.field] = value || ''
+    })
+}
+
+/**
+ * 读取可公开展示的负 ID 文章供博客关于页选择。
+ */
+async function loadAboutArticleOptions() {
+    aboutOptionsLoading.value = true
+    try {
+        const res = await getAboutArticleOptions()
+        if (res.success) aboutOptions.value = res.data || []
+    } finally {
+        aboutOptionsLoading.value = false
+    }
+}
+
+/**
+ * 校验站点配置必填项。
+ */
+function validateForm() {
+    errors.name = form.name.trim() ? '' : '请输入博客名称'
+    errors.author = form.author.trim() ? '' : '请输入作者名'
+    errors.logo = form.logo ? '' : '请上传博客 LOGO'
+    errors.avatar = form.avatar ? '' : '请上传作者头像'
+    errors.introduction = form.introduction.trim() ? '' : '请输入介绍语'
+    return !errors.name && !errors.author && !errors.logo && !errors.avatar && !errors.introduction
+}
+
+/**
+ * 保存博客配置并刷新全局博客设置缓存。
+ */
+async function onSubmit() {
+    if (btnLoading.value || !validateForm()) return
     btnLoading.value = true
-    updateBlogSettings(form).then(async (res) => {
-      if (res.success === false) {
-        showMessage(res.message, 'error')
-        return
-      }
-      initBlogSettings()
-      await blogSettingsStore.getBlogSettings(true)
-      showMessage('保存成功')
-    }).finally(() => btnLoading.value = false)
-  })
+    try {
+        const res = await updateBlogSettings(form)
+        if (res.success === false) {
+            showMessage(res.message, 'error')
+            return
+        }
+        await initBlogSettings()
+        await blogSettingsStore.getBlogSettings(true)
+        showMessage('保存成功')
+    } finally {
+        btnLoading.value = false
+    }
 }
 
-// 初始化
 initBlogSettings()
 loadAboutArticleOptions()
 </script>
 
 <style scoped>
-.admin-setting-panel {
-  width: 100%;
-  max-width: 880px;
+.setting-panel {
+    width: 100%;
+    max-width: 860px;
 }
 
-.avatar-uploader .avatar {
-  width: 100px;
-  height: 100px;
-  display: block;
-}
-</style>
-
-<style>
-.el-textarea__inner:focus {
-  outline: 0 !important;
-  box-shadow: 0 0 0 1px var(--el-input-focus-border-color) inset !important;
+.setting-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
 
-.avatar-uploader .el-upload {
-  border: 1px dashed var(--el-border-color);
-  border-radius: 6px;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  transition: var(--el-transition-duration-fast);
+.setting-section {
+    display: grid;
+    gap: 16px;
 }
 
-.avatar-uploader .el-upload:hover {
-  border-color: var(--el-color-primary);
+.setting-section-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--admin-text);
 }
 
-.el-icon.avatar-uploader-icon {
-  font-size: 28px;
-  color: #8c939d;
-  width: 100px;
-  height: 100px;
-  text-align: center;
+.setting-divider {
+    height: 1px;
+    background: var(--admin-border);
+}
+
+.setting-platforms {
+    display: grid;
+    gap: 14px;
+}
+
+.setting-platform-item {
+    display: grid;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    background: var(--admin-soft);
+}
+
+.setting-platform-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.setting-platform-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--admin-body);
+}
+
+.setting-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 4px;
 }
 </style>

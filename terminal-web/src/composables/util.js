@@ -1,3 +1,5 @@
+import { triggerBeuiToast } from './frontendToast'
+
 // 自定义进度条控制
 let loadingStartTimer = null
 let loadingDoneTimer = null
@@ -6,8 +8,11 @@ function getLoadingBar() {
     return document.querySelector('.page-loading-bar')
 }
 
-// 消息提示
+/**
+ * 统一展示操作反馈消息，优先走全局 BeUI 轻提示。
+ */
 export function showMessage(message = '提示内容', type = 'success', customClass = '') {
+    if (triggerBeuiToast(message, type)) return
     return ElMessage({
         type: type,
         message,

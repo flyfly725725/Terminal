@@ -17,7 +17,7 @@
         <fieldset v-else class="catalog-workspace" :disabled="loading || saving">
             <section class="catalog-source" aria-label="我的可选文章">
                 <div class="catalog-panel-heading">
-                    <h3>我的文章 <span>{{ articleTotal }}</span></h3>
+                    <h3>{{ props.scope === 'admin' ? '可选文章' : '我的文章' }} <span>{{ articleTotal }}</span></h3>
                 </div>
                 <form class="catalog-search" @submit.prevent="searchArticles">
                     <Input v-model="searchTitle" placeholder="搜索文章标题" aria-label="搜索文章标题">
@@ -138,6 +138,8 @@ import { computed, inject, ref, shallowRef } from 'vue'
 import { useEventListener } from '@vueuse/core'
 import { FileText, FolderClosed, FolderOpen, Plus, Search, Trash2, X } from 'lucide-vue-next'
 import { getCreatorWikiArticlePageList, getCreatorWikiCatalogList, updateCreatorWikiCatalog } from '@/api/creator/wiki'
+import { getWikiCatalogs, updateWikiCatalogs } from '@/api/admin/wiki'
+import { getArticlePageList } from '@/api/admin/article'
 import {
     ButtonBase, Input, Loader, SharedLayoutBg,
     SortableList, SortableListGroup, SortableListHandle, SortableListItem, SortableListItemContent
@@ -145,6 +147,9 @@ import {
 import CreatorDialog from '@/layouts/creator/components/CreatorDialog.vue'
 import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vue'
 
+const props = defineProps({
+    scope: { type: String, default: 'creator' }
+})
 const showMessage = inject('showFrontendToast')
 const showModel = inject('confirmCreatorAction')
 
@@ -237,7 +242,9 @@ async function loadCatalogs() {
     loading.value = true
     loadError.value = false
     try {
-        const res = await getCreatorWikiCatalogList(wikiId.value)
+        const res = props.scope === 'admin'
+            ? await getWikiCatalogs(wikiId.value)
+            : await getCreatorWikiCatalogList(wikiId.value)
         if (currentSession !== session || !visible.value) return
         if (!res.success) throw new Error(res.message || '目录加载失败')
         catalogs.value = (res.data || []).map(item => ({
@@ -266,10 +273,14 @@ async function loadArticles() {
     articlesLoading.value = true
     articlesError.value = false
     try {
-        const res = await getCreatorWikiArticlePageList({
-            id: wikiId.value, current: articlePage.value, size: 10,
-            title: queryTitle.value, excludedArticleIds: [...selectedIds.value]
-        })
+        const res = props.scope === 'admin'
+            ? await getArticlePageList({
+                current: articlePage.value, size: 10, title: queryTitle.value, type: 1
+            })
+            : await getCreatorWikiArticlePageList({
+                id: wikiId.value, current: articlePage.value, size: 10,
+                title: queryTitle.value, excludedArticleIds: [...selectedIds.value]
+            })
         if (request !== articleRequest || currentSession !== session || !visible.value) return
         if (!res.success) throw new Error(res.message || '文章加载失败')
         articleTotal.value = Number(res.total || 0)
@@ -400,7 +411,9 @@ async function saveCatalogs() {
     }
     saving.value = true
     try {
-        const res = await updateCreatorWikiCatalog(wikiId.value, payload.value)
+        const res = props.scope === 'admin'
+            ? await updateWikiCatalogs({ id: wikiId.value, catalogs: payload.value })
+            : await updateCreatorWikiCatalog(wikiId.value, payload.value)
         if (!res.success) {
             showMessage(res.message || '目录保存失败', 'error')
             return

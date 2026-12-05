@@ -1,308 +1,385 @@
 <template>
-  <div class="space-y-4">
-    <!-- 搜索栏 -->
-    <el-card shadow="never" class="!border-gray-200">
-      <div class="admin-filter-bar">
-        <el-input v-model="searchWikiTitle" placeholder="搜索知识库标题" clearable class="!w-52"
-                  @keyup.enter="searchTableData">
-          <template #prefix>
-            <el-icon><Search /></el-icon>
-          </template>
-        </el-input>
-        <el-date-picker v-model="pickDate" type="daterange" range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间" :shortcuts="dateShortcuts" @change="datepickerChange" class="!w-80"/>
-        <el-button type="primary" @click="searchTableData">查询</el-button>
-        <el-button @click="reset">重置</el-button>
-      </div>
-    </el-card>
+    <div class="admin-page-stack">
+        <section class="admin-surface-card" aria-label="知识库筛选">
+            <form class="admin-toolbar" @submit.prevent="searchTableData">
+                <Input v-model="searchWikiTitle" class="admin-toolbar-input"
+                       placeholder="搜索知识库标题" aria-label="知识库标题">
+                    <template #leftIcon>
+                        <Search :size="15" aria-hidden="true" />
+                    </template>
+                </Input>
 
-    <el-card shadow="never" class="!border-gray-200">
-      <div class="mb-4">
-        <el-button type="primary" @click="addWikiBtnClick">
-          <el-icon class="mr-1"><Plus/></el-icon>
-          新增知识库
-        </el-button>
-      </div>
+                <CreatorDatePicker v-model="pickDate" class="admin-toolbar-date" label="选择创建日期" />
 
-      <el-table :data="tableData" stripe v-loading="tableLoading">
-        <el-table-column type="index" label="序号" width="60"/>
-        <el-table-column prop="title" label="标题" min-width="180"/>
-        <el-table-column prop="cover" label="封面" width="120">
-          <template #default="scope">
-            <el-image style="width: 80px;" :src="scope.row.cover"/>
-          </template>
-        </el-table-column>
-        <el-table-column prop="isTop" label="是否置顶" width="100" align="center">
-          <template #default="scope">
-            <el-switch @change="handleIsTopChange(scope.row)" v-model="scope.row.isTop" inline-prompt :active-icon="Check" :inactive-icon="Close"/>
-          </template>
-        </el-table-column>
-        <el-table-column prop="createTime" label="发布时间" width="180"/>
-        <el-table-column prop="isPublish" label="是否发布" width="100" align="center">
-          <template #default="scope">
-            <el-switch @change="handleIsPublishChange(scope.row)" v-model="scope.row.isPublish" inline-prompt :active-icon="Check" :inactive-icon="Close"/>
-          </template>
-        </el-table-column>
-        <el-table-column fixed="right" label="操作" width="160">
-          <template #default="scope">
-            <el-button size="small" @click="showEditWikiDialog(scope.row)" :icon="Edit" circle/>
-            <el-button size="small" @click="showEditWikiCatalogDialog(scope.row)" :icon="Tickets" circle/>
-            <el-button type="danger" size="small" @click="deleteWikiSubmit(scope.row)" :icon="Delete" circle/>
-          </template>
-        </el-table-column>
-      </el-table>
+                <div class="admin-toolbar-actions">
+                    <ButtonBase type="submit" :disabled="tableLoading">查询</ButtonBase>
+                    <ButtonBase type="button" variant="outline" @click="reset">重置</ButtonBase>
+                </div>
+            </form>
+        </section>
 
-      <div class="mt-4 flex justify-end">
-        <el-pagination v-model:current-page="current" v-model:page-size="size" :page-sizes="[10, 20, 50]" :total="total" layout="total, sizes, prev, pager, next" @size-change="handleSizeChange" @current-change="getTableData"/>
-      </div>
-    </el-card>
+        <section class="admin-surface-card admin-surface-card--table" aria-label="知识库列表">
+            <div class="admin-section-bar">
+                <ButtonBase type="button" @click="addWikiBtnClick">
+                    <Plus :size="15" aria-hidden="true" />
+                    新增知识库
+                </ButtonBase>
+            </div>
 
-    <!-- 新增知识库弹窗 -->
-    <FormDialog ref="formDialogRef" title="新增知识库" destroyOnClose @submit="onSubmit">
-      <el-form ref="formRef" :rules="rules" :model="form">
-        <el-form-item label="标题" prop="title" label-width="80px">
-          <el-input v-model="form.title" placeholder="请输入知识库标题" maxlength="20" show-word-limit clearable/>
-        </el-form-item>
-        <el-form-item label="封面" prop="cover" label-width="80px">
-          <el-upload class="avatar-uploader" action="#" :on-change="handleCoverChange" :auto-upload="false" :show-file-list="false">
-            <img v-if="form.cover" :src="form.cover" class="avatar"/>
-            <el-icon v-else class="avatar-uploader-icon"><Plus/></el-icon>
-          </el-upload>
-        </el-form-item>
-        <el-form-item label="摘要" prop="summary" label-width="80px">
-          <el-input v-model="form.summary" type="textarea" :rows="3" maxlength="30" show-word-limit placeholder="请输入知识库摘要" clearable/>
-        </el-form-item>
-      </el-form>
-    </FormDialog>
+            <div class="admin-table-shell">
+                <div v-if="tableLoading" class="admin-table-loading" role="status" aria-label="加载中">
+                    <Loader variant="comet" :size="22" />
+                </div>
 
-    <!-- 编辑知识库弹窗 -->
-    <FormDialog ref="editFormDialogRef" title="编辑知识库" destroyOnClose @submit="onEditWikiSubmit">
-      <el-form ref="editFormRef" :rules="rules" :model="editForm">
-        <el-form-item label="标题" prop="title" label-width="80px">
-          <el-input v-model="editForm.title" placeholder="请输入知识库标题" maxlength="20" show-word-limit clearable/>
-        </el-form-item>
-        <el-form-item label="封面" prop="cover" label-width="80px">
-          <el-upload class="avatar-uploader" action="#" :on-change="handleUpdateCoverChange" :auto-upload="false" :show-file-list="false">
-            <img v-if="editForm.cover" :src="editForm.cover" class="avatar"/>
-            <el-icon v-else class="avatar-uploader-icon"><Plus/></el-icon>
-          </el-upload>
-        </el-form-item>
-        <el-form-item label="摘要" prop="summary" label-width="80px">
-          <el-input v-model="editForm.summary" :rows="3" maxlength="30" show-word-limit type="textarea" placeholder="请输入知识库摘要" clearable/>
-        </el-form-item>
-      </el-form>
-    </FormDialog>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 64px;">序号</th>
+                            <th style="min-width: 180px;">标题</th>
+                            <th class="is-center" style="width: 100px;">封面</th>
+                            <th class="is-center" style="width: 96px;">是否置顶</th>
+                            <th style="width: 176px;">发布时间</th>
+                            <th class="is-center" style="width: 96px;">是否发布</th>
+                            <th class="is-right" style="width: 168px;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="(row, index) in tableData" :key="row.id">
+                            <td class="admin-cell-num">{{ (current - 1) * size + index + 1 }}</td>
+                            <td>
+                                <span class="wiki-title-text">{{ row.title }}</span>
+                            </td>
+                            <td class="is-center">
+                                <button v-if="row.cover" type="button"
+                                        class="admin-thumb admin-thumb--cover admin-thumb-button"
+                                        :aria-label="'预览封面：' + row.title"
+                                        @click="previewImage = row.cover">
+                                    <img :src="row.cover" :alt="row.title" loading="lazy" />
+                                </button>
+                                <span v-else class="admin-thumb admin-thumb--cover">
+                                    <BookOpen :size="16" aria-hidden="true" />
+                                </span>
+                            </td>
+                            <td class="is-center">
+                                <Switch :checked="Boolean(row.isTop)" :aria-label="'置顶知识库：' + row.title"
+                                        @update:checked="val => handleIsTopChange(row, val)" />
+                            </td>
+                            <td class="admin-cell-num">{{ row.createTime || '—' }}</td>
+                            <td class="is-center">
+                                <Switch :checked="Boolean(row.isPublish)" :aria-label="'发布知识库：' + row.title"
+                                        @update:checked="val => handleIsPublishChange(row, val)" />
+                            </td>
+                            <td class="is-right">
+                                <div class="admin-row-actions">
+                                    <button type="button" class="admin-link-btn" @click="showEditWikiDialog(row)">
+                                        编辑
+                                    </button>
+                                    <button type="button" class="admin-link-btn admin-link-btn--muted"
+                                            @click="showEditWikiCatalogDialog(row)">
+                                        目录
+                                    </button>
+                                    <button type="button" class="admin-link-btn admin-link-btn--danger"
+                                            @click="deleteWikiSubmit(row)">
+                                        删除
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr v-if="!tableLoading && !tableData.length">
+                            <td colspan="7" class="admin-table-empty">暂无知识库数据</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
-    <!-- 目录编辑 -->
-    <WikiCatalogEditDialog ref="editCatalogFormDialogRef" title="编辑目录" width="40%" destroyOnClose/>
-  </div>
+            <CreatorPagination :current="current" :size="size" :total="total" :loading="tableLoading" unit="条"
+                               @page-change="handlePageChange" @size-change="handleSizeChange" />
+        </section>
+
+        <!-- 新增/编辑知识库弹窗 -->
+        <FormDialog ref="wikiDialogRef" :title="isEditMode ? '编辑知识库' : '新增知识库'"
+                    width="480px" destroy-on-close @submit="onWikiSubmit" @closed="resetWikiForm">
+            <form class="admin-form-grid" novalidate @submit.prevent="onWikiSubmit">
+                <label class="admin-form-field">
+                    <span class="admin-form-label">标题 <span class="admin-form-required">*</span></span>
+                    <Input v-model="wikiForm.title" placeholder="请输入知识库标题（1-20字）" maxlength="20"
+                           @update:model-value="wikiErrors.title = ''" />
+                    <p v-if="wikiErrors.title" class="admin-form-error">{{ wikiErrors.title }}</p>
+                </label>
+
+                <div class="admin-form-field">
+                    <span class="admin-form-label">封面 <span class="admin-form-required">*</span></span>
+                    <label class="admin-upload-box">
+                        <img v-if="wikiForm.cover" :src="wikiForm.cover" alt="知识库封面" />
+                        <span v-else class="admin-upload-placeholder">
+                            <Upload :size="18" aria-hidden="true" />
+                            <span>上传封面</span>
+                        </span>
+                        <input type="file" accept="image/*" @change="handleCoverFileChange" />
+                    </label>
+                    <p v-if="wikiErrors.cover" class="admin-form-error">{{ wikiErrors.cover }}</p>
+                </div>
+
+                <label class="admin-form-field">
+                    <span class="admin-form-label">摘要 <span class="admin-form-required">*</span></span>
+                    <textarea v-model="wikiForm.summary" class="admin-textarea" rows="3" maxlength="30"
+                              placeholder="请输入知识库摘要（1-30字）" @input="wikiErrors.summary = ''" />
+                    <div class="wiki-field-meta">
+                        <p v-if="wikiErrors.summary" class="admin-form-error">{{ wikiErrors.summary }}</p>
+                        <span class="wiki-char-count">{{ wikiForm.summary.length }} / 30</span>
+                    </div>
+                </label>
+            </form>
+        </FormDialog>
+
+        <!-- 目录编辑（复用 BeUI SortableList 目录弹窗） -->
+        <CreatorWikiCatalogDialog ref="editCatalogDialogRef" scope="admin" @saved="getTableData" />
+
+        <Teleport to="body">
+            <div v-if="previewImage" class="admin-lightbox-backdrop" @click="previewImage = ''">
+                <button type="button" class="admin-lightbox-close" aria-label="关闭预览"
+                        @click.stop="previewImage = ''">
+                    <X :size="20" aria-hidden="true" />
+                </button>
+                <img :src="previewImage" alt="封面预览" class="admin-lightbox-img" @click.stop />
+            </div>
+        </Teleport>
+    </div>
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
-import { Check, Close, Delete, Edit, Plus, Tickets } from '@element-plus/icons-vue'
-import { addWiki, getWikiPageList, deleteWiki, updateWikiIsTop, updateWikiIsPublish, updateWiki } from '@/api/admin/wiki'
+import { inject, reactive, ref } from 'vue'
+import { ButtonBase, Input, Loader, Switch } from 'beui-vue'
+import { BookOpen, Plus, Search, Upload, X } from 'lucide-vue-next'
 import FormDialog from '@/components/FormDialog.vue'
-import { showMessage, showModel } from '@/composables/util'
+import CreatorWikiCatalogDialog from '@/components/CreatorWikiCatalogDialog.vue'
+import CreatorDatePicker from '@/layouts/creator/components/CreatorDatePicker.vue'
+import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vue'
+import {
+    addWiki, deleteWiki, getWikiPageList, updateWiki, updateWikiIsPublish, updateWikiIsTop
+} from '@/api/admin/wiki'
+import { uploadFile } from '@/api/admin/file'
+import { showMessage } from '@/composables/util'
 import { useCrudTable } from '@/composables/useCrudTable'
-import { useFileUpload } from '@/composables/useFileUpload'
-import { dateShortcuts } from '@/constants/dateShortcuts'
-import WikiCatalogEditDialog from '@/components/WikiCatalogEditDialog.vue'
 
-// 搜索参数
+const confirmAction = inject('confirmCreatorAction')
 const searchWikiTitle = ref('')
-const pickDate = ref('')
-const startDate = ref(null)
-const endDate = ref(null)
+const pickDate = ref([])
+const previewImage = ref('')
+const wikiDialogRef = ref(null)
+const editCatalogDialogRef = ref(null)
+const isEditMode = ref(false)
 
-// 使用通用 CRUD 表格 composable
+const wikiForm = reactive({ id: null, title: '', cover: '', summary: '' })
+const wikiErrors = reactive({ title: '', cover: '', summary: '' })
+
 const {
-  tableData, tableLoading, current, size, total,
-  getTableData, searchTableData, handleSizeChange
+    tableData, tableLoading, current, size, total,
+    getTableData, searchTableData, handleSizeChange
 } = useCrudTable({
-  fetchApi: getWikiPageList,
-  searchParams: () => ({
-    title: searchWikiTitle.value,
-    startDate: startDate.value,
-    endDate: endDate.value
-  })
+    fetchApi: getWikiPageList,
+    searchParams: () => ({
+        title: searchWikiTitle.value,
+        startDate: pickDate.value?.[0] || null,
+        endDate: pickDate.value?.[1] || null
+    })
 })
 
-// 使用文件上传 composable
-const { createUploader } = useFileUpload()
-
-// 日期选择变化
-const datepickerChange = (e) => {
-  startDate.value = e ? e[0].toISOString().slice(0, 10) : null
-  endDate.value = e ? e[1].toISOString().slice(0, 10) : null
-}
-
-// 重置搜索
-const reset = () => {
-  pickDate.value = ''
-  startDate.value = null
-  endDate.value = null
-  searchWikiTitle.value = ''
-  searchTableData()
-}
-
-// 表单默认值
-const formDefaultValues = { title: '', cover: '', summary: '' }
-const editFormDefaultValues = { id: null, title: '', cover: '', summary: '' }
-
-// 新增表单
-const formDialogRef = ref(null)
-const formRef = ref(null)
-const form = reactive({ ...formDefaultValues })
-
-// 编辑表单
-const editFormDialogRef = ref(null)
-const editFormRef = ref(null)
-const editForm = reactive({ ...editFormDefaultValues })
-
-// 目录编辑
-const editCatalogFormDialogRef = ref(null)
-
-// 表单校验规则
-const rules = {
-  title: [
-    { required: true, message: '请输入标题', trigger: 'blur' },
-    { min: 1, max: 20, message: '标题要求大于1个字符，小于20个字符', trigger: 'blur' }
-  ],
-  summary: [
-    { required: true, message: '请输入摘要', trigger: 'blur' },
-    { min: 1, max: 30, message: '摘要要求大于1个字符，小于30个字符', trigger: 'blur' }
-  ],
-  cover: [{ required: true, message: '请上传封面', trigger: 'blur' }]
-}
-
-// 上传封面（新增）
-const handleCoverChange = createUploader((url) => { form.cover = url })
-
-// 上传封面（编辑）
-const handleUpdateCoverChange = createUploader((url) => { editForm.cover = url })
-
-// 新增按钮点击
-const addWikiBtnClick = () => {
-  formDialogRef.value.open()
-}
-
-// 新增提交
-const onSubmit = () => {
-  formRef.value.validate((valid) => {
-    if (!valid) return
-    formDialogRef.value.showBtnLoading()
-    addWiki(form).then((res) => {
-      if (!res.success) {
-        showMessage(res.message, 'error')
-        return
-      }
-      showMessage('添加成功')
-      Object.assign(form, formDefaultValues)
-      formDialogRef.value.close()
-      getTableData()
-    }).finally(() => formDialogRef.value.closeBtnLoading())
-  })
-}
-
-// 编辑按钮点击
-const showEditWikiDialog = (row) => {
-  Object.assign(editForm, { id: row.id, title: row.title, cover: row.cover, summary: row.summary })
-  editFormDialogRef.value.open()
-}
-
-// 编辑提交
-const onEditWikiSubmit = () => {
-  editFormRef.value.validate((valid) => {
-    if (!valid) return
-    editFormDialogRef.value.showBtnLoading()
-    updateWiki(editForm).then((res) => {
-      if (!res.success) {
-        showMessage(res.message, 'error')
-        return
-      }
-      showMessage('更新成功')
-      Object.assign(editForm, editFormDefaultValues)
-      editFormDialogRef.value.close()
-      getTableData()
-    }).finally(() => editFormDialogRef.value.closeBtnLoading())
-  })
-}
-
-// 目录编辑按钮点击
-const showEditWikiCatalogDialog = (row) => {
-  editCatalogFormDialogRef.value.open(row.id)
-}
-
-// 更新置顶
-const handleIsTopChange = (row) => {
-  const originalIsTop = row.isTop
-  updateWikiIsTop({ id: row.id, isTop: row.isTop }).then((res) => {
-    if (res.success === false) {
-      row.isTop = !originalIsTop
-      showMessage(res.message, 'error')
-      return
-    }
-    showMessage(row.isTop ? '置顶成功' : '已取消置顶')
-  }).catch(() => {
-    row.isTop = !originalIsTop
-  })
-}
-
-// 更新发布状态
-const handleIsPublishChange = (row) => {
-  updateWikiIsPublish({ id: row.id, isPublish: row.isPublish }).then((res) => {
+/**
+ * 切换知识库分页页码并加载对应页数据。
+ */
+function handlePageChange(page) {
+    current.value = page
     getTableData()
-    if (res.success === false) {
-      showMessage(res.message, 'error')
-      return
-    }
-    showMessage(row.isPublish ? '发布成功' : '已取消发布')
-  })
 }
 
-// 删除知识库
-const deleteWikiSubmit = (row) => {
-  showModel('是否确定要删除该知识库？').then(() => {
-    deleteWiki(row.id).then((res) => {
-      if (res.success === false) {
-        showMessage(res.message, 'error')
-        return
-      }
-      showMessage('删除成功')
-      getTableData()
+/**
+ * 重置筛选条件并回到第一页。
+ */
+function reset() {
+    pickDate.value = []
+    searchWikiTitle.value = ''
+    searchTableData()
+}
+
+/**
+ * 清理知识库新增/编辑表单与校验错误状态。
+ */
+function resetWikiForm() {
+    Object.assign(wikiForm, { id: null, title: '', cover: '', summary: '' })
+    Object.assign(wikiErrors, { title: '', cover: '', summary: '' })
+}
+
+/**
+ * 打开新增知识库弹窗。
+ */
+function addWikiBtnClick() {
+    isEditMode.value = false
+    resetWikiForm()
+    wikiDialogRef.value?.open()
+}
+
+/**
+ * 打开编辑知识库弹窗并回填当前记录。
+ */
+function showEditWikiDialog(row) {
+    isEditMode.value = true
+    Object.assign(wikiForm, {
+        id: row.id,
+        title: row.title || '',
+        cover: row.cover || '',
+        summary: row.summary || ''
     })
-  })
+    Object.assign(wikiErrors, { title: '', cover: '', summary: '' })
+    wikiDialogRef.value?.open()
 }
 
-// 初始加载
+/**
+ * 上传知识库封面图片并回填封面 URL。
+ */
+async function handleCoverFileChange(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    const formData = new FormData()
+    formData.append('file', file)
+    try {
+        const res = await uploadFile(formData)
+        if (!res.success) {
+            showMessage(res.message || '上传失败', 'error')
+            return
+        }
+        wikiForm.cover = res.data.url
+        wikiErrors.cover = ''
+        showMessage('上传成功')
+    } catch {
+        // 错误由拦截器统一提示
+    }
+}
+
+/**
+ * 校验知识库表单必填项与字数限制。
+ */
+function validateWikiForm() {
+    const title = wikiForm.title.trim()
+    const summary = wikiForm.summary.trim()
+    wikiErrors.title = !title ? '请输入标题' : (title.length > 20 ? '标题不能超过 20 个字符' : '')
+    wikiErrors.cover = wikiForm.cover ? '' : '请上传封面'
+    wikiErrors.summary = !summary ? '请输入摘要' : (summary.length > 30 ? '摘要不能超过 30 个字符' : '')
+    return !wikiErrors.title && !wikiErrors.cover && !wikiErrors.summary
+}
+
+/**
+ * 提交新增或编辑知识库请求。
+ */
+async function onWikiSubmit() {
+    if (!validateWikiForm()) return
+    wikiDialogRef.value?.showBtnLoading()
+    try {
+        const payload = {
+            id: wikiForm.id,
+            title: wikiForm.title.trim(),
+            cover: wikiForm.cover,
+            summary: wikiForm.summary.trim()
+        }
+        const res = isEditMode.value ? await updateWiki(payload) : await addWiki(payload)
+        if (!res.success) {
+            showMessage(res.message, 'error')
+            return
+        }
+        showMessage(isEditMode.value ? '更新成功' : '添加成功')
+        wikiDialogRef.value?.close()
+        getTableData()
+    } finally {
+        wikiDialogRef.value?.closeBtnLoading()
+    }
+}
+
+/**
+ * 打开知识库目录整理弹窗。
+ */
+function showEditWikiCatalogDialog(row) {
+    editCatalogDialogRef.value?.open(row)
+}
+
+/**
+ * 切换知识库置顶状态，失败时回滚当前行状态。
+ */
+async function handleIsTopChange(row, nextVal) {
+    const prevVal = Boolean(row.isTop)
+    row.isTop = nextVal
+    try {
+        const res = await updateWikiIsTop({ id: row.id, isTop: nextVal })
+        if (res.success === false) {
+            row.isTop = prevVal
+            showMessage(res.message, 'error')
+            return
+        }
+        showMessage(nextVal ? '置顶成功' : '已取消置顶')
+    } catch {
+        row.isTop = prevVal
+    }
+}
+
+/**
+ * 切换知识库发布状态并刷新列表。
+ */
+async function handleIsPublishChange(row, nextVal) {
+    const prevVal = Boolean(row.isPublish)
+    row.isPublish = nextVal
+    try {
+        const res = await updateWikiIsPublish({ id: row.id, isPublish: nextVal })
+        if (res.success === false) {
+            row.isPublish = prevVal
+            showMessage(res.message, 'error')
+            return
+        }
+        showMessage(nextVal ? '发布成功' : '已取消发布')
+        getTableData()
+    } catch {
+        row.isPublish = prevVal
+    }
+}
+
+/**
+ * 确认删除知识库并刷新当前列表。
+ */
+async function deleteWikiSubmit(row) {
+    try {
+        await confirmAction('是否确定要删除该知识库？', '删除知识库')
+        const res = await deleteWiki(row.id)
+        if (res.success === false) {
+            showMessage(res.message, 'error')
+            return
+        }
+        showMessage('删除成功')
+        if (tableData.value.length === 1 && current.value > 1) current.value--
+        getTableData()
+    } catch {
+        // 用户取消
+    }
+}
+
 getTableData()
 </script>
 
 <style scoped>
-.avatar-uploader {
-  border: 1px dashed #d9d9d9;
-  border-radius: 6px;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  transition: var(--el-transition-duration-fast);
+.wiki-title-text {
+    font-weight: 500;
+    color: var(--admin-text);
 }
 
-.avatar-uploader:hover {
-  border-color: var(--el-color-primary);
+.wiki-field-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
 }
 
-.avatar-uploader .avatar {
-  width: 200px;
-  height: 100px;
-  display: block;
-}
-
-.el-icon.avatar-uploader-icon {
-  font-size: 28px;
-  color: #8c939d;
-  width: 200px;
-  height: 100px;
-  text-align: center;
+.wiki-char-count {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--admin-muted);
+    font-variant-numeric: tabular-nums;
 }
 </style>

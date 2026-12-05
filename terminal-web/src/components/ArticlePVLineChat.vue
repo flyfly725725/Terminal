@@ -1,191 +1,81 @@
 <template>
-  <!-- PV 折线图容器 -->
-  <div ref="chartRef" class="overflow-x-auto w-full h-60"></div>
+    <div class="pv-line-chart">
+        <LineChart v-if="categories.length" :series="series" :categories="categories" variant="area"
+                   curve="monotone" label="最近一周文章访问量趋势" :format-value="formatValue"
+                   :format-tick="formatTick" :labels="chartLabels">
+            <LineChartPlot :height="height" show-grid :stroke-width="2" />
+            <LineChartTooltip />
+        </LineChart>
+        <div v-else class="pv-chart-empty" :style="{ minHeight: `${height}px` }">暂无访问趋势数据</div>
+    </div>
 </template>
 
 <script setup>
-import { LineChart } from 'echarts/charts'
-import { GridComponent, TooltipComponent } from 'echarts/components'
-import { CanvasRenderer } from 'echarts/renderers'
-import { init, use } from 'echarts/core'
-import { watch, onActivated, onMounted, ref, onBeforeUnmount } from 'vue'
-import { useDark, useThrottleFn } from '@vueuse/core'
+import { computed } from 'vue'
+import { LineChart, LineChartPlot, LineChartTooltip } from 'beui-vue'
 
-use([GridComponent, TooltipComponent, LineChart, CanvasRenderer])
-
-const isDark = useDark()
-
-// 对外暴露的属性值
 const props = defineProps({
-  beui: Boolean,
-  value: {
-    type: Object,
-    default: () => ({})
-  }
+    beui: Boolean,
+    height: {
+        type: Number,
+        default: 210
+    },
+    value: {
+        type: Object,
+        default: () => ({})
+    }
 })
 
-const chartRef = ref(null)
-let myChart = null
-let resizeObserver = null
-let lastWidth = 0
-let lastHeight = 0
-let themeDirty = false
+const categories = computed(() => (props.value?.pvDates || []).map(String))
+const counts = computed(() => (props.value?.pvCounts || []).map(item => Number(item ?? 0)))
 
-/**
- * 生成访问趋势图，创作者入口使用站点的 BeUI 主题色。
- */
-function getOption() {
-  const pvDates = props.value?.pvDates || []
-  const pvCounts = props.value?.pvCounts || []
-  const styles = getComputedStyle(chartRef.value)
-  const primary = props.beui ? styles.getPropertyValue('--beui-primary').trim() : '#767BFA'
-  const labelColor = props.beui ? styles.getPropertyValue('--beui-muted-foreground').trim() : isDark.value ? '#9ca3af' : '#6b7280'
-  const panelColor = props.beui ? styles.getPropertyValue('--beui-background').trim() : isDark.value ? '#333' : '#fff'
-  const borderColor = props.beui ? styles.getPropertyValue('--beui-border-strong').trim() : isDark.value ? '#555' : '#e5e7eb'
+const series = computed(() => [
+    {
+        id: 'pv',
+        name: '访问量',
+        color: 'var(--beui-accent)',
+        values: counts.value
+    }
+])
 
-  return {
-    tooltip: {
-      trigger: 'axis',
-      backgroundColor: panelColor,
-      borderColor,
-      textStyle: {
-        color: props.beui ? primary : isDark.value ? '#eee' : '#333',
-        fontSize: 12
-      },
-      formatter: props.beui ? '{b}<br/>访问量：{c}' : '{b}<br/>PV: {c}'
-    },
-    grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '3%',
-      top: '10%',
-      outerBoundsMode: 'same',
-      outerBoundsContain: 'axisLabel'
-    },
-    xAxis: {
-      type: 'category',
-      data: pvDates,
-      axisLine: {
-        lineStyle: {
-          color: props.beui ? borderColor : isDark.value ? '#4b5563' : '#d1d5db'
-        }
-      },
-      axisLabel: {
-        color: labelColor,
-        fontSize: 11,
-        rotate: 30
-      },
-      axisTick: { show: false }
-    },
-    yAxis: {
-      type: 'value',
-      min: 0,
-      minInterval: 1,
-      axisLine: { show: false },
-      axisLabel: {
-        color: labelColor,
-        fontSize: 11
-      },
-      splitLine: {
-        lineStyle: {
-          color: props.beui ? borderColor : isDark.value ? '#374151' : '#f3f4f6',
-          type: 'dashed'
-        }
-      }
-    },
-    series: [
-      {
-        data: pvCounts,
-        type: 'line',
-        smooth: true,
-        symbol: 'circle',
-        symbolSize: 6,
-        lineStyle: {
-          width: 2,
-          color: primary
-        },
-        itemStyle: {
-          color: primary,
-          borderWidth: 2,
-          borderColor: props.beui ? panelColor : '#fff'
-        },
-        areaStyle: props.beui ? { color: primary, opacity: 0.08 } : {
-          color: {
-            type: 'linear',
-            x: 0, y: 0, x2: 0, y2: 1,
-            colorStops: [
-              { offset: 0, color: 'rgba(118, 123, 250, 0.3)' },
-              { offset: 1, color: 'rgba(118, 123, 250, 0.02)' }
-            ]
-          }
-        }
-      }
-    ],
-    animationDuration: 800,
-    animationEasing: 'cubicOut'
-  }
-}
-
-function initLineChat() {
-  if (!chartRef.value) return
-
-  if (!myChart) {
-    myChart = init(chartRef.value)
-  }
-
-  myChart.setOption(getOption(), true)
+const chartLabels = {
+    label: '文章访问趋势',
+    loading: '加载中',
+    loadingStatus: '加载中',
+    inspect: '查看数据',
+    noData: '暂无访问趋势数据',
+    missing: '—',
+    dataCaption: '文章访问趋势数据',
+    category: '日期',
+    series: '指标',
+    seriesValue: '{name}：{value}'
 }
 
 /**
- * 仅在图表容器尺寸实际变化且可见时触发重绘，避免初始化和隐藏态的无效 resize。
+ * 格式化悬浮提示中的访问次数，保留千分位整数展示。
  */
-const resizeChart = useThrottleFn(() => {
-  const el = chartRef.value
-  if (!el || !myChart) return
-  const width = el.clientWidth
-  const height = el.clientHeight
-  if (!width || !height || (width === lastWidth && height === lastHeight)) return
-  lastWidth = width
-  lastHeight = height
-  myChart.resize()
-}, 180, true)
+function formatValue(value) {
+    return `${Math.round(Number(value || 0)).toLocaleString('zh-CN')} 次`
+}
 
-onMounted(() => {
-  initLineChat()
-  lastWidth = chartRef.value?.clientWidth || 0
-  lastHeight = chartRef.value?.clientHeight || 0
-  resizeObserver = new ResizeObserver(resizeChart)
-  resizeObserver.observe(chartRef.value)
-})
-
-onActivated(() => {
-  if (themeDirty) {
-    themeDirty = false
-    initLineChat()
-  }
-  resizeChart()
-})
-
-watch(
-  () => [props.value?.pvDates, props.value?.pvCounts],
-  () => {
-    initLineChat()
-  }
-)
-
-watch(isDark, () => {
-  if (!chartRef.value?.isConnected) {
-    themeDirty = true
-    return
-  }
-  initLineChat()
-})
-
-onBeforeUnmount(() => {
-  resizeObserver?.disconnect()
-  if (myChart) {
-    myChart.dispose()
-    myChart = null
-  }
-})
+/**
+ * 格式化纵轴刻度，避免小数值出现小数点。
+ */
+function formatTick(value) {
+    return Math.round(Number(value || 0)).toLocaleString('zh-CN')
+}
 </script>
+
+<style scoped>
+.pv-line-chart {
+    width: 100%;
+    min-width: 0;
+}
+
+.pv-chart-empty {
+    display: grid;
+    place-items: center;
+    color: var(--beui-muted-foreground);
+    font-size: 13px;
+}
+</style>

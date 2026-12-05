@@ -1,20 +1,25 @@
-import { showMessage } from '@/composables/util'
-
 let frontendToastHandler = null
 
 /**
- * 注册由根组件挂载的 BeUI 轻提示处理函数，供请求拦截器与路由守卫复用。
+ * 注册由根组件挂载的 BeUI 轻提示处理函数，供全局请求拦截器、路由守卫与各端页面复用。
  */
 export function registerFrontendToast(handler) {
     frontendToastHandler = typeof handler === 'function' ? handler : null
 }
 
 /**
- * 按当前路由体系选择提示样式：管理后台与登录页沿用 Element Plus，前台与创作者中心统一使用 BeUI 轻提示。
+ * 优先调用全局 BeUI 轻提示，返回是否已由 BeUI 处理。
  */
-export function showAdaptiveMessage(message, type = 'success', routePath = '') {
-    if (routePath.startsWith('/admin') || routePath === '/login' || !frontendToastHandler) {
-        return showMessage(message, type)
-    }
-    return frontendToastHandler(message, type)
+export function triggerBeuiToast(message, type = 'success') {
+    if (!frontendToastHandler) return false
+    frontendToastHandler(message, type)
+    return true
+}
+
+/**
+ * 统一通过 BeUI 轻提示展示操作与接口反馈，未挂载时回退默认弹窗提示。
+ */
+export function showAdaptiveMessage(message, type = 'success') {
+    if (triggerBeuiToast(message, type)) return
+    return typeof ElMessage === 'function' ? ElMessage({ type, message }) : undefined
 }

@@ -1,148 +1,213 @@
 <template>
-  <div class="space-y-4">
-    <el-card shadow="never" class="!border-gray-200">
-      <div class="admin-filter-bar">
-        <el-input v-model="searchTagName" placeholder="搜索标签名称" clearable class="!w-52" @keyup.enter="searchTableData">
-          <template #prefix>
-            <el-icon><Search /></el-icon>
-          </template>
-        </el-input>
-        <el-date-picker v-model="pickDate" type="daterange" range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间" :shortcuts="dateShortcuts" @change="datepickerChange" class="!w-80"/>
-        <el-button type="primary" @click="searchTableData">查询</el-button>
-        <el-button @click="reset">重置</el-button>
-      </div>
-    </el-card>
+    <div class="admin-page-stack">
+        <section class="admin-surface-card" aria-label="标签筛选">
+            <form class="admin-toolbar" @submit.prevent="searchTableData">
+                <Input v-model="searchTagName" class="admin-toolbar-input"
+                       placeholder="搜索标签名称" aria-label="标签名称">
+                    <template #leftIcon>
+                        <Search :size="15" aria-hidden="true" />
+                    </template>
+                </Input>
 
-    <el-card shadow="never" class="!border-gray-200">
-      <div class="mb-4">
-        <el-button type="primary" @click="addTagBtnClick">
-          <el-icon class="mr-1"><Plus/></el-icon>
-          新增
-        </el-button>
-      </div>
+                <CreatorDatePicker v-model="pickDate" class="admin-toolbar-date" label="选择创建日期" />
 
-      <el-table :data="tableData" stripe v-loading="tableLoading">
-        <el-table-column prop="name" label="标签名称" min-width="180"/>
-        <el-table-column prop="createTime" label="创建时间" width="180"/>
-        <el-table-column label="操作" width="120" fixed="right">
-          <template #default="scope">
-            <el-button type="danger" link size="small" @click="deleteTagSubmit(scope.row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+                <div class="admin-toolbar-actions">
+                    <ButtonBase type="submit" :disabled="tableLoading">查询</ButtonBase>
+                    <ButtonBase type="button" variant="outline" @click="reset">重置</ButtonBase>
+                </div>
+            </form>
+        </section>
 
-      <div class="mt-4 flex justify-end">
-        <el-pagination v-model:current-page="current" v-model:page-size="size" :page-sizes="[10, 20, 50]" :total="total" layout="total, sizes, prev, pager, next" @size-change="handleSizeChange" @current-change="getTableData"/>
-      </div>
-    </el-card>
+        <section class="admin-surface-card admin-surface-card--table" aria-label="标签列表">
+            <div class="admin-section-bar">
+                <ButtonBase type="button" @click="addTagBtnClick">
+                    <Plus :size="15" aria-hidden="true" />
+                    新增
+                </ButtonBase>
+            </div>
 
-    <FormDialog ref="formDialogRef" title="添加文章标签" destroyOnClose @submit="onSubmit" @close="closeDialog">
-      <el-form ref="formRef" :rules="rules" :model="form">
-        <el-form-item label="标签名称" prop="name">
-          <el-input v-model="form.name" placeholder="请输入标签名称" maxlength="20" show-word-limit clearable/>
-        </el-form-item>
-      </el-form>
-    </FormDialog>
-  </div>
+            <div class="admin-table-shell">
+                <div v-if="tableLoading" class="admin-table-loading" role="status" aria-label="加载中">
+                    <Loader variant="comet" :size="22" />
+                </div>
+
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>标签名称</th>
+                            <th style="width: 190px;">创建时间</th>
+                            <th class="is-right" style="width: 110px;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="row in tableData" :key="row.id">
+                            <td>
+                                <span class="admin-badge admin-badge--primary">{{ row.name }}</span>
+                            </td>
+                            <td class="admin-cell-num">{{ row.createTime || '—' }}</td>
+                            <td class="is-right">
+                                <button type="button" class="admin-link-btn admin-link-btn--danger"
+                                        @click="deleteTagSubmit(row)">
+                                    删除
+                                </button>
+                            </td>
+                        </tr>
+                        <tr v-if="!tableLoading && !tableData.length">
+                            <td colspan="3" class="admin-table-empty">暂无标签数据</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <CreatorPagination :current="current" :size="size" :total="total" :loading="tableLoading" unit="条"
+                               @page-change="handlePageChange" @size-change="handleSizeChange" />
+        </section>
+
+        <FormDialog ref="formDialogRef" title="添加文章标签" width="420px" destroy-on-close
+                    @submit="onSubmit" @closed="closeDialog">
+            <form class="admin-form-grid" novalidate @submit.prevent="onSubmit">
+                <label class="admin-form-field">
+                    <span class="admin-form-label">
+                        标签名称 <span class="admin-form-required">*</span>
+                    </span>
+                    <Input v-model="form.name" placeholder="请输入标签名称（1-20字）" maxlength="20"
+                           @update:model-value="nameError = ''" />
+                    <div class="tag-field-meta">
+                        <p v-if="nameError" class="admin-form-error">{{ nameError }}</p>
+                        <span class="tag-char-count">{{ form.name.length }} / 20</span>
+                    </div>
+                </label>
+            </form>
+        </FormDialog>
+    </div>
 </template>
 
 <script setup>
-import { Search, Plus } from '@element-plus/icons-vue'
-import { reactive, ref } from 'vue'
+import { inject, reactive, ref } from 'vue'
+import { ButtonBase, Input, Loader } from 'beui-vue'
+import { Plus, Search } from 'lucide-vue-next'
 import FormDialog from '@/components/FormDialog.vue'
+import CreatorDatePicker from '@/layouts/creator/components/CreatorDatePicker.vue'
+import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vue'
 import { addTag, deleteTag, getTagList } from '@/api/admin/tag'
-import { showMessage, showModel } from '@/composables/util'
+import { showMessage } from '@/composables/util'
 import { useCrudTable } from '@/composables/useCrudTable'
-import { dateShortcuts } from '@/constants/dateShortcuts'
 
-// 搜索参数
+const confirmAction = inject('confirmCreatorAction')
 const searchTagName = ref('')
-const pickDate = ref('')
-const startDate = ref(null)
-const endDate = ref(null)
+const pickDate = ref([])
+const form = reactive({ name: '' })
+const nameError = ref('')
+const formDialogRef = ref(null)
 
-// 使用通用 CRUD 表格 composable
 const {
-  tableData, tableLoading, current, size, total,
-  getTableData, searchTableData, handleSizeChange
+    tableData, tableLoading, current, size, total,
+    getTableData, searchTableData, handleSizeChange
 } = useCrudTable({
-  fetchApi: getTagList,
-  searchParams: () => ({
-    name: searchTagName.value,
-    startDate: startDate.value,
-    endDate: endDate.value
-  })
+    fetchApi: getTagList,
+    searchParams: () => ({
+        name: searchTagName.value,
+        startDate: pickDate.value?.[0] || null,
+        endDate: pickDate.value?.[1] || null
+    })
 })
 
-// 表单相关
-const form = reactive({ name: '' })
-const formDialogRef = ref(null)
-const formRef = ref(null)
-
-const rules = {
-  name: [
-    { required: true, message: '标签名称不能为空', trigger: 'blur' },
-    { min: 1, max: 20, message: '标签名称字数要求大于 1 个字符，小于 20 个字符', trigger: 'blur' }
-  ]
+/**
+ * 切换标签分页页码并拉取数据。
+ */
+function handlePageChange(page) {
+    current.value = page
+    getTableData()
 }
 
-// 日期选择变化
-const datepickerChange = (e) => {
-  startDate.value = e ? e[0].toISOString().slice(0, 10) : null
-  endDate.value = e ? e[1].toISOString().slice(0, 10) : null
+/**
+ * 打开新增文章标签弹窗。
+ */
+function addTagBtnClick() {
+    nameError.value = ''
+    formDialogRef.value?.open()
 }
 
-// 新增按钮点击
-const addTagBtnClick = () => {
-  formDialogRef.value.open()
+/**
+ * 校验并提交新增标签。
+ */
+async function onSubmit() {
+    const trimmed = form.name.trim()
+    if (!trimmed) {
+        nameError.value = '标签名称不能为空'
+        return
+    }
+    if (trimmed.length > 20) {
+        nameError.value = '标签名称字数要求不超过 20 个字符'
+        return
+    }
+    formDialogRef.value?.showBtnLoading()
+    try {
+        const res = await addTag({ name: trimmed })
+        if (res.success) {
+            showMessage('添加成功')
+            form.name = ''
+            formDialogRef.value?.close()
+            getTableData()
+        } else {
+            showMessage(res.message, 'error')
+        }
+    } finally {
+        formDialogRef.value?.closeBtnLoading()
+    }
 }
 
-// 提交表单
-const onSubmit = () => {
-  formRef.value?.validate((valid) => {
-    if (!valid) return
-    formDialogRef.value.showBtnLoading()
-    addTag(form).then((res) => {
-      if (res.success) {
-        showMessage('添加成功')
-        Object.assign(form, { name: '' })
-        formDialogRef.value.close()
-        getTableData()
-      } else {
-        showMessage(res.message, 'error')
-      }
-    }).finally(() => formDialogRef.value.closeBtnLoading())
-  })
+/**
+ * 确认删除目标标签并刷新列表。
+ */
+async function deleteTagSubmit(row) {
+    try {
+        await confirmAction('是否确定要删除该标签？', '删除标签')
+        const res = await deleteTag(row.id)
+        if (res.success) {
+            showMessage('删除成功')
+            if (tableData.value.length === 1 && current.value > 1) current.value--
+            getTableData()
+        } else {
+            showMessage(res.message, 'error')
+        }
+    } catch {
+        // 用户取消
+    }
 }
 
-// 删除标签
-const deleteTagSubmit = (row) => {
-  showModel('是否确定要删除该标签？').then(() => {
-    deleteTag(row.id).then((res) => {
-      if (res.success) {
-        showMessage('删除成功')
-        getTableData()
-      } else {
-        showMessage(res.message, 'error')
-      }
-    })
-  })
+/**
+ * 重置标签筛选条件并恢复第一页。
+ */
+function reset() {
+    searchTagName.value = ''
+    pickDate.value = []
+    searchTableData()
 }
 
-// 重置搜索
-const reset = () => {
-  searchTagName.value = ''
-  pickDate.value = ''
-  startDate.value = null
-  endDate.value = null
-  searchTableData()
+/**
+ * 关闭新增弹窗时清理输入与错误提示。
+ */
+function closeDialog() {
+    form.name = ''
+    nameError.value = ''
 }
 
-// 关闭弹窗
-const closeDialog = () => {
-  Object.assign(form, { name: '' })
-}
-
-// 初始加载
 getTableData()
 </script>
+
+<style scoped>
+.tag-field-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.tag-char-count {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--admin-muted);
+    font-variant-numeric: tabular-nums;
+}
+</style>
