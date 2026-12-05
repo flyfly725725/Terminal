@@ -153,7 +153,13 @@
                                 </button>
                             </template>
                         </Input>
-                        <ButtonBase type="submit" size="lg" class="w-full" :disabled="registerLoading">
+                        <ButtonBase
+                            ref="registerButtonRef"
+                            type="submit"
+                            size="lg"
+                            class="w-full"
+                            :disabled="registerLoading"
+                        >
                             {{ registerLoading ? '注册中…' : '注册' }}
                         </ButtonBase>
                         <ButtonBase variant="ghost" class="auth-switch" @click="switchView('login')">
@@ -244,7 +250,7 @@
 
 <script setup>
 import { inject, onBeforeUnmount, reactive, ref, watch } from 'vue'
-import { ButtonBase, Input, MorphingModal, OTPInput } from 'beui-vue'
+import { ButtonBase, confetti, Input, MorphingModal, OTPInput } from 'beui-vue'
 import { Eye, EyeOff, Lock, LogIn, Mail, X } from 'lucide-vue-next'
 import {
     sendWebResetPasswordCode, sendWebVerificationCode, webRegister, webResetPassword
@@ -257,6 +263,7 @@ const creatorStore = useCreatorStore()
 const showFrontendAuthToast = inject('showFrontendAuthToast')
 
 const viewId = ref(null)
+const registerButtonRef = ref(null)
 const loginHint = ref('')
 const showPassword = ref(false)
 const loginLoading = ref(false)
@@ -454,7 +461,18 @@ async function handleSendCode() {
 }
 
 /**
- * 提交注册信息，成功后返回登录视图并填入已注册邮箱。
+ * 解析注册按钮中心点坐标，供注册成功时彩带动画作为发射起点。
+ */
+function getRegisterConfettiOrigin() {
+    const el = registerButtonRef.value?.$el
+    if (!(el instanceof Element)) return undefined
+    const rect = el.getBoundingClientRect()
+    if (!rect.width && !rect.height) return undefined
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+}
+
+/**
+ * 提交注册信息，成功后触发彩带庆祝并返回登录视图填入已注册邮箱。
  */
 async function handleRegister() {
     if (registerLoading.value) return
@@ -469,6 +487,7 @@ async function handleRegister() {
         const { code, password } = registerForm
         const res = await webRegister(email, code, password)
         if (res.success && session === dialogSession) {
+            confetti({ origin: getRegisterConfettiOrigin() })
             showFrontendAuthToast('注册成功，请登录')
             switchView('login')
             loginForm.username = email

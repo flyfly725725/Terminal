@@ -34,13 +34,15 @@
                 <table class="admin-table">
                     <thead>
                         <tr>
+                            <th style="width: 64px;">序号</th>
                             <th>分类名称</th>
                             <th style="width: 190px;">创建时间</th>
                             <th class="is-right" style="width: 150px;">操作</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="row in tableData" :key="row.id">
+                        <tr v-for="(row, index) in tableData" :key="row.id">
+                            <td class="admin-cell-num">{{ index + 1 }}</td>
                             <td>{{ row.name }}</td>
                             <td class="admin-cell-num">{{ row.createTime || '—' }}</td>
                             <td class="is-right">
@@ -51,7 +53,7 @@
                             </td>
                         </tr>
                         <tr v-if="!tableLoading && !tableData.length">
-                            <td colspan="3" class="admin-table-empty">暂无分类数据</td>
+                            <td colspan="4" class="admin-table-empty">暂无分类数据</td>
                         </tr>
                     </tbody>
                 </table>
