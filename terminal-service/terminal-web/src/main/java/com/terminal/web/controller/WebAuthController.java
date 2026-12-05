@@ -2,6 +2,7 @@ package com.terminal.web.controller;
 
 import com.terminal.auth.model.dto.LoginRequest;
 import com.terminal.auth.model.dto.RegisterDTO;
+import com.terminal.auth.model.dto.ResetPasswordDTO;
 import com.terminal.auth.model.dto.SendCodeDTO;
 import com.terminal.auth.service.AuthService;
 import com.terminal.common.aspect.ApiOperationLog;
@@ -11,6 +12,7 @@ import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.auth.WebLoginReqVO;
 import com.terminal.web.model.vo.auth.WebLoginRspVO;
 import com.terminal.web.model.vo.auth.WebRegisterReqVO;
+import com.terminal.web.model.vo.auth.WebResetPasswordReqVO;
 import com.terminal.web.model.vo.auth.WebSendCodeReqVO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -94,6 +96,44 @@ public class WebAuthController {
                 .email(reqVO.getEmail())
                 .build();
         return authService.sendCode(sendCodeDTO);
+    }
+
+    /**
+     * 发送前台重置密码验证码。
+     *
+     * @param reqVO 前台发送验证码请求
+     * @return 响应参数工具类
+     */
+    @PostMapping("/password/code/send")
+    @RateLimiter(key = "web:auth:password:code:send", time = 600, count = 5, failOpen = false)
+    @ApiOperation(value = "发送前台重置密码验证码")
+    @ApiOperationLog(description = "发送前台重置密码验证码")
+    public Result sendResetPasswordCode(@RequestBody @Validated WebSendCodeReqVO reqVO) {
+        SendCodeDTO sendCodeDTO = SendCodeDTO.builder()
+                .type(AuthType.EMAIL)
+                .email(reqVO.getEmail())
+                .build();
+        return authService.sendResetPasswordCode(sendCodeDTO);
+    }
+
+    /**
+     * 前台通过验证码重置密码。
+     *
+     * @param reqVO 前台忘记密码重置请求
+     * @return 响应参数工具类
+     */
+    @PostMapping("/password/reset")
+    @RateLimiter(key = "web:auth:password:reset", time = 600, count = 5, failOpen = false)
+    @ApiOperation(value = "前台重置密码")
+    @ApiOperationLog(description = "前台重置密码")
+    public Result resetPassword(@RequestBody @Validated WebResetPasswordReqVO reqVO) {
+        ResetPasswordDTO resetPasswordDTO = ResetPasswordDTO.builder()
+                .type(AuthType.EMAIL)
+                .email(reqVO.getEmail())
+                .code(reqVO.getCode())
+                .password(reqVO.getPassword())
+                .build();
+        return authService.resetPassword(resetPasswordDTO);
     }
 
     /**

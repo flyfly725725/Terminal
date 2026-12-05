@@ -1,8 +1,10 @@
 package com.terminal.auth.handler;
 
+import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.util.RandomUtil;
 import com.terminal.auth.model.dto.LoginRequest;
 import com.terminal.auth.model.dto.RegisterDTO;
+import com.terminal.auth.model.dto.ResetPasswordDTO;
 import com.terminal.auth.model.dto.UpdatePasswordDTO;
 import com.terminal.auth.model.vo.LoginUser;
 import com.terminal.auth.service.PasswordService;
@@ -24,6 +26,7 @@ import com.terminal.common.utils.IpUtil;
 import com.terminal.common.utils.MailUtil;
 import com.terminal.common.utils.RedisUtil;
 import com.terminal.common.utils.Result;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +41,7 @@ import java.util.concurrent.TimeUnit;
  * @author smile
  * @create 26-6-30 22:31
  */
+@Slf4j
 @Component
 public class EmailLoginHandler implements LoginHandler {
 
@@ -245,6 +249,95 @@ public class EmailLoginHandler implements LoginHandler {
                 + code + "，五分钟内有效，请勿泄露给其他人。";
         mailUtil.sendHtml(email, "注册验证码—终端旁的碎语", content);
 
+        return Result.success();
+    }
+
+    /**
+     * 校验邮箱用户并发送重置密码验证码，在 Redis 中设置五分钟有效期以防重复发送。
+     *
+     * @param email 邮箱
+     * @return 响应参数工具类
+     */
+    @Override
+    public Result sendResetPasswordCode(String email) {
+        String normalizedEmail = email == null ? "" : email.trim();
+        SysUserAuthDO auth = userAuthService.findByEmail(normalizedEmail);
+        if (auth == null) {
+            log.warn("发送重置密码验证码失败，邮箱未注册: {}", normalizedEmail);
+            throw new BizException(ResultCodeEnum.USERNAME_NOT_FOUND);
+        }
+
+        SysUserDO user = userService.getByUuid(auth.getUserUuid());
+        if (user == null) {
+            log.warn("发送重置密码验证码失败，用户记录不存在: {}", auth.getUserUuid());
+            throw new BizException(ResultCodeEnum.USERNAME_NOT_FOUND);
+        }
+        if (!Objects.equals(StateEnum.NORMAL.getCode(), user.getState())) {
+            log.warn("发送重置密码验证码失败，用户已被冻结: {}", auth.getUserUuid());
+            throw new BizException(ResultCodeEnum.USER_FREEZE);
+        }
+
+        String codeKey = RedisKeyConstants.buildEmailResetPasswordCodeKey(normalizedEmail);
+        if (Boolean.TRUE.equals(redisUtil.hasKey(codeKey))) {
+            throw new BizException(ResultCodeEnum.CODE_EXIST);
+        }
+
+        String code = RandomUtil.randomNumbers(6);
+        redisUtil.set(codeKey, code, 5, TimeUnit.MINUTES);
+
+        String content = "【终端旁的碎语】您正在重置登录密码，验证码为："
+                + code + "，五分钟内有效，请勿泄露给其他人。";
+        if (!mailUtil.sendHtml(normalizedEmail, "密码重置验证码—终端旁的碎语", content)) {
+            redisUtil.delete(codeKey);
+            log.error("发送重置密码验证码邮件失败: {}", normalizedEmail);
+            throw new BizException(ResultCodeEnum.EMAIL_SEND_FAILED);
+        }
+
+        log.info("已向邮箱发送重置密码验证码: {}", normalizedEmail);
+        return Result.success();
+    }
+
+    /**
+     * 校验重置密码验证码并更新邮箱登录密码，成功后清理验证码并注销旧会话。
+     *
+     * @param resetPasswordDTO 忘记密码重置参数
+     * @return 响应参数工具类
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Result resetPassword(ResetPasswordDTO resetPasswordDTO) {
+        String normalizedEmail = resetPasswordDTO.getEmail() == null ? "" : resetPasswordDTO.getEmail().trim();
+        String code = resetPasswordDTO.getCode() == null ? "" : resetPasswordDTO.getCode().trim();
+        String password = resetPasswordDTO.getPassword();
+
+        SysUserAuthDO auth = userAuthService.findByEmail(normalizedEmail);
+        if (auth == null) {
+            log.warn("重置密码失败，邮箱未注册: {}", normalizedEmail);
+            throw new BizException(ResultCodeEnum.USERNAME_NOT_FOUND);
+        }
+
+        SysUserDO user = userService.getByUuid(auth.getUserUuid());
+        if (user == null) {
+            log.warn("重置密码失败，用户记录不存在: {}", auth.getUserUuid());
+            throw new BizException(ResultCodeEnum.USERNAME_NOT_FOUND);
+        }
+        if (!Objects.equals(StateEnum.NORMAL.getCode(), user.getState())) {
+            log.warn("重置密码失败，用户已被冻结: {}", auth.getUserUuid());
+            throw new BizException(ResultCodeEnum.USER_FREEZE);
+        }
+
+        String codeKey = RedisKeyConstants.buildEmailResetPasswordCodeKey(normalizedEmail);
+        Object cachedCode = redisUtil.get(codeKey);
+        if (cachedCode == null || !code.equals(String.valueOf(cachedCode))) {
+            throw new BizException(ResultCodeEnum.CODE_EXPIRE);
+        }
+
+        auth.setCredential(encoder.encode(password));
+        userAuthService.updateBypassWord(auth);
+        redisUtil.delete(codeKey);
+        StpUtil.logout(auth.getUserUuid());
+
+        log.info("用户通过邮箱验证码重置密码成功: {}", auth.getUserUuid());
         return Result.success();
     }
 }

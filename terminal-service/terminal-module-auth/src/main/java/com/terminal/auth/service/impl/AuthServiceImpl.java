@@ -3,6 +3,7 @@ package com.terminal.auth.service.impl;
 import com.terminal.auth.handler.LoginHandler;
 import com.terminal.auth.model.dto.LoginRequest;
 import com.terminal.auth.model.dto.RegisterDTO;
+import com.terminal.auth.model.dto.ResetPasswordDTO;
 import com.terminal.auth.model.dto.SendCodeDTO;
 import com.terminal.auth.model.dto.UpdatePasswordDTO;
 import com.terminal.auth.model.vo.LoginUser;
@@ -107,5 +108,37 @@ public class AuthServiceImpl implements AuthService {
                 .orElseThrow(() -> new BizException(ResultCodeEnum.AUTH_TYPE_NOT_SUPPORT));
 
         return handler.sendCode(codeDTO.getEmail());
+    }
+
+    /**
+     * 发送忘记密码重置验证码。
+     *
+     * @param codeDTO 发送验证码参数
+     * @return 响应参数工具类
+     */
+    @Override
+    public Result sendResetPasswordCode(SendCodeDTO codeDTO) {
+        LoginHandler handler = handlers.stream()
+                .filter(i -> i.support() == codeDTO.getType())
+                .findFirst()
+                .orElseThrow(() -> new BizException(ResultCodeEnum.AUTH_TYPE_NOT_SUPPORT));
+
+        return handler.sendResetPasswordCode(codeDTO.getEmail());
+    }
+
+    /**
+     * 通过验证码重置密码。
+     *
+     * @param resetPasswordDTO 忘记密码重置参数
+     * @return 响应参数工具类
+     */
+    @Override
+    public Result resetPassword(ResetPasswordDTO resetPasswordDTO) {
+        LoginHandler handler = handlers.stream()
+                .filter(i -> i.support() == resetPasswordDTO.getType())
+                .findFirst()
+                .orElseThrow(() -> new BizException(ResultCodeEnum.AUTH_TYPE_NOT_SUPPORT));
+
+        return handler.resetPassword(resetPasswordDTO);
     }
 }

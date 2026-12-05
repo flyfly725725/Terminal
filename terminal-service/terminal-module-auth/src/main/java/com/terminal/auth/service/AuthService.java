@@ -1,6 +1,7 @@
 package com.terminal.auth.service;
 
 import com.terminal.auth.model.dto.RegisterDTO;
+import com.terminal.auth.model.dto.ResetPasswordDTO;
 import com.terminal.auth.model.dto.SendCodeDTO;
 import com.terminal.auth.model.dto.UpdatePasswordDTO;
 import com.terminal.auth.model.dto.LoginRequest;
@@ -49,4 +50,20 @@ public interface AuthService {
      * @return 响应参数工具类
      */
     Result sendCode(SendCodeDTO codeDTO);
+
+    /**
+     * 发送忘记密码重置验证码。
+     *
+     * @param codeDTO 发送验证码参数
+     * @return 响应参数工具类
+     */
+    Result sendResetPasswordCode(SendCodeDTO codeDTO);
+
+    /**
+     * 通过验证码重置密码。
+     *
+     * @param resetPasswordDTO 忘记密码重置参数
+     * @return 响应参数工具类
+     */
+    Result resetPassword(ResetPasswordDTO resetPasswordDTO);
 }

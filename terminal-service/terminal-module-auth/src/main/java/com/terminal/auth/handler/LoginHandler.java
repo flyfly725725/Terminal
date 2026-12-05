@@ -1,6 +1,7 @@
 package com.terminal.auth.handler;
 
 import com.terminal.auth.model.dto.RegisterDTO;
+import com.terminal.auth.model.dto.ResetPasswordDTO;
 import com.terminal.auth.model.dto.UpdatePasswordDTO;
 import com.terminal.auth.model.vo.LoginUser;
 import com.terminal.auth.model.dto.LoginRequest;
@@ -51,4 +52,20 @@ public interface LoginHandler {
      * @return 响应参数工具类
      */
     Result sendCode(String email);
+
+    /**
+     * 校验邮箱用户并发送重置密码验证码，在 Redis 中设置五分钟有效期。
+     *
+     * @param email 邮箱
+     * @return 响应参数工具类
+     */
+    Result sendResetPasswordCode(String email);
+
+    /**
+     * 校验重置密码验证码并更新用户登录密码。
+     *
+     * @param resetPasswordDTO 忘记密码重置参数
+     * @return 响应参数工具类
+     */
+    Result resetPassword(ResetPasswordDTO resetPasswordDTO);
 }

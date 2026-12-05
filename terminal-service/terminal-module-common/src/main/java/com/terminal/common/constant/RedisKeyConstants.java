@@ -24,6 +24,11 @@ public class RedisKeyConstants {
     private static final String TERMINAL_EMAIL_CHANGE_CODE_PRE_KEY = "terminal:email:change:";
 
     /**
+     * 邮箱重置密码验证码前缀
+     */
+    private static final String TERMINAL_EMAIL_RESET_PASSWORD_CODE_PRE_KEY = "terminal:email:reset:";
+
+    /**
      * 接口限流前缀
      */
     private static final String TERMINAL_RATE_LIMIT_PRE_KEY = "terminal:rate-limit:";
@@ -80,6 +85,16 @@ public class RedisKeyConstants {
      */
     public static String buildEmailChangeSendLockKey(String userUuid, String email) {
         return buildEmailChangeCodeKey(userUuid, email) + ":send-lock";
+    }
+
+    /**
+     * 构建邮箱重置密码验证码的 key。
+     *
+     * @param email 邮箱
+     * @return 邮箱重置密码验证码缓存键
+     */
+    public static String buildEmailResetPasswordCodeKey(String email) {
+        return TERMINAL_EMAIL_RESET_PASSWORD_CODE_PRE_KEY + email;
     }
 
     /**

@@ -9,7 +9,7 @@
             >
                 <template #default="{ view, close }">
                     <header class="auth-heading">
-                        <h2>{{ view === 'login' ? '登录' : '注册' }}</h2>
+                        <h2>{{ view === 'login' ? '登录' : view === 'register' ? '注册' : '忘记密码' }}</h2>
                         <ButtonBase size="icon" variant="ghost" aria-label="关闭登录与注册" @click="close">
                             <X :size="18" aria-hidden="true" />
                         </ButtonBase>
@@ -75,13 +75,18 @@
                             <LogIn :size="16" aria-hidden="true" />
                             {{ loginLoading ? '登录中…' : '登录' }}
                         </ButtonBase>
-                        <ButtonBase variant="ghost" class="auth-switch" @click="switchView('register')">
-                            立即注册
-                        </ButtonBase>
+                        <div class="auth-links">
+                            <ButtonBase variant="ghost" @click="switchView('register')">
+                                立即注册
+                            </ButtonBase>
+                            <ButtonBase variant="ghost" @click="switchView('forgot')">
+                                忘记密码
+                            </ButtonBase>
+                        </div>
                     </form>
 
                     <form
-                        v-else
+                        v-else-if="view === 'register'"
                         class="auth-form"
                         novalidate
                         @submit.prevent="handleRegister"
@@ -152,7 +157,83 @@
                             {{ registerLoading ? '注册中…' : '注册' }}
                         </ButtonBase>
                         <ButtonBase variant="ghost" class="auth-switch" @click="switchView('login')">
-                            返回登录
+                            已有账号？立即登录
+                        </ButtonBase>
+                    </form>
+
+                    <form
+                        v-else
+                        class="auth-form"
+                        novalidate
+                        @submit.prevent="handleResetPassword"
+                    >
+                        <Input
+                            v-model="forgotForm.email"
+                            label="Email"
+                            type="email"
+                            placeholder="you@example.com"
+                            name="resetEmail"
+                            autocomplete="email"
+                            :error="forgotErrors.email"
+                            reserve-error-line
+                            @update:model-value="forgotErrors.email = ''"
+                            @blur="validateForgotField('email')"
+                        >
+                            <template #leftIcon>
+                                <Mail aria-hidden="true" />
+                            </template>
+                        </Input>
+                        <div class="auth-code">
+                            <OTPInput
+                                v-model="forgotForm.code"
+                                :length="6"
+                                label="验证码"
+                                :status="forgotErrors.code ? 'error' : 'idle'"
+                                :error-message="forgotErrors.code"
+                                @update:model-value="forgotErrors.code = ''"
+                                @focusout="validateForgotField('code')"
+                                @complete="validateForgotField('code')"
+                            />
+                            <ButtonBase
+                                variant="outline"
+                                class="auth-code-button"
+                                :disabled="sendResetCodeLoading || resetCodeCountdown > 0"
+                                @click="handleSendResetCode"
+                            >
+                                {{ resetCodeCountdown > 0 ? `${resetCodeCountdown} 秒后重发` : '获取验证码' }}
+                            </ButtonBase>
+                        </div>
+                        <Input
+                            v-model="forgotForm.password"
+                            label="新密码"
+                            :type="showPassword ? 'text' : 'password'"
+                            name="newPassword"
+                            autocomplete="new-password"
+                            :error="forgotErrors.password"
+                            reserve-error-line
+                            @update:model-value="forgotErrors.password = ''"
+                            @blur="validateForgotField('password')"
+                        >
+                            <template #leftIcon>
+                                <Lock aria-hidden="true" />
+                            </template>
+                            <template #rightIcon>
+                                <button
+                                    type="button"
+                                    :aria-label="showPassword ? '隐藏新密码' : '显示新密码'"
+                                    @mousedown.prevent
+                                    @click="showPassword = !showPassword"
+                                >
+                                    <EyeOff v-if="showPassword" aria-hidden="true" />
+                                    <Eye v-else aria-hidden="true" />
+                                </button>
+                            </template>
+                        </Input>
+                        <ButtonBase type="submit" size="lg" class="w-full" :disabled="resetLoading">
+                            {{ resetLoading ? '重置中…' : '重置密码' }}
+                        </ButtonBase>
+                        <ButtonBase variant="ghost" class="auth-switch" @click="switchView('login')">
+                            已有账号？立即登录
                         </ButtonBase>
                     </form>
                 </template>
@@ -165,7 +246,9 @@
 import { inject, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { ButtonBase, Input, MorphingModal, OTPInput } from 'beui-vue'
 import { Eye, EyeOff, Lock, LogIn, Mail, X } from 'lucide-vue-next'
-import { webRegister, sendWebVerificationCode } from '@/api/frontend/auth'
+import {
+    sendWebResetPasswordCode, sendWebVerificationCode, webRegister, webResetPassword
+} from '@/api/frontend/auth'
 import { useCreatorStore } from '@/stores/creator'
 import { useFrontendUserStore } from '@/stores/frontend-user'
 
@@ -178,16 +261,22 @@ const loginHint = ref('')
 const showPassword = ref(false)
 const loginLoading = ref(false)
 const registerLoading = ref(false)
+const resetLoading = ref(false)
 const sendCodeLoading = ref(false)
+const sendResetCodeLoading = ref(false)
 const codeCountdown = ref(0)
+const resetCodeCountdown = ref(0)
 let countdownTimer
+let resetCountdownTimer
 let dialogSession = 0
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const loginForm = reactive({ username: '', password: '' })
 const registerForm = reactive({ email: '', code: '', password: '' })
+const forgotForm = reactive({ email: '', code: '', password: '' })
 const loginErrors = reactive({ username: '', password: '' })
 const registerErrors = reactive({ email: '', code: '', password: '' })
+const forgotErrors = reactive({ email: '', code: '', password: '' })
 
 /**
  * 校验邮箱字段非空与格式，供登录和注册表单复用。
@@ -234,22 +323,51 @@ function validateRegisterField(field) {
     return !registerErrors.password
 }
 
+/**
+ * 校验忘记密码表单中的邮箱、验证码和新密码字段。
+ */
+function validateForgotField(field) {
+    if (field === 'email') {
+        forgotErrors.email = getEmailError(forgotForm.email)
+        return !forgotErrors.email
+    }
+    if (field === 'code') {
+        if (!forgotForm.code) forgotErrors.code = '请输入验证码'
+        else if (!/^[0-9]{6}$/.test(forgotForm.code)) forgotErrors.code = '请输入 6 位数字验证码'
+        else forgotErrors.code = ''
+        return !forgotErrors.code
+    }
+    if (!forgotForm.password) {
+        forgotErrors.password = '请输入新密码'
+    } else if (forgotForm.password.length < 6 || forgotForm.password.length > 20) {
+        forgotErrors.password = '密码长度在 6 到 20 个字符'
+    } else {
+        forgotErrors.password = ''
+    }
+    return !forgotErrors.password
+}
+
 watch(viewId, (view) => {
     if (view !== null) return
 
     dialogSession++
     clearInterval(countdownTimer)
+    clearInterval(resetCountdownTimer)
     codeCountdown.value = 0
+    resetCodeCountdown.value = 0
     showPassword.value = false
     Object.assign(loginForm, { username: '', password: '' })
     Object.assign(registerForm, { email: '', code: '', password: '' })
+    Object.assign(forgotForm, { email: '', code: '', password: '' })
     Object.assign(loginErrors, { username: '', password: '' })
     Object.assign(registerErrors, { email: '', code: '', password: '' })
+    Object.assign(forgotErrors, { email: '', code: '', password: '' })
 })
 
 onBeforeUnmount(() => {
     dialogSession++
     clearInterval(countdownTimer)
+    clearInterval(resetCountdownTimer)
 })
 
 /**
@@ -266,6 +384,7 @@ function open(action = '') {
 function switchView(view) {
     if (viewId.value === view) return
 
+    const carriedEmail = view === 'forgot' && viewId.value === 'login' ? loginForm.username.trim() : ''
     if (viewId.value === 'login') {
         Object.assign(loginForm, { username: '', password: '' })
         Object.assign(loginErrors, { username: '', password: '' })
@@ -273,6 +392,13 @@ function switchView(view) {
     if (viewId.value === 'register') {
         Object.assign(registerForm, { email: '', code: '', password: '' })
         Object.assign(registerErrors, { email: '', code: '', password: '' })
+    }
+    if (viewId.value === 'forgot') {
+        Object.assign(forgotForm, { email: '', code: '', password: '' })
+        Object.assign(forgotErrors, { email: '', code: '', password: '' })
+    }
+    if (carriedEmail) {
+        forgotForm.email = carriedEmail
     }
     showPassword.value = false
     viewId.value = view
@@ -354,6 +480,59 @@ async function handleRegister() {
     }
 }
 
+/**
+ * 向已注册邮箱发送忘记密码验证码，发送成功后在当前会话内限制重复点击频率。
+ */
+async function handleSendResetCode() {
+    if (sendResetCodeLoading.value || resetCodeCountdown.value > 0) return
+    if (!validateForgotField('email') || viewId.value !== 'forgot') return
+    const session = dialogSession
+    sendResetCodeLoading.value = true
+    try {
+        const res = await sendWebResetPasswordCode(forgotForm.email.trim())
+        if (res.success && session === dialogSession) {
+            showFrontendAuthToast('验证码已发送到您的邮箱')
+            resetCodeCountdown.value = 60
+            clearInterval(resetCountdownTimer)
+            resetCountdownTimer = setInterval(() => {
+                resetCodeCountdown.value--
+                if (!resetCodeCountdown.value) clearInterval(resetCountdownTimer)
+            }, 1000)
+        }
+    } catch {
+        // 请求错误由 axios 统一展示。
+    } finally {
+        sendResetCodeLoading.value = false
+    }
+}
+
+/**
+ * 校验邮箱、验证码与新密码并重置登录密码，成功后返回登录视图并回填邮箱。
+ */
+async function handleResetPassword() {
+    if (resetLoading.value) return
+    const valid = validateForgotField('email')
+        & validateForgotField('code')
+        & validateForgotField('password')
+    if (!valid || viewId.value !== 'forgot') return
+    const session = dialogSession
+    resetLoading.value = true
+    try {
+        const email = forgotForm.email.trim()
+        const { code, password } = forgotForm
+        const res = await webResetPassword(email, code, password)
+        if (res.success && session === dialogSession) {
+            showFrontendAuthToast('密码重置成功，请登录')
+            switchView('login')
+            loginForm.username = email
+        }
+    } catch {
+        // 请求错误由 axios 统一展示。
+    } finally {
+        resetLoading.value = false
+    }
+}
+
 defineExpose({ open })
 </script>
 
@@ -371,10 +550,17 @@ defineExpose({ open })
 .frontend-auth-overlay :deep(.frontend-auth-panel) {
     max-width: 26rem;
     max-height: 100%;
+    overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     background: var(--beui-auth-panel);
     border-color: var(--beui-border-strong);
+}
+
+.frontend-auth-overlay :deep(.frontend-auth-panel::-webkit-scrollbar) {
+    display: none;
 }
 
 :global(.dark .frontend-auth-overlay .frontend-auth-panel) {
@@ -484,6 +670,13 @@ defineExpose({ open })
     right: 0;
     height: 44px;
     white-space: nowrap;
+}
+
+.auth-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
 }
 
 .auth-switch {
