@@ -30,6 +30,8 @@ public class MonitorPageResolverImpl implements MonitorPageResolver {
 
     private static final Map<String, String> STATIC_TITLES = Map.ofEntries(
             Map.entry("HOME", "首页"),
+            Map.entry("WIKI_LIST", "知识库"),
+            Map.entry("WIKI", "知识库"),
             Map.entry("MEMORY_LIST", "碎记"),
             Map.entry("ARCHIVE", "归档"),
             Map.entry("CATEGORY", "分类"),

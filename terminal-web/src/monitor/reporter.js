@@ -2,6 +2,8 @@ import { getToken } from '@/composables/cookie'
 import { MONITOR_REPORT_PATH } from '@/api/frontend/monitor'
 import { monitorConfig } from '@/monitor/config'
 
+const NON_RETRYABLE_ERROR_CODES = new Set(['10001', '10004', '10007', '10008'])
+
 let queue = []
 let flushTimer = null
 let destroyed = false
@@ -132,9 +134,11 @@ async function sendWithRetry(payload, keepalive = false) {
             }
             if (response.ok) {
                 const result = await response.json()
-                return result?.success === true
+                if (result?.success === true) return true
+                if (isNonRetryableBizError(result?.errorCode)) return true
+            } else if (![408, 429].includes(response.status) && response.status < 500) {
+                return true
             }
-            if (![408, 429].includes(response.status) && response.status < 500) return true
         } catch {
             // 网络异常按有限次数退避重试。
         }
@@ -187,6 +191,13 @@ function handleVisibilityChange() {
  */
 function handlePageHide() {
     flushMonitorEvents(true)
+}
+
+/**
+ * 判断后端业务错误码是否属于参数校验或权限类不可重试异常，避免坏批次永久阻塞上报队列。
+ */
+function isNonRetryableBizError(errorCode) {
+    return errorCode != null && NON_RETRYABLE_ERROR_CODES.has(String(errorCode))
 }
 
 /**

@@ -89,7 +89,7 @@ const routes = [
                 component: () => import('@/pages/frontend/wiki-list.vue'),
                 meta: {
                     title: '知识库',
-                    monitorPageType: 'WIKI'
+                    monitorPageType: 'WIKI_LIST'
                 }
             },
             {

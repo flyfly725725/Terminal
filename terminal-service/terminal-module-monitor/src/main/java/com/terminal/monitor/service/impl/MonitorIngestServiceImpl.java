@@ -117,7 +117,7 @@ public class MonitorIngestServiceImpl implements MonitorIngestService {
     private void validatePageView(MonitorEventCommand event) {
         validateUuid(event.getPageViewId(), "pageViewId");
         MonitorPageTypeEnum pageType = enumValue(MonitorPageTypeEnum.class, event.getPageType());
-        if ((pageType == MonitorPageTypeEnum.ARTICLE || pageType == MonitorPageTypeEnum.WIKI
+        if ((pageType == MonitorPageTypeEnum.ARTICLE
                 || pageType == MonitorPageTypeEnum.WIKI_ARTICLE || pageType == MonitorPageTypeEnum.MEMORY)
                 && (event.getContentId() == null || event.getContentId().isBlank())) {
             invalid("当前页面类型必须提供 contentId");

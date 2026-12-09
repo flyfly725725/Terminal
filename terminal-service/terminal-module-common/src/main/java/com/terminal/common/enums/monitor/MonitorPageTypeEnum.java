@@ -3,6 +3,7 @@ package com.terminal.common.enums.monitor;
 public enum MonitorPageTypeEnum {
     HOME,
     ARTICLE,
+    WIKI_LIST,
     WIKI,
     WIKI_ARTICLE,
     MEMORY_LIST,
