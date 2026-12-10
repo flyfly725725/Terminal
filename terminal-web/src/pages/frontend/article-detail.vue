@@ -323,12 +323,22 @@
     <ArticleActions v-bind="articleActionProps" v-on="articleActionEvents" />
   </nav>
 
+  <component
+    :is="articleEditor"
+    v-if="articleEditor && canEditArticle"
+    :key="`${route.params.articleId}:${editPermissionUserUuid}`"
+    ref="articleEditorRef"
+    :scope="articleEditorScope"
+    beui
+    @saved="handleArticleSaved"
+  />
+
   <Footer class="article-site-footer" />
   <div v-if="!loading && !errorMessage" class="mobile-action-spacer" aria-hidden="true"></div>
 </template>
 
 <script setup>
-import { computed, defineAsyncComponent, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, inject, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useDark } from '@vueuse/core'
 import { AgentIcon, Breadcrumb, TextReveal } from 'beui-vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -370,15 +380,24 @@ const authorAvatarBroken = ref(false)
 const summaryExpanded = ref(true)
 const showBackToTop = ref(false)
 const commentFocused = ref(false)
+const articleEditor = shallowRef(null)
+const articleEditorRef = ref(null)
+const articleEditorLoading = ref(false)
+const editPermissionUserUuid = ref(null)
 
 let headingObserver = null
 let requestSequence = 0
 
 const displayAuthor = computed(() => article.value.author || '匿名作者')
+const canEditArticle = computed(() => frontendUserStore.isLoggedIn && article.value.canEdit === true
+    && editPermissionUserUuid.value === frontendUserStore.userInfo.uuid)
+const articleEditorScope = computed(() => frontendUserStore.isAdmin ? 'admin' : 'creator')
 const articleActionProps = computed(() => ({
   liked: liked.value,
   saved: saved.value,
   loading: interactionLoading.value,
+  canEdit: canEditArticle.value,
+  editLoading: articleEditorLoading.value,
   likeCount: Number(article.value.likeNum || 0),
   favoriteCount: Number(article.value.favoriteNum || 0),
   commentCount: Number(article.value.commentNum || 0),
@@ -386,10 +405,11 @@ const articleActionProps = computed(() => ({
 }))
 const articleActionEvents = {
   'like-click': event => guardInteractionClick(event, '点赞'),
-  'copy-click': copyShareOnLegacyBrowser,
+  'copy-error': () => showMessage('复制失败', 'error'),
   like: toggleLike,
   favorite: toggleFavorite,
-  comment: scrollToComments
+  comment: scrollToComments,
+  edit: openArticleEditor
 }
 const categoryArticleRoute = computed(() => ({
   path: '/category/article/list',
@@ -438,6 +458,7 @@ function resetArticleState() {
 
 async function refreshArticleDetail(articleId) {
   const currentSequence = ++requestSequence
+  const userUuid = frontendUserStore.userInfo.uuid
   resetArticleState()
   loading.value = true
   errorMessage.value = ''
@@ -457,6 +478,7 @@ async function refreshArticleDetail(articleId) {
     if (!res.data) throw new Error('文章内容为空')
 
     article.value = res.data
+    editPermissionUserUuid.value = userUuid
     if (article.value.title) document.title = `${article.value.title} - 终端旁的碎语`
     saved.value = Boolean(res.data.isFavorited)
     liked.value = Boolean(res.data.isLiked)
@@ -471,6 +493,43 @@ async function refreshArticleDetail(articleId) {
   } finally {
     if (currentSequence === requestSequence) loading.value = false
   }
+}
+
+/**
+ * 首次点击时加载共享编辑器，路由或登录账号已变化时放弃弹出。
+ */
+async function openArticleEditor() {
+  if (!canEditArticle.value || articleEditorLoading.value) return
+
+  const articleId = route.params.articleId
+  const currentArticle = article.value
+  const userUuid = frontendUserStore.userInfo.uuid
+  articleEditorLoading.value = true
+  try {
+    if (!articleEditor.value) {
+      const { default: editor } = await import('@/components/ArticleEditorDialog.vue')
+      articleEditor.value = editor
+      await nextTick()
+    }
+    if (!canEditArticle.value || article.value !== currentArticle || route.params.articleId !== articleId
+        || frontendUserStore.userInfo.uuid !== userUuid) return
+    await articleEditorRef.value?.openEdit(articleId)
+  } catch {
+    // 文章请求失败时由拦截器提示，组件加载失败时在当前页提示。
+    if (!articleEditor.value) showMessage('编辑器加载失败，请重试', 'error')
+  } finally {
+    articleEditorLoading.value = false
+  }
+}
+
+/**
+ * 保存后重新读取正文，转为草稿时切换到作者预览。
+ */
+function handleArticleSaved(status) {
+  if (status === 0 && route.query.preview !== '1') {
+    return router.replace({ path: route.path, query: { ...route.query, preview: '1' } })
+  }
+  return refreshArticleDetail(route.params.articleId)
 }
 
 /**
@@ -596,30 +655,6 @@ function getArticleShareText() {
   return `终端旁的碎语-${article.value.title || '文章'} 链接:${window.location.href}`
 }
 
-/**
- * 浏览器缺少 Clipboard API 时，继续通过现有的选区复制方式分享文章。
- */
-function copyShareOnLegacyBrowser(event) {
-  if (navigator.clipboard?.writeText) return
-  event.preventDefault()
-
-  const textarea = document.createElement('textarea')
-  textarea.value = getArticleShareText()
-  textarea.style.position = 'fixed'
-  textarea.style.opacity = '0'
-  document.body.appendChild(textarea)
-  try {
-    textarea.select()
-    if (!document.execCommand('copy')) throw new Error('复制失败')
-    showMessage('链接已复制')
-  } catch {
-    showMessage('复制失败', 'error')
-  } finally {
-    textarea.remove()
-    event.currentTarget?.focus({ preventScroll: true })
-  }
-}
-
 function requireLogin(action) {
   if (frontendUserStore.isLoggedIn) return false
   window.dispatchEvent(new CustomEvent('open-login-dialog', { detail: { action } }))
@@ -670,7 +705,7 @@ function changeCommentCount(delta) {
 }
 
 /**
- * 登录后原位同步点赞和收藏，保留正文、目录以及当前阅读位置。
+ * 登录状态变化后原位同步互动和编辑权限，保留当前阅读位置。
  */
 async function handleAuthChanged() {
   const articleId = route.params.articleId
@@ -678,6 +713,7 @@ async function handleAuthChanged() {
   if (loading.value || errorMessage.value) return refreshArticleDetail(articleId)
 
   const sequence = ++requestSequence
+  const userUuid = frontendUserStore.userInfo.uuid
   interactionLoading.value = true
   try {
     const res = await getArticleDetail(articleId, true, route.query.preview === '1', requestOptions)
@@ -687,6 +723,8 @@ async function handleAuthChanged() {
     saved.value = Boolean(res.data.isFavorited)
     article.value.likeNum = res.data.likeNum
     article.value.favoriteNum = res.data.favoriteNum
+    article.value.canEdit = res.data.canEdit
+    editPermissionUserUuid.value = userUuid
   } catch {
     // 请求失败提示已由拦截器处理。
   } finally {
@@ -760,7 +798,7 @@ refreshArticleDetail(route.params.articleId)
 }
 
 .article-page {
-  --article-action-rail-width: 108px;
+  --article-action-rail-width: 64px;
   --article-column-gap: 44px;
   width: min(1248px, calc(100% - 48px));
   min-height: calc(100vh - 150px);
@@ -852,44 +890,13 @@ refreshArticleDetail(route.params.articleId)
 }
 
 .article-action-rail-inner {
-  --article-action-icon-size: 1.25rem;
   display: grid;
-  gap: 10px;
-  padding: 10px 12px;
+  gap: 4px;
+  padding: 6px;
   background: var(--beui-background);
   border: 1px solid var(--beui-border);
   border-radius: 7px;
 }
-
-.article-action-rail-inner.article-action-buttons :deep(button) {
-  min-height: 2.5rem;
-  justify-content: flex-start;
-  gap: 8px;
-  padding-inline: 10px;
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.5rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.article-action-rail-inner :deep(:is(.be-bookmark-button-label, .be-copy-button-label)) {
-  padding: 0;
-}
-
-.article-action-rail-inner :deep(button svg),
-.article-action-rail-inner :deep(.be-like-icon),
-.article-action-rail-inner :deep(.be-like-heart),
-.article-action-rail-inner :deep(.be-copy-button-icon) {
-  width: var(--article-action-icon-size);
-  height: var(--article-action-icon-size);
-  flex-shrink: 0;
-}
-
-.article-action-buttons :deep(button) {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
 
 .article-hero {
   margin-bottom: 12px;
@@ -1647,7 +1654,7 @@ refreshArticleDetail(route.params.articleId)
     align-items: center;
     justify-content: safe center;
     gap: 12px;
-    padding: 4px;
+    padding-inline: 4px;
     overflow-x: auto;
   }
 

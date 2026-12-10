@@ -337,6 +337,7 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
             log.warn("===> 查询文章不存在articleId:{}", id);
             throw new BizException(ResultCodeEnum.ARTICLE_NOT_EXIST);
         }
+        permissionUtil.checkOwnership(articleDO.getAuthorId());
 
         //查询文章内容
         ArticleContentDO articleContentDO = articleContentMapper.selectByArticleId(id);

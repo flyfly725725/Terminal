@@ -123,6 +123,12 @@ public class FindArticleDetailRspVO {
      * 当前请求是否已登录
      */
     private Boolean isLoggedIn;
+
+    /**
+     * 当前登录用户是否为具备编辑权限的文章作者。
+     */
+    private Boolean canEdit;
+
     /**
      * 标签集合
      */

@@ -216,11 +216,14 @@ public class ArticleServiceImpl implements ArticleService {
             throw new BizException(ResultCodeEnum.ARTICLE_NOT_EXIST);
         }
 
+        boolean isLoggedIn = StpUtil.isLogin();
+        String userUuid = isLoggedIn ? StpUtil.getLoginIdAsString() : null;
+        boolean isAuthor = isLoggedIn && Objects.equals(articleDO.getAuthorId(), userUuid);
+
         // 管理预览先核验权限，仅管理员或创作者本人可查看草稿。
         boolean isManagementPreview = Boolean.TRUE.equals(findArticleDetailReqVO.getPreview())
-                && StpUtil.isLogin()
-                && (StpUtil.hasRole("ADMIN") || (StpUtil.hasRole("CREATOR")
-                && Objects.equals(articleDO.getAuthorId(), StpUtil.getLoginIdAsString())));
+                && isLoggedIn
+                && (StpUtil.hasRole("ADMIN") || (isAuthor && StpUtil.hasRole("CREATOR")));
         boolean isDraftPreview = isManagementPreview
                 && Objects.equals(articleDO.getStatus(), ArticleStatusEnum.ARTICLE_STATUS_DRAFT.getCode());
         if (!Objects.equals(articleDO.getStatus(), ArticleStatusEnum.ARTICLE_STATUS_PUBLISHED.getCode())
@@ -251,13 +254,13 @@ public class ArticleServiceImpl implements ArticleService {
                 .favoriteNum(defaultCount(articleDO.getFavoriteNum()))
                 .isLiked(false)
                 .isFavorited(false)
-                .isLoggedIn(StpUtil.isLogin())
+                .isLoggedIn(isLoggedIn)
+                .canEdit(isAuthor && (StpUtil.hasRole("ADMIN") || StpUtil.hasRole("CREATOR")))
                 .totalWords(totalWords)
                 .readTime(MarkdownStatsUtil.calculateReadingTime(totalWords))
                 .build();
 
-        if (StpUtil.isLogin()) {
-            String userUuid = StpUtil.getLoginIdAsString();
+        if (isLoggedIn) {
             vo.setIsLiked(articleLikeMapper.isLiked(articleId, userUuid));
             vo.setIsFavorited(articleFavoriteMapper.isFavorited(articleId, userUuid));
         }

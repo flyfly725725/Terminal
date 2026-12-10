@@ -507,7 +507,7 @@ async function submit(status) {
         if (!result.success) return
         showMessage(status === 0 ? '已保存为草稿' : (isEditing.value ? '保存成功' : '发布成功'))
         visible.value = false
-        emit('saved')
+        emit('saved', status)
     } finally {
         submitting.value = false
         submitStatus.value = null
