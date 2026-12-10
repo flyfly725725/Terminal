@@ -1,18 +1,23 @@
 <template>
     <div :class="scope === 'creator' ? 'creator-interactions' : 'admin-page-stack'">
         <!-- 顶部互动统计 -->
-        <Card v-if="scope === 'creator'" class="interaction-metrics">
-            <div v-for="item in metrics" :key="item.key" class="metric-panel">
-                <span class="metric-icon">
-                    <component :is="item.icon" :size="18" aria-hidden="true" />
-                </span>
-                <div class="metric-content">
-                    <span>{{ item.label }}</span>
-                    <strong><AnimatedNumber :value="Number(overview[item.key] || 0)" /></strong>
-                    <small>近 7 天 +{{ formatNumber(overview[item.recentKey]) }}</small>
-                </div>
-            </div>
-        </Card>
+        <section v-if="scope === 'creator'" class="interaction-metrics" aria-label="互动概览">
+            <Card v-for="item in metrics" :key="item.key" size="compact" class="metric-panel">
+                <CardContent class="metric-content">
+                    <div class="metric-heading">
+                        <span>{{ item.label }}</span>
+                        <component :is="item.icon" :size="16" aria-hidden="true" />
+                    </div>
+                    <strong class="metric-value">
+                        <AnimatedNumber :value="Number(overview[item.key] || 0)" :format="formatNumber" />
+                    </strong>
+                    <small class="metric-recent">
+                        <span>近 7 天</span>
+                        <span>+{{ formatNumber(overview[item.recentKey]) }}</span>
+                    </small>
+                </CardContent>
+            </Card>
+        </section>
         <div v-else class="admin-interaction-metrics">
             <div v-for="item in metrics" :key="item.key" class="admin-interaction-metric">
                 <span class="admin-interaction-label">{{ item.label }}</span>
@@ -22,19 +27,7 @@
         </div>
 
         <!-- 筛选区域 -->
-        <div v-if="scope === 'creator'" class="interaction-filter-panel">
-            <div class="creator-list-filters">
-                <CreatorSelect :model-value="activeTab" :options="tabOptions" label="互动类型"
-                               class="creator-filter-select" @update:model-value="handleTabChange" />
-                <CreatorDatePicker :model-value="dateRange" :presets="creatorDatePresets" class="creator-filter-date"
-                                   @update:model-value="changeDateRange" />
-                <div class="creator-list-actions">
-                    <ButtonBase variant="outline" :disabled="loading" @click="search">查询</ButtonBase>
-                    <ButtonBase variant="ghost" @click="reset">重置</ButtonBase>
-                </div>
-            </div>
-        </div>
-        <section v-else class="admin-surface-card admin-surface-card--flush" aria-label="互动筛选">
+        <section v-if="scope === 'admin'" class="admin-surface-card admin-surface-card--flush" aria-label="互动筛选">
             <div class="admin-interaction-tabs">
                 <Tabs :model-value="activeTab" variant="underline" @update:model-value="handleTabChange">
                     <TabsList aria-label="互动类型">
@@ -76,45 +69,61 @@
         </section>
 
         <!-- 创作者列表视图 -->
-        <template v-if="scope === 'creator'">
-            <div ref="listRef" class="interaction-list" aria-live="polite" :aria-busy="loading">
-                <div v-if="loading" class="creator-list-loader" role="status" aria-label="加载中">
-                    <Loader variant="comet" />
+        <Card v-if="scope === 'creator'" size="compact" class="interaction-history" role="region" aria-label="互动记录">
+            <form class="creator-list-filters interaction-filter-panel" aria-label="互动筛选" @submit.prevent="search">
+                <CreatorSelect :model-value="activeTab" :options="tabOptions" label="互动类型"
+                               class="creator-filter-select" @update:model-value="handleTabChange" />
+                <CreatorDatePicker :model-value="dateRange" :presets="creatorDatePresets" class="creator-filter-date"
+                                   @update:model-value="changeDateRange" />
+                <div class="creator-list-actions">
+                    <ButtonBase type="button" variant="ghost" @click="reset">重置</ButtonBase>
+                    <ButtonBase type="submit" variant="outline" :disabled="loading">查询</ButtonBase>
                 </div>
-                <SharedLayoutBg v-else-if="records.length" :inset="0">
-                    <article v-for="item in records" :key="item.id" class="interaction-item">
-                        <div class="interaction-item-meta">
-                            <span class="interaction-user">
-                                <LucideUser :size="14" aria-hidden="true" />
-                                {{ item.nickname || '用户已删除' }}
-                            </span>
-                            <time>{{ formatTime(item.createTime) }}</time>
-                            <span v-if="activeTab === 'comment'" class="interaction-status"
-                                  :class="statusType(item.status)">
-                                <component :is="statusIcon(item.status)" :size="14" aria-hidden="true" />
-                                {{ statusText(item.status) }}
-                            </span>
+            </form>
+
+            <div ref="listRef" class="interaction-list" aria-live="polite" :aria-busy="loading">
+                <div v-if="loading" class="interaction-empty" role="status" aria-label="加载中">
+                    <Loader variant="comet" :size="24" />
+                </div>
+                <SharedLayoutBg v-else-if="records.length" as="ul" :inset="0">
+                    <li v-for="item in records" :key="item.id" class="interaction-item">
+                        <div class="interaction-record">
+                            <Avatar :name="item.nickname || '用户已删除'" :src="item.avatar || undefined"
+                                    size="sm" class="interaction-avatar" aria-hidden="true" />
+                            <div class="interaction-record-body">
+                                <div class="interaction-item-header">
+                                    <span class="interaction-user">{{ item.nickname || '用户已删除' }}</span>
+                                    <div class="interaction-item-meta">
+                                        <span v-if="activeTab === 'comment'" class="interaction-status"
+                                              :class="statusType(item.status)">
+                                            <component :is="statusIcon(item.status)" :size="12" aria-hidden="true" />
+                                            {{ statusText(item.status) }}
+                                        </span>
+                                        <time :datetime="item.createTime || undefined">
+                                            {{ formatTime(item.createTime) }}
+                                        </time>
+                                    </div>
+                                </div>
+                                <p v-if="activeTab === 'comment'" class="interaction-comment">{{ item.content }}</p>
+                                <RouterLink :to="`/article/${item.articleId}`" target="_blank" rel="noopener"
+                                            class="interaction-article-title">
+                                    <FileText :size="14" aria-hidden="true" />
+                                    <span>{{ item.articleTitle || '未命名文章' }}</span>
+                                    <ArrowUpRight :size="13" aria-hidden="true" />
+                                </RouterLink>
+                            </div>
                         </div>
-                        <p v-if="activeTab === 'comment'" class="interaction-comment">{{ item.content }}</p>
-                        <div class="interaction-article-row">
-                            <span class="interaction-action-label">
-                                {{ activeTab === 'comment' ? '评论了' : activeTab === 'like' ? '点赞了' : '收藏了' }}
-                            </span>
-                            <button type="button" class="interaction-article-title"
-                                    @click="openArticle(item.articleId)">
-                                {{ item.articleTitle || '未命名文章' }}
-                            </button>
-                        </div>
-                    </article>
+                    </li>
                 </SharedLayoutBg>
                 <div v-else class="interaction-empty">
                     <component :is="activeTabOption.icon" :size="26" aria-hidden="true" />
                     <p>暂无符合条件的{{ activeTabOption.label }}记录</p>
                 </div>
             </div>
-            <CreatorPagination :current="current" :size="size" :total="total" :loading="loading"
+            <CreatorPagination class="interaction-pagination" :current="current" :size="size" :total="total"
+                               :loading="loading"
                                @page-change="goToPage" @size-change="handleSizeChange" />
-        </template>
+        </Card>
 
         <!-- 管理员表格视图 -->
         <section v-else class="admin-surface-card admin-surface-card--table" aria-label="互动明细列表">
@@ -213,11 +222,11 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { format } from 'date-fns'
 import {
-    AnimatedNumber, ButtonBase, Card, ClickBurst, DeleteButton, Input, Loader, NumberTicker,
+    AnimatedNumber, Avatar, ButtonBase, Card, CardContent, ClickBurst, DeleteButton, Input, Loader, NumberTicker,
     SharedLayoutBg, Tabs, TabsList, TabsTrigger
 } from 'beui-vue'
 import {
-    Bookmark, CircleCheck as LucideCircleCheck, Clock as LucideClock,
+    ArrowUpRight, Bookmark, CircleCheck as LucideCircleCheck, Clock as LucideClock,
     Eye, EyeOff, FileText, MessageSquare, ThumbsUp, User as LucideUser
 } from 'lucide-vue-next'
 import CreatorDatePicker from '@/layouts/creator/components/CreatorDatePicker.vue'
@@ -591,11 +600,6 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
 
 /* 创作者中心互动视图样式 */
 .creator-interactions {
-    --interaction-border: var(--beui-border);
-    --interaction-text: var(--beui-foreground);
-    --interaction-muted: var(--beui-muted-foreground);
-    --interaction-accent: var(--beui-accent-text);
-    --interaction-surface: var(--beui-card);
     display: flex;
     height: 100%;
     min-height: 0;
@@ -603,112 +607,180 @@ onMounted(() => Promise.all([fetchOverview(), fetchRecords()]))
     gap: 16px;
     container-type: inline-size;
 }
-.creator-interactions > :not(.interaction-list) { flex-shrink: 0; }
+
 .interaction-metrics {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding: 0;
-    border: 1px solid var(--interaction-border);
-    border-radius: 12px;
-    background: var(--interaction-surface);
-}
-.creator-interactions .metric-panel {
-    display: flex;
-    min-width: 0;
-    min-height: 90px;
-    align-items: center;
+    flex-shrink: 0;
     gap: 12px;
-    padding: 14px 18px;
-    border: 0;
-    border-right: 1px solid var(--interaction-border);
-    border-radius: 0;
-    background: transparent;
 }
-.creator-interactions .metric-panel:last-child { border-right: 0; }
-.metric-icon {
+
+.metric-panel {
+    --be-card-inset: 14px;
+    border-radius: 12px;
+    background: var(--beui-card);
+}
+
+.metric-content {
     display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    flex: 0 0 auto;
-    border: 1px solid var(--interaction-border);
-    border-radius: 7px;
-    color: var(--interaction-muted);
-    font-size: 18px;
+    gap: 6px;
 }
-.creator-interactions .metric-content { min-width: 0; }
-.creator-interactions .metric-panel strong {
-    display: block;
-    margin: 4px 0;
-    color: var(--interaction-text);
-    font-size: 22px;
-    font-weight: 600;
-    line-height: 1.25;
+
+.metric-heading,
+.metric-recent {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 6px;
+    color: var(--beui-muted-foreground);
+    font-size: 12px;
+}
+
+.metric-heading { justify-content: space-between; }
+
+.metric-value {
+    font-size: 26px;
+    font-weight: 650;
+    line-height: 1.15;
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
 }
-.creator-interactions .metric-panel span,
-.creator-interactions .metric-panel small { display: block; color: var(--interaction-muted); font-size: 12px; }
-.creator-interactions .metric-panel small { font-size: 11px; }
-.interaction-filter-panel {
-    display: flex;
-    flex-direction: column;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--interaction-border);
-    container-type: inline-size;
+
+.metric-recent > :last-child {
+    color: var(--beui-accent-text);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
 }
+
+.interaction-history {
+    min-height: 0;
+    flex: 1;
+    gap: 0;
+    padding: 0;
+    border-radius: 12px;
+}
+
+.interaction-filter-panel {
+    flex-shrink: 0;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--beui-border);
+}
+
+.interaction-filter-panel .creator-list-actions { margin-inline-start: auto; }
+
 .interaction-list {
     min-height: 0;
     flex: 1;
+    padding: 4px 8px;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
 }
-.interaction-item { padding: 14px 12px; border-bottom: 1px solid var(--interaction-border); border-radius: 10px; }
+
+.interaction-item {
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--beui-border);
+}
+
 .interaction-item:last-child { border-bottom: 0; }
+
+.interaction-record {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+}
+
+.interaction-avatar { margin-top: 1px; }
+
+.interaction-record-body { display: grid; gap: 6px; }
+
+.interaction-item-header,
 .interaction-item-meta {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 6px 14px;
-    color: var(--interaction-muted);
-    font-size: 12px;
+    gap: 4px 10px;
 }
-.interaction-user { display: inline-flex; min-width: 0; align-items: center; gap: 5px; overflow-wrap: anywhere; }
-.interaction-user svg { width: 14px; height: 14px; flex-shrink: 0; }
-.interaction-status { display: inline-flex; align-items: center; gap: 4px; }
-.interaction-status.success { color: var(--interaction-accent); }
-.interaction-status.warning { color: var(--beui-warning-text); }
-.interaction-comment {
-    margin: 10px 0;
-    color: var(--interaction-text);
+
+.interaction-item-header { justify-content: space-between; }
+
+.interaction-user {
+    min-width: 0;
     font-size: 14px;
-    line-height: 1.7;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.interaction-item-meta {
+    color: var(--beui-muted-foreground);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.interaction-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--beui-muted);
+    white-space: nowrap;
+}
+
+.interaction-status.success { color: var(--beui-accent-text); }
+.interaction-status.warning { color: var(--beui-warning-text); }
+
+.interaction-comment {
+    font-size: 14px;
+    line-height: 1.6;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
-.interaction-article-row { display: flex; align-items: baseline; gap: 6px; margin-top: 8px; font-size: 13px; }
-.interaction-action-label { flex-shrink: 0; color: var(--interaction-muted); }
+
 .interaction-article-title {
+    display: inline-flex;
+    width: fit-content;
     min-width: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--interaction-text);
-    text-align: left;
+    max-width: 100%;
+    align-items: flex-start;
+    gap: 6px;
+    color: var(--beui-muted-foreground);
+    font-size: 13px;
     overflow-wrap: anywhere;
-    cursor: pointer;
+    transition: color 150ms ease;
 }
-.interaction-article-title:hover { color: var(--interaction-accent); }
-.interaction-empty { display: grid; justify-items: center; padding: 56px 0; color: var(--interaction-muted); font-size: 14px; text-align: center; }
-.interaction-empty p { margin-top: 10px; }
+
+.interaction-article-title svg { flex-shrink: 0; margin-top: 3px; }
+.interaction-article-title:is(:hover, :focus-visible) { color: var(--beui-accent-text); }
+
+.interaction-empty {
+    display: grid;
+    min-height: 100%;
+    place-content: center;
+    justify-items: center;
+    gap: 10px;
+    padding: 24px 12px;
+    color: var(--beui-muted-foreground);
+    font-size: 14px;
+    text-align: center;
+}
+
+.interaction-history .interaction-pagination {
+    flex-shrink: 0;
+    padding: 10px 16px;
+}
+
 @container (max-width: 600px) {
-    .creator-interactions .metric-panel { gap: 8px; padding: 12px; }
-    .creator-interactions .metric-icon { display: none; }
+    .interaction-metrics { gap: 8px; }
+    .interaction-metrics .metric-panel { --be-card-inset: 10px; }
+    .metric-value { font-size: 21px; }
+    .interaction-filter-panel,
+    .interaction-history .interaction-pagination { padding-inline: 12px; }
 }
+
 @container (max-width: 440px) {
-    .creator-interactions .creator-filter-select,
-    .creator-interactions .creator-filter-date,
-    .creator-interactions .creator-list-actions { width: 100%; }
+    .interaction-filter-panel .creator-filter-date { flex: 1 1 200px; }
+    .interaction-item-header { align-items: flex-start; }
 }
 </style>
