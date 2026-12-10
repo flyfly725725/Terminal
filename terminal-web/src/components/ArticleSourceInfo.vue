@@ -1,12 +1,11 @@
 <template>
-    <div v-if="details && sourceType === 2" class="article-source-notice">
-        <strong>转载说明</strong>
-        <p>本文为转载文章，版权归原作者所有。</p>
-        <a v-if="validSourceUrl" :href="sourceUrl.trim()" target="_blank" rel="noopener noreferrer">
-            原文链接：{{ sourceUrl.trim() }}
-        </a>
-        <p v-else>原文链接待补充</p>
-    </div>
+    <p v-if="details && sourceType === 2" class="article-source-notice">
+        <template v-if="validSourceUrl">
+            本文转载自：<a :href="sourceUrl.trim()" target="_blank"
+                      rel="noopener noreferrer">{{ sourceUrl.trim() }}</a>，版权归原作者所有。
+        </template>
+        <template v-else>转载文章，版权归原作者所有。</template>
+    </p>
     <span v-else-if="!details && sourceLabel" class="article-source-badge"
           :class="sourceType === 1 ? 'is-original' : 'is-reprint'">{{ sourceLabel }}</span>
 </template>
@@ -40,17 +39,15 @@ const validSourceUrl = computed(() => isValidArticleSourceUrl(props.sourceUrl))
 .is-original { color: var(--beui-success, #047857); }
 .is-reprint { color: var(--beui-warning-text, #b45309); }
 .article-source-notice {
-    margin: 20px 0;
-    padding: 14px 16px;
-    border: 1px solid var(--beui-border-strong, #e5e7eb);
-    border-radius: 8px;
+    margin: 0 0 12px;
     color: var(--beui-muted-foreground, #4b5563);
-    background: var(--beui-card, #f9fafb);
     font-size: 13px;
-    line-height: 1.8;
+    line-height: 1.6;
     overflow-wrap: anywhere;
 }
-.article-source-notice strong { font-weight: 500; color: var(--beui-foreground, inherit); }
-.article-source-notice p { margin: 4px 0; }
-.article-source-notice a { color: var(--beui-accent-text, #047857); text-decoration: underline; text-underline-offset: 3px; }
+.article-source-notice a {
+    color: var(--beui-accent-text, #047857);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
 </style>

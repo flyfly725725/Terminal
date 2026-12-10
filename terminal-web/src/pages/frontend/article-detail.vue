@@ -32,7 +32,8 @@
               class="article-title-reveal"
               :text="article.title || ''"
               split="char"
-              :stagger="0.016"
+              :delay="reducedMotion ? 0 : 0.6"
+              :stagger="reducedMotion ? 0 : 0.02"
               :blur="5"
               y-offset="24%"
             />
@@ -79,6 +80,9 @@
             </ul> -->
           </header>
 
+          <ArticleSourceInfo v-if="!isAboutArticle" :source-type="article.sourceType"
+                             :source-url="article.sourceUrl" details />
+
           <section v-if="article.summary" class="ai-summary" aria-label="AI 总结">
             <button
               class="ai-summary-header"
@@ -104,11 +108,6 @@
               <div><p>{{ article.summary }}</p></div>
             </div>
           </section>
-
-          <div class="article-section-divider" aria-hidden="true"></div>
-
-          <ArticleSourceInfo v-if="!isAboutArticle" :source-type="article.sourceType"
-                             :source-url="article.sourceUrl" details />
 
           <div
             ref="articleContentRef"
@@ -340,7 +339,7 @@
 <script setup>
 import { computed, defineAsyncComponent, inject, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useDark } from '@vueuse/core'
-import { AgentIcon, Breadcrumb, TextReveal } from 'beui-vue'
+import { AgentIcon, Breadcrumb, TextReveal, useReducedMotion } from 'beui-vue'
 import { useRoute, useRouter } from 'vue-router'
 import { BriefcaseBusiness, CalendarDays, Eye } from 'lucide-vue-next'
 import 'md-editor-v3/lib/style.css'
@@ -357,6 +356,7 @@ const route = useRoute()
 const router = useRouter()
 const MdPreview = defineAsyncComponent(() => import('md-editor-v3').then(module => module.MdPreview))
 const isDark = useDark()
+const reducedMotion = useReducedMotion()
 const showMessage = inject('showFrontendToast')
 const requestOptions = { notifyError: showMessage }
 const frontendUserStore = useFrontendUserStore()
@@ -947,12 +947,6 @@ refreshArticleDetail(route.params.articleId)
   border-radius: 8px;
 }
 
-.article-section-divider {
-  height: 1px;
-  margin-bottom: 8px;
-  background: var(--beui-border-strong);
-}
-
 .ai-summary-header {
   display: flex;
   width: 100%;
@@ -1181,12 +1175,6 @@ refreshArticleDetail(route.params.articleId)
 
 .article-page :deep(.article-source-badge.is-original) { color: var(--beui-accent-text); }
 .article-page :deep(.article-source-badge.is-reprint) { color: var(--beui-warning-text); }
-.article-page :deep(.article-source-notice) {
-  color: var(--beui-muted-foreground);
-  background: var(--beui-card);
-  border-color: var(--beui-border-strong);
-}
-.article-page :deep(.article-source-notice a) { color: var(--beui-accent-text); }
 .article-publisher, .article-site-footer :deep(.text-xs) { color: var(--beui-muted-foreground); }
 .article-site-footer { border-color: var(--beui-border-strong); }
 .article-site-footer :deep(a:hover) { color: var(--beui-accent-text); }
@@ -1826,6 +1814,12 @@ refreshArticleDetail(route.params.articleId)
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .article-main.fade-in {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+
   .local-progress span,
   .toc-drawer,
   .article-tags button,

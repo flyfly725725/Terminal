@@ -587,14 +587,6 @@ function scrollToHeading(heading) {
     background: var(--beui-background);
 }
 
-:deep(.article-source-notice) {
-    border-color: var(--beui-border-strong);
-    color: var(--beui-muted-foreground);
-    background: var(--beui-card);
-}
-
-:deep(.article-source-notice a) { color: var(--beui-accent-text); }
-
 @media (max-width: 1199px) {
     .wiki-layout { grid-template-columns: 215px minmax(0, 1fr); }
     .wiki-sidebar-right { display: none; }
