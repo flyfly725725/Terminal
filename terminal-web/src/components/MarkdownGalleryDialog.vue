@@ -21,13 +21,12 @@
                     </el-radio-button>
                 </el-radio-group>
             </div>
-            <ButtonBase v-if="beui" variant="outline" @click="fileInput?.click()">
-                <LucidePlus :size="16" aria-hidden="true" />{{ images.length ? '继续添加' : '选择图片' }}
-            </ButtonBase>
-            <el-button v-else :icon="Plus" @click="fileInput?.click()">{{ images.length ? '继续添加' : '选择图片' }}</el-button>
-            <input ref="fileInput" type="file" accept="image/*" multiple hidden @change="selectImages" />
         </div>
-        <p class="gallery-hint">可直接插入空表格，稍后填写图片地址；也可选择图片并调整顺序，图片保留原比例。</p>
+        <FileUpload class="gallery-image-upload" :model-value="[]" accept="image/*" multiple
+                    title="拖放图片到这里" description="仅支持图片，可一次添加多张"
+                    :browse-label="images.length ? '继续添加' : '选择图片'" :labels="{ input: '选择图片文件' }"
+                    @files-added="addImages" />
+        <p v-if="!images.length" class="gallery-hint">也可直接插入 {{ columns }} 列空表格，稍后填写图片地址。</p>
         <div v-if="images.length" class="gallery-preview" :style="{ '--gallery-preview-columns': columns }">
             <div v-for="(image, index) in images" :key="image.id" class="gallery-item">
                 <button v-if="beui" type="button" class="gallery-thumbnail-button"
@@ -76,11 +75,6 @@
                 </div>
             </div>
         </div>
-        <div v-else class="gallery-empty">
-            <Images v-if="beui" :size="32" aria-hidden="true" />
-            <el-icon v-else :size="36"><PictureRounded /></el-icon>
-            <p>无需上传图片，可直接插入 {{ columns }} 列空表格</p>
-        </div>
         <template #footer>
             <div class="gallery-footer">
                 <span class="gallery-summary" role="status" aria-live="polite">
@@ -110,9 +104,9 @@
 
 <script setup>
 import { computed, inject, onUnmounted, ref, watch } from 'vue'
-import { ArrowLeft, ArrowRight, Delete, PictureRounded, Plus } from '@element-plus/icons-vue'
-import { ArrowLeft as LucideArrowLeft, ArrowRight as LucideArrowRight, Images, Plus as LucidePlus, Trash2 } from 'lucide-vue-next'
-import { ButtonBase, Tabs, TabsList, TabsTrigger } from 'beui-vue'
+import { ArrowLeft, ArrowRight, Delete } from '@element-plus/icons-vue'
+import { ArrowLeft as LucideArrowLeft, ArrowRight as LucideArrowRight, Trash2 } from 'lucide-vue-next'
+import { ButtonBase, FileUpload, Tabs, TabsList, TabsTrigger } from 'beui-vue'
 import { ElDialog } from 'element-plus'
 import CreatorDialog from '@/layouts/creator/components/CreatorDialog.vue'
 import { uploadFile } from '@/api/admin/file'
@@ -128,7 +122,6 @@ const showMessage = props.beui ? inject('showFrontendToast', elementMessage) : e
 const columns = ref(2)
 const images = ref([])
 const previewImage = ref(null)
-const fileInput = ref(null)
 let session = 0
 let nextImageId = 0
 
@@ -149,17 +142,15 @@ function resetGallery() {
     images.value.forEach((image) => URL.revokeObjectURL(image.preview))
     images.value = []
     columns.value = 2
-    if (fileInput.value) fileInput.value.value = ''
 }
 
 /**
- * 先按用户选择顺序建立图片项，再分别上传，避免异步完成顺序改变排版。
+ * 校验所选或拖入的文件，由排版预览按接收顺序管理图片和上传状态。
  */
-function selectImages(event) {
-    const files = Array.from(event.target.files || [])
-    event.target.value = ''
+function addImages(_uploadItems, files) {
+    if (!props.modelValue) return
     const validFiles = files.filter((file) => file.type.startsWith('image/') && file.size > 0)
-    if (validFiles.length !== files.length) showMessage('请选择有效的图片文件', 'warning')
+    if (validFiles.length !== files.length) showMessage('仅支持非空的图片文件，已跳过其它文件', 'warning')
     if (!validFiles.length) return
     const addedImages = validFiles.map((file) => ({
         id: ++nextImageId, name: file.name, file, preview: URL.createObjectURL(file), url: '', status: 'uploading'
@@ -233,7 +224,10 @@ function insertImages() {
 }
 .gallery-options, .gallery-footer { justify-content: space-between; flex-wrap: wrap; }
 .gallery-columns { color: var(--el-text-color-primary); }
-.gallery-hint { margin: 16px 0; color: var(--el-text-color-secondary); font-size: 13px; }
+.gallery-image-upload { margin: 12px 0; }
+.gallery-image-upload :deep(.be-file-upload-dropzone) { min-height: clamp(112px, 20dvh, 144px); }
+.gallery-image-upload :deep(.be-file-upload-queue) { display: none; }
+.gallery-hint { margin: 0; color: var(--el-text-color-secondary); font-size: 13px; }
 .gallery-preview {
     display: grid;
     grid-template-columns: repeat(var(--gallery-preview-columns), minmax(0, 1fr));
@@ -276,16 +270,6 @@ function insertImages() {
 .creator-gallery-dialog .gallery-failed { color: var(--beui-destructive); }
 .gallery-item-actions { display: flex; justify-content: space-between; margin: 0 -4px; }
 .gallery-item-actions .el-button { min-width: 36px; height: 36px; margin: 0; padding: 8px; }
-.gallery-empty {
-    display: grid;
-    justify-items: center;
-    padding: 44px 12px;
-    border: 1px dashed var(--el-border-color);
-    border-radius: 8px;
-    text-align: center;
-    color: var(--el-text-color-secondary);
-}
-.gallery-empty p { margin: 12px 0 0; }
 .gallery-summary { color: var(--el-text-color-secondary); font-size: 13px; }
 .gallery-footer-actions .el-button { margin: 0; }
 .creator-gallery-dialog .gallery-footer { margin-top: 16px; }
