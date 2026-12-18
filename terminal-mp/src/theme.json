@@ -1,0 +1,14 @@
+{
+    "light": {
+        "pageBackground": "#fafafa",
+        "tabBarBackground": "#fcfcfc",
+        "navigationTextStyle": "black",
+        "backgroundTextStyle": "dark"
+    },
+    "dark": {
+        "pageBackground": "#141414",
+        "tabBarBackground": "#1c1c1c",
+        "navigationTextStyle": "white",
+        "backgroundTextStyle": "light"
+    }
+}

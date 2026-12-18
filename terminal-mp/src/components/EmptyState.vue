@@ -1,71 +1,65 @@
 <template>
-  <view class="empty-state">
-    <view class="empty-mark"><text decode>></text><text>_</text></view>
-    <text class="empty-label">NO CONTENT</text>
-    <text class="empty-text">{{ text }}</text>
-    <view v-if="showButton" class="empty-button" @click="$emit('action')">
-      <text>{{ buttonText }}</text>
+    <view class="empty-state" :class="themeStore.themeClass">
+        <view class="empty-mark" aria-hidden="true"><text>{{ '>_' }}</text></view>
+        <text class="empty-text">{{ text }}</text>
+        <button v-if="showButton" class="empty-button" @click="$emit('action')">{{ buttonText }}</button>
     </view>
-  </view>
 </template>
 
 <script setup>
-defineProps({
-  text: { type: String, default: '暂无数据' },
-  showButton: { type: Boolean, default: false },
-  buttonText: { type: String, default: '刷新' }
-})
+import { useThemeStore } from '@/stores/theme'
 
+defineProps({
+    text: { type: String, default: '暂无数据' },
+    showButton: { type: Boolean, default: false },
+    buttonText: { type: String, default: '刷新' }
+})
 defineEmits(['action'])
+const themeStore = useThemeStore()
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 140rpx 40rpx;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24rpx;
+    padding: 112rpx 28rpx;
+    color: var(--beui-muted-foreground);
 }
-
 .empty-mark {
-  width: 82rpx;
-  height: 82rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2rpx;
-  border-radius: 14rpx;
-  background: #17201c;
-  color: #74e0b7;
-  font-family: "SF Mono", "Fira Code", Consolas, monospace;
-  font-size: 28rpx;
-  font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 80rpx;
+    height: 80rpx;
+    border: 1rpx solid var(--beui-border);
+    border-radius: 24rpx;
+    background: var(--beui-card);
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 28rpx;
 }
-
-.empty-label {
-  margin-top: 24rpx;
-  color: #087451;
-  font-family: "SF Mono", "Fira Code", Consolas, monospace;
-  font-size: 18rpx;
-  font-weight: 700;
-}
-
 .empty-text {
-  margin-top: 10rpx;
-  color: #7f8984;
-  font-size: 26rpx;
-  text-align: center;
+    font-size: 26rpx;
+    text-align: center;
 }
-
 .empty-button {
-  min-width: 180rpx;
-  margin-top: 34rpx;
-  padding: 15rpx 26rpx;
-  border-radius: 10rpx;
-  background: #17201c;
-  color: #ffffff;
-  font-size: 24rpx;
-  text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 180rpx;
+    min-height: max(88rpx, 44px);
+    margin: 8rpx 0 0;
+    padding: 0 32rpx;
+    border: 1rpx solid var(--beui-primary-border);
+    border-radius: 9999rpx;
+    background: var(--beui-primary);
+    color: var(--beui-primary-foreground);
+    font-size: 26rpx;
+    line-height: 1.4;
+}
+.empty-button:active {
+    opacity: 0.8;
 }
 </style>

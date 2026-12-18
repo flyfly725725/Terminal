@@ -1,75 +1,47 @@
 <template>
-  <view class="page-shell page-search">
-    <AppHeader variant="page" title="搜索" />
-
-    <view class="search-intro">
-      <text class="eyebrow">SEARCH NOTES</text>
-      <text class="search-title">搜索文章</text>
-      <view class="search-box">
-        <image src="/static/icons/search-magnifier.png" class="search-icon" mode="aspectFit" />
-        <input
-          v-model="keyword"
-          class="search-input"
-          type="text"
-          placeholder="输入标题、标签或关键词"
-          confirm-type="search"
-          focus
-          @confirm="onSearch"
-        />
-        <text v-if="keyword" class="clear-button" @click="onClear">×</text>
-      </view>
-    </view>
-
-    <view v-if="!keyword && searchHistory.length" class="history-section">
-      <view class="section-head">
-        <view>
-          <text class="section-kicker">RECENT</text>
-          <text class="section-title">最近搜索</text>
+    <view class="page-shell page-search" :class="themeStore.themeClass">
+        <AppHeader variant="page" title="搜索" />
+        <view class="search-content">
+            <SearchBar v-model="keyword" placeholder="搜索文章标题或内容..." :show-cancel="false"
+                    :focus="true" @search="handleSearch" />
+            <view v-if="!keyword.trim() && searchHistory.length" class="history-card">
+                <view class="history-head">
+                    <text class="history-title">最近搜索</text>
+                    <button class="clear-history" @click="onClearHistory">清空历史</button>
+                </view>
+                <view class="history-tags">
+                    <button v-for="item in searchHistory" :key="item" class="history-tag" @click="onHistoryTag(item)">
+                        {{ item }}
+                    </button>
+                </view>
+            </view>
+            <view v-if="keyword.trim()" class="result-section">
+                <text class="result-head tabular-nums">{{ searched ? '搜索结果 · ' + total + ' 篇' : '输入关键词后回车搜索' }}</text>
+                <view class="article-list">
+                    <ArticleCard v-for="(article, index) in articles" :key="article.id"
+                            :article="article" :index="index" />
+                </view>
+                <EmptyState v-if="!loading && searched && !articles.length" text="未找到相关文章" />
+                <LoadMore v-if="loading || (searched && articles.length)" :loading="loading" :finished="finished"
+                        finished-text="没有更多搜索结果" @load="loadMore" />
+            </view>
         </view>
-        <text class="clear-history" @click="onClearHistory">清空</text>
-      </view>
-      <view class="history-tags">
-        <view v-for="item in searchHistory" :key="item" class="history-tag" @click="onHistoryTag(item)">
-          <text>{{ item }}</text>
-        </view>
-      </view>
     </view>
-
-    <view v-if="keyword" class="result-section">
-      <view class="result-head">
-        <text>SEARCH RESULTS</text>
-        <text>{{ searched ? `${total} 篇` : '按回车搜索' }}</text>
-      </view>
-      <view class="article-list">
-        <ArticleCard
-          v-for="(article, index) in articles"
-          :key="article.id"
-          :article="article"
-          :index="index"
-        />
-      </view>
-      <EmptyState v-if="!loading && searched && articles.length === 0" text="未找到相关文章" />
-      <LoadMore
-        v-if="searched && articles.length"
-        :loading="loading"
-        :finished="finished"
-        finished-text="没有更多搜索结果"
-        @load="loadMore"
-      />
-    </view>
-  </view>
 </template>
 
 <script setup>
 import { ref, watch } from 'vue'
-import { onReachBottom } from '@dcloudio/uni-app'
+import { onReachBottom, onShow, onUnload } from '@dcloudio/uni-app'
 import { getArticleSearchPageList } from '@/api/search'
 import { getSearchHistory, setSearchHistory, clearSearchHistory } from '@/utils/storage'
+import { useThemeStore } from '@/stores/theme'
 import ArticleCard from '@/components/ArticleCard.vue'
+import SearchBar from '@/components/SearchBar.vue'
 import LoadMore from '@/components/LoadMore.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import AppHeader from '@/components/AppHeader.vue'
 
+const themeStore = useThemeStore()
 const keyword = ref('')
 const searched = ref(false)
 const searchHistory = ref(getSearchHistory())
@@ -78,161 +50,183 @@ const current = ref(1)
 const total = ref(0)
 const loading = ref(false)
 const finished = ref(false)
+const submittedKeyword = ref('')
+let requestSequence = 0
 
+/**
+ * 按已提交关键词读取分页，忽略清空或切换搜索前的旧响应。
+ */
 async function searchArticles(isRefresh = false) {
-  if (!keyword.value.trim() || loading.value) return
-  if (isRefresh) {
-    current.value = 1
-    finished.value = false
-    searched.value = false
-  }
-  if (finished.value) return
-
-  loading.value = true
-  try {
-    const res = await getArticleSearchPageList({
-      current: current.value,
-      size: 10,
-      word: keyword.value.trim()
-    })
-    if (res.success) {
-      const newList = res.data || []
-      total.value = res.total || 0
-      articles.value = isRefresh ? newList : [...articles.value, ...newList]
-      finished.value = articles.value.length >= total.value || newList.length < 10
-      current.value++
-      searched.value = true
+    const word = isRefresh ? keyword.value.trim() : submittedKeyword.value
+    if (!word || (!isRefresh && (loading.value || finished.value))) return
+    const sequence = ++requestSequence
+    const page = isRefresh ? 1 : current.value
+    if (isRefresh) {
+        submittedKeyword.value = word
+        articles.value = []
+        total.value = 0
+        current.value = 1
+        finished.value = false
+        searched.value = false
     }
-  } catch (error) {
-    console.error('搜索失败:', error)
-  } finally {
-    loading.value = false
-  }
+    loading.value = true
+    try {
+        const res = await getArticleSearchPageList({ current: page, size: 10, word })
+        if (sequence !== requestSequence) return
+        if (res.success) {
+            const newList = res.data || []
+            total.value = Number(res.total || 0)
+            articles.value = isRefresh ? newList : [...articles.value, ...newList]
+            finished.value = res.pages != null ? page >= Number(res.pages)
+                    : articles.value.length >= total.value || newList.length < 10
+            current.value = page + 1
+            searched.value = true
+        }
+    } catch (error) {
+        if (sequence === requestSequence) console.error('搜索失败:', error)
+    } finally {
+        if (sequence === requestSequence) loading.value = false
+    }
 }
 
-function onSearch() {
-  const word = keyword.value.trim()
-  if (!word) return
-  setSearchHistory(word)
-  searchHistory.value = getSearchHistory()
-  searchArticles(true)
+/**
+ * 保存有效搜索历史并开始新的关键词查询，空关键词恢复历史面板。
+ */
+function handleSearch() {
+    const word = keyword.value.trim()
+    if (!word) {
+        onClear()
+        return
+    }
+    setSearchHistory(word)
+    searchHistory.value = getSearchHistory()
+    searchArticles(true)
 }
 
+/**
+ * 清除结果与分页并使在途响应失效，避免清空后重新出现旧结果。
+ */
 function onClear() {
-  keyword.value = ''
-  articles.value = []
-  total.value = 0
-  searched.value = false
+    ++requestSequence
+    articles.value = []
+    total.value = 0
+    current.value = 1
+    submittedKeyword.value = ''
+    searched.value = false
+    finished.value = false
+    loading.value = false
 }
 
+/**
+ * 将历史词回填输入框并沿用相同的搜索与历史记录流程。
+ */
 function onHistoryTag(item) {
-  keyword.value = item
-  onSearch()
+    keyword.value = item
+    handleSearch()
 }
 
+/**
+ * 经用户确认后清除本地搜索历史，不影响文章数据。
+ */
 function onClearHistory() {
-  uni.showModal({
-    title: '清空搜索历史',
-    content: '此操作不会影响文章数据。',
-    success: (res) => {
-      if (res.confirm) {
-        clearSearchHistory()
-        searchHistory.value = []
-      }
-    }
-  })
+    uni.showModal({
+        title: '清空搜索历史',
+        content: '此操作不会影响文章数据。',
+        success: (res) => {
+            if (res.confirm) {
+                clearSearchHistory()
+                searchHistory.value = []
+            }
+        }
+    })
 }
 
+/**
+ * 仅在输入与已提交条件一致时追加下一页搜索结果。
+ */
 function loadMore() {
-  searchArticles(false)
+    if (keyword.value.trim() === submittedKeyword.value) searchArticles()
 }
 
-onReachBottom(loadMore)
-
-watch(keyword, (value) => {
-  if (!value.trim()) onClear()
+onShow(() => {
+    themeStore.applySystemTheme(themeStore.mode)
 })
+onReachBottom(loadMore)
+onUnload(() => { ++requestSequence })
+
+watch(keyword, () => {
+    onClear()
+}, { flush: 'sync' })
 </script>
 
-<style scoped>
-.search-intro {
-  padding: 54rpx 40rpx 44rpx;
-  border-bottom: 1rpx solid #dfe4e0;
+<style lang="scss" scoped>
+.search-content {
+    padding: 24rpx 32rpx calc(48rpx + env(safe-area-inset-bottom));
 }
-
-.search-title {
-  display: block;
-  margin-top: 14rpx;
-  color: #17201c;
-  font-size: 48rpx;
-  font-weight: 750;
+.history-card {
+    margin-top: 24rpx;
+    padding: 28rpx;
+    border: 1rpx solid var(--beui-border);
+    border-radius: 32rpx;
+    background: var(--beui-background);
 }
-
-.search-box {
-  height: 94rpx;
-  display: grid;
-  grid-template-columns: 34rpx 1fr 40rpx;
-  align-items: center;
-  gap: 16rpx;
-  margin-top: 32rpx;
-  padding: 0 24rpx;
-  border: 2rpx solid #17201c;
-  border-radius: 12rpx;
-  background: #ffffff;
+.history-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16rpx;
+    margin-bottom: 16rpx;
 }
-
-.search-icon {
-  width: 34rpx;
-  height: 34rpx;
+.history-title {
+    color: var(--beui-foreground);
+    font-size: 30rpx;
+    font-weight: 600;
 }
-
-.search-input {
-  width: 100%;
-  height: 90rpx;
-  color: #17201c;
-  font-size: 26rpx;
+.clear-history, .history-tag {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: max(88rpx, 44px);
+    margin: 0;
+    padding: 12rpx 24rpx;
+    border-radius: 9999rpx;
+    font-size: 24rpx;
+    line-height: 1.5;
 }
-
-.clear-button {
-  color: #7f8984;
-  font-size: 34rpx;
-  text-align: center;
-}
-
-.history-section,
-.result-section {
-  padding: 52rpx 40rpx 0;
-}
-
 .clear-history {
-  padding: 8rpx 0;
-  color: #7f8984;
-  font-size: 22rpx;
+    flex: 0 0 auto;
+    border: 0;
+    background: transparent;
+    color: var(--beui-muted-foreground);
 }
-
 .history-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14rpx;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12rpx;
 }
-
 .history-tag {
-  padding: 13rpx 20rpx;
-  border: 1rpx solid #dfe4e0;
-  border-radius: 10rpx;
-  background: #ffffff;
-  color: #4f5b55;
-  font-size: 23rpx;
+    max-width: 100%;
+    border: 1rpx solid var(--beui-border);
+    background: var(--beui-card);
+    color: var(--beui-foreground);
+    overflow-wrap: anywhere;
 }
-
+.history-tag:active, .clear-history:active {
+    background: var(--beui-primary-soft);
+}
+.result-section {
+    margin-top: 32rpx;
+}
 .result-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 20rpx;
-  border-bottom: 2rpx solid #17201c;
-  color: #7f8984;
-  font-family: "SF Mono", "Fira Code", Consolas, monospace;
-  font-size: 19rpx;
+    display: block;
+    margin-bottom: 24rpx;
+    color: var(--beui-muted-foreground);
+    font-size: 24rpx;
+}
+.article-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16rpx;
 }
 </style>

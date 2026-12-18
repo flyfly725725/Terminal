@@ -1,117 +1,97 @@
 <template>
-  <view class="category-card" @click="goToArticles">
-    <view class="category-icon" :class="toneClass">
-      <text>{{ iconMark }}</text>
+    <view class="category-card" :class="themeStore.themeClass" role="button" @click="goToArticles">
+        <view class="category-heading">
+            <view class="category-icon" aria-hidden="true"><text>{{ iconMark }}</text></view>
+            <text class="category-name">{{ category.name }}</text>
+        </view>
+        <text class="category-desc">{{ category.description || '查看该主题下的全部文章与笔记' }}</text>
+        <text class="category-count">{{ category.count || 0 }} 篇</text>
     </view>
-    <text class="category-count">{{ category.count || 0 }} ARTICLES</text>
-    <text class="category-name">{{ category.name }}</text>
-    <text class="category-desc">查看该主题下的全部文章与笔记</text>
-    <text class="category-arrow">↗</text>
-  </view>
 </template>
 
 <script setup>
 import { computed } from 'vue'
+import { useThemeStore } from '@/stores/theme'
 
 const props = defineProps({
-  category: { type: Object, required: true },
-  index: { type: Number, default: 0 }
+    category: { type: Object, required: true },
+    index: { type: Number, default: 0 }
 })
-
-const toneClass = computed(() => `tone-${props.index % 4}`)
+const themeStore = useThemeStore()
 const iconMark = computed(() => ['{ }', '</>', '//', '[ ]'][props.index % 4])
 
+/**
+ * 根据分类标识打开文章列表，并保留兼容的分类字段映射。
+ */
 function goToArticles() {
-  const categoryId = props.category.id ?? props.category.categoryId ?? props.category.category_id
-  const categoryName = props.category.name ?? props.category.categoryName ?? ''
-
-  if (categoryId === undefined || categoryId === null || categoryId === '') {
-    uni.showToast({ title: '分类 ID 为空', icon: 'none' })
-    return
-  }
-
-  uni.navigateTo({
-    url: `/pages/category/articles?id=${categoryId}&name=${encodeURIComponent(categoryName)}`
-  })
+    const categoryId = props.category.id ?? props.category.categoryId ?? props.category.category_id
+    const categoryName = props.category.name ?? props.category.categoryName ?? ''
+    if (categoryId === undefined || categoryId === null || categoryId === '') {
+        uni.showToast({ title: '分类 ID 为空', icon: 'none' })
+        return
+    }
+    uni.navigateTo({
+        url: `/pages/category/articles?id=${categoryId}&name=${encodeURIComponent(categoryName)}`
+    })
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .category-card {
-  position: relative;
-  min-height: 330rpx;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 30rpx;
-  overflow: hidden;
-  border: 1rpx solid #dfe4e0;
-  border-radius: 14rpx;
-  background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    height: 100%;
+    min-height: max(264rpx, 44px);
+    padding: 28rpx;
+    border: 1rpx solid var(--beui-border);
+    border-radius: 32rpx;
+    background: var(--beui-background);
 }
-
 .category-card:active {
-  border-color: #0b9b6d;
-  background: #f5f8f5;
+    border-color: var(--beui-border-strong);
 }
-
+.category-heading {
+    display: flex;
+    align-items: center;
+    gap: 16rpx;
+    width: 100%;
+    min-width: 0;
+}
 .category-icon {
-  width: 68rpx;
-  height: 68rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 12rpx;
-  background: #e6f6ef;
-  color: #087451;
-  font-family: "SF Mono", "Fira Code", Consolas, monospace;
-  font-size: 24rpx;
-  font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 56rpx;
+    height: 56rpx;
+    border-radius: 16rpx;
+    background: var(--beui-card);
+    color: var(--beui-muted-foreground);
+    font-family: "SF Mono", Consolas, monospace;
+    font-size: 22rpx;
 }
-
-.category-icon.tone-1 {
-  background: #f9e9e5;
-  color: #9d4938;
-}
-
-.category-icon.tone-2 {
-  background: #e8f0f7;
-  color: #315f86;
-}
-
-.category-icon.tone-3 {
-  background: #f8efd9;
-  color: #8a5a13;
-}
-
-.category-count {
-  margin-top: 36rpx;
-  color: #7f8984;
-  font-family: "SF Mono", "Fira Code", Consolas, monospace;
-  font-size: 18rpx;
-  font-weight: 600;
-}
-
 .category-name {
-  margin-top: 10rpx;
-  color: #17201c;
-  font-size: 32rpx;
-  font-weight: 700;
-  line-height: 1.4;
+    min-width: 0;
+    color: var(--beui-foreground);
+    font-size: 30rpx;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
 }
-
 .category-desc {
-  margin-top: 8rpx;
-  color: #4f5b55;
-  font-size: 21rpx;
-  line-height: 1.55;
+    display: -webkit-box;
+    margin: 20rpx 0 24rpx;
+    overflow: hidden;
+    color: var(--beui-muted-foreground);
+    font-size: 24rpx;
+    line-height: 1.55;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
 }
-
-.category-arrow {
-  position: absolute;
-  top: 30rpx;
-  right: 28rpx;
-  color: #7f8984;
-  font-size: 28rpx;
+.category-count {
+    margin-top: auto;
+    color: var(--beui-muted-foreground);
+    font-size: 22rpx;
+    font-variant-numeric: tabular-nums;
 }
 </style>

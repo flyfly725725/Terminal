@@ -1,130 +1,113 @@
 <template>
-  <view class="page-memory-detail">
-    <AppHeader variant="page" title="碎记详情" />
-
-    <view v-if="loading" class="loading-state">
-      <view class="loading-spinner"></view>
-      <text class="loading-label">正在打开碎记</text>
-    </view>
-
-    <view v-else-if="memory" class="memory-content">
-      <view class="memory-header">
-        <text class="eyebrow">LIFE FRAGMENT</text>
-        <view class="memory-meta">
-          <text class="type-name">{{ typeName || '碎记' }}</text>
-          <text class="memory-date">{{ memory.recordTime }}</text>
+    <view class="page-shell page-memory-detail" :class="themeStore.themeClass">
+        <AppHeader variant="page" title="碎记详情" />
+        <view class="memory-section">
+            <view v-if="loading" class="loading-state">
+                <view class="loading-spinner" />
+                <text class="loading-label">正在打开碎记</text>
+            </view>
+            <view v-else-if="memory" class="memory-content">
+                <view class="memory-header">
+                    <text class="type-name">{{ typeName || '碎记' }}</text>
+                    <text v-if="memory.title" class="memory-title">{{ memory.title }}</text>
+                    <text class="memory-date tabular-nums">{{ memory.recordTime }}</text>
+                </view>
+                <view class="memory-body">
+                    <MarkdownRenderer :content="memory.content || ''" />
+                </view>
+            </view>
+            <EmptyState v-else text="碎记不存在" :show-button="true" button-text="返回" @action="goBack" />
         </view>
-        <text v-if="memory.title" class="memory-title">{{ memory.title }}</text>
-      </view>
-      <view class="memory-body">
-        <MarkdownRenderer :content="memory.content || ''" />
-      </view>
-      <view class="memory-end">
-        <text decode>>_</text>
-        <text>FRAGMENT SAVED</text>
-      </view>
     </view>
-
-    <EmptyState v-else text="碎记不存在" :show-button="true" button-text="返回" @action="goBack" />
-  </view>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { onLoad, onShow } from '@dcloudio/uni-app'
 import { getMemoryDetail } from '@/api/memory'
+import { useThemeStore } from '@/stores/theme'
 import MarkdownRenderer from '@/components/MarkdownRenderer.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import AppHeader from '@/components/AppHeader.vue'
 
+const themeStore = useThemeStore()
 const memory = ref(null)
 const loading = ref(true)
 const typeMap = { 1: '人间碎记', 2: '厨神记' }
 const typeName = computed(() => typeMap[memory.value?.type] || '')
 
+/**
+ * 读取指定碎记内容，并在完成后展示阅读卡片或空态。
+ */
 async function loadMemory(id) {
-  loading.value = true
-  try {
-    const res = await getMemoryDetail(id)
-    if (res.success) memory.value = res.data
-  } catch (error) {
-    console.error('加载碎记失败:', error)
-  } finally {
-    loading.value = false
-  }
+    loading.value = true
+    try {
+        const res = await getMemoryDetail(id)
+        if (res.success) memory.value = res.data
+    } catch (error) {
+        console.error('加载碎记失败:', error)
+    } finally {
+        loading.value = false
+    }
 }
 
+/**
+ * 从无效碎记返回来源页面，无历史页面时打开碎记列表。
+ */
 function goBack() {
-  uni.navigateBack()
+    if (getCurrentPages().length > 1) uni.navigateBack()
+    else uni.redirectTo({ url: '/pages/memory/list' })
 }
 
 onLoad((options) => {
-  const id = options.id
-  if (id && id !== 'undefined' && id !== 'null') loadMemory(id)
-  else loading.value = false
+    const id = options.id
+    if (id && id !== 'undefined' && id !== 'null') loadMemory(id)
+    else loading.value = false
+})
+onShow(() => {
+    themeStore.applySystemTheme(themeStore.mode)
 })
 </script>
 
-<style scoped>
-.page-memory-detail {
-  min-height: 100vh;
-  background: #f7f8f6;
+<style lang="scss" scoped>
+.memory-section {
+    padding: 32rpx 24rpx calc(48rpx + env(safe-area-inset-bottom));
 }
-
+.memory-content {
+    padding: 32rpx;
+    border: 1rpx solid var(--beui-border);
+    border-radius: 32rpx;
+    background: var(--beui-background);
+}
 .memory-header {
-  padding: 58rpx 40rpx 46rpx;
-  border-bottom: 1rpx solid #dfe4e0;
+    padding-bottom: 28rpx;
+    border-bottom: 1rpx solid var(--beui-border);
 }
-
-.memory-meta {
-  display: flex;
-  align-items: center;
-  gap: 18rpx;
-  margin-top: 20rpx;
-}
-
 .type-name {
-  padding: 6rpx 12rpx;
-  border-radius: 6rpx;
-  background: #e6f6ef;
-  color: #087451;
-  font-size: 20rpx;
-  font-weight: 650;
+    display: inline-block;
+    padding: 6rpx 16rpx;
+    border-radius: 9999rpx;
+    background: var(--beui-card);
+    color: var(--beui-muted-foreground);
+    font-size: 22rpx;
 }
-
-.memory-date {
-  color: #7f8984;
-  font-family: "SF Mono", "Fira Code", Consolas, monospace;
-  font-size: 20rpx;
-}
-
 .memory-title {
-  display: block;
-  margin-top: 28rpx;
-  color: #17201c;
-  font-size: 48rpx;
-  font-weight: 750;
-  line-height: 1.45;
+    display: block;
+    margin-top: 20rpx;
+    color: var(--beui-foreground);
+    font-size: 40rpx;
+    font-weight: 600;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
 }
-
+.memory-date {
+    display: block;
+    margin-top: 16rpx;
+    color: var(--beui-muted-foreground);
+    font-size: 24rpx;
+}
 .memory-body {
-  padding: 52rpx 40rpx 0;
-}
-
-.memory-end {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8rpx;
-  padding: 72rpx 40rpx;
-  color: #7f8984;
-  font-family: "SF Mono", "Fira Code", Consolas, monospace;
-  font-size: 16rpx;
-}
-
-.memory-end text:first-child {
-  color: #087451;
-  font-size: 30rpx;
-  font-weight: 700;
+    min-width: 0;
+    padding-top: 32rpx;
 }
 </style>

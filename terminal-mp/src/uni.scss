@@ -1,6 +1,7 @@
 /**
  * uni-app 全局 SCSS 变量
  * 对齐 terminal-web 风格
+ * 本文件会被注入各层级组件，Vite 的 Sass 搜索目录须包含 src，保证下方相对导入可解析。
  */
 
 @use './styles/design-tokens.scss' as *;
@@ -8,19 +9,20 @@
 /* uni-app 默认样式变量覆盖 */
 $uni-color-primary: $primary;
 $uni-color-primary-light: $primary-light;
-$uni-color-success: #10b981;
-$uni-color-warning: #f59e0b;
-$uni-color-error: #ef4444;
+$uni-color-success: $success;
+$uni-color-warning: $warning;
+$uni-color-error: $destructive;
 
 $uni-text-color: $text;
-$uni-text-color-inverse: #fff;
+$uni-text-color-inverse: $primary-foreground;
 $uni-text-color-grey: $text-muted;
+$uni-text-color-placeholder: $text-placeholder;
 
 $uni-bg-color: $bg;
 $uni-bg-color-grey: $bg-secondary;
 
 $uni-border-color: $border;
 
-$uni-font-size-base: 28rpx;
+$uni-font-size-base: $font-base;
 $uni-font-size-sm: 24rpx;
-$uni-font-size-lg: 32rpx;
+$uni-font-size-lg: $font-lg;

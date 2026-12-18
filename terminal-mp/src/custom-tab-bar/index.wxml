@@ -1,0 +1,2 @@
+<!-- 导航由页面内的 CustomTabBar 渲染，此入口不占用系统底栏高度。 -->
+<view hidden="{{true}}" />

@@ -34,6 +34,8 @@
   "quickapp": {},
   "mp-weixin": {
     "appid": "wx62663f15fadd6881",
+    "darkmode": true,
+    "themeLocation": "theme.json",
     "setting": {
       "urlCheck": false,
       "es6": true,

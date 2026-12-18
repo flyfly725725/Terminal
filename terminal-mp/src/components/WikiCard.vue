@@ -1,170 +1,135 @@
 <template>
-  <view class="wiki-card" @click="goToDetail">
-    <image v-if="wiki.cover" :src="wiki.cover" class="cover-image" mode="aspectFill" />
-    <view v-else class="cover-placeholder">
-      <text class="cover-code">KB</text>
-      <view class="shelf-lines"><text></text><text></text><text></text></view>
-      <text class="cover-index">{{ displayIndex }}</text>
+    <view class="wiki-card" :class="themeStore.themeClass" role="button" @click="goToDetail">
+        <view class="cover-area">
+            <image v-if="wiki.cover && !coverFailed" :src="wiki.cover" class="cover-image"
+                    mode="aspectFill" @error="coverFailed = true" />
+            <view v-else class="cover-placeholder" aria-hidden="true"><view class="book-icon" /></view>
+            <view v-if="wiki.isTop" class="pinned-dot" aria-label="置顶知识库" />
+        </view>
+        <view class="card-body">
+            <text class="wiki-title">{{ wiki.title }}</text>
+            <text class="wiki-desc">{{ wiki.summary || '持续整理与维护的专题内容。' }}</text>
+            <view class="card-footer">
+                <text>{{ wiki.articleCount || 0 }} 篇文章</text>
+                <text v-if="wiki.updateTime">更新于 {{ displayDate }}</text>
+            </view>
+        </view>
     </view>
-    <view class="card-body">
-      <view class="card-kicker">
-        <text>KNOWLEDGE BASE</text>
-        <text v-if="wiki.isTop" class="top-badge">置顶</text>
-      </view>
-      <text class="wiki-title">{{ wiki.title }}</text>
-      <text class="wiki-desc">{{ wiki.summary || '持续整理与维护的专题内容。' }}</text>
-      <view class="card-footer">
-        <text>{{ wiki.articleCount || 0 }} 篇文章</text>
-        <text class="card-arrow">开始阅读 →</text>
-      </view>
-    </view>
-  </view>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useThemeStore } from '@/stores/theme'
+import { formatDate } from '@/utils/format'
 
 const props = defineProps({
-  wiki: { type: Object, required: true },
-  index: { type: Number, default: 0 }
+    wiki: { type: Object, required: true },
+    index: { type: Number, default: 0 }
 })
+const themeStore = useThemeStore()
+const coverFailed = ref(false)
+const displayDate = computed(() => formatDate(props.wiki.updateTime))
+watch(() => props.wiki.cover, () => { coverFailed.value = false })
 
-const displayIndex = computed(() => String(props.index + 1).padStart(2, '0'))
-
+/**
+ * 打开知识库，并沿用首篇文章的双参数兼容入口。
+ */
 function goToDetail() {
-  const wikiId = Number(props.wiki.id)
-  const articleId = Number(props.wiki.firstArticleId)
-  const query = articleId ? `&articleId=${articleId}&article_id=${articleId}` : ''
-  uni.navigateTo({ url: `/pages/wiki/detail?id=${wikiId}${query}` })
+    const wikiId = Number(props.wiki.id)
+    const articleId = Number(props.wiki.firstArticleId)
+    const query = articleId ? `&articleId=${articleId}&article_id=${articleId}` : ''
+    uni.navigateTo({ url: `/pages/wiki/detail?id=${wikiId}${query}` })
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .wiki-card {
-  overflow: hidden;
-  border: 1rpx solid #dfe4e0;
-  border-radius: 14rpx;
-  background: #ffffff;
+    min-height: 44px;
+    overflow: hidden;
+    border: 1rpx solid var(--beui-border);
+    border-radius: 32rpx;
+    background: var(--beui-background);
 }
-
 .wiki-card:active {
-  border-color: #0b9b6d;
+    border-color: var(--beui-border-strong);
 }
-
-.cover-image,
+.cover-area {
+    position: relative;
+    width: 100%;
+    height: 0;
+    padding-bottom: 50%;
+    background: var(--beui-card);
+}
+.cover-image, .cover-placeholder {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
 .cover-placeholder {
-  width: 100%;
-  height: 300rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--beui-muted-foreground);
 }
-
-.cover-placeholder {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  background-color: #22342d;
-  background-image: linear-gradient(rgba(255, 255, 255, 0.07) 1rpx, transparent 1rpx),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1rpx, transparent 1rpx);
-  background-size: 48rpx 48rpx;
+.book-icon {
+    position: relative;
+    width: 76rpx;
+    height: 56rpx;
+    border: 3rpx solid currentColor;
+    border-radius: 8rpx 8rpx 12rpx 12rpx;
 }
-
-.cover-code {
-  position: absolute;
-  top: 26rpx;
-  left: 28rpx;
-  color: #7be0b9;
-  font-family: "SF Mono", "Fira Code", Consolas, monospace;
-  font-size: 22rpx;
-  font-weight: 700;
+.book-icon::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 3rpx;
+    background: currentColor;
 }
-
-.shelf-lines {
-  width: 330rpx;
-  display: flex;
-  flex-direction: column;
-  gap: 22rpx;
+.pinned-dot {
+    position: absolute;
+    top: 24rpx;
+    right: 24rpx;
+    width: 14rpx;
+    height: 14rpx;
+    border-radius: 50%;
+    background: var(--beui-destructive);
+    box-shadow: 0 0 0 6rpx var(--beui-destructive-ring);
 }
-
-.shelf-lines text {
-  height: 16rpx;
-  border-radius: 3rpx;
-  background: #5fc59d;
-}
-
-.shelf-lines text:nth-child(2) {
-  width: 76%;
-  background: #8db8d6;
-}
-
-.shelf-lines text:nth-child(3) {
-  width: 52%;
-  background: #e2ba61;
-}
-
-.cover-index {
-  position: absolute;
-  right: 26rpx;
-  bottom: 18rpx;
-  color: rgba(255, 255, 255, 0.38);
-  font-family: "SF Mono", "Fira Code", Consolas, monospace;
-  font-size: 48rpx;
-  font-weight: 700;
-}
-
 .card-body {
-  padding: 30rpx;
+    padding: 28rpx;
 }
-
-.card-kicker,
-.card-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.card-kicker {
-  color: #087451;
-  font-family: "SF Mono", "Fira Code", Consolas, monospace;
-  font-size: 17rpx;
-  font-weight: 700;
-}
-
-.top-badge {
-  color: #9d4938;
-}
-
 .wiki-title {
-  display: block;
-  margin-top: 14rpx;
-  overflow: hidden;
-  color: #17201c;
-  font-size: 34rpx;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+    display: block;
+    overflow: hidden;
+    color: var(--beui-foreground);
+    font-size: 32rpx;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
-
 .wiki-desc {
-  display: -webkit-box;
-  margin-top: 10rpx;
-  overflow: hidden;
-  color: #4f5b55;
-  font-size: 23rpx;
-  line-height: 1.65;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+    display: -webkit-box;
+    margin-top: 12rpx;
+    overflow: hidden;
+    color: var(--beui-muted-foreground);
+    font-size: 26rpx;
+    line-height: 1.55;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
 }
-
 .card-footer {
-  margin-top: 26rpx;
-  padding-top: 20rpx;
-  border-top: 1rpx solid #dfe4e0;
-  color: #7f8984;
-  font-size: 20rpx;
-}
-
-.card-arrow {
-  color: #087451;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12rpx;
+    margin-top: 24rpx;
+    color: var(--beui-muted-foreground);
+    font-size: 22rpx;
+    font-variant-numeric: tabular-nums;
 }
 </style>

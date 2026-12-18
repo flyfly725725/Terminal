@@ -1,82 +1,85 @@
 <template>
-  <view class="friend-link-card" @click="goToLink">
-    <image :src="link.logo || '/static/images/default-avatar.png'" class="avatar" mode="aspectFill" />
-    <view class="info">
-      <text class="link-name">{{ link.name }}</text>
-      <text class="link-desc">{{ link.description || '一位值得关注的朋友' }}</text>
-      <text class="link-url">{{ link.url }}</text>
+    <view class="friend-link-card" :class="themeStore.themeClass" role="button" @click="goToLink">
+        <image v-if="link.logo && !logoFailed" :src="link.logo" class="avatar"
+                mode="aspectFill" @error="logoFailed = true" />
+        <view v-else class="avatar avatar-placeholder" aria-hidden="true">{{ (link.name || '友').slice(0, 1) }}</view>
+        <view class="info">
+            <text class="link-name">{{ link.name }}</text>
+            <text class="link-desc">{{ link.description || '一位值得关注的朋友' }}</text>
+        </view>
     </view>
-    <text class="arrow">↗</text>
-  </view>
 </template>
 
 <script setup>
-const props = defineProps({
-  link: { type: Object, required: true }
-})
+import { ref, watch } from 'vue'
+import { useThemeStore } from '@/stores/theme'
 
+const props = defineProps({
+    link: { type: Object, required: true }
+})
+const themeStore = useThemeStore()
+const logoFailed = ref(false)
+watch(() => props.link.logo, () => { logoFailed.value = false })
+
+/**
+ * 复制友站地址，支持小程序中无法直接跳转的站外链接。
+ */
 function goToLink() {
-  if (!props.link.url) return
-  uni.setClipboardData({
-    data: props.link.url,
-    success: () => uni.showToast({ title: '链接已复制', icon: 'success' })
-  })
+    if (!props.link.url) return
+    uni.setClipboardData({
+        data: props.link.url,
+        success: () => uni.showToast({ title: '链接已复制', icon: 'success' })
+    })
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .friend-link-card {
-  min-height: 142rpx;
-  display: grid;
-  grid-template-columns: 88rpx minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 24rpx;
-  padding: 24rpx 0;
-  border-bottom: 1rpx solid #dfe4e0;
+    display: flex;
+    align-items: center;
+    gap: 24rpx;
+    min-height: 44px;
+    padding: 24rpx;
+    border: 1rpx solid var(--beui-border);
+    border-radius: 32rpx;
+    background: var(--beui-background);
 }
-
 .friend-link-card:active {
-  background: #eef2ee;
+    border-color: var(--beui-border-strong);
 }
-
 .avatar {
-  width: 88rpx;
-  height: 88rpx;
-  border: 1rpx solid #dfe4e0;
-  border-radius: 12rpx;
-  background: #ffffff;
+    width: 84rpx;
+    height: 84rpx;
+    flex: 0 0 84rpx;
+    border-radius: 20rpx;
+    background: var(--beui-card);
 }
-
+.avatar-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--beui-muted-foreground);
+    font-size: 32rpx;
+}
 .info {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5rpx;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8rpx;
+    min-width: 0;
 }
-
+.link-name, .link-desc {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 .link-name {
-  color: #17201c;
-  font-size: 27rpx;
-  font-weight: 650;
+    color: var(--beui-foreground);
+    font-size: 28rpx;
+    font-weight: 600;
 }
-
-.link-desc,
-.link-url {
-  overflow: hidden;
-  color: #7f8984;
-  font-size: 20rpx;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.link-url {
-  color: #087451;
-  font-family: "SF Mono", "Fira Code", Consolas, monospace;
-  font-size: 17rpx;
-}
-
-.arrow {
-  color: #7f8984;
-  font-size: 28rpx;
+.link-desc {
+    color: var(--beui-muted-foreground);
+    font-size: 24rpx;
 }
 </style>

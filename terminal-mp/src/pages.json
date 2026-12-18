@@ -24,7 +24,8 @@
     {
       "path": "pages/category/list",
       "style": {
-        "navigationBarTitleText": "分类"
+        "navigationBarTitleText": "分类",
+        "enablePullDownRefresh": true
       }
     },
     {
@@ -37,7 +38,8 @@
     {
       "path": "pages/tag/list",
       "style": {
-        "navigationBarTitleText": "标签索引"
+        "navigationBarTitleText": "标签索引",
+        "enablePullDownRefresh": true
       }
     },
     {
@@ -84,7 +86,8 @@
     {
       "path": "pages/friendlink/list",
       "style": {
-        "navigationBarTitleText": "友情链接"
+        "navigationBarTitleText": "友情链接",
+        "enablePullDownRefresh": true
       }
     },
     {
@@ -96,7 +99,8 @@
     {
       "path": "pages/about/index",
       "style": {
-        "navigationBarTitleText": "关于博客"
+        "navigationBarTitleText": "关于博客",
+        "enablePullDownRefresh": true
       }
     },
     {
@@ -114,16 +118,34 @@
   ],
   "globalStyle": {
     "navigationStyle": "custom",
+    // #ifndef MP-WEIXIN
     "navigationBarTextStyle": "black",
+    "navigationBarBackgroundColor": "#fafafa",
+    "backgroundColor": "#fafafa",
+    // #endif
+    // #ifdef MP-WEIXIN
+    "navigationBarTextStyle": "@navigationTextStyle",
+    "navigationBarBackgroundColor": "@pageBackground",
+    "backgroundColor": "@pageBackground",
+    "backgroundColorTop": "@pageBackground",
+    "backgroundColorBottom": "@pageBackground",
+    "backgroundTextStyle": "@backgroundTextStyle",
+    // #endif
     "navigationBarTitleText": "终端旁的碎语",
-    "navigationBarBackgroundColor": "#f7f8f6",
-    "navigationBarIconPath": "static/images/logo.png",
-    "backgroundColor": "#f7f8f6"
+    "navigationBarIconPath": "static/images/logo.png"
   },
   "tabBar": {
-    "color": "#7f8984",
-    "selectedColor": "#0b9b6d",
-    "backgroundColor": "#ffffff",
+    // #ifdef MP-WEIXIN
+    "custom": true,
+    // #endif
+    "color": "#636363",
+    "selectedColor": "#171717",
+    // #ifndef MP-WEIXIN
+    "backgroundColor": "#fcfcfc",
+    // #endif
+    // #ifdef MP-WEIXIN
+    "backgroundColor": "@tabBarBackground",
+    // #endif
     "borderStyle": "black",
     "list": [
       {
