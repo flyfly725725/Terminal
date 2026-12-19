@@ -5,6 +5,7 @@ import { TAB_ITEMS } from '@/constants/tabbar'
 export const useTabBarStore = defineStore('tabbar', () => {
     const fromIndex = ref(-1)
     const fromPosition = ref(-1)
+    const transitionFromDrag = ref(false)
     const toIndex = ref(-1)
     const transitionId = ref(0)
     const consumedId = ref(0)
@@ -19,9 +20,9 @@ export const useTabBarStore = defineStore('tabbar', () => {
     }
 
     /**
-     * 保存跨页面滑动的起止位置，拖动切换时保留松手处的连续位置。
+     * 保存跨页滑动的起止位置和手势来源，拖动切换时延续松手位置。
      */
-    function beginTransition(fromPath, toPath, startPosition) {
+    function beginTransition(fromPath, toPath, startPosition, fromDrag = false) {
         const sourceIndex = getTabIndex(fromPath)
         const targetIndex = getTabIndex(toPath)
         if (sourceIndex < 0 || targetIndex < 0 || sourceIndex === targetIndex) return
@@ -29,6 +30,7 @@ export const useTabBarStore = defineStore('tabbar', () => {
         fromIndex.value = sourceIndex
         fromPosition.value = Number.isFinite(startPosition)
                 ? Math.min(Math.max(startPosition, 0), TAB_ITEMS.length - 1) : sourceIndex
+        transitionFromDrag.value = fromDrag
         toIndex.value = targetIndex
         transitionId.value += 1
         return transitionId.value
@@ -52,6 +54,7 @@ export const useTabBarStore = defineStore('tabbar', () => {
             id: transitionId.value,
             fromIndex: fromIndex.value,
             fromPosition: fromPosition.value,
+            fromDrag: transitionFromDrag.value,
             toIndex: toIndex.value
         }
     }
@@ -66,6 +69,7 @@ export const useTabBarStore = defineStore('tabbar', () => {
     return {
         fromIndex,
         fromPosition,
+        transitionFromDrag,
         toIndex,
         transitionId,
         consumedId,

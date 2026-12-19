@@ -1,39 +1,36 @@
-import { ref, watch } from 'vue'
+import { onUnmounted, ref } from 'vue'
 import { onHide, onLoad, onShow } from '@dcloudio/uni-app'
 import { useThemeStore } from '@/stores/theme'
 import { useTabBarStore } from '@/stores/tabbar'
 
 /**
- * 提前同步 Tab 页原生底色，并在每次显示时平滑呈现已有内容，保留列表和滚动状态。
+ * 提前同步 Tab 页原生底色，菜单切栏时轻柔呈现目标页正文，保留列表和滚动状态。
  */
 export function useTabPageTransition(currentPath) {
     const themeStore = useThemeStore()
     const tabbarStore = useTabBarStore()
     const contentEntryClass = ref('')
     let sequence = 0
+    let lastEntryId = null
+    let entryTimer = null
 
     /**
-     * 切栏前让旧正文轻退，并提前布置缓存目标页，避免先显示完整内容再启动动画。
+     * 取消上一轮正文入场的清理任务，避免旧定时器覆盖新切栏的动画类。
      */
-    function prepareContentTransition() {
-        if (tabbarStore.transitionId === tabbarStore.consumedId) return
-        const index = tabbarStore.getTabIndex(currentPath)
-        const forward = tabbarStore.toIndex > tabbarStore.fromIndex
-        if (index === tabbarStore.fromIndex) {
-            contentEntryClass.value = forward ? 'is-leaving-left' : 'is-leaving-right'
-        } else if (index === tabbarStore.toIndex) {
-            contentEntryClass.value = forward ? 'is-prepared-right' : 'is-prepared-left'
-        } else {
-            contentEntryClass.value = ''
+    function clearEntryTimer() {
+        if (entryTimer !== null) {
+            clearTimeout(entryTimer)
+            entryTimer = null
         }
     }
 
-    prepareContentTransition()
-    watch(() => tabbarStore.transitionId, prepareContentTransition, { flush: 'sync' })
-    watch(() => tabbarStore.consumedId, () => {
-        if (tabbarStore.consumedId !== tabbarStore.transitionId) return
-        if (/^is-(leaving|prepared)-/.test(contentEntryClass.value)) contentEntryClass.value = ''
-    })
+    /**
+     * 页面离开时清除正文入场，避免缓存页面再次显示时沿用旧的透明度。
+     */
+    function resetContentTransition() {
+        clearEntryTimer()
+        contentEntryClass.value = ''
+    }
 
     /**
      * 在原生页面首次显示之前应用用户主题，避免默认窗口底色先暴露。
@@ -44,27 +41,31 @@ export function useTabPageTransition(currentPath) {
     }
 
     /**
-     * 仅在菜单切栏时沿导航方向衔接正文入场，后台恢复或详情返回保持内容稳定。
+     * 仅在菜单切栏时为目标页正文淡入一次，后台恢复或详情返回保持内容稳定。
      */
     function showContent() {
+        clearEntryTimer()
         themeStore.initTheme()
         // 微信可能在切换缓存 Tab 时恢复宿主窗口底色，不能沿用上次显示的同步缓存。
         themeStore.applySystemTheme(themeStore.mode, true)
-        const index = tabbarStore.getTabIndex(currentPath)
-        if (tabbarStore.toIndex !== index || tabbarStore.transitionId === tabbarStore.consumedId) {
+        const pending = tabbarStore.peekPendingTransition(tabbarStore.getTabIndex(currentPath))
+        if (!pending || pending.id === lastEntryId) {
             contentEntryClass.value = ''
             return
         }
+        lastEntryId = pending.id
         sequence += 1
-        const direction = tabbarStore.toIndex > tabbarStore.fromIndex ? 'from-right' : 'from-left'
-        contentEntryClass.value = `${sequence % 2 ? 'is-entering-a' : 'is-entering-b'} ${direction}`
+        contentEntryClass.value = sequence % 2 ? 'is-entering-a' : 'is-entering-b'
+        entryTimer = setTimeout(() => {
+            entryTimer = null
+            contentEntryClass.value = ''
+        }, 220)
     }
 
     onLoad(prepareTheme)
     onShow(showContent)
-    onHide(() => {
-        contentEntryClass.value = ''
-    })
+    onHide(resetContentTransition)
+    onUnmounted(resetContentTransition)
 
     return { contentEntryClass }
 }

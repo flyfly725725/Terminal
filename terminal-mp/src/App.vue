@@ -141,14 +141,14 @@ button::after {
 }
 
 .tab-page-content {
+    overflow-x: hidden;
     opacity: 1;
-    transform: none;
 }
 
 .tab-page-content.is-entering-a,
 .tab-page-content.is-entering-b {
-    animation-duration: 0.48s;
-    animation-timing-function: cubic-bezier(0.2, 0.65, 0.3, 1);
+    animation-duration: 0.20s;
+    animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
     animation-fill-mode: both;
 }
 
@@ -160,56 +160,20 @@ button::after {
     animation-name: tab-content-enter-b;
 }
 
-.tab-page-content.from-right,
-.tab-page-content.is-prepared-right {
-    --tab-content-offset: 16rpx;
-}
-
-.tab-page-content.from-left,
-.tab-page-content.is-prepared-left {
-    --tab-content-offset: -16rpx;
-}
-
-.tab-page-content.is-prepared-right,
-.tab-page-content.is-prepared-left {
-    opacity: 0.88;
-    transform: translateX(var(--tab-content-offset));
-}
-
-.tab-page-content.is-leaving-left,
-.tab-page-content.is-leaving-right {
-    animation: tab-content-leave 0.14s ease-in both;
-}
-
-.tab-page-content.is-leaving-left { --tab-content-exit: -8rpx; }
-.tab-page-content.is-leaving-right { --tab-content-exit: 8rpx; }
-
-@keyframes tab-content-leave {
-    from { opacity: 1; transform: none; }
-    to { opacity: 0.88; transform: translateX(var(--tab-content-exit)); }
-}
-
 @keyframes tab-content-enter-a {
-    from { opacity: 0.88; transform: translateX(var(--tab-content-offset)); }
-    to { opacity: 1; transform: none; }
+    from { opacity: 0.90; }
+    to { opacity: 1; }
 }
 
 @keyframes tab-content-enter-b {
-    from { opacity: 0.88; transform: translateX(var(--tab-content-offset)); }
-    to { opacity: 1; transform: none; }
+    from { opacity: 0.90; }
+    to { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .tab-page-content.is-entering-a,
-    .tab-page-content.is-entering-b,
-    .tab-page-content.is-leaving-left,
-    .tab-page-content.is-leaving-right {
+    .tab-page-content.is-entering-b {
         animation: none;
-    }
-    .tab-page-content.is-prepared-right,
-    .tab-page-content.is-prepared-left {
-        opacity: 1;
-        transform: none;
     }
 }
 
