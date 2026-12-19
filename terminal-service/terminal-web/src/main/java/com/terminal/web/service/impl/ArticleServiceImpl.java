@@ -30,6 +30,7 @@ import org.springframework.util.CollectionUtils;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -81,17 +82,17 @@ public class ArticleServiceImpl implements ArticleService {
     private RedisUtil redisUtil;
 
     /**
-     * 查询文章分页列表。
+     * 分页组装首页公开文章及其分类、标签和作者信息。
      *
      * @param findIndexArticlePageListReqVO 首页查询文章分页 VO
-     * @return 响应参数工具类
+     * @return 供首页文章流展示的分页结果
      */
     @Override
     public Result findArticlePageList(FindIndexArticlePageListReqVO findIndexArticlePageListReqVO) {
         //1.查询文章
         Long current = findIndexArticlePageListReqVO.getCurrent();
         Long size = findIndexArticlePageListReqVO.getSize();
-        Page<ArticleDO> articleDoPage = articleMapper.selectPageList(current, size, null, null, null, null, ArticleStatusEnum.ARTICLE_STATUS_PUBLISHED.getCode());
+        Page<ArticleDO> articleDoPage = articleMapper.selectPublishedArticlePage(current, size);
 
         //分页数据
         List<ArticleDO> records = articleDoPage.getRecords();
@@ -195,6 +196,48 @@ public class ArticleServiceImpl implements ArticleService {
 
         //返回数据
         return PageResult.success(articleDoPage, vos);
+    }
+
+    /**
+     * 优先抽取未出现在阅读记录中的公开文章，读完一轮后尽量跳过当前文章。
+     *
+     * @param reqVO 随机漫步请求 VO，可省略
+     * @return 抽中的文章 ID 和标题，无可用文章时数据为空
+     */
+    @Override
+    public Result findRandomArticle(FindRandomArticleReqVO reqVO) {
+        List<Long> articleIds = articleMapper.selectPublishedArticleIds();
+        if (articleIds.isEmpty()) {
+            return Result.success(null);
+        }
+
+        List<Long> candidates = articleIds;
+        List<Long> excludeIds = reqVO == null ? null : reqVO.getExcludeIds();
+        if (!CollectionUtils.isEmpty(excludeIds)) {
+            Set<Long> excludedIds = new HashSet<>(excludeIds);
+            candidates = articleIds.stream()
+                    .filter(id -> !excludedIds.contains(id))
+                    .collect(Collectors.toList());
+            if (candidates.isEmpty()) {
+                Long currentArticleId = excludeIds.get(0);
+                candidates = articleIds.size() == 1 ? articleIds : articleIds.stream()
+                        .filter(id -> !id.equals(currentArticleId))
+                        .collect(Collectors.toList());
+            }
+        }
+
+        Long articleId = candidates.get(ThreadLocalRandom.current().nextInt(candidates.size()));
+        ArticleDO article = articleMapper.selectById(articleId);
+        // 抽取后再次核对状态，避免文章刚转为草稿或删除时返回标题。
+        if (article == null || !Boolean.FALSE.equals(article.getIsDeleted())
+                || !Objects.equals(article.getStatus(), ArticleStatusEnum.ARTICLE_STATUS_PUBLISHED.getCode())) {
+            return Result.success(null);
+        }
+
+        return Result.success(FindRandomArticleRspVO.builder()
+                .id(article.getId())
+                .title(article.getTitle())
+                .build());
     }
 
     /**

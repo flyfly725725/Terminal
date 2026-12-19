@@ -3,6 +3,7 @@ package com.terminal.web.service;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.article.FindArticleDetailReqVO;
 import com.terminal.web.model.vo.article.FindIndexArticlePageListReqVO;
+import com.terminal.web.model.vo.article.FindRandomArticleReqVO;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -24,6 +25,14 @@ public interface ArticleService {
      * @return 响应参数工具类
      */
     Result findArticlePageList(FindIndexArticlePageListReqVO findIndexArticlePageListReqVO);
+
+    /**
+     * 从首页可见文章中抽取一篇，优先避开请求中列出的阅读记录。
+     *
+     * @param reqVO 随机漫步请求 VO，可省略
+     * @return 抽中的文章 ID 和标题，无可用文章时数据为空
+     */
+    Result findRandomArticle(FindRandomArticleReqVO reqVO);
 
     /**
      * 获取文章详情。

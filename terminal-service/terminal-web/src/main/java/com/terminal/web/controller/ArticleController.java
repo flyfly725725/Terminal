@@ -5,6 +5,7 @@ import com.terminal.common.aspect.RateLimiter;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.article.FindArticleDetailReqVO;
 import com.terminal.web.model.vo.article.FindIndexArticlePageListReqVO;
+import com.terminal.web.model.vo.article.FindRandomArticleReqVO;
 import com.terminal.web.service.ArticleService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
 
 /**
  * ClassName: ArticleController
@@ -46,6 +48,20 @@ public class ArticleController {
     @RateLimiter(key = "article:list", time = 60, count = 20, failOpen = false)
     public Result findArticlePageList(@RequestBody FindIndexArticlePageListReqVO findIndexArticlePageListReqVO) {
         return articleService.findArticlePageList(findIndexArticlePageListReqVO);
+    }
+
+    /**
+     * 为读者随机抽取一篇公开文章，优先跳过最近浏览的文章。
+     *
+     * @param reqVO 随机漫步请求 VO，可省略
+     * @return 抽中的文章 ID 和标题，无可用文章时数据为空
+     */
+    @PostMapping("/random")
+    @ApiOperation(value = "随机获取一篇已发布文章")
+    @ApiOperationLog(description = "随机获取一篇已发布文章")
+    @RateLimiter(key = "article:random", time = 60, count = 30)
+    public Result findRandomArticle(@RequestBody(required = false) @Valid FindRandomArticleReqVO reqVO) {
+        return articleService.findRandomArticle(reqVO);
     }
 
     /**

@@ -78,6 +78,17 @@
             @select="submitSearch"
           />
         </div>
+        <button
+            type="button"
+            class="theme-btn header-random-button desktop-header-control"
+            title="随机漫步"
+            aria-label="随机阅读一篇文章"
+            :aria-busy="randomLoading"
+            :disabled="randomLoading"
+            @click="goRandomArticle(route.params.articleId)"
+        >
+            <Dices :size="16" aria-hidden="true" :class="{ 'motion-safe:animate-spin': randomLoading }" />
+        </button>
         <!-- 主题切换 -->
         <ThemeToggle
             class="header-theme-toggle desktop-header-control"
@@ -217,6 +228,15 @@
         <a @click="router.push('/tag/list'); mobileMenuOpen = false" :class="[currPath.startsWith('/tag') ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white']" class="block py-2 text-sm transition-colors cursor-pointer">标签</a>
         <a v-if="aboutPath" @click="router.push(aboutPath); mobileMenuOpen = false" :class="[currPath === aboutPath ? 'text-accent font-medium' : 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white']" class="block py-2 text-sm transition-colors cursor-pointer">关于我</a>
       </div>
+      <button
+          type="button"
+          class="mobile-random-button flex min-h-[44px] w-full items-center gap-2 py-3 text-left text-sm"
+          :disabled="randomLoading"
+          @click="mobileMenuOpen = false; goRandomArticle(route.params.articleId)"
+      >
+          <Dices :size="16" aria-hidden="true" />
+          随机漫步
+      </button>
       <button type="button" class="block w-full py-3 text-left text-sm text-gray-500 dark:text-gray-300" @click="toggleDark(); mobileMenuOpen = false">切换主题</button>
       <!-- 移动端登录/用户信息 -->
       <div v-if="!isFrontendLogined" class="pt-2 border-t border-gray-100 dark:border-gray-800">
@@ -279,10 +299,11 @@ import {
     ExpandableControl, MorphingSearch, NotificationBell, Tabs, TabsList, TabsTrigger, ThemeToggle
 } from 'beui-vue'
 import {
-    Archive, ChevronDown, ChevronRight, FilePenLine, House, LayoutDashboard, LibraryBig, Link2,
+    Archive, ChevronDown, ChevronRight, Dices, FilePenLine, House, LayoutDashboard, LibraryBig, Link2,
     LogIn, LogOut, Menu, NotebookPen, Search, ShieldCheck, SquarePen, UserRound, X
 } from 'lucide-vue-next'
 import { getMessagePage } from '@/api/frontend/message'
+import { useRandomArticle } from '@/composables/useRandomArticle'
 import { useMessageStore } from '@/stores/message'
 import SiteBrand from '@/components/SiteBrand.vue'
 import LoginDialog from '@/components/LoginDialog.vue'
@@ -292,6 +313,7 @@ const MemoryEditorDialog = defineAsyncComponent(() => import('@/components/Memor
 
 const router = useRouter()
 const route = useRoute()
+const { randomLoading, goRandomArticle } = useRandomArticle()
 const showFrontendAuthToast = inject('showFrontendAuthToast')
 const searchQuery = ref('')
 const activeSearchWord = computed(() => typeof route.query.q === 'string' ? route.query.q.trim() : '')
@@ -567,7 +589,8 @@ useMutationObserver(document.documentElement, () => {
 .site-header {
   --header-icon-control-size: 36px;
 }
-.header-theme-toggle.be-theme-toggle {
+.header-theme-toggle.be-theme-toggle,
+.header-random-button.theme-btn {
     width: var(--header-icon-control-size);
     height: var(--header-icon-control-size);
     flex-shrink: 0;
@@ -576,8 +599,25 @@ useMutationObserver(document.documentElement, () => {
     color: var(--beui-foreground);
     transition: background-color 0.15s ease;
 }
-.header-theme-toggle:hover {
+.header-random-button.theme-btn {
+    background: var(--beui-background);
+}
+.header-theme-toggle:hover,
+.header-random-button.theme-btn:hover {
     background: color-mix(in srgb, var(--beui-muted) 60%, transparent);
+}
+.header-random-button.theme-btn:hover {
+    border-color: var(--beui-border);
+    color: var(--beui-foreground);
+}
+.header-random-button.theme-btn:disabled {
+    cursor: wait;
+}
+.mobile-random-button {
+    color: var(--beui-muted-foreground);
+}
+.mobile-random-button:hover {
+    color: var(--beui-foreground);
 }
 .header-theme-toggle :deep(.be-theme-svg) {
     width: 16px;
@@ -585,7 +625,8 @@ useMutationObserver(document.documentElement, () => {
 }
 @media (prefers-reduced-motion: reduce) {
   .header-more-chevron { transition: none; }
-  .header-theme-toggle.be-theme-toggle { transition: none; }
+  .header-theme-toggle.be-theme-toggle,
+  .header-random-button.theme-btn { transition: none; }
 }
 .header-search { width: clamp(120px, 14vw, 210px); min-width: 0; flex: 0 1 auto; }
 .header-search :deep(.be-msearch-anchor.is-field) { width: 100%; height: 2.25rem; }

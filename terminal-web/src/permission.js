@@ -148,7 +148,11 @@ router.afterEach((to) => {
     // 隐藏页面加载 Loading
     hidePageLoading()
 
-    sessionStorage.removeItem('route-chunk-reload')
+    try {
+        sessionStorage.removeItem('route-chunk-reload')
+    } catch {
+        // 浏览器禁用会话存储时仍可完成页面导航。
+    }
 })
 
 // 部署后旧页面可能仍引用已失效的哈希资源，只自动刷新一次以获取最新入口文件

@@ -124,16 +124,28 @@
 
           <footer class="article-footer">
             <div class="footer-tools">
-              <div v-if="article.tags && article.tags.length" class="footer-tags">
+              <div class="footer-tags">
                 <span>继续探索：</span>
                 <button
                   v-for="tag in article.tags"
                   :key="tag.id"
+                  class="footer-tag"
                   type="button"
                   @click="goTagArticleListPage(tag.id, tag.name)"
                 >
                   #{{ tag.name }}
                 </button>
+                <ButtonBase
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    :aria-busy="randomLoading"
+                    :disabled="randomLoading"
+                    @click="goRandomArticle(route.params.articleId)"
+                >
+                    <Dices :size="16" aria-hidden="true" :class="{ 'motion-safe:animate-spin': randomLoading }" />
+                    随机漫步
+                </ButtonBase>
               </div>
 
               <ArticleActions class="article-actions" v-bind="articleActionProps" v-on="articleActionEvents"
@@ -339,9 +351,9 @@
 <script setup>
 import { computed, defineAsyncComponent, inject, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useDark } from '@vueuse/core'
-import { AgentIcon, Breadcrumb, TextReveal, useReducedMotion } from 'beui-vue'
+import { AgentIcon, Breadcrumb, ButtonBase, TextReveal, useReducedMotion } from 'beui-vue'
 import { useRoute, useRouter } from 'vue-router'
-import { BriefcaseBusiness, CalendarDays, Eye } from 'lucide-vue-next'
+import { BriefcaseBusiness, CalendarDays, Dices, Eye } from 'lucide-vue-next'
 import 'md-editor-v3/lib/style.css'
 import Footer from '@/layouts/frontend/components/Footer.vue'
 import ArticleActions from '@/components/article/ArticleActions.vue'
@@ -349,11 +361,13 @@ import CommentSection from '@/components/article/CommentSection.vue'
 import ArticleSourceInfo from '@/components/ArticleSourceInfo.vue'
 import { getArticleDetail } from '@/api/frontend/article'
 import { updateArticleFavorite, updateArticleLike } from '@/api/frontend/interaction'
+import { useRandomArticle } from '@/composables/useRandomArticle'
 import { useFrontendUserStore } from '@/stores/frontend-user'
 import { useBlogSettingsStore } from '@/stores/blogsettings'
 
 const route = useRoute()
 const router = useRouter()
+const { randomLoading, goRandomArticle } = useRandomArticle()
 const MdPreview = defineAsyncComponent(() => import('md-editor-v3').then(module => module.MdPreview))
 const isDark = useDark()
 const reducedMotion = useReducedMotion()
@@ -1196,12 +1210,13 @@ refreshArticleDetail(route.params.articleId)
 .footer-tags {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 7px;
   color: var(--beui-muted-foreground);
   font-size: 12px;
 }
 
-.footer-tags button {
+.footer-tag {
   padding: 0;
   color: inherit;
   background: transparent;
@@ -1210,7 +1225,7 @@ refreshArticleDetail(route.params.articleId)
   font-size: inherit;
 }
 
-.footer-tags button:hover {
+.footer-tag:hover {
   color: var(--beui-accent-text);
 }
 

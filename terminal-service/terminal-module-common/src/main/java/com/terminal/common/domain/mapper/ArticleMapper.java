@@ -7,12 +7,14 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.terminal.common.domain.entity.ArticleDO;
 import com.terminal.common.domain.entity.ArticlePublishCountDO;
+import com.terminal.common.enums.article.ArticleStatusEnum;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * ClassName: ArticleMapper
@@ -72,6 +74,44 @@ public interface ArticleMapper extends BaseMapper<ArticleDO> {
                 .orderByDesc(ArticleDO::getCreateTime);
 
         return selectPage(page, wrapper);
+    }
+
+    /**
+     * 按首页顺序分页读取符合公开展示条件的文章。
+     *
+     * @param current 当前页数
+     * @param size 分页大小
+     * @return 首页公开文章分页结果
+     */
+    default Page<ArticleDO> selectPublishedArticlePage(Long current, Long size) {
+        return selectPage(new Page<>(current, size), publishedArticleQuery()
+                .orderByDesc(ArticleDO::getWeight)
+                .orderByDesc(ArticleDO::getCreateTime));
+    }
+
+    /**
+     * 仅读取首页公开文章的主键，供随机漫步在服务层抽取。
+     *
+     * @return 已发布且未删除的首页文章 ID 列表
+     */
+    default List<Long> selectPublishedArticleIds() {
+        List<Object> rawIds = selectObjs(publishedArticleQuery().select(ArticleDO::getId));
+        return rawIds.stream()
+                .filter(Objects::nonNull)
+                .map(id -> id instanceof Number ? ((Number) id).longValue() : Long.valueOf(id.toString()))
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 统一首页与随机漫步的公开条件，排除负数 ID 的站点独立页面。
+     *
+     * @return 已发布且未删除的首页文章查询条件
+     */
+    private static LambdaQueryWrapper<ArticleDO> publishedArticleQuery() {
+        return Wrappers.<ArticleDO>lambdaQuery()
+                .eq(ArticleDO::getStatus, ArticleStatusEnum.ARTICLE_STATUS_PUBLISHED.getCode())
+                .eq(ArticleDO::getIsDeleted, false)
+                .ge(ArticleDO::getId, 0);
     }
 
     /**
