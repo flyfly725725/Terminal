@@ -106,7 +106,7 @@ import {
     useAnimatedSidebar
 } from 'beui-vue'
 import {
-    Activity, AlertTriangle, BookOpen, ChevronsUpDown, FileText, FolderTree, Gauge, Globe,
+    Activity, AlertTriangle, BookOpen, ChevronsUpDown, FileText, FolderTree, Gauge, Globe, History,
     LayoutDashboard, Link2, ListChecks, Lock, LogOut, MessageSquare, MessageSquarePlus,
     MonitorSmartphone, Notebook, NotebookPen, Settings, Shield, SlidersHorizontal, Tags, TrendingUp, Users, X
 } from 'lucide-vue-next'
@@ -138,6 +138,7 @@ const menuGroups = [
         icon: Globe,
         items: [
             { label: '碎记管理', icon: NotebookPen, path: '/admin/memory/list' },
+            { label: '更新日志', icon: History, path: '/admin/changelog/list' },
             { label: '友链管理', icon: Link2, path: '/admin/friend-link/list' },
             { label: '互动管理', icon: MessageSquare, path: '/admin/interaction/list' },
             { label: '反馈中心', icon: MessageSquarePlus, path: '/admin/feedback/list' },

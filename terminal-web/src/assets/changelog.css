@@ -1,0 +1,36 @@
+.changelog-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.changelog-code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+}
+
+.changelog-tag {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: color-mix(in oklch, var(--beui-foreground) 6%, transparent);
+    color: var(--beui-muted-foreground);
+    font-size: 12px;
+    font-weight: 550;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.changelog-tag--version {
+    color: var(--beui-foreground);
+}
+
+.changelog-tag--milestone {
+    background: var(--beui-accent-soft);
+    color: var(--beui-accent-text);
+}

@@ -33,6 +33,7 @@ public class MonitorPageResolverImpl implements MonitorPageResolver {
             Map.entry("WIKI_LIST", "知识库"),
             Map.entry("WIKI", "知识库"),
             Map.entry("MEMORY_LIST", "碎记"),
+            Map.entry("CHANGELOG", "更新日志"),
             Map.entry("ARCHIVE", "归档"),
             Map.entry("CATEGORY", "分类"),
             Map.entry("TAG", "标签"),

@@ -8,6 +8,7 @@ public enum MonitorPageTypeEnum {
     WIKI_ARTICLE,
     MEMORY_LIST,
     MEMORY,
+    CHANGELOG,
     ARCHIVE,
     CATEGORY,
     TAG,

@@ -75,6 +75,11 @@ const routes = [
                 }
             },
             {
+                path: 'changelog',
+                component: () => import('@/pages/frontend/changelog-list.vue'),
+                meta: { title: '更新日志', monitorPageType: 'CHANGELOG' }
+            },
+            {
                 path: 'article/:articleId', // 文章详情页
                 component: () => import('@/pages/frontend/article-detail.vue'),
                 meta: { // meta 信息
@@ -208,6 +213,12 @@ const routes = [
                     keepAlive: false,
                     transition: 'admin-fade'
                 }
+            },
+            {
+                path: '/admin/changelog/list',
+                name: 'AdminChangelogList',
+                component: () => import('@/pages/admin/changelog-list.vue'),
+                meta: { title: '更新日志', keepAlive: false, transition: 'admin-fade' }
             },
             {
                 path: "/admin/user/list",
