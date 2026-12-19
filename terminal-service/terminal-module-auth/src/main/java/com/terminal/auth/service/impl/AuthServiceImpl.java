@@ -50,7 +50,7 @@ public class AuthServiceImpl implements AuthService {
         LoginUser login = handler.login(request);
 
         // 生成token
-        return tokenService.createToken(login);
+        return tokenService.createToken(login, request);
     }
 
     /**

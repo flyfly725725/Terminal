@@ -220,6 +220,12 @@ const routes = [
                 }
             },
             {
+                path: '/admin/session/list',
+                name: 'AdminSessionList',
+                component: () => import('@/pages/admin/session-list.vue'),
+                meta: { title: '在线会话', keepAlive: false, transition: 'admin-fade' }
+            },
+            {
                 path: "/admin/role/list",
                 name: 'AdminRoleList',
                 component: () => import('@/pages/admin/role-list.vue'),

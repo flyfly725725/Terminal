@@ -4,6 +4,7 @@
       <TabsList aria-label="个人设置">
         <TabsTrigger value="profile">个人信息</TabsTrigger>
         <TabsTrigger value="account">账号设置</TabsTrigger>
+        <TabsTrigger value="sessions">登录设备</TabsTrigger>
       </TabsList>
       <TabsContent value="profile">
         <form novalidate class="creator-profile" @submit.prevent="handleSubmit">
@@ -92,6 +93,9 @@
           </div>
         </form>
       </TabsContent>
+      <TabsContent value="sessions">
+        <CreatorSessionDevices v-if="activeTab === 'sessions'" />
+      </TabsContent>
     </Tabs>
   </div>
 
@@ -141,6 +145,7 @@ import { useRouter } from 'vue-router'
 import { Eye, EyeOff, LockKeyhole, Plus } from 'lucide-vue-next'
 import { ButtonBase, Input, Loader, OTPInput, Select, Tabs, TabsContent, TabsList, TabsTrigger } from 'beui-vue'
 import CreatorDialog from '@/layouts/creator/components/CreatorDialog.vue'
+import CreatorSessionDevices from '@/layouts/creator/components/CreatorSessionDevices.vue'
 import { useCreatorStore } from '@/stores/creator'
 import { useFrontendUserStore } from '@/stores/frontend-user'
 import {

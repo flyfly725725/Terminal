@@ -13,6 +13,7 @@ import com.terminal.auth.service.AuthService;
 import com.terminal.common.aspect.ApiOperationLog;
 import com.terminal.common.aspect.RateLimiter;
 import com.terminal.common.enums.auth.AuthType;
+import com.terminal.common.enums.auth.SessionClientTypeEnum;
 import com.terminal.common.utils.Result;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -51,7 +52,7 @@ public class AuthController {
      */
     @PostMapping("/login")
     @ApiOperation(value = "登录")
-    @ApiOperationLog(description = "登录")
+    @ApiOperationLog(description = "登录", logResult = false)
     @RateLimiter(key = "auth:login", time = 60, count = 10, failOpen = false)
     public Result<LoginRspVO> login(@RequestBody @Validated LoginReqVO reqVO, HttpServletRequest request) {
 
@@ -59,6 +60,7 @@ public class AuthController {
                 .type(AuthType.EMAIL)
                 .principal(reqVO.getUsername())
                 .credential(reqVO.getPassword())
+                .clientType(SessionClientTypeEnum.ADMIN.name())
                 .request(request)
                 .build();
 

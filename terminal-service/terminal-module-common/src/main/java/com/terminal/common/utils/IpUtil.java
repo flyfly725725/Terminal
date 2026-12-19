@@ -6,7 +6,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
 
 import javax.servlet.http.HttpServletRequest;
-import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 
@@ -20,6 +19,7 @@ import java.net.UnknownHostException;
 public class IpUtil {
 
     private static final String UNKNOWN = "unknown";
+    public static final String UNKNOWN_IP = "未知";
     private static final String LOCALHOST_IP = "0:0:0:0:0:0:0:1";
     private static final String LOCALHOST_IP1 = "127.0.0.1";
     private static final String LOCALHOST_IP2 = "::1";
@@ -101,6 +101,21 @@ public class IpUtil {
     }
 
     /**
+     * 获取用于登录记录和限流分组的 IP，解析失败时使用统一的未知标识。
+     */
+    public static String getIpAddressOrUnknown(HttpServletRequest request) {
+        if (request == null) {
+            return UNKNOWN_IP;
+        }
+        try {
+            String ip = getIpAddress(request);
+            return isValidIp(ip) ? ip : UNKNOWN_IP;
+        } catch (RuntimeException e) {
+            return UNKNOWN_IP;
+        }
+    }
+
+    /**
      * 去除 IP 地址中的空格。
      *
      * @param ip IP 地址
@@ -124,7 +139,7 @@ public class IpUtil {
             return false;
         }
 
-        String regex = "^(1\\d{2}|2[0-4]\\d|25[0-5]|[1-9]\\d|[1-9])\\."
+        String regex = "^(1\\d{2}|2[0-4]\\d|25[0-5]|[1-9]\\d|\\d)\\."
                 + "(1\\d{2}|2[0-4]\\d|25[0-5]|[1-9]\\d|\\d)\\."
                 + "(1\\d{2}|2[0-4]\\d|25[0-5]|[1-9]\\d|\\d)\\."
                 + "(1\\d{2}|2[0-4]\\d|25[0-5]|[1-9]\\d|\\d)$";
@@ -136,7 +151,9 @@ public class IpUtil {
             return false;
         }
         try {
-            return InetAddress.getByName(ip) instanceof Inet6Address;
+            // Java 会将 IPv4 映射的 IPv6 字面量解析为 IPv4 地址。
+            InetAddress.getByName(ip);
+            return true;
         } catch (UnknownHostException e) {
             return false;
         }

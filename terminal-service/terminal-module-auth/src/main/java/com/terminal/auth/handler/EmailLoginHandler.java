@@ -106,8 +106,10 @@ public class EmailLoginHandler implements LoginHandler {
         }
 
         //保存用户IP
-        String ipAddress = IpUtil.getIpAddress(loginInfo.getRequest());
-        userService.updateLoginIp(user.getUuid(), ipAddress);
+        String ipAddress = IpUtil.getIpAddressOrUnknown(loginInfo.getRequest());
+        if (!IpUtil.UNKNOWN_IP.equals(ipAddress)) {
+            userService.updateLoginIp(user.getUuid(), ipAddress);
+        }
 
         //返回用户信息
         return LoginUser.builder()

@@ -71,6 +71,9 @@ public enum ResultCodeEnum implements BaseExceptionInterface {
     // ----------- 碎记相关状态码 -----------
     MEMORY_NOT_EXIST("20030", "该碎记不存在"),
 
+    // ----------- 更新日志相关状态码 -----------
+    CHANGELOG_NOT_FOUND("20031", "该更新日志不存在"),
+
     // ----------- 反馈相关状态码 -----------
     FEEDBACK_NOT_EXIST("20070", "该反馈不存在"),
     FEEDBACK_STATUS_NOT_VALID("20071", "反馈状态不合法"),
@@ -93,7 +96,10 @@ public enum ResultCodeEnum implements BaseExceptionInterface {
     ROLE_KEY_ALREADY_EXISTS("20051", "角色标识已存在"),
     ROLE_HAS_USERS("20052", "该角色下存在用户，无法删除"),
     ROLE_ALREADY_ASSIGNED("20053", "该角色已分配给用户"),
-    ROLE_NOT_ASSIGNED("20054", "该角色未分配给用户");
+    ROLE_NOT_ASSIGNED("20054", "该角色未分配给用户"),
+
+    CURRENT_SESSION_KICKOUT_NOT_ALLOWED("20055", "无法下线当前正在使用的会话"),
+    ONLINE_SESSION_NOT_FOUND("20056", "该会话已失效，请刷新会话列表");
 
     // 异常码
     private String errorCode;

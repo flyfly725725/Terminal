@@ -1,7 +1,7 @@
 package com.terminal.mp.service;
 
+import com.terminal.auth.model.dto.LoginRequest;
 import com.terminal.common.utils.Result;
-import com.terminal.mp.model.vo.auth.MpLoginReqVO;
 import com.terminal.mp.model.vo.auth.MpLoginRspVO;
 import com.terminal.mp.model.vo.auth.MpUserInfoRspVO;
 
@@ -13,10 +13,10 @@ public interface MpAuthService {
     /**
      * 小程序登录。
      *
-     * @param reqVO 小程序登录请求 VO
-     * @return 登录响应（token + 用户信息）
+     * @param request 小程序登录上下文
+     * @return 登录响应
      */
-    Result<MpLoginRspVO> login(MpLoginReqVO reqVO);
+    Result<MpLoginRspVO> login(LoginRequest request);
 
     /**
      * 获取当前登录用户信息。

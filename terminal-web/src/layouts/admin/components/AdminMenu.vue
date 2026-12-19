@@ -108,7 +108,7 @@ import {
 import {
     Activity, AlertTriangle, BookOpen, ChevronsUpDown, FileText, FolderTree, Gauge, Globe,
     LayoutDashboard, Link2, ListChecks, Lock, LogOut, MessageSquare, MessageSquarePlus,
-    Notebook, NotebookPen, Settings, Shield, SlidersHorizontal, Tags, TrendingUp, Users, X
+    MonitorSmartphone, Notebook, NotebookPen, Settings, Shield, SlidersHorizontal, Tags, TrendingUp, Users, X
 } from 'lucide-vue-next'
 import { useUserStore } from '@/stores/user'
 import { preloadRoute } from '@/router'
@@ -150,6 +150,7 @@ const menuGroups = [
         icon: Settings,
         items: [
             { label: '用户管理', icon: Users, path: '/admin/user/list' },
+            { label: '在线会话', icon: MonitorSmartphone, path: '/admin/session/list' },
             { label: '角色管理', icon: Shield, path: '/admin/role/list' }
         ]
     },

@@ -25,8 +25,11 @@ public class SaTokenExceptionHandler {
      * @return 响应参数工具类
      */
     @ExceptionHandler(NotLoginException.class)
-    public Result handleNotLoginException(NotLoginException e) {
-        log.warn("未登录访问: {}", e.getMessage());
+    public Result<Void> handleNotLoginException(NotLoginException e) {
+        log.warn("未登录访问 type={}", e.getType());
+        if (NotLoginException.KICK_OUT.equals(e.getType())) {
+            return Result.error(ResultCodeEnum.UNAUTHORIZED.getErrorCode(), "您的登录会话已被强制下线，请重新登录");
+        }
         return Result.error(ResultCodeEnum.UNAUTHORIZED);
     }
 

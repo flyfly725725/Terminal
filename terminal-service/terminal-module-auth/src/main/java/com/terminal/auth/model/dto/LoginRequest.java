@@ -1,6 +1,8 @@
 package com.terminal.auth.model.dto;
 
+import com.terminal.common.enums.auth.SessionClientTypeEnum;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
@@ -33,4 +35,10 @@ public class LoginRequest extends BaseDTO {
      * 请求对象
      */
     private HttpServletRequest request;
+
+    /**
+     * 由登录入口指定的客户端标识。
+     */
+    @Builder.Default
+    private String clientType = SessionClientTypeEnum.WEB.name();
 }
