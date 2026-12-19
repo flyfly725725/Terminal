@@ -1,11 +1,5 @@
 <template>
     <main class="message-center mx-auto w-full max-w-5xl px-4 py-8 sm:px-5">
-        <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <h1 class="text-xl font-semibold">消息中心</h1>
-            <ButtonBase variant="outline" size="sm" :disabled="!messageStore.unread[activeKey]" @click="markAllRead">
-                全部已读
-            </ButtonBase>
-        </div>
         <Tabs
             :model-value="category"
             variant="underline"
@@ -21,7 +15,12 @@
                         </span>
                     </TabsTrigger>
                 </TabsList>
-                <Checkbox v-model="onlyUnread" label="只看未读" />
+                <div class="message-toolbar-actions flex flex-wrap items-center gap-3">
+                    <Checkbox v-model="onlyUnread" label="只看未读" />
+                    <ButtonBase variant="outline" size="sm" :disabled="!messageStore.unread[activeKey]" @click="markAllRead">
+                        全部已读
+                    </ButtonBase>
+                </div>
             </div>
 
             <TabsContent v-for="tab in categories" :key="tab.value" :value="tab.value">
@@ -305,7 +304,8 @@ function formatTime(value) {
 }
 
 .message-system-avatar {
-    background: color-mix(in srgb, var(--beui-accent) 16%, var(--beui-background));
+    border: 1.5px solid var(--beui-primary);
+    background: transparent;
     color: var(--beui-primary);
 }
 
