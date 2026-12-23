@@ -666,7 +666,7 @@ function increaseFontSize() {
  * 点击分享时生成包含文章标题和当前地址的分享文案。
  */
 function getArticleShareText() {
-  return `终端旁的碎语-${article.value.title || '文章'} 链接:${window.location.href}`
+  return `终端碎语-${article.value.title || '文章'} 链接:${window.location.href}`
 }
 
 function requireLogin(action) {
@@ -1105,7 +1105,7 @@ refreshArticleDetail(route.params.articleId)
   isolation: isolate;
   margin-top: 0;
   min-width: 0;
-  padding: 30px 36px 10px;
+  padding: 10px 36px 10px;
   color: var(--beui-foreground);
   background: var(--beui-background);
   border: 1px solid var(--beui-border-strong);
