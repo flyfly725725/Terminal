@@ -35,6 +35,7 @@ import com.terminal.monitor.model.result.MonitorUptimeResult;
 import com.terminal.monitor.model.result.MonitorUptimeTrendResult;
 import com.terminal.monitor.model.result.MonitorVisitLocationResult;
 import com.terminal.monitor.model.result.MonitorVisitHourlyResult;
+import com.terminal.monitor.model.result.MonitorVisitIpStatResult;
 import com.terminal.monitor.model.result.MonitorVisitResult;
 import com.terminal.monitor.service.MonitorQueryService;
 import org.springframework.beans.BeanUtils;
@@ -308,17 +309,8 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
         if (!properties.isEnabled()) {
             return new ArrayList<>();
         }
-        QueryWrapper<MonitorUserVisitLogDO> wrapper = new QueryWrapper<>();
-        wrapper.select("location", "COUNT(*) AS visit_count")
-                .eq(hasText(query.getAppCode()), "app_code", query.getAppCode())
-                .eq(hasText(query.getReleaseVersion()), "release_version",
-                        query.getReleaseVersion())
-                .ge(query.getStartTime() != null, "report_time", query.getStartTime())
-                .lt(query.getEndTime() != null, "report_time", query.getEndTime())
-                .and(hasText(query.getKeyword()), condition -> condition
-                        .like("page_title", query.getKeyword()).or()
-                        .like("page_path", query.getKeyword()).or()
-                        .like("user_name", query.getKeyword()))
+        QueryWrapper<MonitorUserVisitLogDO> wrapper = visitStatsWrapper(query)
+                .select("location", "COUNT(*) AS visit_count")
                 .groupBy("location")
                 .orderByDesc("visit_count");
         Map<String, Long> locationCounts = new LinkedHashMap<>();
@@ -336,6 +328,98 @@ public class MonitorQueryServiceImpl implements MonitorQueryService {
                 .map(entry -> MonitorVisitLocationResult.builder().location(entry.getKey())
                         .visitCount(entry.getValue()).build())
                 .collect(Collectors.toList());
+    }
+
+    /**
+     * 直接从访问日志统计服务器当天的访问量，避免当天日聚合尚未生成时漏计。
+     *
+     * @param query 监控查询条件，提供应用和发布版本筛选
+     * @return 今日访问总量，监控关闭时为零
+     */
+    @Override
+    public long findVisitTodayCount(MonitorQuery query) {
+        if (!properties.isEnabled()) {
+            return 0L;
+        }
+        return visitMapper.selectCount(todayVisitWrapper(query));
+    }
+
+    /**
+     * 聚合服务器当日的访问 IP，合并缺失的 IP 分组后按访问次数分页。
+     *
+     * @param query 监控查询条件
+     * @return 当日 IP 排行及分页信息，监控关闭时返回空分页
+     */
+    @Override
+    public PageResult<MonitorVisitIpStatResult> findVisitIpStats(MonitorQuery query) {
+        if (!properties.isEnabled()) {
+            return emptyPage(query);
+        }
+        QueryWrapper<MonitorUserVisitLogDO> wrapper = todayVisitWrapper(query)
+                .select("ip_address", "MAX(location) AS location", "COUNT(*) AS visit_count")
+                .groupBy("ip_address")
+                .orderByDesc("visit_count")
+                .orderByAsc("ip_address");
+        Map<String, MonitorVisitIpStatResult> stats = new LinkedHashMap<>();
+        visitMapper.selectMaps(wrapper).forEach(row -> {
+            String ipAddress = Objects.toString(row.get("ip_address"), "").strip();
+            String location = Objects.toString(row.get("location"), "").strip();
+            Object countValue = row.get("visit_count");
+            long count = countValue instanceof Number ? ((Number) countValue).longValue() : 0L;
+            MonitorVisitIpStatResult stat = stats.computeIfAbsent(ipAddress.isBlank() ? "未知" : ipAddress,
+                    ip -> MonitorVisitIpStatResult.builder().ipAddress(ip).location("未知").visitCount(0L).build());
+            stat.setVisitCount(stat.getVisitCount() + count);
+            if (!location.isBlank() && !"未知".equals(location)
+                    && ("未知".equals(stat.getLocation()) || location.compareTo(stat.getLocation()) > 0)) {
+                stat.setLocation(location);
+            }
+        });
+        long total = stats.size();
+        long current = query.getCurrent() == null ? 1 : Math.max(1, query.getCurrent());
+        long size = query.getSize() == null ? 10 : Math.max(1, query.getSize());
+        if (total == 0 || current - 1 > (total - 1) / size) {
+            return PageResult.success(total, current, size, List.of());
+        }
+        List<MonitorVisitIpStatResult> pageData = stats.values().stream()
+                .sorted(Comparator.comparing(MonitorVisitIpStatResult::getVisitCount).reversed()
+                        .thenComparing(MonitorVisitIpStatResult::getIpAddress))
+                .skip((current - 1) * size)
+                .limit(size)
+                .collect(Collectors.toList());
+        return PageResult.success(total, current, size, pageData);
+    }
+
+    /**
+     * 统一今日总量和 IP 排行的服务器自然日范围及应用版本筛选。
+     *
+     * @param query 监控查询条件
+     * @return 包含当日零点且排除次日零点的访问日志筛选条件
+     */
+    private QueryWrapper<MonitorUserVisitLogDO> todayVisitWrapper(MonitorQuery query) {
+        LocalDate today = LocalDate.now();
+        return new QueryWrapper<MonitorUserVisitLogDO>()
+                .eq(hasText(query.getAppCode()), "app_code", query.getAppCode())
+                .eq(hasText(query.getReleaseVersion()), "release_version", query.getReleaseVersion())
+                .ge("report_time", today.atStartOfDay())
+                .lt("report_time", today.plusDays(1).atStartOfDay());
+    }
+
+    /**
+     * 为归属地统计应用所选时段，并将关键词匹配限制在独立的条件组内。
+     *
+     * @param query 监控查询条件
+     * @return 原始访问日志的聚合筛选条件
+     */
+    private QueryWrapper<MonitorUserVisitLogDO> visitStatsWrapper(MonitorQuery query) {
+        return new QueryWrapper<MonitorUserVisitLogDO>()
+                .eq(hasText(query.getAppCode()), "app_code", query.getAppCode())
+                .eq(hasText(query.getReleaseVersion()), "release_version", query.getReleaseVersion())
+                .ge(query.getStartTime() != null, "report_time", query.getStartTime())
+                .lt(query.getEndTime() != null, "report_time", query.getEndTime())
+                .and(hasText(query.getKeyword()), condition -> condition
+                        .like("page_title", query.getKeyword()).or()
+                        .like("page_path", query.getKeyword()).or()
+                        .like("user_name", query.getKeyword()));
     }
 
     /**

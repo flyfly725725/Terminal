@@ -156,4 +156,30 @@ public class AdminMonitorController {
     public Result visitLocationStats(@RequestBody @Validated FindMonitorReqVO reqVO) {
         return adminMonitorService.findMonitorVisitLocationStats(reqVO);
     }
+
+    /**
+     * 为访问明细页提供服务器今日的访问总量。
+     *
+     * @param reqVO 监控查询请求
+     * @return 包含今日访问总量的响应参数工具类
+     */
+    @PostMapping("/visit/today/count")
+    @ApiOperation(value = "获取今日总访问量")
+    @ApiOperationLog(description = "获取今日总访问量")
+    public Result visitTodayCount(@RequestBody @Validated FindMonitorReqVO reqVO) {
+        return adminMonitorService.findMonitorVisitTodayCount(reqVO);
+    }
+
+    /**
+     * 按访问次数降序分页返回服务器当日的 IP 统计及归属地。
+     *
+     * @param reqVO 监控查询请求
+     * @return 当日访问 IP 排行及分页信息
+     */
+    @PostMapping("/visit/ip/stats")
+    @ApiOperation(value = "分页获取服务器当日访问 IP 统计")
+    @ApiOperationLog(description = "分页获取服务器当日访问 IP 统计")
+    public PageResult visitIpStats(@RequestBody @Validated FindMonitorReqVO reqVO) {
+        return adminMonitorService.findMonitorVisitIpStats(reqVO);
+    }
 }

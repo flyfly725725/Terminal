@@ -10,6 +10,7 @@ import com.terminal.monitor.model.result.MonitorUptimeDashboardResult;
 import com.terminal.monitor.model.result.MonitorUptimeResult;
 import com.terminal.monitor.model.result.MonitorVisitLocationResult;
 import com.terminal.monitor.model.result.MonitorVisitHourlyResult;
+import com.terminal.monitor.model.result.MonitorVisitIpStatResult;
 import com.terminal.monitor.model.result.MonitorVisitResult;
 
 import java.util.List;
@@ -94,4 +95,20 @@ public interface MonitorQueryService {
      * @return 访问归属地统计结果列表
      */
     List<MonitorVisitLocationResult> findVisitLocationStats(MonitorQuery query);
+
+    /**
+     * 统计服务器当前自然日的访问日志条数。
+     *
+     * @param query 监控查询条件，提供应用和发布版本筛选
+     * @return 今日访问总量
+     */
+    long findVisitTodayCount(MonitorQuery query);
+
+    /**
+     * 按访问次数降序分页查询服务器当日的访问 IP 统计。
+     *
+     * @param query 监控查询条件
+     * @return 合并未知 IP 后的访问排行及分页信息
+     */
+    PageResult<MonitorVisitIpStatResult> findVisitIpStats(MonitorQuery query);
 }

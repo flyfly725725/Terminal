@@ -85,4 +85,20 @@ public interface AdminMonitorService {
      * @return 响应参数工具类
      */
     Result findMonitorVisitLocationStats(FindMonitorReqVO reqVO);
+
+    /**
+     * 查询当前应用在服务器今日的访问总量。
+     *
+     * @param reqVO 监控查询请求
+     * @return 包含今日访问总量的响应参数工具类
+     */
+    Result findMonitorVisitTodayCount(FindMonitorReqVO reqVO);
+
+    /**
+     * 分页查询服务器当日的访问 IP 排行及归属地。
+     *
+     * @param reqVO 监控查询请求
+     * @return 按访问次数降序排列的当日 IP 统计分页结果
+     */
+    PageResult findMonitorVisitIpStats(FindMonitorReqVO reqVO);
 }

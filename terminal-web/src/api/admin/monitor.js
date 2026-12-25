@@ -64,6 +64,22 @@ export function getMonitorVisitHourlyTrend(data) {
 }
 
 /**
+ * 获取指定应用在服务器当前自然日的访问总量。
+ */
+export function getMonitorVisitTodayCount(data) {
+    return axios.post('/admin/monitor/visit/today/count', data)
+}
+
+/**
+ * 分页获取服务器当日访问 IP 统计（按访问次数从高到低排序）。
+ * @param {Object} data 应用筛选和分页参数
+ * @returns {Promise} 当日访问 IP 统计分页响应
+ */
+export function getMonitorVisitIpStats(data) {
+    return axios.post('/admin/monitor/visit/ip/stats', data)
+}
+
+/**
  * 获取筛选范围内的访问归属地统计。
  */
 export function getMonitorVisitLocationStats(data) {

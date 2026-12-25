@@ -24,7 +24,8 @@
         </section>
 
         <section class="admin-surface-card monitor-content-card" aria-label="监控内容">
-            <div v-if="loading" class="admin-table-loading" role="status" aria-label="加载监控数据">
+            <div v-if="loading && section !== 'visits'" class="admin-table-loading" role="status"
+                 aria-label="加载监控数据">
                 <Loader variant="comet" :size="24" />
             </div>
 
@@ -53,15 +54,38 @@
                            @size-change="handleErrorSizeChange" />
 
             <div v-else-if="section === 'visits'" class="visit-log-layout">
+                <dl class="visit-today-metric" :aria-busy="visitStatsLoading">
+                    <dt>今日总访问量</dt>
+                    <dd>
+                        <strong>{{ visitTodayCount === null ? '-' : countFormatter.format(visitTodayCount) }}</strong>
+                        <span>次</span>
+                    </dd>
+                </dl>
                 <section>
                     <h3 class="section-title">访问时段</h3>
-                    <VisitHourlyChart :value="visitHourly" />
+                    <div class="visit-hourly-chart" :aria-busy="visitStatsLoading">
+                        <div v-if="visitStatsLoading" class="admin-table-loading" role="status"
+                             aria-label="加载访问时段">
+                            <Loader variant="comet" :size="22" />
+                        </div>
+                        <VisitHourlyChart :value="visitHourly" />
+                    </div>
                 </section>
-                <section class="visit-table-panel">
-                    <VisitLogTable :value="visits.data" :loading="tableLoading" :total="visits.total"
-                                   :current="visits.current" :size="visits.size" @page-change="loadVisits"
-                                   @size-change="handleVisitSizeChange" />
-                </section>
+                <div class="visit-table-grid">
+                    <section class="visit-table-panel">
+                        <h3 class="section-title">访问明细</h3>
+                        <VisitLogTable :value="visits.data" :loading="visitTableLoading" :total="visits.total"
+                                       :current="visits.current" :size="visits.size" @page-change="loadVisits"
+                                       @size-change="handleVisitSizeChange" />
+                    </section>
+                    <section class="visit-table-panel">
+                        <h3 class="section-title">当日访问IP统计</h3>
+                        <VisitIpStatsTable :value="visitIpStats.data" :loading="visitIpLoading"
+                                           :total="visitIpStats.total" :current="visitIpStats.current"
+                                           :size="visitIpStats.size" @page-change="loadVisitIpStats"
+                                           @size-change="handleVisitIpSizeChange" />
+                    </section>
+                </div>
             </div>
 
             <MonitorUptime v-else-if="section === 'uptime'" :value="uptime" />
@@ -144,6 +168,7 @@ import MonitorOverview from '@/components/monitor/MonitorOverview.vue'
 import MonitorPerformance from '@/components/monitor/MonitorPerformance.vue'
 import MonitorTraffic from '@/components/monitor/MonitorTraffic.vue'
 import MonitorUptime from '@/components/monitor/MonitorUptime.vue'
+import VisitIpStatsTable from '@/components/monitor/VisitIpStatsTable.vue'
 import VisitLogTable from '@/components/monitor/VisitLogTable.vue'
 import VisitHourlyChart from '@/components/monitor/VisitHourlyChart.vue'
 import {
@@ -154,7 +179,9 @@ import {
     getMonitorTraffic,
     getMonitorUptimeDashboard,
     getMonitorVisitHourlyTrend,
-    getMonitorVisitPage
+    getMonitorVisitIpStats,
+    getMonitorVisitPage,
+    getMonitorVisitTodayCount
 } from '@/api/admin/monitor'
 
 defineOptions({ name: 'AdminMonitor' })
@@ -174,7 +201,17 @@ const performance = ref({ slowRoutes: [] })
 const uptime = ref(emptyUptimeDashboard())
 const errors = reactive({ data: [], current: 1, size: 10, total: 0 })
 const visits = reactive({ data: [], current: 1, size: 10, total: 0 })
+const visitIpStats = reactive({ data: [], current: 1, size: 10, total: 0 })
 const visitHourly = ref([])
+const visitTodayCount = ref(null)
+const visitTableLoading = ref(false)
+const visitIpLoading = ref(false)
+const visitStatsLoading = ref(false)
+const countFormatter = new Intl.NumberFormat('zh-CN')
+let monitorRequestId = 0
+let visitPageRequestId = 0
+let visitIpRequestId = 0
+let visitStatsRequestId = 0
 
 const periodOptions = [
     { label: '今天', value: 'today' },
@@ -190,6 +227,9 @@ watch(section, () => {
     dateRange.value = periodDateRange(period.value)
     errors.current = 1
     visits.current = 1
+    visitIpStats.current = 1
+    visitIpRequestId++
+    visitIpLoading.value = false
     loadAll()
 })
 
@@ -197,6 +237,7 @@ watch(section, () => {
  * 按当前监控子页面加载对应数据。
  */
 async function loadAll() {
+    const requestId = ++monitorRequestId
     loading.value = true
     try {
         if (section.value === 'traffic') {
@@ -218,7 +259,7 @@ async function loadAll() {
             await loadVisitData(visits.current)
         }
     } finally {
-        loading.value = false
+        if (requestId === monitorRequestId) loading.value = false
     }
 }
 
@@ -241,31 +282,59 @@ async function loadErrors(page = errors.current) {
  * 按当前筛选条件加载访问明细分页。
  */
 async function loadVisits(page = visits.current) {
-    tableLoading.value = true
+    const requestId = ++visitPageRequestId
+    visitTableLoading.value = true
     try {
         const res = await getMonitorVisitPage({ ...baseQuery(), current: page, size: visits.size })
-        if (res.success) {
+        if (requestId === visitPageRequestId && res.success) {
             Object.assign(visits, { data: res.data || [], current: res.current, size: res.size, total: res.total })
         }
     } finally {
-        tableLoading.value = false
+        if (requestId === visitPageRequestId) visitTableLoading.value = false
     }
 }
 
 /**
- * 并行加载访问分页和逐小时趋势。
+ * 独立加载当日 IP 排行分页，并以最新请求为准更新右侧列表。
+ * @param {number} [page] 要加载的页码，默认沿用当前页
  */
-async function loadVisitData(page = visits.current) {
-    await Promise.all([loadVisits(page), loadVisitHourlyTrend()])
+async function loadVisitIpStats(page = visitIpStats.current) {
+    const requestId = ++visitIpRequestId
+    visitIpLoading.value = true
+    try {
+        const res = await getMonitorVisitIpStats({ appCode: filters.appCode, current: page, size: visitIpStats.size })
+        if (requestId === visitIpRequestId && res.success) {
+            Object.assign(visitIpStats, {
+                data: res.data || [],
+                current: res.current,
+                size: res.size,
+                total: res.total
+            })
+        }
+    } finally {
+        if (requestId === visitIpRequestId) visitIpLoading.value = false
+    }
 }
 
 /**
- * 按当前筛选时间加载逐小时访问量。
+ * 在进入页面或筛选范围变化时，并行刷新访问明细、趋势、今日总量和 IP 排行。
+ * @param {number} [page] 访问明细页码，默认沿用当前页
  */
-async function loadVisitHourlyTrend() {
-    visitHourly.value = []
-    const res = await getMonitorVisitHourlyTrend(baseQuery())
-    if (res.success) visitHourly.value = res.data || []
+async function loadVisitData(page = visits.current) {
+    const requestId = ++visitStatsRequestId
+    const query = baseQuery()
+    visitStatsLoading.value = true
+    const [hourly, today] = await Promise.allSettled([
+        getMonitorVisitHourlyTrend(query),
+        getMonitorVisitTodayCount({ appCode: filters.appCode }),
+        loadVisits(page),
+        loadVisitIpStats(visitIpStats.current)
+    ])
+    if (requestId !== visitStatsRequestId) return
+
+    visitHourly.value = hourly.status === 'fulfilled' && hourly.value.success ? hourly.value.data || [] : []
+    if (today.status === 'fulfilled' && today.value.success) visitTodayCount.value = today.value.data
+    visitStatsLoading.value = false
 }
 
 /**
@@ -287,6 +356,7 @@ function handleSearch() {
     if (!dateRange.value?.[0] || !dateRange.value?.[1]) return
     errors.current = 1
     visits.current = 1
+    visitIpStats.current = 1
     loadAll()
 }
 
@@ -323,6 +393,15 @@ function handleErrorSizeChange(size) {
 function handleVisitSizeChange(size) {
     visits.size = size
     loadVisits(1)
+}
+
+/**
+ * 更新当日 IP 排行的每页条数，并单独重新加载右侧第一页。
+ * @param {number} size 每页显示的 IP 条数
+ */
+function handleVisitIpSizeChange(size) {
+    visitIpStats.size = size
+    loadVisitIpStats(1)
 }
 
 /**
@@ -445,8 +524,101 @@ function hasRequestDetail(detail) {
     gap: 24px;
 }
 
+.visit-today-metric {
+    margin: 0;
+    padding: 16px 18px;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    background: var(--admin-soft);
+}
+
+.visit-today-metric dt,
+.visit-today-metric span {
+    font-size: 12px;
+    color: var(--beui-muted-foreground);
+}
+
+.visit-today-metric dd {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 8px 0 0;
+}
+
+.visit-today-metric strong {
+    font-size: 24px;
+    font-weight: 650;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--beui-foreground);
+}
+
+.visit-hourly-chart {
+    position: relative;
+}
+
+.visit-table-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    align-items: stretch;
+}
+
 .visit-table-panel {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
+    box-sizing: border-box;
+    padding: 16px;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    background: var(--admin-surface);
+}
+
+.visit-table-panel :deep(.visit-table-content) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+.visit-table-panel :deep(.admin-table-shell) {
+    flex: 1;
+    min-height: 0;
+    overflow-x: auto;
+}
+
+.visit-table-panel :deep(.visit-table-pagination) {
+    flex-shrink: 0;
+    padding: 8px 0 0;
+    border-top: 0;
+}
+
+.visit-table-panel :deep(.admin-table) {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.visit-table-panel :deep(.admin-table th),
+.visit-table-panel :deep(.admin-table td:not(.admin-table-empty)) {
+    box-sizing: border-box;
+    height: 38px;
+    padding: 6px 8px;
+    line-height: 20px;
+    vertical-align: middle;
+}
+
+.visit-table-panel :deep(.admin-table th) {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--admin-soft);
+}
+
+@media (min-width: 1280px) {
+    .visit-table-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 .section-title {

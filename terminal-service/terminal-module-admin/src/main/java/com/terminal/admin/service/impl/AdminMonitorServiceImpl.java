@@ -8,6 +8,7 @@ import com.terminal.common.exception.BizException;
 import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
 import com.terminal.monitor.model.query.MonitorQuery;
+import com.terminal.monitor.model.result.MonitorVisitIpStatResult;
 import com.terminal.monitor.model.result.MonitorVisitResult;
 import com.terminal.monitor.service.IpLocationService;
 import com.terminal.monitor.service.MonitorQueryService;
@@ -182,6 +183,37 @@ public class AdminMonitorServiceImpl implements AdminMonitorService {
     @Override
     public Result findMonitorVisitLocationStats(FindMonitorReqVO reqVO) {
         return Result.success(monitorQueryService.findVisitLocationStats(toQuery(reqVO)));
+    }
+
+    /**
+     * 为访问明细页提供独立于所选时段的今日访问总量。
+     *
+     * @param reqVO 监控查询请求
+     * @return 包含今日访问总量的响应参数工具类
+     */
+    @Override
+    public Result findMonitorVisitTodayCount(FindMonitorReqVO reqVO) {
+        return Result.success(monitorQueryService.findVisitTodayCount(toQuery(reqVO)));
+    }
+
+    /**
+     * 分页返回服务器当日的访问 IP 排行，并将当前页的英文归属地补全为中文。
+     *
+     * @param reqVO 监控查询请求
+     * @return 包含中文归属地的当日访问 IP 统计分页结果
+     */
+    @Override
+    public PageResult<MonitorVisitIpStatResult> findMonitorVisitIpStats(FindMonitorReqVO reqVO) {
+        PageResult<MonitorVisitIpStatResult> page = monitorQueryService.findVisitIpStats(toQuery(reqVO));
+        page.getData().forEach(stat -> {
+            String ipAddress = stat.getIpAddress();
+            if (ipAddress == null || ipAddress.isBlank() || "未知".equals(ipAddress)) {
+                stat.setLocation("未知");
+            } else if (!isChineseLocation(stat.getLocation())) {
+                stat.setLocation(ipLocationService.resolve(ipAddress));
+            }
+        });
+        return page;
     }
 
     /**
