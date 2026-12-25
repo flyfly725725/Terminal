@@ -17,7 +17,6 @@ import com.terminal.common.domain.mapper.*;
 import com.terminal.common.enums.ResultCodeEnum;
 import com.terminal.common.enums.article.ArticleStatusEnum;
 import com.terminal.common.enums.article.ArticleSourceTypeEnum;
-import com.terminal.common.event.ReadArticleEvent;
 import com.terminal.common.exception.BizException;
 import com.terminal.common.utils.DeepSeekUtil;
 import com.terminal.common.utils.PageResult;
@@ -105,6 +104,7 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
                 .cover(publishArticleReqVO.getCover())
                 .summary(publishArticleReqVO.getSummary())
                 .status(publishArticleReqVO.getStatus())
+                .readNum(0L)
                 .sourceType(sourceType)
                 .sourceUrl(sourceUrl)
                 .authorId(permissionUtil.getCurrentUserId())
@@ -361,9 +361,6 @@ public class AdminArticleServiceImpl extends ServiceImpl<ArticleMapper, ArticleD
                 .sourceType(articleDO.getSourceType())
                 .sourceUrl(articleDO.getSourceUrl())
                 .build();
-
-        // 发布文章阅读事件
-        eventPublisher.publishEvent(new ReadArticleEvent(this, articleDO.getId(), articleDO.getAuthorId()));
 
         return Result.success(rspVOBuilder);
     }

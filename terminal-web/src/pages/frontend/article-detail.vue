@@ -470,7 +470,10 @@ function resetArticleState() {
   disconnectHeadingObserver()
 }
 
-async function refreshArticleDetail(articleId) {
+/**
+ * 加载文章正文，管理预览或编辑保存后的刷新不计入阅读量。
+ */
+async function refreshArticleDetail(articleId, preview = route.query.preview === '1') {
   const currentSequence = ++requestSequence
   const userUuid = frontendUserStore.userInfo.uuid
   resetArticleState()
@@ -478,7 +481,7 @@ async function refreshArticleDetail(articleId) {
   errorMessage.value = ''
 
   try {
-    const res = await getArticleDetail(articleId, true, route.query.preview === '1', requestOptions)
+    const res = await getArticleDetail(articleId, true, preview, requestOptions)
     if (currentSequence !== requestSequence) return
 
     if (!res?.success) {
@@ -537,13 +540,13 @@ async function openArticleEditor() {
 }
 
 /**
- * 保存后重新读取正文，转为草稿时切换到作者预览。
+ * 保存后按管理预览重新读取正文，转为草稿时同步预览路由。
  */
 function handleArticleSaved(status) {
   if (status === 0 && route.query.preview !== '1') {
     return router.replace({ path: route.path, query: { ...route.query, preview: '1' } })
   }
-  return refreshArticleDetail(route.params.articleId)
+  return refreshArticleDetail(route.params.articleId, true)
 }
 
 /**
