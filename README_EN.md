@@ -8,7 +8,7 @@ A modern blogging system built with Spring Boot and Vue 3. It uses a separate fr
 >
 >Version 3.0 is currently deployed. Versions 1.0 and 2.0 are no longer maintained.
 
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-2.7-brightgreen)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0-brightgreen)
 ![Vue](https://img.shields.io/badge/Vue-3.2-brightgreen)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-blue)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
@@ -61,7 +61,7 @@ A modern blogging system built with Spring Boot and Vue 3. It uses a separate fr
 
 | Technology | Purpose |
 |------------|---------|
-| Spring Boot 2.7 | Backend framework |
+| Spring Boot 4.0 | Backend framework |
 | MyBatis-Plus | ORM and persistence framework |
 | MySQL 8.0 | Database |
 | Sa-Token | Authentication and authorization framework |
@@ -182,7 +182,7 @@ npm run build:mp-weixin
 |---------|-------------------------|
 | Blog homepage | http://localhost:5173 |
 | Admin console | http://localhost:5173/admin |
-| API documentation | http://localhost:8881/doc.html |
+| API documentation (development) | http://localhost:8881/blog/doc.html |
 | Mini program | Import `terminal-mp/dist/build/mp-weixin` into WeChat Developer Tools. |
 
 ## 🔧 Core Functionality

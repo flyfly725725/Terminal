@@ -9,7 +9,7 @@
 >现部署版本为3.0版本，1.0和2.0均已停止维护！
 >
 
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-2.7-brightgreen)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0-brightgreen)
 ![Vue](https://img.shields.io/badge/Vue-3.2-brightgreen)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-blue)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
@@ -58,7 +58,7 @@
 
 | 技术 | 说明 |
 |------|------|
-| Spring Boot 2.7 | 后端框架 |
+| Spring Boot 4.0 | 后端框架 |
 | MyBatis Plus | ORM 持久层框架 |
 | MySQL 8.0 | 数据库 |
 | Sa-Token | 认证授权框架 |
@@ -179,7 +179,7 @@ npm run build:mp-weixin
 |------|------|
 | 前台首页 | http://localhost:5173 |
 | 管理后台 | http://localhost:5173/admin |
-| API 文档 | http://localhost:8881/doc.html |
+| API 文档（开发环境） | http://localhost:8881/blog/doc.html |
 | 小程序端 | 使用微信开发者工具导入 `terminal-mp/dist/build/mp-weixin` |
 
 ## 🔧 核心功能
