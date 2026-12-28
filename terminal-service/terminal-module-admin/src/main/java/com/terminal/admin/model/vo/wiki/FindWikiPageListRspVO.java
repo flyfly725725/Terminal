@@ -1,7 +1,7 @@
 package com.terminal.admin.model.vo.wiki;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -23,7 +23,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@ApiModel("知识库分页响应参数")
+@Schema(description = "知识库分页响应参数")
 public class FindWikiPageListRspVO {
 
     /**

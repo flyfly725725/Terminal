@@ -1,13 +1,13 @@
 package com.terminal.admin.model.vo.memory;
 
 import com.terminal.common.model.BasePageQuery;
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @Builder
 @Data
-@ApiModel(value = "分页返回参数")
+@Schema(description = "分页返回参数")
 public class FindMemoryPageListRspVO {
 
     private String id;

@@ -9,15 +9,15 @@ import com.terminal.web.model.vo.message.MessagePageReqVO;
 import com.terminal.web.model.vo.message.MessageReadAllReqVO;
 import com.terminal.web.model.vo.message.MessageReadReqVO;
 import com.terminal.web.service.MessageService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.Map;
 
 /**
@@ -26,7 +26,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/message")
 @SaCheckLogin
-@Api(tags = "站内消息")
+@Tag(name = "站内消息")
 public class MessageController {
     @Resource
     private MessageService messageService;
@@ -37,7 +37,7 @@ public class MessageController {
      * @return 头像通知入口所需的分类未读数结果
      */
     @PostMapping("/unread/summary")
-    @ApiOperation(value = "查询消息未读数")
+    @Operation(summary = "查询消息未读数")
     @ApiOperationLog(description = "查询消息未读数")
     public Result<Map<String, Long>> findUnreadSummary() {
         return messageService.findUnreadSummary();
@@ -50,7 +50,7 @@ public class MessageController {
      * @return 消息中心列表项
      */
     @PostMapping("/page")
-    @ApiOperation(value = "查询消息列表")
+    @Operation(summary = "查询消息列表")
     @ApiOperationLog(description = "查询消息列表")
     public PageResult<MessageItemRspVO> findPageList(@RequestBody @Validated MessagePageReqVO reqVO) {
         return messageService.findPageList(reqVO);
@@ -63,7 +63,7 @@ public class MessageController {
      * @return 操作结果
      */
     @PostMapping("/read")
-    @ApiOperation(value = "标记消息已读")
+    @Operation(summary = "标记消息已读")
     @ApiOperationLog(description = "标记消息已读")
     public Result<Void> readMessage(@RequestBody @Validated MessageReadReqVO reqVO) {
         return messageService.readMessage(reqVO.getId());
@@ -76,7 +76,7 @@ public class MessageController {
      * @return 操作结果
      */
     @PostMapping("/read/all")
-    @ApiOperation(value = "标记分类消息已读")
+    @Operation(summary = "标记分类消息已读")
     @ApiOperationLog(description = "标记分类消息已读")
     public Result<Void> readAll(@RequestBody MessageReadAllReqVO reqVO) {
         return messageService.readAll(reqVO.getCategory());

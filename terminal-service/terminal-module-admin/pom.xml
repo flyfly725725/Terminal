@@ -42,10 +42,10 @@
 			<scope>provided</scope>
 		</dependency>
 
-		<!-- knife4j（API 文档工具） -->
+		<!-- 后台 OpenAPI 文档分组 -->
 		<dependency>
-			<groupId>com.github.xiaoymin</groupId>
-			<artifactId>knife4j-openapi2-spring-boot-starter</artifactId>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-common</artifactId>
 		</dependency>
 
 		<!-- 对象存储 Minio -->
@@ -57,7 +57,7 @@
 		<!-- sa-token -->
 		<dependency>
 			<groupId>cn.dev33</groupId>
-			<artifactId>sa-token-spring-boot-starter</artifactId>
+			<artifactId>sa-token-spring-boot4-starter</artifactId>
 		</dependency>
 
 		<!-- 单元测试 -->

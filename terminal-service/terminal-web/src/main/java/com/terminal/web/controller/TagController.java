@@ -5,8 +5,8 @@ import com.terminal.common.aspect.RateLimiter;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.tag.FindTagArticlePageListReqVO;
 import com.terminal.web.service.TagService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/tag")
-@Api(tags = "标签")
+@Tag(name = "标签")
 public class TagController {
 
     @Autowired
@@ -38,7 +38,7 @@ public class TagController {
      * @return 响应参数工具类
      */
     @PostMapping("/list")
-    @ApiOperation(value = "前台获取标签列表")
+    @Operation(summary = "前台获取标签列表")
     @ApiOperationLog(description = "前台获取标签列表")
     @RateLimiter(key = "tag:list", time = 60, count = 120)
     public Result findTagList() {
@@ -52,7 +52,7 @@ public class TagController {
      * @return 响应参数工具类
      */
     @PostMapping("/article/list")
-    @ApiOperation(value = "前台获取标签下文章分页列表")
+    @Operation(summary = "前台获取标签下文章分页列表")
     @ApiOperationLog(description = "前台获取标签下文章分页列表")
     @RateLimiter(key = "tag:article:list", time = 60, count = 60)
     public Result findTagPageList(

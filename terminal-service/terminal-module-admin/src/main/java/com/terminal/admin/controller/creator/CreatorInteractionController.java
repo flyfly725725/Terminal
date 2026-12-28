@@ -11,21 +11,21 @@ import com.terminal.admin.service.AdminInteractionService;
 import com.terminal.common.aspect.ApiOperationLog;
 import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * 创作者互动管理接口
  */
 @RestController
 @RequestMapping("/creator/interaction")
-@Api(tags = "创作者互动管理")
+@Tag(name = "创作者互动管理")
 @SaCheckRole(value = {"CREATOR", "READER"}, mode = SaMode.OR)
 public class CreatorInteractionController {
 
@@ -38,7 +38,7 @@ public class CreatorInteractionController {
      * @return 互动数据概览
      */
     @PostMapping("/overview")
-    @ApiOperation(value = "获取我的互动概览")
+    @Operation(summary = "获取我的互动概览")
     @ApiOperationLog(description = "获取我的互动概览")
     public Result<InteractionOverviewRspVO> findOverview() {
         return adminInteractionService.findCreatorOverview();
@@ -51,7 +51,7 @@ public class CreatorInteractionController {
      * @return 评论管理分页响应
      */
     @PostMapping("/comment/list")
-    @ApiOperation(value = "获取我的文章评论列表")
+    @Operation(summary = "获取我的文章评论列表")
     @ApiOperationLog(description = "获取我的文章评论列表")
     public PageResult<FindCommentPageListRspVO> findCommentPageList(
             @RequestBody FindCommentPageListReqVO reqVO) {
@@ -65,7 +65,7 @@ public class CreatorInteractionController {
      * @return 互动记录分页响应
      */
     @PostMapping("/like/list")
-    @ApiOperation(value = "获取我的文章点赞列表")
+    @Operation(summary = "获取我的文章点赞列表")
     @ApiOperationLog(description = "获取我的文章点赞列表")
     public PageResult<FindInteractionPageListRspVO> findLikePageList(
             @RequestBody FindInteractionPageListReqVO reqVO) {
@@ -79,7 +79,7 @@ public class CreatorInteractionController {
      * @return 互动记录分页响应
      */
     @PostMapping("/favorite/list")
-    @ApiOperation(value = "获取我的文章收藏列表")
+    @Operation(summary = "获取我的文章收藏列表")
     @ApiOperationLog(description = "获取我的文章收藏列表")
     public PageResult<FindInteractionPageListRspVO> findFavoritePageList(
             @RequestBody FindInteractionPageListReqVO reqVO) {

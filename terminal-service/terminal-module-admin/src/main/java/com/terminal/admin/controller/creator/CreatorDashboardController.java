@@ -4,20 +4,20 @@ import cn.dev33.satoken.annotation.SaCheckRole;
 import com.terminal.admin.service.CreatorDashboardService;
 import com.terminal.common.aspect.ApiOperationLog;
 import com.terminal.common.utils.Result;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * 创作者首页统计接口
  */
 @RestController
 @RequestMapping("/creator/dashboard")
-@Api(tags = "创作者首页统计")
+@Tag(name = "创作者首页统计")
 @SaCheckRole("CREATOR")
 public class CreatorDashboardController {
 
@@ -30,7 +30,7 @@ public class CreatorDashboardController {
      * @return 响应参数工具类
      */
     @PostMapping("/statistics")
-    @ApiOperation(value = "创作者首页统计")
+    @Operation(summary = "创作者首页统计")
     @ApiOperationLog(description = "创作者首页统计")
     public Result findCreatorStatistics() {
         return creatorDashboardService.findCreatorStatistics();

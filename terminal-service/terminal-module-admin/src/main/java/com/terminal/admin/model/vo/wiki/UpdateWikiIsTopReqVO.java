@@ -1,12 +1,12 @@
 package com.terminal.admin.model.vo.wiki;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * 更新知识库置顶请求参数。
@@ -19,7 +19,7 @@ import javax.validation.constraints.NotNull;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@ApiModel("更新知识库置顶请求参数")
+@Schema(description = "更新知识库置顶请求参数")
 public class UpdateWikiIsTopReqVO {
 
     @NotNull(message = "知识库ID 不能为空")

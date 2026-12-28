@@ -9,22 +9,22 @@ import com.terminal.admin.model.vo.memory.UpdateMemoryReqVO;
 import com.terminal.admin.service.AdminMemoryService;
 import com.terminal.common.aspect.ApiOperationLog;
 import com.terminal.common.utils.Result;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * 创作者碎记模块
  */
 @RestController
 @RequestMapping("/creator/memory")
-@Api(tags = "创作者碎记模块")
+@Tag(name = "创作者碎记模块")
 @SaCheckRole("CREATOR")
 public class CreatorMemoryController {
 
@@ -38,7 +38,7 @@ public class CreatorMemoryController {
      * @return 响应参数工具类
      */
     @PostMapping("/list")
-    @ApiOperation(value = "我的碎记列表")
+    @Operation(summary = "我的碎记列表")
     @ApiOperationLog(description = "我的碎记列表")
     public Result findMyMemoryPageList(@RequestBody @Validated FindMemoryPageListVO reqVO) {
         return adminMemoryService.findMyMemoryPageList(reqVO);
@@ -51,7 +51,7 @@ public class CreatorMemoryController {
      * @return 响应参数工具类
      */
     @PostMapping("/detail")
-    @ApiOperation(value = "查询详情")
+    @Operation(summary = "查询详情")
     @ApiOperationLog(description = "查询详情")
     public Result findMemoryDetail(@RequestBody @Validated FindMemoryDetailReqVO reqVO) {
         return adminMemoryService.findMemoryDetail(reqVO);
@@ -64,7 +64,7 @@ public class CreatorMemoryController {
      * @return 响应参数工具类
      */
     @PostMapping("/add")
-    @ApiOperation(value = "新增碎记")
+    @Operation(summary = "新增碎记")
     @ApiOperationLog(description = "新增碎记")
     @SaCheckRole("CREATOR")
     public Result addMemory(@RequestBody @Validated AddMemoryReqVO reqVO) {
@@ -78,7 +78,7 @@ public class CreatorMemoryController {
      * @return 响应参数工具类
      */
     @PostMapping("/update")
-    @ApiOperation(value = "更新碎记")
+    @Operation(summary = "更新碎记")
     @ApiOperationLog(description = "更新碎记")
     @SaCheckRole("CREATOR")
     public Result updateMemory(@RequestBody @Validated UpdateMemoryReqVO reqVO) {
@@ -92,7 +92,7 @@ public class CreatorMemoryController {
      * @return 响应参数工具类
      */
     @PostMapping("/delete")
-    @ApiOperation(value = "删除碎记")
+    @Operation(summary = "删除碎记")
     @ApiOperationLog(description = "删除碎记")
     @SaCheckRole("CREATOR")
     public Result deleteMemory(@RequestBody @Validated DeleteMemoryReqVO reqVO) {

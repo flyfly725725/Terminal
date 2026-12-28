@@ -1,7 +1,7 @@
 package com.terminal.mp.model.vo.article;
 
 import com.terminal.common.model.BasePageQuery;
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 import lombok.Data;
 
@@ -10,6 +10,6 @@ import lombok.Data;
  */
 @Data
 @Builder
-@ApiModel(value = "小程序文章列表请求 VO")
+@Schema(description = "小程序文章列表请求 VO")
 public class MpArticleListReqVO extends BasePageQuery {
 }

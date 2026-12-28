@@ -4,8 +4,8 @@ import cn.dev33.satoken.annotation.SaCheckRole;
 import com.terminal.admin.service.AdminDashboardService;
 import com.terminal.common.aspect.ApiOperationLog;
 import com.terminal.common.utils.Result;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/admin/dashboard")
-@Api(tags = "Admin 仪表盘")
+@Tag(name = "Admin 仪表盘")
 @SaCheckRole("ADMIN")
 public class AdminDashboardController {
 
@@ -36,7 +36,7 @@ public class AdminDashboardController {
      * @return 响应参数工具类
      */
     @PostMapping("/statistics")
-    @ApiOperation(value = "获取后台仪表盘基础统计信息")
+    @Operation(summary = "获取后台仪表盘基础统计信息")
     @ApiOperationLog(description = "获取后台仪表盘基础统计信息")
     public Result findDashboardStatistics() {
         return dashboardService.findDashboardStatistics();
@@ -48,7 +48,7 @@ public class AdminDashboardController {
      * @return 响应参数工具类
      */
     @PostMapping("/publishArticle/statistics")
-    @ApiOperation(value = "获取后台仪表盘文章发布热点统计信息")
+    @Operation(summary = "获取后台仪表盘文章发布热点统计信息")
     @ApiOperationLog(description = "获取后台仪表盘文章发布热点统计信息")
     public Result findDashboardPublishArticleStatistics() {
         return dashboardService.findDashboardPublishArticleStatistics();
@@ -60,7 +60,7 @@ public class AdminDashboardController {
      * @return 响应参数工具类
      */
     @PostMapping("/pv/statistics")
-    @ApiOperation(value = "获取后台仪表盘最近一月PV 访问量信息")
+    @Operation(summary = "获取后台仪表盘最近一月PV 访问量信息")
     @ApiOperationLog(description = "获取后台仪表盘最近一月PV 访问量信息")
     public Result findDashboardPVStatistics() {
         return dashboardService.findDashboardPVStatistics();
@@ -72,7 +72,7 @@ public class AdminDashboardController {
      * @return 响应参数工具类
      */
     @PostMapping("/category")
-    @ApiOperation(value = "获取后台文章分类及数量")
+    @Operation(summary = "获取后台文章分类及数量")
     @ApiOperationLog(description = "获取后台文章分类及数量")
     public Result findDashboardCategory() {
         return dashboardService.findDashboardCategory();
@@ -84,7 +84,7 @@ public class AdminDashboardController {
      * @return 响应参数工具类
      */
     @PostMapping("/tag")
-    @ApiOperation(value = "获取后台文章标签及数量")
+    @Operation(summary = "获取后台文章标签及数量")
     @ApiOperationLog(description = "获取后台文章标签及数量")
     public Result findDashboardTag() {
         return dashboardService.findDashboardTag();

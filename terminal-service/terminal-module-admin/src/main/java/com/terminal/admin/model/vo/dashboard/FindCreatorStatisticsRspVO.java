@@ -1,6 +1,6 @@
 package com.terminal.admin.model.vo.dashboard;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -15,7 +15,7 @@ import java.util.Map;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@ApiModel(value = "创作者首页统计结果")
+@Schema(description = "创作者首页统计结果")
 public class FindCreatorStatisticsRspVO {
 
     private Long articleCount;

@@ -1,12 +1,12 @@
 package com.terminal.admin.model.vo.blogsetting;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
 
 /**
  *  博客基础信息修改 VO。
@@ -20,7 +20,7 @@ import javax.validation.constraints.NotBlank;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@ApiModel(value = " 博客基础信息修改 VO")
+@Schema(description = " 博客基础信息修改 VO")
 public class UpdateBlogSettingsReqVO {
 
     @NotBlank(message = "博客 LOGO 不能为空")

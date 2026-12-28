@@ -5,8 +5,8 @@ import com.terminal.common.aspect.RateLimiter;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.FriendLink.AddFriendLinkReqVO;
 import com.terminal.web.service.FriendLinkService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/friendLink")
-@Api(tags = "友链")
+@Tag(name = "友链")
 public class FriendLinkController {
 
     @Autowired
@@ -38,7 +38,7 @@ public class FriendLinkController {
      * @return 响应参数工具类
      */
     @PostMapping("/list")
-    @ApiOperation(value = "获取友链列表")
+    @Operation(summary = "获取友链列表")
     @ApiOperationLog(description = "获取友链列表")
     @RateLimiter(key = "friend-link:list", time = 60, count = 120)
     public Result findFriendLinkList() {
@@ -52,7 +52,7 @@ public class FriendLinkController {
      * @return 响应参数工具类
      */
     @PostMapping("/addLink")
-    @ApiOperation(value = "添加友链")
+    @Operation(summary = "添加友链")
     @ApiOperationLog(description = "添加友链")
     @RateLimiter(key = "friend-link:add", time = 3600, count = 3, failOpen = false)
     public Result addLink(@RequestBody @Validated AddFriendLinkReqVO addFriendLinkReqVO) {

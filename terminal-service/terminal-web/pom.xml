@@ -48,15 +48,20 @@
             <artifactId>terminal-module-search</artifactId>
         </dependency>
 
-        <!-- knife4j（API 文档工具） -->
+        <!-- OpenAPI 文档生成和 Knife4j 界面 -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.github.xiaoymin</groupId>
-            <artifactId>knife4j-openapi2-spring-boot-starter</artifactId>
+            <artifactId>knife4j-openapi3-ui</artifactId>
+            <scope>runtime</scope>
         </dependency>
         <!-- Web 依赖 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
         <!--参数校验依赖-->
         <dependency>

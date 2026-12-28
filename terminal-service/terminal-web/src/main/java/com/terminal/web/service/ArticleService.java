@@ -5,7 +5,7 @@ import com.terminal.web.model.vo.article.FindArticleDetailReqVO;
 import com.terminal.web.model.vo.article.FindIndexArticlePageListReqVO;
 import com.terminal.web.model.vo.article.FindRandomArticleReqVO;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * ClassName: ArticleService

@@ -23,7 +23,7 @@ import com.terminal.web.model.vo.message.MessageItemRspVO;
 import com.terminal.web.model.vo.message.MessagePageReqVO;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashMap;

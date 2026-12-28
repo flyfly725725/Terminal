@@ -1,13 +1,12 @@
 package com.terminal.admin.model.vo.user;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
 
 /**
  * 管理员重置用户密码请求
@@ -16,10 +15,10 @@ import javax.validation.constraints.NotBlank;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@ApiModel(value = "管理员重置用户密码请求")
+@Schema(description = "管理员重置用户密码请求")
 public class ResetUserPasswordReqVO {
 
     @NotBlank(message = "用户UUID不能为空")
-    @ApiModelProperty(value = "用户UUID", required = true)
+    @Schema(description = "用户UUID", requiredMode = Schema.RequiredMode.REQUIRED)
     private String uuid;
 }

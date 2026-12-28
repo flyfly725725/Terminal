@@ -1,6 +1,6 @@
 package com.terminal.web.model.vo.memory;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,7 +16,7 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@ApiModel("获取碎记列表返回参数VO")
+@Schema(description = "获取碎记列表返回参数VO")
 public class FindMemoryPageListRspVO {
 
     private String recordTime;

@@ -5,7 +5,7 @@ import com.terminal.common.domain.entity.SysUserAuthDO;
 import com.terminal.common.domain.mapper.SysUserAuthMapper;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * @author smile

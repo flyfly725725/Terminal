@@ -5,7 +5,7 @@ import com.terminal.common.domain.entity.SysUserDO;
 import com.terminal.common.domain.mapper.SysUserMapper;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.time.LocalDateTime;
 
 /**

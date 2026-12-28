@@ -1,12 +1,12 @@
 package com.terminal.admin.model.vo.wiki;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * 查询知识库目录列表请求参数。
@@ -20,7 +20,7 @@ import javax.validation.constraints.NotNull;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@ApiModel("查询知识库目录列表请求参数")
+@Schema(description = "查询知识库目录列表请求参数")
 public class FindWikiCatalogListReqVO {
 
     @NotNull(message = "id不能为空")

@@ -1,12 +1,12 @@
 package com.terminal.admin.model.vo.article;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * ClassName: UpdateArticleIsTopReqVO
@@ -22,7 +22,7 @@ import javax.validation.constraints.NotNull;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@ApiModel("文章置顶更新请求VO")
+@Schema(description = "文章置顶更新请求VO")
 public class UpdateArticleIsTopReqVO {
 
     @NotNull(message = "文章ID不能为空")

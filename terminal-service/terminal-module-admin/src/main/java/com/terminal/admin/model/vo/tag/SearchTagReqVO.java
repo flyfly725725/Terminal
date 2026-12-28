@@ -1,6 +1,6 @@
 package com.terminal.admin.model.vo.tag;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,7 +18,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@ApiModel(value = "模糊查询标签下拉列表数据获取入参VO")
+@Schema(description = "模糊查询标签下拉列表数据获取入参VO")
 public class SearchTagReqVO {
 
     /**

@@ -9,8 +9,8 @@ import com.terminal.mp.model.vo.auth.MpLoginReqVO;
 import com.terminal.mp.model.vo.auth.MpLoginRspVO;
 import com.terminal.mp.model.vo.auth.MpUserInfoRspVO;
 import com.terminal.mp.service.MpAuthService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,15 +18,15 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * 小程序认证 Controller
  */
 @RestController
 @RequestMapping("/mp")
-@Api(tags = "小程序-认证接口")
+@Tag(name = "小程序-认证接口")
 @Slf4j
 public class MpAuthController {
 
@@ -41,7 +41,7 @@ public class MpAuthController {
      * @return 小程序登录响应 VO
      */
     @PostMapping("/auth/login")
-    @ApiOperation("小程序登录")
+    @Operation(summary = "小程序登录")
     @RateLimiter(key = "mp:auth:login", time = 60, count = 10, failOpen = false)
     public Result<MpLoginRspVO> login(@RequestBody @Validated MpLoginReqVO reqVO, HttpServletRequest request) {
         LoginRequest loginRequest = LoginRequest.builder()
@@ -60,7 +60,7 @@ public class MpAuthController {
      * @return 小程序用户信息响应 VO
      */
     @PostMapping("/auth/userInfo")
-    @ApiOperation("获取用户信息")
+    @Operation(summary = "获取用户信息")
     public Result<MpUserInfoRspVO> getUserInfo() {
         return mpAuthService.getUserInfo();
     }

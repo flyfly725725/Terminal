@@ -1,14 +1,13 @@
 package com.terminal.admin.model.vo.wiki;
 
-import io.github.classgraph.utils.LogNode;
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 /**
@@ -23,7 +22,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@ApiModel(value = "更新知识库目录数据请求VO")
+@Schema(description = "更新知识库目录数据请求VO")
 public class UpdateWikiCatalogReqVO {
 
     /**

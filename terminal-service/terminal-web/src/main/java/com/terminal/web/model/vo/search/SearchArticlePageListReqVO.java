@@ -1,13 +1,13 @@
 package com.terminal.web.model.vo.search;
 
 import com.terminal.common.model.BasePageQuery;
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
 
 /**
  * 文章搜索 VO。
@@ -20,7 +20,7 @@ import javax.validation.constraints.NotBlank;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@ApiModel(value = "文章搜索 VO")
+@Schema(description = "文章搜索 VO")
 public class SearchArticlePageListReqVO extends BasePageQuery {
     /**
      * 查询关键词

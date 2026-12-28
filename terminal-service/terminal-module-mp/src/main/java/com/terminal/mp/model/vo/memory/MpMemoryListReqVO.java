@@ -1,7 +1,7 @@
 package com.terminal.mp.model.vo.memory;
 
 import com.terminal.common.model.BasePageQuery;
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@ApiModel(value = "小程序碎记列表请求 VO")
+@Schema(description = "小程序碎记列表请求 VO")
 public class MpMemoryListReqVO extends BasePageQuery {
 
     /**

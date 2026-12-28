@@ -1,7 +1,7 @@
 package com.terminal.web.model.vo.archive;
 
 import com.terminal.common.model.BasePageQuery;
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 import lombok.Data;
 
@@ -14,7 +14,7 @@ import lombok.Data;
  */
 @Data
 @Builder
-@ApiModel(value = "文章归档分页 VO")
+@Schema(description = "文章归档分页 VO")
 public class FindArchiveArticlePageListReqVO extends BasePageQuery {
 
 }

@@ -5,8 +5,8 @@ import com.terminal.admin.model.vo.article.*;
 import com.terminal.admin.service.AdminArticleService;
 import com.terminal.common.aspect.ApiOperationLog;
 import com.terminal.common.utils.Result;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/admin/article")
-@Api(tags = "Admin 文章模块")
+@Tag(name = "Admin 文章模块")
 @SaCheckRole("ADMIN")
 public class AdminArticleController {
 
@@ -33,7 +33,7 @@ public class AdminArticleController {
      * @return 响应参数工具类
      */
     @PostMapping("/publish")
-    @ApiOperation(value = "文章发布")
+    @Operation(summary = "文章发布")
     @ApiOperationLog(description = "文章发布")
     public Result publishArticle(@RequestBody @Validated PublishArticleReqVO publishArticleReqVO) {
         return adminArticleService.publishArticle(publishArticleReqVO);
@@ -46,7 +46,7 @@ public class AdminArticleController {
      * @return 响应参数工具类
      */
     @PostMapping("/delete")
-    @ApiOperation(value = "文章删除")
+    @Operation(summary = "文章删除")
     @ApiOperationLog(description = "文章删除")
     @SaCheckRole("ADMIN")
     public Result deleteArticle(@RequestBody @Validated DeleteArticleReqVO deleteArticleReqVO) {
@@ -60,7 +60,7 @@ public class AdminArticleController {
      * @return 响应参数工具类
      */
     @PostMapping("/list")
-    @ApiOperation(value = "文章列表")
+    @Operation(summary = "文章列表")
     @ApiOperationLog(description = "文章列表")
     public Result findArticlePageList(@RequestBody @Validated FindArticlePageListReqVO findArticlePageListReqVO) {
         return adminArticleService.findArticlePageList(findArticlePageListReqVO);
@@ -73,7 +73,7 @@ public class AdminArticleController {
      * @return 响应参数工具类
      */
     @PostMapping("/detail")
-    @ApiOperation(value = "文章详情")
+    @Operation(summary = "文章详情")
     @ApiOperationLog(description = "文章详情")
     public Result findArticleDetail(@RequestBody @Validated FindArticleDetailReqVO findArticleDetailReqVO) {
         return adminArticleService.findArticleDetail(findArticleDetailReqVO);
@@ -86,7 +86,7 @@ public class AdminArticleController {
      * @return 响应参数工具类
      */
     @PostMapping("/update")
-    @ApiOperation(value = "文章更新")
+    @Operation(summary = "文章更新")
     @ApiOperationLog(description = "文章更新")
     public Result updateArticle(@RequestBody @Validated UpdateArticleReqVO updateArticleReqVO) {
         return adminArticleService.updateArticle(updateArticleReqVO);
@@ -99,7 +99,7 @@ public class AdminArticleController {
      * @return 响应参数工具类
      */
     @PostMapping("/isTop/update")
-    @ApiOperation(value = "文章置顶")
+    @Operation(summary = "文章置顶")
     @ApiOperationLog(description = "文章置顶")
     public Result updateArticleIsTop(@RequestBody @Validated UpdateArticleIsTopReqVO updateArticleIsTopReqVO) {
         return adminArticleService.updateArticleIsTop(updateArticleIsTopReqVO);

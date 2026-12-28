@@ -1,6 +1,6 @@
 package com.terminal.web.model.vo.memory;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,7 +17,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@ApiModel(value = "获取碎记列表参数vo")
+@Schema(description = "获取碎记列表参数vo")
 public class FindMemoryRspVO {
 
     private String id;

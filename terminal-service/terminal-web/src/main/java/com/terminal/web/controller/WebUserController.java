@@ -10,20 +10,20 @@ import com.terminal.common.enums.ResultCodeEnum;
 import com.terminal.common.exception.BizException;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.auth.WebUserInfoRspVO;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * 前台用户接口
  */
 @RestController
 @RequestMapping("/user")
-@Api(tags = "前台用户")
+@Tag(name = "前台用户")
 public class WebUserController {
 
     @Resource
@@ -39,7 +39,7 @@ public class WebUserController {
      */
     @PostMapping("/info")
     @SaCheckLogin
-    @ApiOperation(value = "获取前台用户信息")
+    @Operation(summary = "获取前台用户信息")
     @ApiOperationLog(description = "获取前台用户信息")
     public Result<WebUserInfoRspVO> findUserInfo() {
         String userUuid = StpUtil.getLoginIdAsString();

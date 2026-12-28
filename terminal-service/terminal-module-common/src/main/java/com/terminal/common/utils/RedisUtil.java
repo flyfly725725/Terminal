@@ -3,7 +3,7 @@ package com.terminal.common.utils;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.Collection;
 import java.util.concurrent.TimeUnit;
 

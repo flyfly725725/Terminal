@@ -1,13 +1,13 @@
 package com.terminal.admin.model.vo.memory;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 
 /**
@@ -21,7 +21,7 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @Builder
 @Data
-@ApiModel(value = "更新VO")
+@Schema(description = "更新VO")
 public class UpdateMemoryReqVO {
 
     @NotBlank(message = "ID 不能为空")

@@ -7,16 +7,16 @@ import com.terminal.web.model.vo.article.FindArticleDetailReqVO;
 import com.terminal.web.model.vo.article.FindIndexArticlePageListReqVO;
 import com.terminal.web.model.vo.article.FindRandomArticleReqVO;
 import com.terminal.web.service.ArticleService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 
 /**
  * ClassName: ArticleController
@@ -30,7 +30,7 @@ import javax.validation.Valid;
 
 @RestController
 @RequestMapping("/article")
-@Api(tags = "文章")
+@Tag(name = "文章")
 public class ArticleController {
 
     @Autowired
@@ -43,7 +43,7 @@ public class ArticleController {
      * @return 响应参数工具类
      */
     @PostMapping("/list")
-    @ApiOperation(value = "获取首页文章分页数据")
+    @Operation(summary = "获取首页文章分页数据")
     @ApiOperationLog(description = "获取首页文章分页数据")
     @RateLimiter(key = "article:list", time = 60, count = 20, failOpen = false)
     public Result findArticlePageList(@RequestBody FindIndexArticlePageListReqVO findIndexArticlePageListReqVO) {
@@ -57,7 +57,7 @@ public class ArticleController {
      * @return 抽中的文章 ID 和标题，无可用文章时数据为空
      */
     @PostMapping("/random")
-    @ApiOperation(value = "随机获取一篇已发布文章")
+    @Operation(summary = "随机获取一篇已发布文章")
     @ApiOperationLog(description = "随机获取一篇已发布文章")
     @RateLimiter(key = "article:random", time = 60, count = 30)
     public Result findRandomArticle(@RequestBody(required = false) @Valid FindRandomArticleReqVO reqVO) {
@@ -72,7 +72,7 @@ public class ArticleController {
      * @return 响应参数工具类
      */
     @PostMapping("/detail")
-    @ApiOperation(value = "获取文章详情")
+    @Operation(summary = "获取文章详情")
     @ApiOperationLog(description = "获取文章详情")
     @RateLimiter(key = "article:detail", time = 60, count = 60)
     public Result findArticleDetail(@RequestBody FindArticleDetailReqVO findArticleDetailReqVO,

@@ -6,8 +6,8 @@ import com.terminal.admin.service.AdminUserService;
 import com.terminal.common.aspect.ApiOperationLog;
 import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 /**
  * ClassName: AdminUserController
@@ -29,7 +29,7 @@ import javax.validation.Valid;
 @RestController
 @RequestMapping("/admin")
 @Slf4j
-@Api(tags = "后台用户模块")
+@Tag(name = "后台用户模块")
 @SaCheckRole("ADMIN")
 public class AdminUserController {
 
@@ -42,7 +42,7 @@ public class AdminUserController {
      * @return 响应参数工具类
      */
     @PostMapping("/user/info")
-    @ApiOperation(value = "获取用户信息")
+    @Operation(summary = "获取用户信息")
     @ApiOperationLog(description = "获取用户信息")
     public Result getUserInfo() {
         return userService.findUserInfo();
@@ -55,7 +55,7 @@ public class AdminUserController {
      * @return 分页查询响应参数工具类
      */
     @PostMapping("/user/list")
-    @ApiOperation(value = "用户分页列表")
+    @Operation(summary = "用户分页列表")
     @ApiOperationLog(description = "用户分页列表")
     public PageResult findUserPageList(@RequestBody @Valid FindUserPageListReqVO reqVO) {
         return userService.findUserPageList(reqVO);
@@ -68,7 +68,7 @@ public class AdminUserController {
      * @return 响应参数工具类
      */
     @PostMapping("/user/detail")
-    @ApiOperation(value = "用户详情")
+    @Operation(summary = "用户详情")
     @ApiOperationLog(description = "获取用户详情")
     public Result findUserDetail(@RequestBody @Valid DeleteUserReqVO reqVO) {
         return userService.findUserDetail(reqVO.getUuid());
@@ -81,7 +81,7 @@ public class AdminUserController {
      * @return 响应参数工具类
      */
     @PostMapping("/user/add")
-    @ApiOperation(value = "新增用户")
+    @Operation(summary = "新增用户")
     @ApiOperationLog(description = "新增用户")
     public Result addUser(@RequestBody @Valid AddUserReqVO reqVO) {
         return userService.addUser(reqVO);
@@ -94,7 +94,7 @@ public class AdminUserController {
      * @return 响应参数工具类
      */
     @PostMapping("/user/update")
-    @ApiOperation(value = "更新用户")
+    @Operation(summary = "更新用户")
     @ApiOperationLog(description = "更新用户信息")
     public Result updateUser(@RequestBody @Valid UpdateUserReqVO reqVO) {
         return userService.updateUser(reqVO);
@@ -107,7 +107,7 @@ public class AdminUserController {
      * @return 响应参数工具类
      */
     @PostMapping("/user/delete")
-    @ApiOperation(value = "删除用户")
+    @Operation(summary = "删除用户")
     @ApiOperationLog(description = "删除用户")
     public Result deleteUser(@RequestBody @Valid DeleteUserReqVO reqVO) {
         return userService.deleteUser(reqVO);
@@ -120,7 +120,7 @@ public class AdminUserController {
      * @return 响应参数工具类
      */
     @PostMapping("/user/state/update")
-    @ApiOperation(value = "更新用户状态")
+    @Operation(summary = "更新用户状态")
     @ApiOperationLog(description = "更新用户状态")
     public Result updateUserState(@RequestBody @Valid UpdateUserStateReqVO reqVO) {
         return userService.updateUserState(reqVO);
@@ -133,7 +133,7 @@ public class AdminUserController {
      * @return 包含重置后临时密码的响应结果
      */
     @PostMapping("/user/password/reset")
-    @ApiOperation(value = "重置用户密码")
+    @Operation(summary = "重置用户密码")
     @ApiOperationLog(description = "重置用户密码", logResult = false)
     public Result resetUserPassword(@RequestBody @Valid ResetUserPasswordReqVO reqVO) {
         return userService.resetUserPassword(reqVO);

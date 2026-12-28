@@ -42,16 +42,16 @@
             <scope>provided</scope>
         </dependency>
 
-        <!-- knife4j（API 文档工具） -->
+		<!-- 小程序 OpenAPI 文档注解 -->
         <dependency>
-            <groupId>com.github.xiaoymin</groupId>
-            <artifactId>knife4j-openapi2-spring-boot-starter</artifactId>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-common</artifactId>
         </dependency>
 
         <!-- sa-token -->
         <dependency>
             <groupId>cn.dev33</groupId>
-            <artifactId>sa-token-spring-boot-starter</artifactId>
+            <artifactId>sa-token-spring-boot4-starter</artifactId>
         </dependency>
 
         <!-- Guava 工具库 -->

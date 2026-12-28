@@ -2,7 +2,7 @@ package com.terminal.web.model.vo.interaction;
 
 import lombok.Data;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * 更新文章收藏状态请求

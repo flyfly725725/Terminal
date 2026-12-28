@@ -1,6 +1,6 @@
 package com.terminal.admin.model.vo.dashboard;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,7 +20,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@ApiModel(value = "查询仪表盘基础统计信息入参 VO")
+@Schema(description = "查询仪表盘基础统计信息入参 VO")
 public class FindDashboardStatisticsInfoRspVO {
 
     /**

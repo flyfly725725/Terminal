@@ -11,8 +11,8 @@ import com.terminal.common.aspect.ApiOperationLog;
 import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
 import com.terminal.admin.service.AdminChangelogService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/admin/changelog")
-@Api(tags = "后台更新日志")
+@Tag(name = "后台更新日志")
 @SaCheckRole("ADMIN")
 @RequiredArgsConstructor
 public class AdminChangelogController {
@@ -39,7 +39,7 @@ public class AdminChangelogController {
      * @return 匹配筛选条件的更新日志及分页信息
      */
     @PostMapping("/list")
-    @ApiOperation("查询后台更新日志")
+    @Operation(summary = "查询后台更新日志")
     @ApiOperationLog(description = "查询后台更新日志", logResult = false)
     public PageResult<FindAdminChangelogPageListRspVO> findChangelogPageList(
             @RequestBody @Validated FindAdminChangelogPageListReqVO request) {
@@ -53,7 +53,7 @@ public class AdminChangelogController {
      * @return 新增成功响应
      */
     @PostMapping("/add")
-    @ApiOperation("新增更新日志")
+    @Operation(summary = "新增更新日志")
     @ApiOperationLog(description = "新增更新日志")
     public Result<Void> addChangelog(@RequestBody @Validated AddChangelogReqVO request) {
         return changelogService.addChangelog(request);
@@ -66,7 +66,7 @@ public class AdminChangelogController {
      * @return 更新成功响应
      */
     @PostMapping("/update")
-    @ApiOperation("编辑更新日志")
+    @Operation(summary = "编辑更新日志")
     @ApiOperationLog(description = "编辑更新日志")
     public Result<Void> updateChangelog(@RequestBody @Validated UpdateChangelogReqVO request) {
         return changelogService.updateChangelog(request);
@@ -79,7 +79,7 @@ public class AdminChangelogController {
      * @return 删除成功响应
      */
     @PostMapping("/delete")
-    @ApiOperation("删除更新日志")
+    @Operation(summary = "删除更新日志")
     @ApiOperationLog(description = "删除更新日志")
     public Result<Void> deleteChangelog(@RequestBody @Validated DeleteChangelogReqVO request) {
         return changelogService.deleteChangelog(request);
@@ -92,7 +92,7 @@ public class AdminChangelogController {
      * @return 发布状态更新成功响应
      */
     @PostMapping("/status/update")
-    @ApiOperation("切换更新日志发布状态")
+    @Operation(summary = "切换更新日志发布状态")
     @ApiOperationLog(description = "切换更新日志发布状态")
     public Result<Void> updateChangelogStatus(@RequestBody @Validated UpdateChangelogStatusReqVO request) {
         return changelogService.updateChangelogStatus(request);

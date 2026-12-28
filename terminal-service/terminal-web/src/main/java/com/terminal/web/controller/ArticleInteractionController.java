@@ -8,22 +8,22 @@ import com.terminal.web.model.vo.interaction.ArticleInteractionStateRspVO;
 import com.terminal.web.model.vo.interaction.UpdateArticleFavoriteReqVO;
 import com.terminal.web.model.vo.interaction.UpdateArticleLikeReqVO;
 import com.terminal.web.service.ArticleInteractionService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * 文章互动接口
  */
 @RestController
 @RequestMapping
-@Api(tags = "文章互动")
+@Tag(name = "文章互动")
 public class ArticleInteractionController {
 
     @Resource
@@ -38,7 +38,7 @@ public class ArticleInteractionController {
     @PostMapping("/article/like/update")
     @SaCheckLogin
     @RateLimiter(key = "article:like:update", time = 60, count = 60, failOpen = false)
-    @ApiOperation(value = "更新文章点赞状态")
+    @Operation(summary = "更新文章点赞状态")
     @ApiOperationLog(description = "更新文章点赞状态")
     public Result<ArticleInteractionStateRspVO> updateLike(
             @RequestBody @Validated UpdateArticleLikeReqVO reqVO) {
@@ -54,7 +54,7 @@ public class ArticleInteractionController {
     @PostMapping("/article/favorite/update")
     @SaCheckLogin
     @RateLimiter(key = "article:favorite:update", time = 60, count = 60, failOpen = false)
-    @ApiOperation(value = "更新文章收藏状态")
+    @Operation(summary = "更新文章收藏状态")
     @ApiOperationLog(description = "更新文章收藏状态")
     public Result<ArticleInteractionStateRspVO> updateFavorite(
             @RequestBody @Validated UpdateArticleFavoriteReqVO reqVO) {

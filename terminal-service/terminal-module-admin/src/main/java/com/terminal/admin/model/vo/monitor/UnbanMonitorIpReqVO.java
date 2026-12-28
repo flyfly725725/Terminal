@@ -1,16 +1,16 @@
 package com.terminal.admin.model.vo.monitor;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.Positive;
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 /**
  * IP 解封请求。
  */
 @Data
-@ApiModel(value = "IP 解封请求")
+@Schema(description = "IP 解封请求")
 public class UnbanMonitorIpReqVO {
 
     // 封禁记录 ID，提供时优先按记录解封

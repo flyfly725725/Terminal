@@ -1,13 +1,13 @@
 package com.terminal.admin.model.vo.FriendLink;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 /**
  * 添加友链入参VO。
@@ -19,7 +19,7 @@ import javax.validation.constraints.Size;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@ApiModel(value = "添加友链入参VO")
+@Schema(description = "添加友链入参VO")
 public class AddFriendLinkReqVO {
 
     @NotBlank(message = "站点名称不能为空")

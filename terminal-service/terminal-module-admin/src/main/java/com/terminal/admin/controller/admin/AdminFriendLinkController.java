@@ -5,8 +5,8 @@ import com.terminal.admin.model.vo.FriendLink.*;
 import com.terminal.admin.service.AdminFriendLinkService;
 import com.terminal.common.aspect.ApiOperationLog;
 import com.terminal.common.utils.Result;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/admin/Link")
-@Api(tags = "Admin友链模块")
+@Tag(name = "Admin友链模块")
 @SaCheckRole("ADMIN")
 public class AdminFriendLinkController {
 
@@ -34,7 +34,7 @@ public class AdminFriendLinkController {
      * @return 响应参数工具类
      */
     @PostMapping("/list")
-    @ApiOperation(value = "友链列表")
+    @Operation(summary = "友链列表")
     @ApiOperationLog(description = "友链列表")
     public Result list(@RequestBody @Validated FindFriendLinkPageListReqVO friendLinkPageListReqVO) {
         return friendLinkService.list(friendLinkPageListReqVO);
@@ -47,7 +47,7 @@ public class AdminFriendLinkController {
      * @return 响应参数工具类
      */
     @PostMapping("/addLink")
-    @ApiOperation(value = "添加友链")
+    @Operation(summary = "添加友链")
     @ApiOperationLog(description = "添加友链")
     public Result addLink(@RequestBody @Validated AddFriendLinkReqVO addFriendLinkReqVO) {
         return friendLinkService.addLink(addFriendLinkReqVO);
@@ -60,7 +60,7 @@ public class AdminFriendLinkController {
      * @return 响应参数工具类
      */
     @PostMapping("/delete")
-    @ApiOperation(value = "删除友链")
+    @Operation(summary = "删除友链")
     @ApiOperationLog(description = "删除友链")
     public Result delete(@RequestBody @Validated DeleteFriendLinkReqVO deleteFriendLinkReqVO) {
         return friendLinkService.delete(deleteFriendLinkReqVO);
@@ -73,7 +73,7 @@ public class AdminFriendLinkController {
      * @return 响应参数工具类
      */
     @PostMapping("/update")
-    @ApiOperation(value = "更新友链")
+    @Operation(summary = "更新友链")
     @ApiOperationLog(description = "更新友链")
     public Result update(@RequestBody @Validated UpdateFriendLinkReqVO updateFriendLinkReqVO) {
         return friendLinkService.update(updateFriendLinkReqVO);
@@ -86,7 +86,7 @@ public class AdminFriendLinkController {
      * @return 响应参数工具类
      */
     @PostMapping("/audit")
-    @ApiOperation(value = "友链审核")
+    @Operation(summary = "友链审核")
     @ApiOperationLog(description = "友链审核")
     public Result audit(@RequestBody @Validated AuditFriendLinkReqVO auditFriendLinkReqVO) {
         return friendLinkService.audit(auditFriendLinkReqVO);

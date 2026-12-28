@@ -1,19 +1,19 @@
 package com.terminal.web.model.vo.monitor;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotEmpty;
-import javax.validation.constraints.Size;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Size;
 import java.util.List;
 
 /**
  * 监控批量上报请求。
  */
 @Data
-@ApiModel(value = "监控批量上报请求")
+@Schema(description = "监控批量上报请求")
 public class MonitorBatchReportReqVO {
 
     @NotBlank(message = "appCode 不能为空")

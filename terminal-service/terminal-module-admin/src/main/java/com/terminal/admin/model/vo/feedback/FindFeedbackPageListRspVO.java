@@ -1,7 +1,6 @@
 package com.terminal.admin.model.vo.feedback;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,7 +15,7 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@ApiModel(value = "反馈分页查询响应")
+@Schema(description = "反馈分页查询响应")
 public class FindFeedbackPageListRspVO {
 
     private Long id;
@@ -27,10 +26,10 @@ public class FindFeedbackPageListRspVO {
 
     private String userUuid;
 
-    @ApiModelProperty(value = "提交人昵称")
+    @Schema(description = "提交人昵称")
     private String submitterNickname;
 
-    @ApiModelProperty(value = "处理人昵称")
+    @Schema(description = "处理人昵称")
     private String handlerNickname;
 
     private LocalDateTime createTime;
@@ -39,6 +38,6 @@ public class FindFeedbackPageListRspVO {
 
     private LocalDateTime handleTime;
 
-    @ApiModelProperty(value = "当前用户是否可以删除")
+    @Schema(description = "当前用户是否可以删除")
     private Boolean canDelete;
 }

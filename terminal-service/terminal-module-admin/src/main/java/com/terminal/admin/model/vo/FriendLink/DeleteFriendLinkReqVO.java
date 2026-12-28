@@ -1,12 +1,12 @@
 package com.terminal.admin.model.vo.FriendLink;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * 删除友链入参VO。
@@ -19,7 +19,7 @@ import javax.validation.constraints.NotNull;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@ApiModel(value = "删除友链入参VO")
+@Schema(description = "删除友链入参VO")
 public class DeleteFriendLinkReqVO {
 
     @NotNull(message = "友链id不能为空")

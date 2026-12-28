@@ -1,7 +1,6 @@
 package com.terminal.admin.model.vo.role;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,30 +15,30 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@ApiModel(value = "角色详情响应")
+@Schema(description = "角色详情响应")
 public class FindRoleDetailRspVO {
 
-    @ApiModelProperty(value = "角色ID")
+    @Schema(description = "角色ID")
     private String id;
 
-    @ApiModelProperty(value = "角色标识")
+    @Schema(description = "角色标识")
     private String roleKey;
 
-    @ApiModelProperty(value = "角色名称")
+    @Schema(description = "角色名称")
     private String roleName;
 
-    @ApiModelProperty(value = "角色描述")
+    @Schema(description = "角色描述")
     private String description;
 
-    @ApiModelProperty(value = "排序")
+    @Schema(description = "排序")
     private Integer sortOrder;
 
-    @ApiModelProperty(value = "创建时间")
+    @Schema(description = "创建时间")
     private LocalDateTime createTime;
 
-    @ApiModelProperty(value = "更新时间")
+    @Schema(description = "更新时间")
     private LocalDateTime updateTime;
 
-    @ApiModelProperty(value = "关联用户数量")
+    @Schema(description = "关联用户数量")
     private Integer userCount;
 }

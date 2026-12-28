@@ -1,12 +1,12 @@
 package com.terminal.admin.model.vo.wiki;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * 新增知识库VO。
@@ -20,7 +20,7 @@ import javax.validation.constraints.NotNull;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@ApiModel(value = "新增知识库VO")
+@Schema(description = "新增知识库VO")
 public class DeleteWikiReqVO {
 
     @NotNull(message = "id不能为空")

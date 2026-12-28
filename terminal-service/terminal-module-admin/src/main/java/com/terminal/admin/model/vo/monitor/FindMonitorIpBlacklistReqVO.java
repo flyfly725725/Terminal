@@ -1,17 +1,17 @@
 package com.terminal.admin.model.vo.monitor;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 
 /**
  * IP 黑名单分页请求。
  */
 @Data
-@ApiModel(value = "IP 黑名单分页请求")
+@Schema(description = "IP 黑名单分页请求")
 public class FindMonitorIpBlacklistReqVO {
 
     // IP 地址搜索词

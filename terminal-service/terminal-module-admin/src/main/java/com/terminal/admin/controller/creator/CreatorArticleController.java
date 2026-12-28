@@ -8,22 +8,22 @@ import com.terminal.admin.service.AdminCategoryService;
 import com.terminal.admin.service.AdminTagService;
 import com.terminal.common.aspect.ApiOperationLog;
 import com.terminal.common.utils.Result;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * 创作者文章模块
  */
 @RestController
 @RequestMapping("/creator/article")
-@Api(tags = "创作者文章模块")
+@Tag(name = "创作者文章模块")
 @SaCheckRole("CREATOR")
 public class CreatorArticleController {
 
@@ -41,7 +41,7 @@ public class CreatorArticleController {
      * @return 响应参数工具类
      */
     @PostMapping("/list")
-    @ApiOperation(value = "我的文章列表")
+    @Operation(summary = "我的文章列表")
     @ApiOperationLog(description = "我的文章列表")
     public Result findMyArticlePageList(@RequestBody @Validated FindArticlePageListReqVO reqVO) {
         return adminArticleService.findMyArticlePageList(reqVO);
@@ -54,7 +54,7 @@ public class CreatorArticleController {
      * @return 响应参数工具类
      */
     @PostMapping("/detail")
-    @ApiOperation(value = "文章详情")
+    @Operation(summary = "文章详情")
     @ApiOperationLog(description = "文章详情")
     public Result findArticleDetail(@RequestBody @Validated FindArticleDetailReqVO reqVO) {
         return adminArticleService.findArticleDetail(reqVO);
@@ -67,7 +67,7 @@ public class CreatorArticleController {
      * @return 响应参数工具类
      */
     @PostMapping("/publish")
-    @ApiOperation(value = "发布文章")
+    @Operation(summary = "发布文章")
     @ApiOperationLog(description = "发布文章")
     @SaCheckRole("CREATOR")
     public Result publishArticle(@RequestBody @Validated PublishArticleReqVO reqVO) {
@@ -81,7 +81,7 @@ public class CreatorArticleController {
      * @return 响应参数工具类
      */
     @PostMapping("/update")
-    @ApiOperation(value = "修改文章")
+    @Operation(summary = "修改文章")
     @ApiOperationLog(description = "修改文章")
     @SaCheckRole("CREATOR")
     public Result updateArticle(@RequestBody @Validated UpdateArticleReqVO reqVO) {
@@ -95,7 +95,7 @@ public class CreatorArticleController {
      * @return 响应参数工具类
      */
     @PostMapping("/delete")
-    @ApiOperation(value = "删除文章")
+    @Operation(summary = "删除文章")
     @ApiOperationLog(description = "删除文章")
     @SaCheckRole("CREATOR")
     public Result deleteArticle(@RequestBody @Validated DeleteArticleReqVO reqVO) {
@@ -108,7 +108,7 @@ public class CreatorArticleController {
      * @return 响应参数工具类
      */
     @PostMapping("/category/all")
-    @ApiOperation(value = "分类 Select 下拉列表数据获取")
+    @Operation(summary = "分类 Select 下拉列表数据获取")
     @ApiOperationLog(description = "分类 Select 下拉列表数据获取")
     public Result allCategoryList() {
         return adminCategoryService.findCategorySelectList();
@@ -120,7 +120,7 @@ public class CreatorArticleController {
      * @return 响应参数工具类
      */
     @PostMapping("/tag/all")
-    @ApiOperation(value = "模糊查询标签下拉列表数据获取")
+    @Operation(summary = "模糊查询标签下拉列表数据获取")
     @ApiOperationLog(description = "模糊查询标签下拉列表数据获取")
     public Result allTagList() {
         return adminTagService.findTagSelectList();
@@ -133,7 +133,7 @@ public class CreatorArticleController {
      * @return 响应参数工具类
      */
     @PostMapping("/tag/search")
-    @ApiOperation(value = "模糊查询标签下拉列表数据获取")
+    @Operation(summary = "模糊查询标签下拉列表数据获取")
     @ApiOperationLog(description = "模糊查询标签下拉列表数据获取")
     public Result searchTag(@RequestBody SearchTagReqVO searchTagReqVO) {
         return adminTagService.SearchTag(searchTagReqVO);

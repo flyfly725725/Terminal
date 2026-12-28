@@ -1,23 +1,22 @@
 package com.terminal.admin.model.vo.role;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
 
 /**
  * 移除角色请求
  */
 @Data
-@ApiModel(value = "移除角色请求")
+@Schema(description = "移除角色请求")
 public class RemoveRoleReqVO {
 
     @NotBlank(message = "用户UUID不能为空")
-    @ApiModelProperty(value = "用户UUID", required = true)
+    @Schema(description = "用户UUID", requiredMode = Schema.RequiredMode.REQUIRED)
     private String userUuid;
 
     @NotBlank(message = "角色标识不能为空")
-    @ApiModelProperty(value = "角色标识", required = true)
+    @Schema(description = "角色标识", requiredMode = Schema.RequiredMode.REQUIRED)
     private String roleKey;
 }

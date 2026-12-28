@@ -5,8 +5,8 @@ import com.terminal.common.aspect.RateLimiter;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.search.SearchArticlePageListReqVO;
 import com.terminal.web.service.SearchService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 
 @RestController
-@Api(tags = "搜索")
+@Tag(name = "搜索")
 public class SearchController {
 
     @Autowired
@@ -38,7 +38,7 @@ public class SearchController {
      * @return 响应参数工具类
      */
     @PostMapping("/article/search")
-    @ApiOperation(value = "文章搜索")
+    @Operation(summary = "文章搜索")
     @ApiOperationLog(description = "文章搜索")
     @RateLimiter(key = "article:search", time = 60, count = 30)
     public Result searchArticlePageList(@RequestBody @Validated SearchArticlePageListReqVO searchArticlePageListReqVO) {

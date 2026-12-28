@@ -3,21 +3,21 @@ package com.terminal.mp.controller;
 import com.terminal.common.utils.Result;
 import com.terminal.mp.model.vo.archive.MpArchiveListReqVO;
 import com.terminal.mp.service.MpArchiveService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * 小程序归档 Controller
  */
 @RestController
 @RequestMapping("/mp")
-@Api(tags = "小程序-归档接口")
+@Tag(name = "小程序-归档接口")
 public class MpArchiveController {
 
     @Resource
@@ -30,7 +30,7 @@ public class MpArchiveController {
      * @return 响应参数工具类
      */
     @PostMapping("/archive/list")
-    @ApiOperation("归档列表")
+    @Operation(summary = "归档列表")
     public Result findArchivePageList(@RequestBody MpArchiveListReqVO reqVO) {
         return mpArchiveService.findArchivePageList(reqVO);
     }

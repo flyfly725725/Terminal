@@ -2,8 +2,8 @@ package com.terminal.admin.model.vo.session;
 
 import lombok.Data;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Pattern;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 
 /**
  * 下线单个设备使用的会话摘要。

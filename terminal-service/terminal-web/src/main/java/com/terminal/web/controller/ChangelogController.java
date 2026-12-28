@@ -6,8 +6,8 @@ import com.terminal.common.utils.PageResult;
 import com.terminal.web.model.vo.changelog.FindChangelogPageListReqVO;
 import com.terminal.web.model.vo.changelog.FindChangelogPageListRspVO;
 import com.terminal.web.service.ChangelogService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/changelog")
-@Api(tags = "站点更新日志")
+@Tag(name = "站点更新日志")
 @RequiredArgsConstructor
 public class ChangelogController {
 
@@ -33,7 +33,7 @@ public class ChangelogController {
      * @return 公开更新日志及分页信息
      */
     @PostMapping("/list")
-    @ApiOperation("获取站点更新日志")
+    @Operation(summary = "获取站点更新日志")
     @ApiOperationLog(description = "获取站点更新日志", logResult = false)
     @RateLimiter(key = "changelog:list", time = 60, count = 60)
     public PageResult<FindChangelogPageListRspVO> findChangelogPageList(

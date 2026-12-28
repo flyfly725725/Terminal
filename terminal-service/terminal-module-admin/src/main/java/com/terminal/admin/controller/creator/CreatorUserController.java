@@ -10,8 +10,8 @@ import com.terminal.admin.service.AdminUserService;
 import com.terminal.common.aspect.ApiOperationLog;
 import com.terminal.common.aspect.RateLimiter;
 import com.terminal.common.utils.Result;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -29,7 +29,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/creator/user")
-@Api(tags = "用户模块")
+@Tag(name = "用户模块")
 @SaCheckRole(value = {"CREATOR", "READER"}, mode = SaMode.OR)
 public class CreatorUserController {
 
@@ -45,7 +45,7 @@ public class CreatorUserController {
      * @return 响应参数工具类
      */
     @PostMapping("/info")
-    @ApiOperation(value = "获取用户信息")
+    @Operation(summary = "获取用户信息")
     @ApiOperationLog(description = "获取用户信息")
     public Result getUserInfo() {
         return userService.findUserInfo();
@@ -58,7 +58,7 @@ public class CreatorUserController {
      * @return 响应参数工具类
      */
     @PostMapping("/email/code/send")
-    @ApiOperation(value = "发送邮箱换绑验证码")
+    @Operation(summary = "发送邮箱换绑验证码")
     @ApiOperationLog(description = "发送邮箱换绑验证码")
     @RateLimiter(key = "creator:email:code:send", time = 600, count = 5, failOpen = false)
     public Result sendEmailChangeCode(@Validated @RequestBody SendCreatorEmailCodeReqVO reqVO) {
@@ -72,7 +72,7 @@ public class CreatorUserController {
      * @return 响应参数工具类
      */
     @PostMapping("/update")
-    @ApiOperation(value = "修改用户信息")
+    @Operation(summary = "修改用户信息")
     @ApiOperationLog(description = "修改用户信息")
     public Result updateUser(@Validated @RequestBody CreatorUpdateUserReqVO reqVO) {
         return userService.updateCreatorUser(reqVO);
@@ -85,7 +85,7 @@ public class CreatorUserController {
      * @return 响应参数工具类
      */
     @PostMapping("/avatar/upload")
-    @ApiOperation(value = "上传个人头像")
+    @Operation(summary = "上传个人头像")
     @ApiOperationLog(description = "上传个人头像")
     @RateLimiter(key = "creator:avatar:upload", time = 60, count = 10, failOpen = false)
     public Result uploadAvatar(@RequestParam MultipartFile file) {
@@ -99,7 +99,7 @@ public class CreatorUserController {
      * @return 响应参数工具类
      */
     @PostMapping("/password/update")
-    @ApiOperation(value = "修改密码")
+    @Operation(summary = "修改密码")
     @ApiOperationLog(description = "修改创作者密码")
     @RateLimiter(key = "creator:password:update", time = 600, count = 5, failOpen = false)
     public Result updatePassword(@Validated @RequestBody UpdateCreatorUserPasswordReqVO reqVO) {

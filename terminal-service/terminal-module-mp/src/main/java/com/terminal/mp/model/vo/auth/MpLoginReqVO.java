@@ -2,7 +2,7 @@ package com.terminal.mp.model.vo.auth;
 
 import lombok.Data;
 
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
 
 /**
  * 小程序登录请求 VO

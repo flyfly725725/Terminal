@@ -1,7 +1,7 @@
 package com.terminal.web.model.vo.article;
 
 import com.terminal.common.model.BasePageQuery;
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 import lombok.Data;
 
@@ -15,6 +15,6 @@ import lombok.Data;
 
 @Data
 @Builder
-@ApiModel(value = "首页查询文章分页 VO")
+@Schema(description = "首页查询文章分页 VO")
 public class FindIndexArticlePageListReqVO extends BasePageQuery {
 }

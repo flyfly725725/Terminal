@@ -15,8 +15,8 @@ import com.terminal.common.aspect.RateLimiter;
 import com.terminal.common.enums.auth.AuthType;
 import com.terminal.common.enums.auth.SessionClientTypeEnum;
 import com.terminal.common.utils.Result;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -24,8 +24,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
 
 
 /**
@@ -34,7 +34,7 @@ import javax.servlet.http.HttpServletRequest;
  */
 
 
-@Api(tags = "认证模块")
+@Tag(name = "认证模块")
 @Slf4j
 @RestController
 @RequestMapping("/admin/auth")
@@ -51,7 +51,7 @@ public class AuthController {
      * @return 登录结果
      */
     @PostMapping("/login")
-    @ApiOperation(value = "登录")
+    @Operation(summary = "登录")
     @ApiOperationLog(description = "登录", logResult = false)
     @RateLimiter(key = "auth:login", time = 60, count = 10, failOpen = false)
     public Result<LoginRspVO> login(@RequestBody @Validated LoginReqVO reqVO, HttpServletRequest request) {
@@ -76,7 +76,7 @@ public class AuthController {
      * @return 退出登录结果
      */
     @PostMapping("/logout")
-    @ApiOperation(value = "登出")
+    @Operation(summary = "登出")
     @ApiOperationLog(description = "登出")
     public Result<Void> logout() {
         authService.logout();
@@ -90,7 +90,7 @@ public class AuthController {
      * @return 响应参数工具类
      */
     @PostMapping("/password/update")
-    @ApiOperation("修改用户密码")
+    @Operation(summary = "修改用户密码")
     @ApiOperationLog(description = "修改用户密码")
     @RateLimiter(key = "auth:password:update", time = 600, count = 5, failOpen = false)
     public Result updatePassword(@RequestBody @Validated UpdateAdminUserPasswordReqVO adminUserPasswordReqVO) {
@@ -113,7 +113,7 @@ public class AuthController {
      * @return 响应参数工具类
      */
     @PostMapping("/register")
-    @ApiOperation("注册")
+    @Operation(summary = "注册")
     @ApiOperationLog(description = "注册")
     @RateLimiter(key = "auth:register", time = 600, count = 5, failOpen = false)
     public Result register(@RequestBody @Validated RegisterReqVO registerReqVO, HttpServletRequest request) {
@@ -135,7 +135,7 @@ public class AuthController {
      * @return 响应参数工具类
      */
     @PostMapping("/sendCode")
-    @ApiOperation("发送验证码")
+    @Operation(summary = "发送验证码")
     @ApiOperationLog(description = "发送验证码")
     @RateLimiter(key = "auth:code:send", time = 600, count = 5, failOpen = false)
     public Result sendCode(@RequestBody @Validated SendCodeReqVO sendCodeReqVO) {

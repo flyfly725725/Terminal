@@ -1,12 +1,19 @@
 package com.terminal.auth.config;
 
 import cn.dev33.satoken.dao.SaTokenDao;
+import cn.dev33.satoken.dao.auto.SaTokenDaoBySessionFollowObject;
 import cn.dev33.satoken.session.SaSession;
+import cn.dev33.satoken.session.SaTerminalInfo;
 import cn.dev33.satoken.util.SaFoxUtil;
+import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.deser.DeserializationProblemHandler;
+import com.fasterxml.jackson.databind.jsontype.TypeIdResolver;
 import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer;
@@ -39,7 +46,7 @@ import java.util.concurrent.TimeUnit;
  */
 @Slf4j
 @Component
-public class RedisSaTokenDao implements SaTokenDao {
+public class RedisSaTokenDao implements SaTokenDaoBySessionFollowObject {
 
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -153,6 +160,19 @@ public class RedisSaTokenDao implements SaTokenDao {
     @Override
     public Object getObject(String key) {
         return objectRedisTemplate.opsForValue().get(key);
+    }
+
+    /**
+     * 从现有对象存储读取指定类型，保持账号和令牌会话的 Redis 键与过期行为。
+     *
+     * @param key Redis 键
+     * @param type 所需的对象类型
+     * @param <T> 对象类型
+     * @return 对应对象，键不存在时返回空值
+     */
+    @Override
+    public <T> T getObject(String key, Class<T> type) {
+        return type.cast(getObject(key));
     }
 
     /**
@@ -298,6 +318,8 @@ public class RedisSaTokenDao implements SaTokenDao {
                 JsonTypeInfo.As.PROPERTY
         );
         objectMapper.addMixIn(SaSession.class, SaSessionJacksonMixIn.class);
+        objectMapper.addMixIn(SaTerminalInfo.class, SaTerminalInfoJacksonMixIn.class);
+        objectMapper.addHandler(new LegacyTerminalTypeHandler());
 
         JavaTimeModule timeModule = new JavaTimeModule();
         timeModule.addSerializer(new LocalDateTimeSerializer(DATE_TIME_FORMATTER));
@@ -316,5 +338,62 @@ public class RedisSaTokenDao implements SaTokenDao {
      */
     @JsonIgnoreProperties({"timeout"})
     private abstract static class SaSessionJacksonMixIn {
+
+        /**
+         * 从旧账号会话的设备列表恢复在用令牌。
+         *
+         * @param terminalList 账号的登录设备列表
+         */
+        @JsonAlias("tokenSignList")
+        abstract void setTerminalList(List<SaTerminalInfo> terminalList);
+    }
+
+    /**
+     * 将旧账号会话中的令牌值和登录端写入新版设备对象。
+     */
+    private abstract static class SaTerminalInfoJacksonMixIn {
+
+        /**
+         * 保留既有设备的认证令牌。
+         *
+         * @param tokenValue 设备令牌
+         * @return 登录设备
+         */
+        @JsonAlias("value")
+        abstract SaTerminalInfo setTokenValue(String tokenValue);
+
+        /**
+         * 保留既有设备的浏览器或小程序类型。
+         *
+         * @param deviceType 登录端类型
+         * @return 登录设备
+         */
+        @JsonAlias("device")
+        abstract SaTerminalInfo setDeviceType(String deviceType);
+    }
+
+    /**
+     * 兼容升级前保存的 Sa-Token 设备类型标识。
+     */
+    private static class LegacyTerminalTypeHandler extends DeserializationProblemHandler {
+
+        /**
+         * 仅在解析登录设备时识别旧版 TokenSign 类型标识。
+         *
+         * @param context Jackson 反序列化上下文
+         * @param baseType 当前属性声明的类型
+         * @param subTypeId Redis 中保存的设备类型标识
+         * @param resolver Jackson 类型解析器
+         * @param failureMessage Jackson 类型解析错误描述
+         * @return 兼容后的设备类型，其他类型交由 Jackson 处理
+         */
+        @Override
+        public JavaType handleUnknownTypeId(DeserializationContext context, JavaType baseType,
+                String subTypeId, TypeIdResolver resolver, String failureMessage) {
+            if (baseType.hasRawClass(SaTerminalInfo.class) && "cn.dev33.satoken.session.TokenSign".equals(subTypeId)) {
+                return baseType;
+            }
+            return null;
+        }
     }
 }

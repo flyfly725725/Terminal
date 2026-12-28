@@ -1,17 +1,17 @@
 package com.terminal.admin.model.vo.monitor;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.Max;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 /**
  * IP 封禁请求。
  */
 @Data
-@ApiModel(value = "IP 封禁请求")
+@Schema(description = "IP 封禁请求")
 public class BanMonitorIpReqVO {
 
     // 封禁 IP 地址

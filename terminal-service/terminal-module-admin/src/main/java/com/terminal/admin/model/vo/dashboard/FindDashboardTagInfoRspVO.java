@@ -1,6 +1,6 @@
 package com.terminal.admin.model.vo.dashboard;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,7 +17,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@ApiModel(value = "查询仪表盘标签数量响应VO")
+@Schema(description = "查询仪表盘标签数量响应VO")
 public class FindDashboardTagInfoRspVO {
 
     private List<String> name;

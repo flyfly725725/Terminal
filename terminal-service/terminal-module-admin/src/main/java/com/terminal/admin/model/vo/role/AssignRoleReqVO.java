@@ -1,11 +1,10 @@
 package com.terminal.admin.model.vo.role;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 
 import java.util.List;
 
@@ -13,14 +12,14 @@ import java.util.List;
  * 分配角色请求
  */
 @Data
-@ApiModel(value = "分配角色请求")
+@Schema(description = "分配角色请求")
 public class AssignRoleReqVO {
 
     @NotBlank(message = "用户UUID不能为空")
-    @ApiModelProperty(value = "用户UUID", required = true)
+    @Schema(description = "用户UUID", requiredMode = Schema.RequiredMode.REQUIRED)
     private String userUuid;
 
     @NotEmpty(message = "角色标识不能为空")
-    @ApiModelProperty(value = "角色标识列表", required = true)
+    @Schema(description = "角色标识列表", requiredMode = Schema.RequiredMode.REQUIRED)
     private List<String> roleKeys;
 }

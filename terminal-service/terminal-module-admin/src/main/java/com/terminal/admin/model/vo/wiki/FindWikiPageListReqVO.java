@@ -1,7 +1,7 @@
 package com.terminal.admin.model.vo.wiki;
 
 import com.terminal.common.model.BasePageQuery;
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -21,7 +21,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@ApiModel(value = "查询知识库分页列表VO")
+@Schema(description = "查询知识库分页列表VO")
 public class FindWikiPageListReqVO extends BasePageQuery {
 
     /**

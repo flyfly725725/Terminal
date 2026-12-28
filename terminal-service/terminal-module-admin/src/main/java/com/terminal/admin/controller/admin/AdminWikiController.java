@@ -6,8 +6,8 @@ import com.terminal.admin.service.AdminWikiService;
 import com.terminal.common.aspect.ApiOperationLog;
 import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * ClassName: AdminWikiController
@@ -29,7 +29,7 @@ import javax.annotation.Resource;
 
 @RestController
 @RequestMapping("/admin/wiki")
-@Api(tags = "后台知识库模块")
+@Tag(name = "后台知识库模块")
 @Slf4j
 @SaCheckRole("ADMIN")
 public class AdminWikiController {
@@ -44,7 +44,7 @@ public class AdminWikiController {
      * @return 响应参数工具类
      */
     @PostMapping("/add")
-    @ApiOperation(value = "新增知识库")
+    @Operation(summary = "新增知识库")
     @ApiOperationLog(description = "新增知识库")
     @SaCheckRole("ADMIN")
     public Result addWiki(@RequestBody @Validated AddWikiReqVO addWikiReqVO) {
@@ -58,7 +58,7 @@ public class AdminWikiController {
      * @return 响应参数工具类
      */
     @PostMapping("/delete")
-    @ApiOperation(value = "删除知识库")
+    @Operation(summary = "删除知识库")
     @ApiOperationLog(description = "删除知识库")
     public Result deleteWiki(@RequestBody @Validated DeleteWikiReqVO deleteWikiReqVO) {
         return adminWikiService.deleteWiki(deleteWikiReqVO);
@@ -71,7 +71,7 @@ public class AdminWikiController {
      * @return 分页查询响应参数工具类
      */
     @PostMapping("/list")
-    @ApiOperation(value = "查询知识库列表")
+    @Operation(summary = "查询知识库列表")
     @ApiOperationLog(description = "查询知识库列表")
     public PageResult findWikiPageList(@RequestBody @Validated FindWikiPageListReqVO findWikiPageListReqVO) {
         return adminWikiService.findWikiPageList(findWikiPageListReqVO);
@@ -84,7 +84,7 @@ public class AdminWikiController {
      * @return 响应参数工具类
      */
     @PostMapping("/isTop/update")
-    @ApiOperation(value = "更新知识库置顶状态")
+    @Operation(summary = "更新知识库置顶状态")
     @ApiOperationLog(description = "更新知识库置顶状态")
     public Result updateIsTop(@RequestBody @Validated UpdateWikiIsTopReqVO updateWikiIsTopReqVO) {
         return adminWikiService.updateIsTop(updateWikiIsTopReqVO);
@@ -97,7 +97,7 @@ public class AdminWikiController {
      * @return 响应参数工具类
      */
     @PostMapping("/isPublish/update")
-    @ApiOperation(value = "更新知识库发布状态")
+    @Operation(summary = "更新知识库发布状态")
     @ApiOperationLog(description = "更新知识库发布状态")
     public Result updateIsPublish(@RequestBody @Validated UpdateWikiIsPublishReqVO updateWikiIsPublishReqVO) {
         return adminWikiService.updateIsPublish(updateWikiIsPublishReqVO);
@@ -110,7 +110,7 @@ public class AdminWikiController {
      * @return 响应参数工具类
      */
     @PostMapping("/update")
-    @ApiOperation(value = "更新知识库")
+    @Operation(summary = "更新知识库")
     @ApiOperationLog(description = "更新知识库")
     public Result updateWiki(@RequestBody @Validated UpdateWikiReqVO updateWikiReqVO) {
         return adminWikiService.updateWiki(updateWikiReqVO);
@@ -123,7 +123,7 @@ public class AdminWikiController {
      * @return 响应参数工具类
      */
     @PostMapping("/catalog/list")
-    @ApiOperation(value = "查询知识库目录列表")
+    @Operation(summary = "查询知识库目录列表")
     @ApiOperationLog(description = "查询知识库目录列表")
     public Result findWikiCatalogList(@RequestBody @Validated FindWikiCatalogListReqVO findWikiCatalogListReqVO) {
         return adminWikiService.findWikiCatalogList(findWikiCatalogListReqVO);
@@ -136,7 +136,7 @@ public class AdminWikiController {
      * @return 响应参数工具类
      */
     @PostMapping("/catalog/update")
-    @ApiOperation(value = "更新知识库目录")
+    @Operation(summary = "更新知识库目录")
     @ApiOperationLog(description = "更新知识库目录")
     public Result updateWikiCatalogs(@RequestBody @Validated UpdateWikiCatalogReqVO updateWikiCatalogReqVO) {
         return adminWikiService.updateWikiCatalogs(updateWikiCatalogReqVO);

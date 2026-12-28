@@ -2,7 +2,7 @@ package com.terminal.web.model.vo.comment;
 
 import lombok.Data;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * 通知目标评论定位请求。

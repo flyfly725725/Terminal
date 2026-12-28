@@ -7,8 +7,8 @@ import com.terminal.web.model.vo.wiki.FindWikiArticlePreNextReqVO;
 import com.terminal.web.model.vo.wiki.FindWikiArticlePreNextRspVO;
 import com.terminal.web.model.vo.wiki.FindWikiCatalogListReqVO;
 import com.terminal.web.service.WikiService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/wiki")
-@Api(tags = "知识库")
+@Tag(name = "知识库")
 public class WikiController {
 
     @Autowired
@@ -39,7 +39,7 @@ public class WikiController {
      * @return 响应参数工具类
      */
     @PostMapping("/list")
-    @ApiOperation("获取知识库列表")
+    @Operation(summary = "获取知识库列表")
     @ApiOperationLog(description = "获取知识库列表")
     @RateLimiter(key = "wiki:list", time = 60, count = 60)
     public Result findWikiList() {
@@ -53,7 +53,7 @@ public class WikiController {
      * @return 响应参数工具类
      */
     @PostMapping("/catalog/list")
-    @ApiOperation("获取知识库目录列表")
+    @Operation(summary = "获取知识库目录列表")
     @ApiOperationLog(description = "获取知识库目录列表")
     @RateLimiter(key = "wiki:catalog:list", time = 60, count = 60)
     public Result findWikiCatalogList(
@@ -68,7 +68,7 @@ public class WikiController {
      * @return 响应参数工具类
      */
     @PostMapping("/article/preNext")
-    @ApiOperation("获取知识库文章上下篇")
+    @Operation(summary = "获取知识库文章上下篇")
     @ApiOperationLog(description = "获取知识库文章上下篇")
     @RateLimiter(key = "wiki:article:pre-next", time = 60, count = 60)
     public Result findArticlePreNext(

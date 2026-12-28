@@ -7,8 +7,8 @@ import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.memory.FindMemoryDetailReqVO;
 import com.terminal.web.model.vo.memory.FindMemoryPageListReqVO;
 import com.terminal.web.service.MemoryService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 
 @Slf4j
-@Api(tags = "人间碎记")
+@Tag(name = "人间碎记")
 @RestController
 @RequestMapping("/memory")
 public class MemoryController {
@@ -40,7 +40,7 @@ public class MemoryController {
      * @return 响应参数工具类
      */
     @PostMapping("/list")
-    @ApiOperation(value = "获取碎记分页列表")
+    @Operation(summary = "获取碎记分页列表")
     @ApiOperationLog(description = "获取碎记分页列表")
     @RateLimiter(key = "memory:list", time = 60, count = 60)
     public Result findMemoryPageList(@RequestBody @Validated FindMemoryPageListReqVO findMemoryPageListReqVO) {
@@ -54,7 +54,7 @@ public class MemoryController {
      * @return 响应参数工具类
      */
     @PostMapping("/detail")
-    @ApiOperation(value = "获取碎记详情")
+    @Operation(summary = "获取碎记详情")
     @ApiOperationLog(description = "获取碎记详情")
     @RateLimiter(key = "memory:detail", time = 60, count = 60)
     public Result findMemoryDetail(@RequestBody @Validated FindMemoryDetailReqVO findMemoryDetailReqVO) {
@@ -67,7 +67,7 @@ public class MemoryController {
      * @return 响应参数工具类
      */
     @PostMapping("/type")
-    @ApiOperation(value = "获取碎记类型")
+    @Operation(summary = "获取碎记类型")
     @ApiOperationLog(description = "获取碎记类型")
     @RateLimiter(key = "memory:type", time = 60, count = 120)
     public Result findMemoryType() {

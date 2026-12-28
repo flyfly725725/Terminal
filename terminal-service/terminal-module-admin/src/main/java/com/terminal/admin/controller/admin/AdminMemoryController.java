@@ -9,8 +9,8 @@ import com.terminal.admin.model.vo.memory.UpdateMemoryReqVO;
 import com.terminal.admin.service.AdminMemoryService;
 import com.terminal.common.aspect.ApiOperationLog;
 import com.terminal.common.utils.Result;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 
 @Slf4j
-@Api(tags = "人间碎记")
+@Tag(name = "人间碎记")
 @RestController
 @RequestMapping("/admin/memory")
 @SaCheckRole("ADMIN")
@@ -42,7 +42,7 @@ public class AdminMemoryController {
      * @return 响应参数工具类
      */
     @PostMapping("/delete")
-    @ApiOperation(value = "删除")
+    @Operation(summary = "删除")
     @ApiOperationLog(description = "删除")
     public Result deleteMemory(@RequestBody @Validated DeleteMemoryReqVO deleteMemoryReqVO) {
         return adminMemoryService.deleteMemory(deleteMemoryReqVO);
@@ -55,7 +55,7 @@ public class AdminMemoryController {
      * @return 响应参数工具类
      */
     @PostMapping("/add")
-    @ApiOperation(value = "新增")
+    @Operation(summary = "新增")
     @ApiOperationLog(description = "新增")
     public Result addMemory(@RequestBody @Validated AddMemoryReqVO addMemoryReqVO) {
         return adminMemoryService.addMemory(addMemoryReqVO);
@@ -68,7 +68,7 @@ public class AdminMemoryController {
      * @return 响应参数工具类
      */
     @PostMapping("/update")
-    @ApiOperation(value = "更新")
+    @Operation(summary = "更新")
     @ApiOperationLog(description = "更新")
     public Result updateMemory(@RequestBody @Validated UpdateMemoryReqVO updateMemoryReqVO) {
         return adminMemoryService.updateMemory(updateMemoryReqVO);
@@ -81,7 +81,7 @@ public class AdminMemoryController {
      * @return 响应参数工具类
      */
     @PostMapping("/list")
-    @ApiOperation(value = "分页查询")
+    @Operation(summary = "分页查询")
     @ApiOperationLog(description = "分页查询")
     public Result findMemoryPageList(@RequestBody @Validated FindMemoryPageListVO findMemoryPageListVO) {
         return adminMemoryService.findMemoryPageList(findMemoryPageListVO);
@@ -94,7 +94,7 @@ public class AdminMemoryController {
      * @return 响应参数工具类
      */
     @PostMapping("/detail")
-    @ApiOperation(value = "查询详情")
+    @Operation(summary = "查询详情")
     @ApiOperationLog(description = "查询详情")
     public Result findMemoryDetail(@RequestBody @Validated FindMemoryDetailReqVO findMemoryDetailReqVO) {
         return adminMemoryService.findMemoryDetail(findMemoryDetailReqVO);

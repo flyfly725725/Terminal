@@ -2,7 +2,7 @@ package com.terminal.admin.model.vo.session;
 
 import lombok.Data;
 
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
 
 /**
  * 管理员批量下线目标账号的会话。

@@ -5,19 +5,19 @@ import com.terminal.common.aspect.RateLimiter;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.monitor.MonitorBatchReportReqVO;
 import com.terminal.web.service.MonitorReportService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/monitor/report")
-@Api(tags = "前端监控上报")
+@Tag(name = "前端监控上报")
 public class MonitorReportController {
 
     private final MonitorReportService monitorReportService;
@@ -34,7 +34,7 @@ public class MonitorReportController {
      * @return 响应参数工具类
      */
     @PostMapping("/batch")
-    @ApiOperation(value = "批量上报前端监控事件")
+    @Operation(summary = "批量上报前端监控事件")
     @ApiOperationLog(description = "批量上报前端监控事件")
     @RateLimiter(key = "monitor:report:batch", time = 60, count = 120, failOpen = true)
     public Result reportBatch(@RequestBody @Validated MonitorBatchReportReqVO reqVO, HttpServletRequest request) {

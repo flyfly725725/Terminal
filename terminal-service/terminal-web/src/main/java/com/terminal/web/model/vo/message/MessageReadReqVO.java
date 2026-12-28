@@ -2,7 +2,7 @@ package com.terminal.web.model.vo.message;
 
 import lombok.Data;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * 单条消息已读请求。

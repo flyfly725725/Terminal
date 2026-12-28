@@ -13,22 +13,22 @@ import com.terminal.web.model.vo.comment.FindCommentPageListReqVO;
 import com.terminal.web.model.vo.comment.FindCommentPageListRspVO;
 import com.terminal.web.model.vo.comment.FindCommentReplyPageListReqVO;
 import com.terminal.web.service.CommentService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * 前台评论接口
  */
 @RestController
 @RequestMapping("/comment")
-@Api(tags = "文章评论")
+@Tag(name = "文章评论")
 public class CommentController {
 
     @Resource
@@ -41,7 +41,7 @@ public class CommentController {
      * @return 根评论和回复所在页
      */
     @PostMapping("/location")
-    @ApiOperation(value = "定位评论")
+    @Operation(summary = "定位评论")
     @ApiOperationLog(description = "定位评论")
     public Result<CommentLocationRspVO> findCommentLocation(@RequestBody @Validated CommentLocationReqVO reqVO) {
         return commentService.findCommentLocation(reqVO);
@@ -54,7 +54,7 @@ public class CommentController {
      * @return 评论分页响应
      */
     @PostMapping("/list")
-    @ApiOperation(value = "获取评论列表")
+    @Operation(summary = "获取评论列表")
     @ApiOperationLog(description = "获取评论列表")
     public PageResult<FindCommentPageListRspVO> findCommentPageList(
             @RequestBody @Validated FindCommentPageListReqVO reqVO) {
@@ -68,7 +68,7 @@ public class CommentController {
      * @return 评论分页响应
      */
     @PostMapping("/reply/list")
-    @ApiOperation(value = "获取评论回复列表")
+    @Operation(summary = "获取评论回复列表")
     @ApiOperationLog(description = "获取评论回复列表")
     public PageResult<FindCommentPageListRspVO> findCommentReplyPageList(
             @RequestBody @Validated FindCommentReplyPageListReqVO reqVO) {
@@ -84,7 +84,7 @@ public class CommentController {
     @PostMapping("/add")
     @SaCheckLogin
     @RateLimiter(key = "comment:add", time = 60, count = 10, failOpen = false)
-    @ApiOperation(value = "发表评论")
+    @Operation(summary = "发表评论")
     @ApiOperationLog(description = "发表评论")
     public Result<Void> addComment(@RequestBody @Validated AddCommentReqVO reqVO) {
         return commentService.addComment(reqVO);
@@ -98,7 +98,7 @@ public class CommentController {
      */
     @PostMapping("/delete")
     @SaCheckLogin
-    @ApiOperation(value = "删除评论")
+    @Operation(summary = "删除评论")
     @ApiOperationLog(description = "删除评论")
     public Result<Void> deleteComment(@RequestBody @Validated DeleteCommentReqVO reqVO) {
         return commentService.deleteComment(reqVO);

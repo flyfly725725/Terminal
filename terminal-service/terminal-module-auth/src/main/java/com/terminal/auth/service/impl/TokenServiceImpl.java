@@ -1,10 +1,8 @@
 package com.terminal.auth.service.impl;
 
 import cn.dev33.satoken.session.SaSession;
-import cn.dev33.satoken.stp.SaLoginModel;
-import cn.dev33.satoken.stp.StpLogic;
 import cn.dev33.satoken.stp.StpUtil;
-import cn.dev33.satoken.strategy.SaStrategy;
+import cn.dev33.satoken.stp.parameter.SaLoginParameter;
 import com.terminal.auth.model.dto.LoginRequest;
 import com.terminal.auth.model.vo.LoginUser;
 import com.terminal.auth.service.TokenService;
@@ -14,7 +12,7 @@ import com.terminal.common.utils.UserAgentParseUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
@@ -57,7 +55,7 @@ public class TokenServiceImpl implements TokenService {
             clientType = SessionClientTypeEnum.MP;
         }
         String userUuid = loginUser.getUserUuid();
-        loginDevice(userUuid, clientType.name());
+        StpUtil.login(userUuid, new SaLoginParameter().setDeviceType(clientType.name()).setIsShare(false));
         String token = StpUtil.getTokenValue();
         boolean miniProgram = clientType == SessionClientTypeEnum.MP;
 
@@ -72,23 +70,6 @@ public class TokenServiceImpl implements TokenService {
 
         log.info("用户登录成功 userUuid={}, clientType={}", userUuid, clientType);
         return token;
-    }
-
-    /**
-     * 保留认证框架的签发策略，允许相同登录端的每台设备独立下线。
-     */
-    private void loginDevice(String userUuid, String device) {
-        StpLogic logic = StpUtil.getStpLogic();
-        if (!logic.getConfigOfIsShare()) {
-            StpUtil.login(userUuid, device);
-            return;
-        }
-        SaLoginModel model = new SaLoginModel().setDevice(device).build(logic.getConfigOrGlobal());
-        String token = SaStrategy.instance.generateUniqueToken.execute(
-                "token", logic.getConfigOfMaxTryTimes(),
-                () -> logic.createTokenValue(userUuid, device, model.getTimeoutOrGlobalConfig(), model.getExtraData()),
-                value -> logic.getLoginIdNotHandle(value) == null);
-        StpUtil.login(userUuid, model.setToken(token));
     }
 
     /**

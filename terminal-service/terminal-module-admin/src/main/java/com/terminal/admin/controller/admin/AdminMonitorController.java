@@ -12,20 +12,20 @@ import com.terminal.common.utils.IpUtil;
 import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
 import com.terminal.monitor.model.result.MonitorIpBlacklistResult;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/admin/monitor")
-@Api(tags = "Admin 系统监控")
+@Tag(name = "Admin 系统监控")
 @SaCheckRole("ADMIN")
 public class AdminMonitorController {
 
@@ -46,7 +46,7 @@ public class AdminMonitorController {
      * @return 响应参数工具类
      */
     @PostMapping("/overview")
-    @ApiOperation(value = "获取监控概览")
+    @Operation(summary = "获取监控概览")
     @ApiOperationLog(description = "获取监控概览")
     public Result overview(@RequestBody @Validated FindMonitorReqVO reqVO) {
         return adminMonitorService.findMonitorOverview(reqVO);
@@ -59,7 +59,7 @@ public class AdminMonitorController {
      * @return 响应参数工具类
      */
     @PostMapping("/traffic")
-    @ApiOperation(value = "获取监控流量数据")
+    @Operation(summary = "获取监控流量数据")
     @ApiOperationLog(description = "获取监控流量数据")
     public Result traffic(@RequestBody @Validated FindMonitorReqVO reqVO) {
         return adminMonitorService.findMonitorTraffic(reqVO);
@@ -72,7 +72,7 @@ public class AdminMonitorController {
      * @return 响应参数工具类
      */
     @PostMapping("/performance")
-    @ApiOperation(value = "获取监控性能数据")
+    @Operation(summary = "获取监控性能数据")
     @ApiOperationLog(description = "获取监控性能数据")
     public Result performance(@RequestBody @Validated FindMonitorReqVO reqVO) {
         return adminMonitorService.findMonitorPerformance(reqVO);
@@ -85,7 +85,7 @@ public class AdminMonitorController {
      * @return 分页查询响应参数工具类
      */
     @PostMapping("/error/page/list")
-    @ApiOperation(value = "获取监控错误分页")
+    @Operation(summary = "获取监控错误分页")
     @ApiOperationLog(description = "获取监控错误分页")
     public PageResult errorPage(@RequestBody @Validated FindMonitorReqVO reqVO) {
         return adminMonitorService.findMonitorErrorPage(reqVO);
@@ -98,7 +98,7 @@ public class AdminMonitorController {
      * @return 响应参数工具类
      */
     @PostMapping("/error/detail")
-    @ApiOperation(value = "获取监控错误详情")
+    @Operation(summary = "获取监控错误详情")
     @ApiOperationLog(description = "获取监控错误详情")
     public Result errorDetail(@RequestBody @Validated FindMonitorDetailReqVO reqVO) {
         return adminMonitorService.findMonitorErrorDetail(reqVO);
@@ -111,7 +111,7 @@ public class AdminMonitorController {
      * @return 响应参数工具类
      */
     @PostMapping("/uptime")
-    @ApiOperation(value = "获取站点可用性")
+    @Operation(summary = "获取站点可用性")
     @ApiOperationLog(description = "获取站点可用性")
     public Result uptime(@RequestBody @Validated FindMonitorReqVO reqVO) {
         return adminMonitorService.findMonitorUptime(reqVO);
@@ -124,7 +124,7 @@ public class AdminMonitorController {
      * @return 响应参数工具类
      */
     @PostMapping("/uptime/dashboard")
-    @ApiOperation(value = "获取可用性页面数据")
+    @Operation(summary = "获取可用性页面数据")
     @ApiOperationLog(description = "获取可用性页面数据")
     public Result uptimeDashboard(@RequestBody @Validated FindMonitorReqVO reqVO) {
         return adminMonitorService.findMonitorUptimeDashboard(reqVO);
@@ -137,7 +137,7 @@ public class AdminMonitorController {
      * @return 分页查询响应参数工具类
      */
     @PostMapping("/visit/page/list")
-    @ApiOperation(value = "获取访问明细分页")
+    @Operation(summary = "获取访问明细分页")
     @ApiOperationLog(description = "获取访问明细分页")
     public PageResult visitPage(@RequestBody @Validated FindMonitorReqVO reqVO) {
         return adminMonitorService.findMonitorVisitPage(reqVO);
@@ -150,7 +150,7 @@ public class AdminMonitorController {
      * @return 响应参数工具类
      */
     @PostMapping("/visit/hourly/trend")
-    @ApiOperation(value = "获取逐小时访问趋势")
+    @Operation(summary = "获取逐小时访问趋势")
     @ApiOperationLog(description = "获取逐小时访问趋势")
     public Result visitHourlyTrend(@RequestBody @Validated FindMonitorReqVO reqVO) {
         return adminMonitorService.findMonitorVisitHourlyTrend(reqVO);
@@ -163,7 +163,7 @@ public class AdminMonitorController {
      * @return 响应参数工具类
      */
     @PostMapping("/visit/location/stats")
-    @ApiOperation(value = "获取访问归属地统计")
+    @Operation(summary = "获取访问归属地统计")
     @ApiOperationLog(description = "获取访问归属地统计")
     public Result visitLocationStats(@RequestBody @Validated FindMonitorReqVO reqVO) {
         return adminMonitorService.findMonitorVisitLocationStats(reqVO);
@@ -176,7 +176,7 @@ public class AdminMonitorController {
      * @return 包含今日访问总量的响应参数工具类
      */
     @PostMapping("/visit/today/count")
-    @ApiOperation(value = "获取今日总访问量")
+    @Operation(summary = "获取今日总访问量")
     @ApiOperationLog(description = "获取今日总访问量")
     public Result visitTodayCount(@RequestBody @Validated FindMonitorReqVO reqVO) {
         return adminMonitorService.findMonitorVisitTodayCount(reqVO);
@@ -189,7 +189,7 @@ public class AdminMonitorController {
      * @return 当日访问 IP 排行及分页信息
      */
     @PostMapping("/visit/ip/stats")
-    @ApiOperation(value = "分页获取服务器当日访问 IP 统计")
+    @Operation(summary = "分页获取服务器当日访问 IP 统计")
     @ApiOperationLog(description = "分页获取服务器当日访问 IP 统计")
     public PageResult visitIpStats(@RequestBody @Validated FindMonitorReqVO reqVO) {
         return adminMonitorService.findMonitorVisitIpStats(reqVO);
@@ -202,7 +202,7 @@ public class AdminMonitorController {
      * @return 封禁结果
      */
     @PostMapping("/ip/ban")
-    @ApiOperation(value = "封禁 IP")
+    @Operation(summary = "封禁 IP")
     @ApiOperationLog(description = "封禁 IP")
     public Result<Void> banMonitorIp(@RequestBody @Validated BanMonitorIpReqVO reqVO) {
         return adminMonitorService.banMonitorIp(reqVO, IpUtil.getIpAddressOrUnknown(request));
@@ -215,7 +215,7 @@ public class AdminMonitorController {
      * @return 解封结果
      */
     @PostMapping("/ip/unban")
-    @ApiOperation(value = "解封 IP")
+    @Operation(summary = "解封 IP")
     @ApiOperationLog(description = "解封 IP")
     public Result<Void> unbanMonitorIp(@RequestBody @Validated UnbanMonitorIpReqVO reqVO) {
         return adminMonitorService.unbanMonitorIp(reqVO);
@@ -228,7 +228,7 @@ public class AdminMonitorController {
      * @return 黑名单分页结果
      */
     @PostMapping("/ip/blacklist/page/list")
-    @ApiOperation(value = "查询 IP 黑名单")
+    @Operation(summary = "查询 IP 黑名单")
     @ApiOperationLog(description = "查询 IP 黑名单")
     public PageResult<MonitorIpBlacklistResult> findMonitorIpBlacklistPage(
             @RequestBody @Validated FindMonitorIpBlacklistReqVO reqVO) {

@@ -13,22 +13,22 @@ import com.terminal.admin.service.AdminFeedbackService;
 import com.terminal.common.aspect.ApiOperationLog;
 import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * 管理员反馈处理接口
  */
 @RestController
 @RequestMapping("/admin/feedback")
-@Api(tags = "管理员反馈处理")
+@Tag(name = "管理员反馈处理")
 @SaCheckRole("ADMIN")
 public class AdminFeedbackController {
 
@@ -42,7 +42,7 @@ public class AdminFeedbackController {
      * @return 操作结果
      */
     @PostMapping("/add")
-    @ApiOperation(value = "管理员提交反馈")
+    @Operation(summary = "管理员提交反馈")
     @ApiOperationLog(description = "管理员提交反馈")
     public Result<Void> addFeedback(@RequestBody @Validated AddFeedbackReqVO reqVO) {
         return adminFeedbackService.addFeedback(reqVO);
@@ -55,7 +55,7 @@ public class AdminFeedbackController {
      * @return 反馈分页数据
      */
     @PostMapping("/list")
-    @ApiOperation(value = "查询全部反馈")
+    @Operation(summary = "查询全部反馈")
     @ApiOperationLog(description = "查询全部反馈")
     public PageResult<FindFeedbackPageListRspVO> findFeedbackPageList(
             @RequestBody @Validated FindFeedbackPageListReqVO reqVO) {
@@ -69,7 +69,7 @@ public class AdminFeedbackController {
      * @return 反馈详情
      */
     @PostMapping("/detail")
-    @ApiOperation(value = "查看反馈详情")
+    @Operation(summary = "查看反馈详情")
     @ApiOperationLog(description = "查看反馈详情")
     public Result<FindFeedbackDetailRspVO> findFeedbackDetail(
             @RequestBody @Validated FindFeedbackDetailReqVO reqVO) {
@@ -83,7 +83,7 @@ public class AdminFeedbackController {
      * @return 操作结果
      */
     @PostMapping("/status/update")
-    @ApiOperation(value = "更新反馈状态")
+    @Operation(summary = "更新反馈状态")
     @ApiOperationLog(description = "更新反馈状态")
     public Result<Void> updateFeedbackStatus(@RequestBody @Validated UpdateFeedbackStatusReqVO reqVO) {
         return adminFeedbackService.updateFeedbackStatus(reqVO);
@@ -96,7 +96,7 @@ public class AdminFeedbackController {
      * @return 操作结果
      */
     @PostMapping("/delete")
-    @ApiOperation(value = "删除反馈")
+    @Operation(summary = "删除反馈")
     @ApiOperationLog(description = "删除反馈")
     public Result<Void> deleteFeedback(@RequestBody @Validated DeleteFeedbackReqVO reqVO) {
         return adminFeedbackService.deleteFeedback(reqVO);
@@ -108,7 +108,7 @@ public class AdminFeedbackController {
      * @return 状态汇总
      */
     @PostMapping("/status/sum")
-    @ApiOperation(value = "查询反馈状态汇总")
+    @Operation(summary = "查询反馈状态汇总")
     @ApiOperationLog(description = "查询反馈状态汇总")
     public Result<FeedbackStatusSummaryRspVO> findFeedbackStatusSummary() {
         return adminFeedbackService.findFeedbackStatusSummary();

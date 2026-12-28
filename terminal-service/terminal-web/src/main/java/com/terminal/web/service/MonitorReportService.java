@@ -3,7 +3,7 @@ package com.terminal.web.service;
 import com.terminal.common.utils.Result;
 import com.terminal.web.model.vo.monitor.MonitorBatchReportReqVO;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 public interface MonitorReportService {
     /**

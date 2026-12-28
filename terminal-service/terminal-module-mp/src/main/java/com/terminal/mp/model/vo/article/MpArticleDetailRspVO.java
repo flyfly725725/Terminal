@@ -1,6 +1,6 @@
 package com.terminal.mp.model.vo.article;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,7 +16,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@ApiModel(value = "小程序文章详情响应 VO")
+@Schema(description = "小程序文章详情响应 VO")
 public class MpArticleDetailRspVO {
 
     /**

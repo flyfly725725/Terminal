@@ -2,7 +2,7 @@ package com.terminal.web.model.vo.comment;
 
 import lombok.Data;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * 删除评论请求

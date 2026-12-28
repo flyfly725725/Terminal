@@ -6,22 +6,22 @@ import com.terminal.admin.service.AdminWikiService;
 import com.terminal.common.aspect.ApiOperationLog;
 import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * 创作者知识库模块
  */
 @RestController
 @RequestMapping("/creator/wiki")
-@Api(tags = "创作者知识库模块")
+@Tag(name = "创作者知识库模块")
 @SaCheckRole("CREATOR")
 public class CreatorWikiController {
 
@@ -35,7 +35,7 @@ public class CreatorWikiController {
      * @return 分页查询响应参数工具类
      */
     @PostMapping("/list")
-    @ApiOperation(value = "我的知识库列表")
+    @Operation(summary = "我的知识库列表")
     @ApiOperationLog(description = "我的知识库列表")
     public PageResult findMyWikiPageList(@RequestBody @Validated FindWikiPageListReqVO reqVO) {
         return adminWikiService.findMyWikiPageList(reqVO);
@@ -48,7 +48,7 @@ public class CreatorWikiController {
      * @return 响应参数工具类
      */
     @PostMapping("/add")
-    @ApiOperation(value = "新增知识库")
+    @Operation(summary = "新增知识库")
     @ApiOperationLog(description = "新增知识库")
     @SaCheckRole("CREATOR")
     public Result addWiki(@RequestBody @Validated AddWikiReqVO reqVO) {
@@ -62,7 +62,7 @@ public class CreatorWikiController {
      * @return 响应参数工具类
      */
     @PostMapping("/update")
-    @ApiOperation(value = "更新知识库")
+    @Operation(summary = "更新知识库")
     @ApiOperationLog(description = "更新知识库")
     @SaCheckRole("CREATOR")
     public Result updateWiki(@RequestBody @Validated UpdateWikiReqVO reqVO) {
@@ -76,7 +76,7 @@ public class CreatorWikiController {
      * @return 响应参数工具类
      */
     @PostMapping("/delete")
-    @ApiOperation(value = "删除知识库")
+    @Operation(summary = "删除知识库")
     @ApiOperationLog(description = "删除知识库")
     @SaCheckRole("CREATOR")
     public Result deleteWiki(@RequestBody @Validated DeleteWikiReqVO reqVO) {
@@ -90,7 +90,7 @@ public class CreatorWikiController {
      * @return 响应参数工具类
      */
     @PostMapping("/isPublish/update")
-    @ApiOperation(value = "更新知识库发布状态")
+    @Operation(summary = "更新知识库发布状态")
     @ApiOperationLog(description = "更新知识库发布状态")
     @SaCheckRole("CREATOR")
     public Result updateIsPublish(@RequestBody @Validated UpdateWikiIsPublishReqVO reqVO) {
@@ -104,7 +104,7 @@ public class CreatorWikiController {
      * @return 响应参数工具类
      */
     @PostMapping("/catalog/list")
-    @ApiOperation(value = "查询知识库目录列表")
+    @Operation(summary = "查询知识库目录列表")
     @ApiOperationLog(description = "查询知识库目录列表")
     public Result findWikiCatalogList(@RequestBody @Validated FindWikiCatalogListReqVO reqVO) {
         return adminWikiService.findWikiCatalogList(reqVO);
@@ -117,7 +117,7 @@ public class CreatorWikiController {
      * @return 分页查询响应参数工具类
      */
     @PostMapping("/article/list")
-    @ApiOperation(value = "查询知识库可选文章")
+    @Operation(summary = "查询知识库可选文章")
     @ApiOperationLog(description = "查询知识库可选文章")
     public PageResult findMyWikiArticlePageList(@RequestBody @Validated FindWikiArticlePageListReqVO reqVO) {
         return adminWikiService.findMyWikiArticlePageList(reqVO);
@@ -130,7 +130,7 @@ public class CreatorWikiController {
      * @return 响应参数工具类
      */
     @PostMapping("/catalog/update")
-    @ApiOperation(value = "更新知识库目录")
+    @Operation(summary = "更新知识库目录")
     @ApiOperationLog(description = "更新知识库目录")
     @SaCheckRole("CREATOR")
     public Result updateWikiCatalogs(@RequestBody @Validated UpdateWikiCatalogReqVO reqVO) {

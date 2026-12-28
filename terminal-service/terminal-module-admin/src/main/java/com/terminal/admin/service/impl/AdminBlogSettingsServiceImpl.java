@@ -1,7 +1,7 @@
 package com.terminal.admin.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.terminal.admin.model.vo.blogsetting.FindBlogSettingsRspVo;
 import com.terminal.admin.model.vo.blogsetting.UpdateBlogSettingsReqVO;
 import com.terminal.admin.service.AdminBlogSettingsService;
@@ -17,7 +17,7 @@ import com.terminal.common.utils.Result;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;

@@ -5,8 +5,8 @@ import com.terminal.admin.model.vo.blogsetting.UpdateBlogSettingsReqVO;
 import com.terminal.admin.service.AdminBlogSettingsService;
 import com.terminal.common.aspect.ApiOperationLog;
 import com.terminal.common.utils.Result;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/admin/blog/settings")
-@Api(tags = "Admin 博客设置模块")
+@Tag(name = "Admin 博客设置模块")
 @SaCheckRole("ADMIN")
 public class AdminBlogSettingsController {
 
@@ -40,7 +40,7 @@ public class AdminBlogSettingsController {
      * @return 响应参数工具类
      */
     @PostMapping("/update")
-    @ApiOperation(value = "博客基础信息修改")
+    @Operation(summary = "博客基础信息修改")
     @ApiOperationLog(description = "博客基础信息修改")
     public Result updateBlogSettings(@RequestBody @Validated UpdateBlogSettingsReqVO updateBlogSettingsReqVO) {
         return blogSettingsService.updateBlogSettings(updateBlogSettingsReqVO);
@@ -52,7 +52,7 @@ public class AdminBlogSettingsController {
      * @return 响应参数工具类
      */
     @PostMapping("/detail")
-    @ApiOperation(value = "获取博客设置详情")
+    @Operation(summary = "获取博客设置详情")
     @ApiOperationLog(description = "获取博客设置详情")
     public Result findDetail(){
         return blogSettingsService.findDetail();
@@ -64,7 +64,7 @@ public class AdminBlogSettingsController {
      * @return 响应参数工具类
      */
     @PostMapping("/about/article/select/list")
-    @ApiOperation(value = "获取关于我关联文章选项")
+    @Operation(summary = "获取关于我关联文章选项")
     @ApiOperationLog(description = "获取关于我关联文章选项")
     public Result findAboutArticleSelectList() {
         return blogSettingsService.findAboutArticleSelectList();

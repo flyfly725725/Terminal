@@ -4,6 +4,18 @@ spring:
   config:
     #读取相关环境配置
     import: classpath:config/${spring.profiles.active}/config.properties
+  datasource:
+    hikari:
+      keepalive-time: 0 # 沿用升级前的连接保活行为，兼容开发环境的连接生命周期
+  http:
+    converters:
+      preferred-json-mapper: jackson2 # 保留各端依赖的 JSON 字段与日期格式
+
+springdoc:
+  api-docs:
+    enabled: false # 默认关闭 OpenAPI 文档，由开发环境单独启用
+  swagger-ui:
+    enabled: false # 默认关闭接口文档界面，由开发环境单独启用
 
 #jwt:
 #  # 签发人

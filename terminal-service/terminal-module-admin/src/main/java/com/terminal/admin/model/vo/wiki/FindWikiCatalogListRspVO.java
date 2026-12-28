@@ -1,6 +1,6 @@
 package com.terminal.admin.model.vo.wiki;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -22,7 +22,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@ApiModel(value = "查询知识库目录列表响应参数")
+@Schema(description = "查询知识库目录列表响应参数")
 public class FindWikiCatalogListRspVO {
 
     /**

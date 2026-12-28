@@ -1,12 +1,12 @@
 package com.terminal.mp.model.vo.memory;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
 
 /**
  * 小程序碎记详情请求 VO
@@ -15,7 +15,7 @@ import javax.validation.constraints.NotBlank;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@ApiModel(value = "小程序碎记详情请求 VO")
+@Schema(description = "小程序碎记详情请求 VO")
 public class MpMemoryDetailReqVO {
 
     /**

@@ -14,23 +14,23 @@ import com.terminal.web.model.vo.auth.WebLoginRspVO;
 import com.terminal.web.model.vo.auth.WebRegisterReqVO;
 import com.terminal.web.model.vo.auth.WebResetPasswordReqVO;
 import com.terminal.web.model.vo.auth.WebSendCodeReqVO;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * 前台认证接口
  */
 @RestController
 @RequestMapping("/auth")
-@Api(tags = "前台认证")
+@Tag(name = "前台认证")
 public class WebAuthController {
 
     @Resource
@@ -45,7 +45,7 @@ public class WebAuthController {
      */
     @PostMapping("/login")
     @RateLimiter(key = "web:auth:login", time = 60, count = 10, failOpen = false)
-    @ApiOperation(value = "前台登录")
+    @Operation(summary = "前台登录")
     @ApiOperationLog(description = "前台登录")
     public Result<WebLoginRspVO> login(@RequestBody @Validated WebLoginReqVO reqVO,
             HttpServletRequest request) {
@@ -67,7 +67,7 @@ public class WebAuthController {
      */
     @PostMapping("/register")
     @RateLimiter(key = "web:auth:register", time = 600, count = 5, failOpen = false)
-    @ApiOperation(value = "前台注册")
+    @Operation(summary = "前台注册")
     @ApiOperationLog(description = "前台注册")
     public Result register(@RequestBody @Validated WebRegisterReqVO reqVO, HttpServletRequest request) {
         RegisterDTO registerDTO = RegisterDTO.builder()
@@ -88,7 +88,7 @@ public class WebAuthController {
      */
     @PostMapping("/code/send")
     @RateLimiter(key = "web:auth:code:send", time = 600, count = 5, failOpen = false)
-    @ApiOperation(value = "发送前台注册验证码")
+    @Operation(summary = "发送前台注册验证码")
     @ApiOperationLog(description = "发送前台注册验证码")
     public Result sendCode(@RequestBody @Validated WebSendCodeReqVO reqVO) {
         SendCodeDTO sendCodeDTO = SendCodeDTO.builder()
@@ -106,7 +106,7 @@ public class WebAuthController {
      */
     @PostMapping("/password/code/send")
     @RateLimiter(key = "web:auth:password:code:send", time = 600, count = 5, failOpen = false)
-    @ApiOperation(value = "发送前台重置密码验证码")
+    @Operation(summary = "发送前台重置密码验证码")
     @ApiOperationLog(description = "发送前台重置密码验证码")
     public Result sendResetPasswordCode(@RequestBody @Validated WebSendCodeReqVO reqVO) {
         SendCodeDTO sendCodeDTO = SendCodeDTO.builder()
@@ -124,7 +124,7 @@ public class WebAuthController {
      */
     @PostMapping("/password/reset")
     @RateLimiter(key = "web:auth:password:reset", time = 600, count = 5, failOpen = false)
-    @ApiOperation(value = "前台重置密码")
+    @Operation(summary = "前台重置密码")
     @ApiOperationLog(description = "前台重置密码")
     public Result resetPassword(@RequestBody @Validated WebResetPasswordReqVO reqVO) {
         ResetPasswordDTO resetPasswordDTO = ResetPasswordDTO.builder()
@@ -142,7 +142,7 @@ public class WebAuthController {
      * @return 退出登录结果
      */
     @PostMapping("/logout")
-    @ApiOperation(value = "前台退出登录")
+    @Operation(summary = "前台退出登录")
     @ApiOperationLog(description = "前台退出登录")
     public Result<Void> logout() {
         authService.logout();

@@ -20,7 +20,7 @@ import com.terminal.common.enums.article.ArticleStatusEnum;
 import com.terminal.common.utils.Result;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

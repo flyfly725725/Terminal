@@ -1,19 +1,18 @@
 package com.terminal.web.model.vo.monitor;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import javax.validation.constraints.DecimalMin;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 
 /**
  * 监控事件上报请求。
  */
 @Data
-@ApiModel(value = "监控事件上报请求")
+@Schema(description = "监控事件上报请求")
 public class MonitorEventReqVO {
 
     @NotBlank(message = "eventId 不能为空")
