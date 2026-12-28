@@ -85,3 +85,24 @@ export function getMonitorVisitIpStats(data) {
 export function getMonitorVisitLocationStats(data) {
     return axios.post('/admin/monitor/visit/location/stats', data)
 }
+
+/**
+ * 封禁指定 IP 的全站接口访问。
+ */
+export function banMonitorIp(data) {
+    return axios.post('/admin/monitor/ip/ban', data)
+}
+
+/**
+ * 解除指定封禁记录或 IP 的全站限制。
+ */
+export function unbanMonitorIp(data) {
+    return axios.post('/admin/monitor/ip/unban', data)
+}
+
+/**
+ * 按 IP 和封禁状态分页查询黑名单。
+ */
+export function getMonitorIpBlacklistPage(data) {
+    return axios.post('/admin/monitor/ip/blacklist/page/list', data)
+}

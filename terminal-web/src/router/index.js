@@ -315,6 +315,16 @@ const routes = [
                 }
             },
             {
+                path: "/admin/monitor/blacklist",
+                name: 'AdminMonitorBlacklist',
+                component: () => import('@/pages/admin/monitor/blacklist.vue'),
+                meta: {
+                    title: 'IP 黑名单',
+                    keepAlive: false,
+                    transition: 'admin-fade'
+                }
+            },
+            {
                 path: "/admin/monitor/uptime",
                 name: 'AdminMonitorUptime',
                 component: () => import('@/pages/admin/monitor/index.vue'),

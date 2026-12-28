@@ -76,14 +76,16 @@
                         <h3 class="section-title">访问明细</h3>
                         <VisitLogTable :value="visits.data" :loading="visitTableLoading" :total="visits.total"
                                        :current="visits.current" :size="visits.size" @page-change="loadVisits"
-                                       @size-change="handleVisitSizeChange" />
+                                       :ip-actions-disabled="unbanPending"
+                                       @size-change="handleVisitSizeChange" @ip-action="handleVisitIpAction" />
                     </section>
                     <section class="visit-table-panel">
                         <h3 class="section-title">当日访问IP统计</h3>
                         <VisitIpStatsTable :value="visitIpStats.data" :loading="visitIpLoading"
                                            :total="visitIpStats.total" :current="visitIpStats.current"
                                            :size="visitIpStats.size" @page-change="loadVisitIpStats"
-                                           @size-change="handleVisitIpSizeChange" />
+                                           :ip-actions-disabled="unbanPending"
+                                           @size-change="handleVisitIpSizeChange" @ip-action="handleVisitIpAction" />
                     </section>
                 </div>
             </div>
@@ -153,6 +155,8 @@
                 </div>
             </div>
         </Drawer>
+        <IpBanDialog v-if="section === 'visits'" v-model="banDialogOpen" :preset-ip="presetIp"
+                     @success="refreshVisitIpStatus" />
     </main>
 </template>
 
@@ -163,6 +167,8 @@ import { ButtonBase, Drawer, Loader } from 'beui-vue'
 import { RotateCcw, RotateCw, Search, X } from 'lucide-vue-next'
 import CreatorDatePicker from '@/layouts/creator/components/CreatorDatePicker.vue'
 import CreatorSelect from '@/layouts/creator/components/CreatorSelect.vue'
+import IpBanDialog from '@/components/monitor/IpBanDialog.vue'
+import { useMonitorIpActions } from '@/composables/useMonitorIpActions'
 import MonitorErrors from '@/components/monitor/MonitorErrors.vue'
 import MonitorOverview from '@/components/monitor/MonitorOverview.vue'
 import MonitorPerformance from '@/components/monitor/MonitorPerformance.vue'
@@ -207,6 +213,7 @@ const visitTodayCount = ref(null)
 const visitTableLoading = ref(false)
 const visitIpLoading = ref(false)
 const visitStatsLoading = ref(false)
+const { banDialogOpen, presetIp, unbanPending, openBanDialog, confirmUnban } = useMonitorIpActions(refreshVisitIpStatus)
 const countFormatter = new Intl.NumberFormat('zh-CN')
 let monitorRequestId = 0
 let visitPageRequestId = 0
@@ -223,6 +230,7 @@ const periodOptions = [
 
 onMounted(loadAll)
 watch(section, () => {
+    banDialogOpen.value = false
     period.value = defaultPeriod()
     dateRange.value = periodDateRange(period.value)
     errors.current = 1
@@ -280,10 +288,12 @@ async function loadErrors(page = errors.current) {
 
 /**
  * 按当前筛选条件加载访问明细分页。
+ * @param {number} [page] 页码
+ * @param {boolean} [silent] 是否静默刷新
  */
-async function loadVisits(page = visits.current) {
+async function loadVisits(page = visits.current, silent = false) {
     const requestId = ++visitPageRequestId
-    visitTableLoading.value = true
+    if (!silent) visitTableLoading.value = true
     try {
         const res = await getMonitorVisitPage({ ...baseQuery(), current: page, size: visits.size })
         if (requestId === visitPageRequestId && res.success) {
@@ -297,10 +307,11 @@ async function loadVisits(page = visits.current) {
 /**
  * 独立加载当日 IP 排行分页，并以最新请求为准更新右侧列表。
  * @param {number} [page] 要加载的页码，默认沿用当前页
+ * @param {boolean} [silent] 是否静默刷新
  */
-async function loadVisitIpStats(page = visitIpStats.current) {
+async function loadVisitIpStats(page = visitIpStats.current, silent = false) {
     const requestId = ++visitIpRequestId
-    visitIpLoading.value = true
+    if (!silent) visitIpLoading.value = true
     try {
         const res = await getMonitorVisitIpStats({ appCode: filters.appCode, current: page, size: visitIpStats.size })
         if (requestId === visitIpRequestId && res.success) {
@@ -313,6 +324,24 @@ async function loadVisitIpStats(page = visitIpStats.current) {
         }
     } finally {
         if (requestId === visitIpRequestId) visitIpLoading.value = false
+    }
+}
+
+/**
+ * 按访问行对应的 IP 封禁或解封。
+ */
+function handleVisitIpAction({ ipAddress, isBanned }) {
+    if (unbanPending.value) return
+    if (isBanned === true) return confirmUnban({ ipAddress })
+    openBanDialog(ipAddress)
+}
+
+/**
+ * 并行更新两张表的封禁状态并保留当前分页。
+ */
+function refreshVisitIpStatus() {
+    if (section.value === 'visits') {
+        return Promise.allSettled([loadVisits(visits.current, true), loadVisitIpStats(visitIpStats.current, true)])
     }
 }
 
@@ -613,6 +642,35 @@ function hasRequestDetail(detail) {
     top: 0;
     z-index: 2;
     background: var(--admin-soft);
+}
+
+.visit-table-panel :deep(.visit-action-col) {
+    width: 64px;
+}
+
+.visit-table-panel :deep(.visit-action-cell) {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+}
+
+.visit-table-panel :deep(th.visit-action-cell) {
+    z-index: 3;
+}
+
+.visit-table-panel :deep(td.visit-action-cell) {
+    background: var(--admin-surface);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .visit-table-panel :deep(tr:hover td.visit-action-cell) {
+        background: var(--admin-hover);
+    }
+}
+
+.visit-table-panel :deep(.visit-action-cell .admin-link-btn) {
+    padding-block: 2px;
+    vertical-align: middle;
 }
 
 @media (min-width: 1280px) {

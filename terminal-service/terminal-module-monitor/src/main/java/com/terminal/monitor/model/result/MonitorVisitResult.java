@@ -25,6 +25,8 @@ public class MonitorVisitResult {
     private String pagePath;
     private String referrerPath;
     private String ipAddress;
+    // IP 当前是否处于封禁状态
+    private Boolean isBanned;
     private String location;
     private String userAgent;
     private String browserType;

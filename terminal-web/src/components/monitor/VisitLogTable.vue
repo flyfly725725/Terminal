@@ -12,6 +12,7 @@
                     <col class="visit-time-col">
                     <col class="visit-browser-col">
                     <col class="visit-bot-col">
+                    <col class="visit-action-col">
                 </colgroup>
                 <thead>
                     <tr>
@@ -20,6 +21,7 @@
                         <th scope="col">访问时间</th>
                         <th scope="col">浏览器类型</th>
                         <th scope="col" class="is-center">疑似机器人</th>
+                        <th scope="col" class="is-center visit-action-cell">操作</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -43,16 +45,26 @@
                             <span v-else-if="row.isBot === false" class="admin-badge">否</span>
                             <span v-else>-</span>
                         </td>
+                        <td class="is-center visit-action-cell">
+                            <button v-if="row.ipAddress?.trim() && row.ipAddress.trim() !== '未知'"
+                                    type="button" class="admin-link-btn"
+                                    :class="{ 'admin-link-btn--danger': row.isBanned !== true }"
+                                    :disabled="loading || ipActionsDisabled"
+                                    @click="$emit('ip-action', row)">
+                                {{ row.isBanned === true ? '解封' : '封禁' }}
+                            </button>
+                            <span v-else>-</span>
+                        </td>
                     </tr>
                     <tr v-if="!loading && !value.length">
-                        <td colspan="5" class="admin-table-empty">暂无访问明细</td>
+                        <td colspan="6" class="admin-table-empty">暂无访问明细</td>
                     </tr>
                 </tbody>
             </table>
         </div>
 
         <CreatorPagination class="visit-table-pagination" :current="current" :size="size" :total="total"
-                           :loading="loading" :size-options="sizeOptions" unit="条"
+                           :loading="loading || ipActionsDisabled" :size-options="sizeOptions" unit="条"
                            @page-change="$emit('page-change', $event)"
                            @size-change="$emit('size-change', $event)" />
     </div>
@@ -65,17 +77,18 @@ import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vu
 defineProps({
     value: { type: Array, default: () => [] },
     loading: Boolean,
+    ipActionsDisabled: Boolean,
     total: { type: Number, default: 0 },
     current: { type: Number, default: 1 },
     size: { type: Number, default: 10 }
 })
-defineEmits(['page-change', 'size-change'])
+defineEmits(['page-change', 'size-change', 'ip-action'])
 const sizeOptions = [10, 20].map(value => ({ value, label: `${value} 条/页` }))
 </script>
 
 <style scoped>
 .visit-log-table {
-    min-width: 478px;
+    min-width: 542px;
     table-layout: fixed;
 }
 

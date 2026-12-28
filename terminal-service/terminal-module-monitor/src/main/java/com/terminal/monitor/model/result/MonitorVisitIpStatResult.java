@@ -14,6 +14,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class MonitorVisitIpStatResult {
     private String ipAddress;
+    // IP 当前是否处于封禁状态
+    private Boolean isBanned;
     private String location;
     private Long visitCount;
 }

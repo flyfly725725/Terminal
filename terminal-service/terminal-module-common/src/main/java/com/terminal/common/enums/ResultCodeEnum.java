@@ -30,6 +30,7 @@ public enum ResultCodeEnum implements BaseExceptionInterface {
     AUTH_TYPE_NOT_SUPPORT("10008", "不支持的认证类型"),
     RATE_LIMITED("10009", "访问过于频繁，请稍后再试"),
     RATE_LIMITER_ERROR("10010", "限流服务异常，请稍后再试"),
+    IP_BLOCKED("10011", "当前 IP 已被限制访问"),
     USER_FREEZE("10002","此用户已被冻结或删除"),
 
 
@@ -99,7 +100,12 @@ public enum ResultCodeEnum implements BaseExceptionInterface {
     ROLE_NOT_ASSIGNED("20054", "该角色未分配给用户"),
 
     CURRENT_SESSION_KICKOUT_NOT_ALLOWED("20055", "无法下线当前正在使用的会话"),
-    ONLINE_SESSION_NOT_FOUND("20056", "该会话已失效，请刷新会话列表");
+    ONLINE_SESSION_NOT_FOUND("20056", "该会话已失效，请刷新会话列表"),
+
+    // ----------- IP 封禁相关状态码 -----------
+    IP_BAN_SELF_NOT_ALLOWED("20057", "禁止封禁当前操作 IP"),
+    IP_BAN_INVALID_TARGET("20058", "该 IP 不允许封禁"),
+    IP_BLACKLIST_NOT_FOUND("20059", "封禁记录不存在");
 
     // 异常码
     private String errorCode;

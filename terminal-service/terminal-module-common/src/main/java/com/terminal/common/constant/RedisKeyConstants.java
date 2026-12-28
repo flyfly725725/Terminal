@@ -34,6 +34,21 @@ public class RedisKeyConstants {
     private static final String TERMINAL_RATE_LIMIT_PRE_KEY = "terminal:rate-limit:";
 
     /**
+     * 全站 IP 封禁标记前缀。
+     */
+    public static final String TERMINAL_IP_BAN_PRE_KEY = "terminal:security:ip-ban:";
+
+    /**
+     * 构建全站 IP 封禁标记的缓存键。
+     *
+     * @param ip IP 地址
+     * @return IP 封禁缓存键
+     */
+    public static String buildIpBanKey(String ip) {
+        return TERMINAL_IP_BAN_PRE_KEY + ip;
+    }
+
+    /**
      * 构建文章浏览记录的 key（基于 IP）。
      *
      * @param articleId 文章ID

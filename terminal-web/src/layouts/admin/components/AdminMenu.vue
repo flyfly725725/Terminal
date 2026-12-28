@@ -106,7 +106,7 @@ import {
     useAnimatedSidebar
 } from 'beui-vue'
 import {
-    Activity, AlertTriangle, BookOpen, ChevronsUpDown, FileText, FolderTree, Gauge, Globe, History,
+    Activity, AlertTriangle, Ban, BookOpen, ChevronsUpDown, FileText, FolderTree, Gauge, Globe, History,
     LayoutDashboard, Link2, ListChecks, Lock, LogOut, MessageSquare, MessageSquarePlus,
     MonitorSmartphone, Notebook, NotebookPen, Settings, Shield, SlidersHorizontal, Tags, TrendingUp, Users, X
 } from 'lucide-vue-next'
@@ -164,6 +164,7 @@ const menuGroups = [
             { label: '性能指标', icon: Gauge, path: '/admin/monitor/performance' },
             { label: '错误日志', icon: AlertTriangle, path: '/admin/monitor/errors' },
             { label: '访问明细', icon: ListChecks, path: '/admin/monitor/visits' },
+            { label: 'IP 黑名单', icon: Ban, path: '/admin/monitor/blacklist' },
             { label: '可用性', icon: Activity, path: '/admin/monitor/uptime' }
         ]
     }

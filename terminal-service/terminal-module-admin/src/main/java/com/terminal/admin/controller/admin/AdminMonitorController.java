@@ -1,12 +1,17 @@
 package com.terminal.admin.controller.admin;
 
 import cn.dev33.satoken.annotation.SaCheckRole;
+import com.terminal.admin.model.vo.monitor.BanMonitorIpReqVO;
 import com.terminal.admin.model.vo.monitor.FindMonitorDetailReqVO;
+import com.terminal.admin.model.vo.monitor.FindMonitorIpBlacklistReqVO;
 import com.terminal.admin.model.vo.monitor.FindMonitorReqVO;
+import com.terminal.admin.model.vo.monitor.UnbanMonitorIpReqVO;
 import com.terminal.admin.service.AdminMonitorService;
 import com.terminal.common.aspect.ApiOperationLog;
+import com.terminal.common.utils.IpUtil;
 import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
+import com.terminal.monitor.model.result.MonitorIpBlacklistResult;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.validation.annotation.Validated;
@@ -15,6 +20,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+
 @RestController
 @RequestMapping("/admin/monitor")
 @Api(tags = "Admin 系统监控")
@@ -22,6 +30,10 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminMonitorController {
 
     private final AdminMonitorService adminMonitorService;
+
+    // 当前请求用于识别管理员自己的 IP。
+    @Resource
+    private HttpServletRequest request;
 
     public AdminMonitorController(AdminMonitorService adminMonitorService) {
         this.adminMonitorService = adminMonitorService;
@@ -181,5 +193,45 @@ public class AdminMonitorController {
     @ApiOperationLog(description = "分页获取服务器当日访问 IP 统计")
     public PageResult visitIpStats(@RequestBody @Validated FindMonitorReqVO reqVO) {
         return adminMonitorService.findMonitorVisitIpStats(reqVO);
+    }
+
+    /**
+     * 封禁指定 IP，保留管理员操作信息。
+     *
+     * @param reqVO IP 封禁请求
+     * @return 封禁结果
+     */
+    @PostMapping("/ip/ban")
+    @ApiOperation(value = "封禁 IP")
+    @ApiOperationLog(description = "封禁 IP")
+    public Result<Void> banMonitorIp(@RequestBody @Validated BanMonitorIpReqVO reqVO) {
+        return adminMonitorService.banMonitorIp(reqVO, IpUtil.getIpAddressOrUnknown(request));
+    }
+
+    /**
+     * 解除指定记录或 IP 的封禁。
+     *
+     * @param reqVO IP 解封请求
+     * @return 解封结果
+     */
+    @PostMapping("/ip/unban")
+    @ApiOperation(value = "解封 IP")
+    @ApiOperationLog(description = "解封 IP")
+    public Result<Void> unbanMonitorIp(@RequestBody @Validated UnbanMonitorIpReqVO reqVO) {
+        return adminMonitorService.unbanMonitorIp(reqVO);
+    }
+
+    /**
+     * 按筛选条件分页查询 IP 黑名单。
+     *
+     * @param reqVO IP 黑名单分页请求
+     * @return 黑名单分页结果
+     */
+    @PostMapping("/ip/blacklist/page/list")
+    @ApiOperation(value = "查询 IP 黑名单")
+    @ApiOperationLog(description = "查询 IP 黑名单")
+    public PageResult<MonitorIpBlacklistResult> findMonitorIpBlacklistPage(
+            @RequestBody @Validated FindMonitorIpBlacklistReqVO reqVO) {
+        return adminMonitorService.findMonitorIpBlacklistPage(reqVO);
     }
 }

@@ -1,9 +1,13 @@
 package com.terminal.admin.service;
 
+import com.terminal.admin.model.vo.monitor.BanMonitorIpReqVO;
 import com.terminal.admin.model.vo.monitor.FindMonitorDetailReqVO;
+import com.terminal.admin.model.vo.monitor.FindMonitorIpBlacklistReqVO;
 import com.terminal.admin.model.vo.monitor.FindMonitorReqVO;
+import com.terminal.admin.model.vo.monitor.UnbanMonitorIpReqVO;
 import com.terminal.common.utils.PageResult;
 import com.terminal.common.utils.Result;
+import com.terminal.monitor.model.result.MonitorIpBlacklistResult;
 
 public interface AdminMonitorService {
     /**
@@ -101,4 +105,29 @@ public interface AdminMonitorService {
      * @return 按访问次数降序排列的当日 IP 统计分页结果
      */
     PageResult findMonitorVisitIpStats(FindMonitorReqVO reqVO);
+
+    /**
+     * 封禁指定 IP，保留管理员操作信息。
+     *
+     * @param reqVO IP 封禁请求
+     * @param currentRequestIp 当前请求 IP
+     * @return 封禁结果
+     */
+    Result<Void> banMonitorIp(BanMonitorIpReqVO reqVO, String currentRequestIp);
+
+    /**
+     * 解除指定记录或 IP 的封禁。
+     *
+     * @param reqVO IP 解封请求
+     * @return 解封结果
+     */
+    Result<Void> unbanMonitorIp(UnbanMonitorIpReqVO reqVO);
+
+    /**
+     * 按筛选条件分页查询 IP 黑名单。
+     *
+     * @param reqVO IP 黑名单分页请求
+     * @return 黑名单分页结果
+     */
+    PageResult<MonitorIpBlacklistResult> findMonitorIpBlacklistPage(FindMonitorIpBlacklistReqVO reqVO);
 }

@@ -11,6 +11,7 @@
                     <col class="visit-ip-col">
                     <col>
                     <col class="visit-count-col">
+                    <col class="visit-action-col">
                 </colgroup>
                 <thead>
                     <tr>
@@ -18,6 +19,7 @@
                         <th scope="col">访问 IP</th>
                         <th scope="col">归属地</th>
                         <th scope="col" class="is-right">访问次数</th>
+                        <th scope="col" class="is-center visit-action-cell">操作</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -32,16 +34,26 @@
                             <span class="admin-cell-truncate" :title="row.location">{{ row.location || '未知' }}</span>
                         </td>
                         <td class="admin-cell-num is-right">{{ countFormatter.format(row.visitCount ?? 0) }}</td>
+                        <td class="is-center visit-action-cell">
+                            <button v-if="row.ipAddress?.trim() && row.ipAddress.trim() !== '未知'"
+                                    type="button" class="admin-link-btn"
+                                    :class="{ 'admin-link-btn--danger': row.isBanned !== true }"
+                                    :disabled="loading || ipActionsDisabled"
+                                    @click="$emit('ip-action', row)">
+                                {{ row.isBanned === true ? '解封' : '封禁' }}
+                            </button>
+                            <span v-else>-</span>
+                        </td>
                     </tr>
                     <tr v-if="!loading && !value.length">
-                        <td colspan="4" class="admin-table-empty">暂无访问 IP 统计</td>
+                        <td colspan="5" class="admin-table-empty">暂无访问 IP 统计</td>
                     </tr>
                 </tbody>
             </table>
         </div>
 
         <CreatorPagination class="visit-table-pagination" :current="current" :size="size" :total="total"
-                           :loading="loading" :size-options="sizeOptions" unit="条"
+                           :loading="loading || ipActionsDisabled" :size-options="sizeOptions" unit="条"
                            @page-change="$emit('page-change', $event)"
                            @size-change="$emit('size-change', $event)" />
     </div>
@@ -54,18 +66,19 @@ import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vu
 defineProps({
     value: { type: Array, default: () => [] },
     loading: Boolean,
+    ipActionsDisabled: Boolean,
     total: { type: Number, default: 0 },
     current: { type: Number, default: 1 },
     size: { type: Number, default: 10 }
 })
-defineEmits(['page-change', 'size-change'])
+defineEmits(['page-change', 'size-change', 'ip-action'])
 const sizeOptions = [10, 20].map(value => ({ value, label: `${value} 条/页` }))
 const countFormatter = new Intl.NumberFormat('zh-CN')
 </script>
 
 <style scoped>
 .visit-ip-stats-table {
-    min-width: 320px;
+    min-width: 384px;
     table-layout: fixed;
 }
 
