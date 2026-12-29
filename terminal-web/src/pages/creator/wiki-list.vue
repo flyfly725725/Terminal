@@ -90,12 +90,8 @@
                        :error="titleError" @update:model-value="titleError = ''" />
                 <div>
                     <span class="creator-field-label">封面</span>
-                    <label class="creator-image-picker">
-                        <img v-if="wikiForm.cover" :src="wikiForm.cover" alt="知识库封面" />
-                        <span v-else>{{ uploading ? '上传中' : '上传封面' }}</span>
-                        <input type="file" accept="image/*" aria-label="上传知识库封面"
-                               :disabled="saving || uploading" @change="handleCoverChange" />
-                    </label>
+                    <CreatorCoverPicker :cover="wikiForm.cover" label="知识库封面" :disabled="saving"
+                                        :uploading="uploading" @select="uploadCover" />
                 </div>
                 <label class="creator-editor-label">
                     <span>简介</span>
@@ -121,6 +117,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { format, subDays } from 'date-fns'
 import { ButtonBase, ClickBurst, DeleteButton, Input, Loader, Switch, Table } from 'beui-vue'
 import { ListTree, Pencil, Plus, Search } from 'lucide-vue-next'
+import CreatorCoverPicker from '@/layouts/creator/components/CreatorCoverPicker.vue'
 import CreatorDatePicker from '@/layouts/creator/components/CreatorDatePicker.vue'
 import CreatorDialog from '@/layouts/creator/components/CreatorDialog.vue'
 import CreatorPagination from '@/layouts/creator/components/CreatorPagination.vue'
@@ -250,10 +247,8 @@ function showUpdateDialog(row) {
 /**
  * 上传选中的知识库封面并显示最新预览。
  */
-async function handleCoverChange(event) {
-    const file = event.target.files[0]
-    event.target.value = ''
-    if (!file || uploading.value) return
+async function uploadCover(file) {
+    if (saving.value || uploading.value) return
     uploading.value = true
     try {
         const data = new FormData()

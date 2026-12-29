@@ -63,7 +63,10 @@
                         <component :is="usesBeui ? 'div' : ElFormItem" v-bind="usesBeui ? {} : { label: '封面', prop: 'cover' }"
                                    class="article-setting-item">
                             <span v-if="usesBeui" class="creator-field-label">封面</span>
-                            <label v-if="usesBeui" class="creator-image-picker">
+                            <CreatorCoverPicker v-if="usesBeui && scope === 'creator'" :cover="form.cover"
+                                                label="文章封面" :disabled="submitting" :uploading="uploadingCover"
+                                                @select="uploadSelectedCover" />
+                            <label v-else-if="usesBeui" class="creator-image-picker">
                                 <img v-if="form.cover" :src="form.cover" alt="文章封面" />
                                 <span v-else>上传封面</span>
                                 <input type="file" accept="image/*" aria-label="上传文章封面"
@@ -186,6 +189,7 @@ import { ArrowLeft as LucideArrowLeft } from 'lucide-vue-next'
 import { showMessage as elementMessage } from '@/composables/util'
 import { ButtonBase, Input, MultiSelect, Switch, Tabs, TabsList, TabsTrigger } from 'beui-vue'
 import { ElDialog, ElForm, ElFormItem } from 'element-plus'
+import CreatorCoverPicker from '@/layouts/creator/components/CreatorCoverPicker.vue'
 import CreatorDialog from '@/layouts/creator/components/CreatorDialog.vue'
 import CreatorSelect from '@/layouts/creator/components/CreatorSelect.vue'
 import { ARTICLE_SOURCE_OPTIONS, isValidArticleSourceUrl } from '@/composables/articleSource'
@@ -440,12 +444,19 @@ function updateSelectedTags(values) {
 }
 
 /**
- * 上传当前文章的封面，上传完成后再允许保存。
+ * 接收管理员文章表单的文件选择，并清空输入以便重选同一张图片。
  */
-async function selectCover(event) {
+function selectCover(event) {
     const file = event.target.files[0]
     event.target.value = ''
-    if (!file || uploadingCover.value) return
+    if (file) uploadSelectedCover(file)
+}
+
+/**
+ * 在封面上传结束前锁定文章保存操作，并保留上传前已显示的封面。
+ */
+async function uploadSelectedCover(file) {
+    if (submitting.value || uploadingCover.value) return
     uploadingCover.value = true
     try {
         await uploadCover({ raw: file })
