@@ -73,6 +73,12 @@
 			<artifactId>okhttp</artifactId>
 		</dependency>
 
+		<!-- 七牛云对象存储 -->
+		<dependency>
+			<groupId>com.qiniu</groupId>
+			<artifactId>qiniu-java-sdk</artifactId>
+		</dependency>
+
 		<!-- 邮件 -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

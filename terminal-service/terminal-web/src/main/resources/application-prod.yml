@@ -102,3 +102,15 @@ monitor:
   heartbeat-targets: # 由定时任务主动检查的生产站点列表
     - code: ${config.monitor.heartbeat.code} # 心跳目标唯一标识
       url: ${config.monitor.heartbeat.url} # 生产心跳地址，必须通过环境变量设置
+
+#=================================================================
+# 七牛云配置
+#=================================================================
+qiniu:
+  ak: ${config.qiniu.ak}
+  sk: ${config.qiniu.sk}
+  bucket: ${config.qiniu.bucket}
+  domain: ${config.qiniu.domain}
+  maxFileSize: ${config.qiniu.maxFileSize}
+  maxImageSize: ${config.qiniu.maxImageSize}
+  allowedFileExtensions: ${config.qiniu.allowedFileExtensions}
