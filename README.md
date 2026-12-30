@@ -1,11 +1,11 @@
 
 
-<img src='https://oss.byfly.top/blog/44c556a1d0af4fb3b9dc587e8611f940.png'>
-
+<p align="center"><img width ='100' height ='100' src='https://oss.byfly.top/blog/44c556a1d0af4fb3b9dc587e8611f940.png'></p>
 <h1 align="center" >Terminal</h1>
 <p align="center">
     <a href='https://gitee.com/achen-gg/terminal/stargazers'><img src='https://gitee.com/achen-gg/terminal/badge/star.svg?theme=white' alt='star'></img></a>
 </p>
+
 [English](./README_EN.md)
 
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0.11-brightgreen)

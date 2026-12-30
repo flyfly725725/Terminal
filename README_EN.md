@@ -1,4 +1,4 @@
-<img src="https://oss.byfly.top/blog/44c556a1d0af4fb3b9dc587e8611f940.png" alt="Terminal">
+<p align="center" ><img width ='150' height ='150' src='https://oss.byfly.top/blog/44c556a1d0af4fb3b9dc587e8611f940.png'></p>
 
 <h1 align="center">Terminal</h1>
 <p align="center">
