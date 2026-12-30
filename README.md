@@ -1,18 +1,24 @@
-# Terminal 博客系统
 
+
+<img src='https://oss.byfly.top/blog/44c556a1d0af4fb3b9dc587e8611f940.png'>
+
+<h1 align="center" >Terminal</h1>
+<p align="center">
+    <a href='https://gitee.com/achen-gg/terminal/stargazers'><img src='https://gitee.com/achen-gg/terminal/badge/star.svg?theme=white' alt='star'></img></a>
+</p>
 [English](./README_EN.md)
 
-一款现代化的前后端分离博客系统，基于 Spring Boot + Vue 3 构建，提供完整的博客管理功能和优雅的用户体验。
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0.11-brightgreen)
+![Vue](https://img.shields.io/badge/Vue-3.5.42-brightgreen)
+![MySQL](https://img.shields.io/badge/MySQL-8.0-blue)
+![License](https://img.shields.io/badge/License-MIT-yellow)
+
+一款现代化的前后端分离博客系统，基于 Spring Boot 4  + Vue 3 构建，提供完整的博客管理功能和优雅的用户体验。
 
 >访问地址：https://byfly.top
 >
 >现部署版本为3.0版本，1.0和2.0均已停止维护！
 >
-
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0-brightgreen)
-![Vue](https://img.shields.io/badge/Vue-3.2-brightgreen)
-![MySQL](https://img.shields.io/badge/MySQL-8.0-blue)
-![License](https://img.shields.io/badge/License-MIT-yellow)
 
 ### 里程碑升级
 - 正式发布 Terminal 3.0 全新视觉与交互体系，覆盖 PC 端与小程序端。
@@ -41,11 +47,11 @@
 
 ## 🚀 主要特性
 
-- **前后端分离架构**：Spring Boot 后端 + Vue 3 前端，开发效率高，维护成本低
+- **前后端分离架构**：Spring Boot 4 后端 + Vue 3 前端，开发效率高，维护成本低
 - **完整的管理后台**：文章、分类、标签、知识库、友链等全功能管理
 - **Markdown 支持**：内置 Markdown 编辑器，支持丰富的文本格式化
 - **全文检索**：基于 Lucene 实现的高效文章搜索
-- **文件管理**：集成 MinIO 对象存储，支持文件上传和管理
+- **文件管理**：集成 MinIO、七牛云对象存储，支持文件上传和管理
 - **AI 智能集成**：集成 DeepSeek API 提供智能摘要生成
 - **响应式设计**：适配各种设备尺寸，移动端友好
 - **Sa-Token 认证**：轻量级、高性能的认证授权框架
@@ -56,36 +62,40 @@
 
 ### 后端技术
 
-| 技术 | 说明 |
-|------|------|
-| Spring Boot 4.0 | 后端框架 |
-| MyBatis Plus | ORM 持久层框架 |
-| MySQL 8.0 | 数据库 |
-| Sa-Token | 认证授权框架 |
-| Lucene | 全文搜索引擎 |
-| MinIO | 对象存储服务 |
-| DeepSeek API | AI 智能服务 |
+| 技术 | 版本 | 说明 |
+|------|------|------|
+| Spring Boot | 4.0.11 | 后端框架 |
+| MyBatis-Plus | 3.5.19 | ORM 持久层框架 |
+| MySQL | 8.0 | 数据库，JDBC 驱动 MySQL Connector/J 为 8.0.33 |
+| Sa-Token | 1.46.0 | 认证授权框架 |
+| Lucene | 8.11.1 | 全文搜索引擎 |
+| MinIO Java SDK | 8.2.1 | MinIO 对象存储客户端 |
+| 七牛云 Java SDK | 7.19.0 | 七牛云对象存储客户端 |
+| DeepSeek API | `deepseek-chat` | 摘要生成使用的模型标识 |
+| Redis | 由部署环境决定 | 缓存和会话存储，使用 Spring Data Redis 4.0.10 |
 
 ### 前端技术
 
-| 技术 | 说明 |
-|------|------|
-| Vue 3.2 | 前端框架 |
-| Vite 4.3 | 构建工具 |
-| Element Plus | UI 组件库 |
-| Tailwind CSS | CSS 框架 |
-| Pinia | 状态管理 |
-| Vue Router | 路由管理 |
-| Axios | HTTP 客户端 |
+| 技术 | 版本 | 说明 |
+|------|------|------|
+| Vue | 3.5.42 | Web 端前端框架 |
+| Vite | 8.2.2 | Web 端构建工具 |
+| BeUI（`beui-vue`） | 0.3.1 | UI 组件库 |
+| Element Plus | 2.14.5 | UI 组件库 |
+| Tailwind CSS | 3.4.19 | CSS 框架 |
+| Pinia | 2.3.1 | 状态管理 |
+| Vue Router | 4.6.4 | 路由管理 |
+| Axios | 1.20.0 | HTTP 客户端 |
+| Nuxt | 3.21.2 | `terminal-nuxt3-web` 的 SSR 框架 |
 
 ### 小程序技术
 
-| 技术 | 说明 |
-|------|------|
-| uni-app | 小程序开发框架 |
-| Vue 3 | 前端框架 |
-| Pinia | 状态管理 |
-| Vite | 构建工具 |
+| 技术 | 版本 | 说明 |
+|------|------|------|
+| uni-app | `3.0.0-alpha-5010320260611001` | 小程序开发框架 |
+| Vue | 3.5.38 | 前端框架 |
+| Pinia | 2.3.1 | 状态管理 |
+| Vite | 5.2.8 | 构建工具 |
 
 ## 📁 项目结构
 
@@ -123,7 +133,7 @@ terminal/
 ### 环境要求
 
 - **后端**：JDK 17+, Maven 3.6+, MySQL 8.0+
-- **前端**：Node.js 16+, npm 8+
+- **Web 前端**：Node.js 20.19+（20.x）或 22.12+，npm 8+
 - **小程序**：微信开发者工具
 
 ### 后端启动
@@ -299,7 +309,7 @@ npm run build:mp-weixin
 ### 生产环境注意事项
 
 1. 修改 `application-prod.yml` 中的数据库连接信息
-2. 配置正确的 MinIO 对象存储服务地址
+2. 配置正确的 MinIO 、七牛云对象存储服务地址
 3. 设置安全的 Sa-Token 密钥
 4. 配置反向代理（Nginx）处理静态资源
 5. 启用 HTTPS 安全连接
@@ -313,6 +323,8 @@ npm run build:mp-weixin
 4. **Markdown 渲染**：支持自定义链接属性和图片处理
 5. **邮件通知**：友链审核结果自动发送邮件通知
 6. **多端支持**：Web 端 + 小程序端，复用同一套后端 API
+7. **黑名单**：IP黑名单，支持一键拉黑异常访问
+8. **系统监控**：自动分析流量信息、证书信息、访问IP明细等日志
 
 ## 🤝 贡献
 

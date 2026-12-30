@@ -1,17 +1,22 @@
-# Terminal Blog System
+<img src="https://oss.byfly.top/blog/44c556a1d0af4fb3b9dc587e8611f940.png" alt="Terminal">
+
+<h1 align="center">Terminal</h1>
+<p align="center">
+    <a href="https://gitee.com/achen-gg/terminal/stargazers"><img src="https://gitee.com/achen-gg/terminal/badge/star.svg?theme=white" alt="Gitee stars"></a>
+</p>
 
 [简体中文](./README.md)
 
-A modern blogging system built with Spring Boot and Vue 3. It uses a separate frontend and backend and provides a full suite of blog management tools and a polished reader experience.
-
->Visit the site at https://byfly.top
->
->Version 3.0 is currently deployed. Versions 1.0 and 2.0 are no longer maintained.
-
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0-brightgreen)
-![Vue](https://img.shields.io/badge/Vue-3.2-brightgreen)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0.11-brightgreen)
+![Vue](https://img.shields.io/badge/Vue-3.5.42-brightgreen)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-blue)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
+
+A modern blogging system with a Spring Boot 4 backend and a Vue 3 frontend. It provides a full suite of blog management tools and a polished reader experience.
+
+> Visit the site at https://byfly.top
+>
+> Version 3.0 is currently deployed. Versions 1.0 and 2.0 are no longer maintained.
 
 ### Terminal 3.0 Release
 
@@ -44,11 +49,11 @@ A modern blogging system built with Spring Boot and Vue 3. It uses a separate fr
 
 ## 🚀 Key Features
 
-- **Separate frontend and backend** for efficient development and easier maintenance with Spring Boot and Vue 3.
+- **Separate frontend and backend** for efficient development and easier maintenance with Spring Boot 4 and Vue 3.
 - **Full admin console** for managing articles, categories, tags, knowledge bases, blogroll links, and more.
 - **Markdown support** with a built-in editor and rich formatting options.
 - **Full-text search** powered by Lucene for fast article searches.
-- **File management** with MinIO object storage for uploading and managing files.
+- **File management** with MinIO and Qiniu Cloud object storage for uploading and managing files.
 - **AI-generated summaries** via the DeepSeek API.
 - **Responsive design** for mobile devices and a range of screen sizes.
 - **Sa-Token authentication** with a lightweight, high-performance authentication and authorization framework.
@@ -59,36 +64,40 @@ A modern blogging system built with Spring Boot and Vue 3. It uses a separate fr
 
 ### Backend
 
-| Technology | Purpose |
-|------------|---------|
-| Spring Boot 4.0 | Backend framework |
-| MyBatis-Plus | ORM and persistence framework |
-| MySQL 8.0 | Database |
-| Sa-Token | Authentication and authorization framework |
-| Lucene | Full-text search engine |
-| MinIO | Object storage |
-| DeepSeek API | AI services |
+| Technology | Version | Purpose |
+|------------|---------|---------|
+| Spring Boot | 4.0.11 | Backend framework |
+| MyBatis-Plus | 3.5.19 | ORM and persistence framework |
+| MySQL | 8.0 | Database with MySQL Connector/J 8.0.33 as the JDBC driver |
+| Sa-Token | 1.46.0 | Authentication and authorization framework |
+| Lucene | 8.11.1 | Full-text search engine |
+| MinIO Java SDK | 8.2.1 | MinIO object storage client |
+| Qiniu Cloud Java SDK | 7.19.0 | Qiniu Cloud object storage client |
+| DeepSeek API | `deepseek-chat` | Model used to generate summaries |
+| Redis | Depends on the deployment | Cache and session storage using Spring Data Redis 4.0.10 |
 
 ### Web Frontend
 
-| Technology | Purpose |
-|------------|---------|
-| Vue 3.2 | Frontend framework |
-| Vite 4.3 | Build tool |
-| Element Plus | UI component library |
-| Tailwind CSS | CSS framework |
-| Pinia | State management |
-| Vue Router | Routing |
-| Axios | HTTP client |
+| Technology | Version | Purpose |
+|------------|---------|---------|
+| Vue | 3.5.42 | Web frontend framework |
+| Vite | 8.2.2 | Web build tool |
+| BeUI (`beui-vue`) | 0.3.1 | UI component library |
+| Element Plus | 2.14.5 | UI component library |
+| Tailwind CSS | 3.4.19 | CSS framework |
+| Pinia | 2.3.1 | State management |
+| Vue Router | 4.6.4 | Routing |
+| Axios | 1.20.0 | HTTP client |
+| Nuxt | 3.21.2 | Server-side rendering framework for `terminal-nuxt3-web` |
 
 ### Mini Program
 
-| Technology | Purpose |
-|------------|---------|
-| uni-app | Mini program development framework |
-| Vue 3 | Frontend framework |
-| Pinia | State management |
-| Vite | Build tool |
+| Technology | Version | Purpose |
+|------------|---------|---------|
+| uni-app | `3.0.0-alpha-5010320260611001` | Mini program development framework |
+| Vue | 3.5.38 | Frontend framework |
+| Pinia | 2.3.1 | State management |
+| Vite | 5.2.8 | Build tool |
 
 ## 📁 Project Structure
 
@@ -126,7 +135,7 @@ terminal/
 ### Prerequisites
 
 - **Backend** requires JDK 17+, Maven 3.6+, and MySQL 8.0+.
-- **Web frontend** requires Node.js 16+ and npm 8+.
+- **Web frontend** requires Node.js 20.19+ (within 20.x) or 22.12+, plus npm 8+.
 - **Mini program** requires WeChat Developer Tools.
 
 ### Start the Backend
@@ -303,7 +312,7 @@ npm run build:mp-weixin
 ### Production Configuration
 
 1. Update the database connection settings in `application-prod.yml`.
-2. Configure the MinIO object storage endpoint.
+2. Configure the MinIO and Qiniu Cloud object storage endpoints.
 3. Set a secure Sa-Token secret key.
 4. Configure Nginx as a reverse proxy to serve static assets.
 5. Enable HTTPS.
@@ -317,6 +326,8 @@ npm run build:mp-weixin
 4. **Markdown rendering** supports custom link attributes and image handling.
 5. **Email notifications** automatically communicate the results of blogroll link reviews.
 6. **Shared backend API** serves both the web frontend and the mini program.
+7. **IP blocklist** lets administrators block IP addresses associated with suspicious traffic in one click.
+8. **System monitoring** automatically analyzes traffic, certificate information, and visitor IP logs.
 
 ## 🤝 Contributing
 
