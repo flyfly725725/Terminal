@@ -130,6 +130,47 @@ terminal/
 └── terminal-nuxt3-web/             # Nuxt 3 frontend with SSR
 ```
 
+## ✨页面预览
+
+### 前端
+
+<table class="terminal-image-gallery terminal-image-gallery--3" data-columns="3" role="presentation">
+<tbody>
+<tr>
+<td><img src="https://minio.byfly.top/blog/f78471a1d7e74037bd680f429a385e6b.png" alt="图片" loading="lazy" /></td>
+<td><img src="https://minio.byfly.top/blog/83d1419ccf314cc4a4766e3816f2234f.png" alt="图片" loading="lazy" /></td>
+<td><img src="https://minio.byfly.top/blog/eb97171a0af34bfc84ea2265913c4216.png" alt="图片" loading="lazy" /></td>
+</tr>
+</tbody>
+</table>
+
+### 后台管理
+
+<table class="terminal-image-gallery terminal-image-gallery--4" data-columns="4" role="presentation">
+<tbody>
+<tr>
+<td><img src="https://oss.byfly.top/2026/12/30/e947ba0905374579a3a1effb11af6678.png" alt="8c97cb3af1ea0cf19973480e8cff55ca.png" loading="lazy" /></td>
+<td><img src="https://oss.byfly.top/2026/12/30/e8d35d8d4fba4cbb8fdcde9413e65024.png" alt="d67b051b3096d42540ddc6434a4a8ae0.png" loading="lazy" /></td>
+<td><img src="https://oss.byfly.top/2026/12/30/a0e832812e6340bfa5871f1e7dabfbb8.png" alt="88b8305ee6ff4d45c44473b4fa98a5d6.png" loading="lazy" /></td>
+<td><img src="https://oss.byfly.top/2026/12/30/1f76fab9f1e94386906058a46843a1b7.png" alt="5bf1d62f33c229b691cafb2fe401765c.png" loading="lazy" /></td>
+</tr>
+</tbody>
+</table>
+
+### 小程序端
+
+<table class="terminal-image-gallery terminal-image-gallery--4" data-columns="4" role="presentation">
+<tbody>
+<tr>
+<td><img src="https://minio.byfly.top/blog/45a1bf96691d4963b6615129364da4be.jpg" alt="微信图片_20261218092905_81_2.jpg" loading="lazy" /></td>
+<td><img src="https://minio.byfly.top/blog/55ba76f5ddf44fa98d476ac0bf2ae79d.jpg" alt="微信图片_20261218092905_82_2.jpg" loading="lazy" /></td>
+<td><img src="https://minio.byfly.top/blog/8a0a9b76c8c34576992ece73ce40ac3e.jpg" alt="微信图片_20261218092905_83_2.jpg" loading="lazy" /></td>
+<td><img src="https://minio.byfly.top/blog/4a86033a50234cd7a8aa53475411d7a1.jpg" alt="微信图片_20261218092905_84_2.jpg" loading="lazy" /></td>
+</tr>
+</tbody>
+</table>
+
+
 ## 📦 Quick Start
 
 ### Prerequisites
