@@ -119,9 +119,9 @@
       <div class="profile-field">
         <span class="creator-field-label">验证码</span>
         <div class="profile-email-code">
-          <OTPInput v-model="emailForm.emailCode" :length="6" aria-label="验证码"
-                    :disabled="emailSubmitLoading || emailCodeSending"
-                    @update:model-value="emailErrors.emailCode = ''" />
+          <VerificationCodeInput v-model="emailForm.emailCode"
+                                 :disabled="emailSubmitLoading || emailCodeSending"
+                                 @update:model-value="emailErrors.emailCode = ''" />
           <ButtonBase variant="outline" :disabled="emailCodeCountingDown || emailCodeSending || emailSubmitLoading" @click="handleSendEmailCode">
             {{ emailCodeCountingDown ? `${emailCodeCountdown}s 后重发` : emailCodeSending ? '发送中' : '获取验证码' }}
           </ButtonBase>
@@ -143,7 +143,8 @@
 import { computed, inject, onBeforeUnmount, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Eye, EyeOff, LockKeyhole, Plus } from 'lucide-vue-next'
-import { ButtonBase, Input, Loader, OTPInput, Select, Tabs, TabsContent, TabsList, TabsTrigger } from 'beui-vue'
+import { ButtonBase, Input, Loader, Select, Tabs, TabsContent, TabsList, TabsTrigger } from 'beui-vue'
+import VerificationCodeInput from '@/components/VerificationCodeInput.vue'
 import CreatorDialog from '@/layouts/creator/components/CreatorDialog.vue'
 import CreatorSessionDevices from '@/layouts/creator/components/CreatorSessionDevices.vue'
 import { useCreatorStore } from '@/stores/creator'
@@ -623,5 +624,6 @@ onBeforeUnmount(() => {
 .profile-tabs :deep([role="tablist"]) { margin-bottom: 20px; }
 .profile-email-form { display: grid; gap: 18px; }
 .profile-email-code { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.profile-email-code .verification-code { width: min(100%, 328px); }
 .profile-field-error { margin: 6px 0 0; color: var(--beui-destructive); font-size: 12px; line-height: 1.5; }
 </style>

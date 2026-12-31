@@ -108,11 +108,9 @@
                             </template>
                         </Input>
                         <div class="auth-code">
-                            <OTPInput
+                            <VerificationCodeInput
                                 v-model="registerForm.code"
-                                :length="6"
                                 label="验证码"
-                                :status="registerErrors.code ? 'error' : 'idle'"
                                 :error-message="registerErrors.code"
                                 @update:model-value="registerErrors.code = ''"
                                 @focusout="validateRegisterField('code')"
@@ -190,11 +188,9 @@
                             </template>
                         </Input>
                         <div class="auth-code">
-                            <OTPInput
+                            <VerificationCodeInput
                                 v-model="forgotForm.code"
-                                :length="6"
                                 label="验证码"
-                                :status="forgotErrors.code ? 'error' : 'idle'"
                                 :error-message="forgotErrors.code"
                                 @update:model-value="forgotErrors.code = ''"
                                 @focusout="validateForgotField('code')"
@@ -250,8 +246,9 @@
 
 <script setup>
 import { inject, onBeforeUnmount, reactive, ref, watch } from 'vue'
-import { ButtonBase, confetti, Input, MorphingModal, OTPInput } from 'beui-vue'
+import { ButtonBase, confetti, Input, MorphingModal } from 'beui-vue'
 import { Eye, EyeOff, Lock, LogIn, Mail, X } from 'lucide-vue-next'
+import VerificationCodeInput from '@/components/VerificationCodeInput.vue'
 import {
     sendWebResetPasswordCode, sendWebVerificationCode, webRegister, webResetPassword
 } from '@/api/frontend/auth'
@@ -649,38 +646,26 @@ defineExpose({ open })
     width: 100%;
 }
 
-.auth-code :deep(.be-otp) {
-    display: grid;
+.auth-code :deep(.verification-code) {
     grid-template-rows: 44px 44px minmax(1rem, auto);
     gap: 6px;
-    width: 100%;
 }
 
-.auth-code :deep(.be-otp-label) {
+.auth-code :deep(.verification-code-label) {
     align-self: center;
     padding-inline: 0.25rem 10rem;
 }
 
-.auth-code :deep(.be-otp-fieldset) {
-    width: 100%;
-}
-
-.auth-code :deep(.be-otp-slots) {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+.auth-code :deep(.verification-code-slots) {
     gap: 6px;
-    width: 100%;
 }
 
-.auth-code :deep(.be-otp-slot) {
-    width: 100%;
+.auth-code :deep(.verification-code-slot) {
     height: 44px;
 }
 
-.auth-code :deep(.be-otp-message) {
+.auth-code :deep(.verification-code-error) {
     padding-inline: 0.25rem;
-    font-size: 0.75rem;
-    line-height: 1rem;
 }
 
 .auth-code-button {
